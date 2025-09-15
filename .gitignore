@@ -9,3 +9,9 @@ dist-ssr
 .cache
 server/dist
 public/dist
+
+python-stack/venv
+python-stack/**/__pycache__
+python-stack/**/*.pyc
+
+.vscode/
