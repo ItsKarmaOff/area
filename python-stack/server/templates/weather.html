@@ -7,5 +7,14 @@
 </head>
 <body>
     <p>METEO</p>
+    <form action="{{url_for("weather")}}" method="get">
+        <select name="city" id="city">Choose your city
+            <option value="Nice">Nice</option>
+            <option value="New York">New York</option>
+        </select>
+        <button type="submit">Check weather</button>
+    </form>
+    <h1>Weather in {{ city }}</h1>
+    <p>{{ weather }}</p>
 </body>
 </html>

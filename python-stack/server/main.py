@@ -1,7 +1,8 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, make_response, request
 import openmeteo_requests
 import requests_cache
 from retry_requests import retry
+from functools import wraps
 
 # Setup the Open-Meteo API client with cache and retry on error
 cache_session = requests_cache.CachedSession('.cache', expire_after = 3600)
@@ -15,17 +16,34 @@ def weather_api(city):
     url = "https://api.open-meteo.com/v1/forecast"
     params = {"hourly": "temperature_2m"}
     if (city == "Nice"):
-        params["latitude"] = 0.00
-        params["longitude"] = 0.00
-    response = openmeteo.weather_api(url, params=params)
+        params["latitude"] = 43.700000
+        params["longitude"] = 7.250000
+    if (city == "New York"):
+        params["latitude"] = 40.712784
+        params["longitude"] = -74.005941
+    return openmeteo.weather_api(url, params=params)
 
+
+
+# wrapper to check if user logged in
+def auth_required(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        auth = request.authorization
+        if auth and auth.username == "admin" and auth.password == "admin":
+            return f(*args, **kwargs)
+        return make_response("<h1>Access denied!<h1>", 401, {'WWW-Authenticate': 'Basic realm="Login required!"'})
+    return decorated
 
 @app.route("/weather", methods=["GET"])
+@auth_required
 def weather():
-    return render_template("weather.html")
+    city = request.args.get("city")
+    weather = weather_api(city) if city else None
+    return render_template("weather.html", city=city, weather=weather)
+
 
 @app.route("/", methods=["GET"])
+@auth_required
 def homepage():
     return render_template("homepage.html")
-
-
