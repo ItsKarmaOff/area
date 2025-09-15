@@ -1,10 +1,18 @@
-const express = require("express");
+import express from "express";
+import mongoose from "mongoose";
+import dotenv from "dotenv";
+
+dotenv.config();
 const app = express();
 
-app.get("/", (req: any, res: any) => {
-  res.send("Hello from Express 🚀");
-});
+const PORT = process.env.PORT;
 
-app.listen(8080, () => {
-  console.log("Server running on http://localhost:8080");
-});
+mongoose
+  .connect(process.env.MONGO_URI ?? "")
+  .then((r) => {
+    console.log(`Server running on http://localhost:${PORT}`);
+    app.listen(PORT);
+  })
+  .catch((error) => console.error(error));
+
+app.use(express.json());
