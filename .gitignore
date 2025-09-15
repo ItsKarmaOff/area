@@ -1,43 +1,11 @@
-# Node modules
-node_modules/
-
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# OS-specific files
 .DS_Store
-
-# Environment variables
+node_modules
+.turbo
+*.log
+dist
+dist-ssr
+*.local
 .env
-.env.local
-.env.*.local
-
-# Editor folders
-.vscode/
-.idea/
-
-# Build output
-dist/
-build/
-coverage/
-
-# Optional npm cache directory
-.npm/
-
-# Optional yarn cache directory
-.yarn/cache
-
-# Others
-*.tgz
-
-# Docker MySQL data
-db/
-TODO.md
-
-# Imported data
-server/public/images
-server/uploads
+.cache
+server/dist
+public/dist
