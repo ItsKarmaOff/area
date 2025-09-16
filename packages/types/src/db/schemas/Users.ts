@@ -1,7 +1,15 @@
+import { Types } from "mongoose";
+
+enum UserRole {
+  basic = "basic",
+  admin = "admin",
+  premium = "premium",
+}
+
 export interface IUser {
-  _id: number;
+  _id: Types.ObjectId;
   name: string;
   email: string;
   password: string;
-  role: string;
+  role: UserRole;
 }
