@@ -15,6 +15,8 @@ export async function login(req: Request, res: Response) {
 
   const user = await u_srvc.findUsersByEmail(body.email);
   if (!user) return res.status(404).json(errorF("User not found"));
+  if (!(await bcrypt.compare(body.password, user.password)))
+    return res.status(401).json(errorF("Wrong password"));
   const token = generateAccessToken({
     email: user.email,
     name: user.name,
@@ -42,5 +44,5 @@ export async function register(req: Request, res: Response) {
     });
   });
   const newUser = await u_srvc.createUser(body);
-  res.send(newUser);
+  res.status(201).send(newUser);
 }
