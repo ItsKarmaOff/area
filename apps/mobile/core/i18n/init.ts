@@ -10,15 +10,21 @@ type Init18n = {
 };
 
 export const init18n = ({ resources, fallbackLng }: Init18n) => {
-  return i18n
-    .use(languageDetector)
-    .use(initReactI18next)
-    .init({
-      resources,
-      fallbackLng: fallbackChecker(resources, fallbackLng),
-      compatibilityJSON: 'v3', // By default React Native projects does not support Intl
-      interpolation: {
-        escapeValue: false,
-      },
-    });
+  return (
+    // eslint-disable-next-line import/no-named-as-default-member
+    i18n
+      .use(languageDetector)
+      .use(initReactI18next)
+      // TypeScript: compatibilityJSON 'v3' conflicts with type expected by i18next
+      // We intentionally set 'v3' for React Native environments that lack full Intl support.
+      // @ts-ignore
+      .init({
+        resources,
+        fallbackLng: fallbackChecker(resources, fallbackLng),
+        compatibilityJSON: 'v3', // By default React Native projects does not support Intl
+        interpolation: {
+          escapeValue: false,
+        },
+      })
+  );
 };
