@@ -1,0 +1,6 @@
+{
+  "hello": "Hello from the app!",
+  "button": {
+    "changeLanguage": "Change language"
+  }
+}
