@@ -35,7 +35,7 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggersDocs));
 mongoose
   .connect(process.env.MONGO_URI ?? "")
   .then((r) => {
-    console.log(`Server running on ${URL}`);
+    console.log(`Server running on http://localhost:${PORT}`);
     app.listen(PORT);
   })
   .catch((error) => console.error(error));
