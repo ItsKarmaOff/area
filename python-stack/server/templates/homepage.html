@@ -3,12 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Homepage</title>
+    <title>Homepage - Weather App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <header>
-        <a href="{{url_for('weather')}}">Weather</a>
-    </header>
-    <p>Coucou</p>
+    <div class="container">
+        <div class="homepage-header">
+            <h1 class="homepage-title">Weather Dashboard</h1>
+        </div>
+
+        <div class="homepage-content">
+            <div class="welcome-card">
+                <h2>Découvrez les prévisions météorologiques</h2>
+                <div class="features">
+                    <div class="feature">
+                        <span>Température en temps réel</span>
+                    </div>
+                    <div class="feature">
+                        <span>Probabilité de précipitations</span>
+                    </div>
+                    <div class="feature">
+                        <span>Prévisions horaires</span>
+                    </div>
+                </div>
+
+                <a href="{{url_for('weather')}}" class="cta-button">
+                    <span>Météo</span>
+                    <span class="arrow">→</span>
+                </a>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
