@@ -3,6 +3,12 @@ import * as srvc from "../services/users.services";
 import mongoose from "mongoose";
 import { errorF } from "../utils/send";
 import { isEmailValid } from "../utils/isEmailValid";
+import { IUser } from "@repo/types";
+
+async function verifyEmail(email: string, res: Response) {
+  if (!isEmailValid(email))
+    return res.status(422).json(errorF("Email is not valid"));
+}
 
 export async function listUsers(req: Request, res: Response) {
   const users = await srvc.findAllUsers();
@@ -21,9 +27,36 @@ export async function usersById(req: Request, res: Response) {
 
 export async function usersByEmail(req: Request, res: Response) {
   const email = req.params.email;
-  if (!isEmailValid(email)) res.status(422).json(errorF("Email is not valid"));
+  await verifyEmail(email, res);
 
   const user = await srvc.findUsersByEmail(email);
   if (user == null) return res.status(404).json({ error: "User not found" });
-  res.send(user);
+  return user;
+}
+
+export async function updateUsersByEmail(req: Request, res: Response) {
+  const email = req.params.email;
+  await verifyEmail(email, res);
+  // à retravailler pour le password le hash, l'email etc
+  const body: Partial<IUser> = req.body;
+
+  const user = await srvc.findUsersByEmail(email);
+  if (user == null) return res.status(404).json(errorF("User not found"));
+
+  await srvc.updateUserByEmail(user.email, body);
+  const userUpdated = await srvc.findUsersByEmail(email);
+
+  res.send(userUpdated);
+}
+
+export async function deleteUsersByEmail(req: Request, res: Response) {
+  const email = req.params.email;
+  await verifyEmail(email, res);
+
+  const user = await srvc.findUsersByEmail(email);
+  if (user == null) return res.status(404).json(errorF("User not found"));
+
+  await srvc.deleteUserByEmail(user.email);
+
+  res.status(204).send({ status: "ok", message: "User deleted" });
 }
