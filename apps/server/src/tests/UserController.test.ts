@@ -31,6 +31,25 @@ const UserTest = describe("User controller", () => {
   it("GET /users/:id should return 404 for user if not exist", async () => {
     await request(app).get("/users/1").expect(400);
   });
+
+  it("PUT /users/:email/email should update one user", async () => {
+    const updateName = {
+      name: "kikis",
+    };
+
+    await request(app)
+      .post("/users/killian.pluenet@gmail.com/email")
+      .send(updateName)
+      .expect(200)
+      .expect("Content-Type", /json/);
+  });
+
+  it("DELETE /users/:email/email should delete one user", async () => {
+    await request(app)
+      .delete("/users/kiekei@gmail.com/email") // à changer avec une email qui existe déjà dans la db
+      .expect(204)
+      .expect("Content-Type", /json/);
+  });
 });
 
 export default UserTest;
