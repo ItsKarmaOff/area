@@ -263,6 +263,9 @@ importers:
 
   packages/types:
     dependencies:
+      mongoose:
+        specifier: ^8.18.1
+        version: 8.18.1
       react:
         specifier: '>=18'
         version: 18.3.1
@@ -282,9 +285,6 @@ importers:
       eslint:
         specifier: ^8.57.0
         version: 8.57.1
-      mongoose:
-        specifier: ^8.18.1
-        version: 8.18.1
       rimraf:
         specifier: ^5.0.7
         version: 5.0.10

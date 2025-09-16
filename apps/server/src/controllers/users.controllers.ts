@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { errorF } from "../utils/send";
 import { isEmailValid } from "../utils/isEmailValid";
 import { IUser } from "@repo/types";
+import bcrypt from "bcrypt";
 
 async function verifyEmail(email: string, res: Response) {
   if (!isEmailValid(email))
@@ -37,11 +38,22 @@ export async function usersByEmail(req: Request, res: Response) {
 export async function updateUsersByEmail(req: Request, res: Response) {
   const email = req.params.email;
   await verifyEmail(email, res);
-  // à retravailler pour le password le hash, l'email etc
   const body: Partial<IUser> = req.body;
 
   const user = await srvc.findUsersByEmail(email);
   if (user == null) return res.status(404).json(errorF("User not found"));
+
+  if (body.password && body.password.length > 0) {
+    if (body.password.length < 6)
+      return res.status(400).json(errorF("Minimum password length 6"));
+    const saltRounds = 10;
+    body.password = await new Promise<string>((resolve, reject) => {
+      bcrypt.hash(body.password!, saltRounds, (err, hash) => {
+        if (err) return res.status(500).json(errorF("Internal server error"));
+        resolve(hash);
+      });
+    });
+  }
 
   await srvc.updateUserByEmail(user.email, body);
   const userUpdated = await srvc.findUsersByEmail(email);
