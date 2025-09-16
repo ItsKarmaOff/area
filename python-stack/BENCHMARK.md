@@ -10,4 +10,5 @@
 This stack compared to MERN :
 
 - The purpose of MERN is web application whereas python is not.
-- The MERN architecture possibilities are infinite and always well-structured. On the other hand, Flask/HTML project is not structured to work with a team.
+- The MERN architecture possibilities are infinite and always well-structured. On the other hand, Flask/Django project is not structured to work with a team.
+- Flask/Django is not used for complex projects, the purpose of it remains frequently for embedded web server.
