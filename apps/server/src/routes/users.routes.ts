@@ -136,6 +136,106 @@ r.get("/:id", ctrl.usersById);
  */
 r.get("/:email/email", ctrl.usersByEmail);
 
+/**
+ * Handles PUT requests to update a user by email address.
+ *
+ * @remarks
+ * Updates user information based on the provided email address and request body.
+ *
+ * @swagger
+ * /users/{email}/email:
+ *   put:
+ *     summary: Update a user by email address
+ *     tags: [Users]
+ *     parameters:
+ *       - in: path
+ *         name: email
+ *         required: true
+ *         description: The email address of the user to update
+ *         schema:
+ *           type: string
+ *           format: email
+ *           example: "user@example.com"
+ *     requestBody:
+ *       required: true
+ *       description: User data to update
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 description: The user's full name
+ *                 example: "John Doe"
+ *               password:
+ *                 type: string
+ *                 description: The user's new password
+ *                 example: "newPassword123"
+ *               role:
+ *                 type: string
+ *                 description: The user's role in the system
+ *                 example: "admin"
+ *     responses:
+ *       200:
+ *         description: User updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 _id:
+ *                   type: string
+ *                   description: The user's unique identifier
+ *                 name:
+ *                   type: string
+ *                   description: The user's updated full name
+ *                 email:
+ *                   type: string
+ *                   description: The user's email address
+ *                 password:
+ *                   type: string
+ *                   description: The user's encrypted password
+ *                 role:
+ *                   type: string
+ *                   description: The user's updated role
+ *       400:
+ *         description: Invalid email format or request data
+ *       404:
+ *         description: User not found with the provided email
+ */
+r.put("/:email/email", ctrl.updateUsersByEmail);
+
+/**
+ * Handles DELETE requests to remove a user by email address.
+ *
+ * @remarks
+ * Permanently deletes a user from the system based on the provided email address.
+ *
+ * @swagger
+ * /users/{email}/email:
+ *   delete:
+ *     summary: Delete a user by email address
+ *     tags: [Users]
+ *     parameters:
+ *       - in: path
+ *         name: email
+ *         required: true
+ *         description: The email address of the user to delete
+ *         schema:
+ *           type: string
+ *           format: email
+ *           example: "user@example.com"
+ *     responses:
+ *       204:
+ *         description: User deleted successfully (no content)
+ *       400:
+ *         description: Invalid email format
+ *       404:
+ *         description: User not found with the provided email
+ */
+r.delete("/:email/email", ctrl.deleteUsersByEmail);
+
 const usersR = r;
 
 export default usersR;
