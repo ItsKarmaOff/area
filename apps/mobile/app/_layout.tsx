@@ -1,6 +1,6 @@
 import "../global.css";
 
-import "../locales";
+import "../translation";
 
 import { Stack } from "expo-router";
 

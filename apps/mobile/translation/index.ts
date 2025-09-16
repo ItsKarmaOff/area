@@ -1,6 +1,6 @@
 import { init18n } from "core/i18n/init";
-import en from "locales/en.json";
-import fr from "locales/fr.json";
+import en from "translation/en.json";
+import fr from "translation/fr.json";
 
 export const resources = {
   en: {
