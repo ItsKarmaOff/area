@@ -1,5 +1,5 @@
 import { IUser } from "@repo/types";
-import mongoose, { Model } from "mongoose";
+import mongoose, { InferSchemaType, Model } from "mongoose";
 
 interface IUserDocument extends IUser, Document {}
 
@@ -10,4 +10,4 @@ export const UserSchema = new mongoose.Schema({
   role: { type: String, required: true },
 });
 
-export interface IUserModel extends Model<IUserDocument> {}
+export type IUserSchema = InferSchemaType<typeof UserSchema>;
