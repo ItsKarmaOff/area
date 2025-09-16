@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from 'react-redux';
+import { RootState } from '../reducers';
 import { increment, decrement } from '../actions/counter';
 
 export function HelloComponent() {
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const value = useSelector((state: any) => state.counter.value);
+  const value = useSelector((state: RootState) => state.counter.value);
 
   return (
     <div>
