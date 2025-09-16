@@ -9,7 +9,7 @@ const PORT = process.env.PORT;
 
 mongoose
   .connect(process.env.MONGO_URI ?? "")
-  .then((r) => {
+  .then(() => {
     console.log(`Server running on http://localhost:${PORT}`);
     app.listen(PORT);
   })

@@ -1,24 +1,18 @@
-import React from "react";
-import { useTranslation } from "react-i18next";
-import { Button, StyleSheet, View } from "react-native";
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, StyleSheet, View } from 'react-native';
 
 export const InternalizationExample = () => {
   const { t, i18n } = useTranslation();
 
-  const toggleLanguage = (locale: "en" | "fr") => {
+  const toggleLanguage = (locale: 'en' | 'fr') => {
     i18n.changeLanguage(locale);
   };
   return (
     <>
       <View style={styles.content}>
-        <Button
-          title={t("button.french")}
-          onPress={() => toggleLanguage("fr")}
-        />
-        <Button
-          title={t("button.english")}
-          onPress={() => toggleLanguage("en")}
-        />
+        <Button title={t('button.french')} onPress={() => toggleLanguage('fr')} />
+        <Button title={t('button.english')} onPress={() => toggleLanguage('en')} />
       </View>
     </>
   );

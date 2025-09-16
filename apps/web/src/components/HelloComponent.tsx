@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { useSelector, useDispatch } from 'react-redux';
-import { RootState } from '../reducers';
-import { increment, decrement } from '../actions/counter';
+import { useSelector, useDispatch } from "react-redux";
+import { RootState } from "../reducers";
+import { increment, decrement } from "../actions/counter";
 
 export function HelloComponent() {
   const { t } = useTranslation();
@@ -15,5 +15,5 @@ export function HelloComponent() {
       <button onClick={() => dispatch(increment())}>+1</button>
       <button onClick={() => dispatch(decrement())}>-1</button>
     </div>
-  )
+  );
 }

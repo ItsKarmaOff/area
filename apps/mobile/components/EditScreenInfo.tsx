@@ -1,19 +1,17 @@
-import { Text, View } from "react-native";
+import { Text, View } from 'react-native';
 
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 
 export const EditScreenInfo = ({ path }: { path: string }) => {
   const { t } = useTranslation();
-  const title = t("getStarted");
-  const description = t("changeCode");
+  const title = t('getStarted');
+  const description = t('changeCode');
 
   return (
     <View>
       <View className={styles.getStartedContainer}>
         <Text className={styles.getStartedText}>{title}</Text>
-        <View
-          className={styles.codeHighlightContainer + styles.homeScreenFilename}
-        >
+        <View className={styles.codeHighlightContainer + styles.homeScreenFilename}>
           <Text>{path}</Text>
         </View>
         <Text className={styles.getStartedText}>{description}</Text>
