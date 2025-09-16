@@ -1,6 +1,7 @@
 import { Router } from "express";
 import * as ctrl from "../controllers/auth.controllers";
 import { body } from "express-validator";
+import { sendErrors } from "../middlewares/expressValidator.middleware";
 
 const r = Router();
 
@@ -51,6 +52,7 @@ r.post(
       .withMessage("Password must be at least 6 characters long"),
     body("role").exists().isIn(["basic", "premium"]),
   ],
+  sendErrors,
   ctrl.register
 );
 
@@ -89,6 +91,7 @@ r.post(
     body("email").isEmail().withMessage("Invalid email address"),
     body("password").exists().withMessage("Invalid password"),
   ],
+  sendErrors,
   ctrl.login
 );
 
