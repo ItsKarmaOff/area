@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import * as srvc from "../services/users.services";
 import mongoose from "mongoose";
-import { errorF } from "../utils/errors";
+import { errorF } from "../utils/send";
 import { isEmailValid } from "../utils/isEmailValid";
 
 export async function listUsers(req: Request, res: Response) {
@@ -12,18 +12,16 @@ export async function listUsers(req: Request, res: Response) {
 export async function usersById(req: Request, res: Response) {
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id))
-    return res.status(400).json(errorF("error", "Format ID error"));
+    return res.status(400).json(errorF("Format ID error"));
 
   const user = await srvc.findUsersById(id);
-  if (user == null)
-    return res.status(404).json(errorF("error", "User not found"));
+  if (user == null) return res.status(404).json(errorF("User not found"));
   res.send(user);
 }
 
 export async function usersByEmail(req: Request, res: Response) {
   const email = req.params.email;
-  if (!isEmailValid(email))
-    res.status(422).json(errorF("error", "Email is not valid"));
+  if (!isEmailValid(email)) res.status(422).json(errorF("Email is not valid"));
 
   const user = await srvc.findUsersByEmail(email);
   if (user == null) return res.status(404).json({ error: "User not found" });
