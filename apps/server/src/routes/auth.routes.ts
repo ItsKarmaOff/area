@@ -19,7 +19,6 @@ r.post(
   ctrl.register
 );
 
-
 r.post(
   "/login",
   [
@@ -30,6 +29,6 @@ r.post(
   ctrl.login
 );
 
-const authR : Router = r;
+const authR: Router = r;
 
 export default authR;

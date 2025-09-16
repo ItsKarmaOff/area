@@ -35,11 +35,9 @@ const swaggerOptions = {
 
 const swaggersDocs = swaggerJsDoc(swaggerOptions);
 
-// Recreate __dirname in ESM
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Now works:
 const swaggerPath = path.join(__dirname, "./swagger/doc.yaml");
 const swaggerDocument = parse(readFileSync(swaggerPath, "utf8"));
 
