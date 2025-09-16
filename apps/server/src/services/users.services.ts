@@ -10,3 +10,7 @@ export async function findAllUsers() {
 export async function findUsersById(id: string) {
   return User.findById(id);
 }
+
+export async function findUsersByEmail(email: string) {
+  return User.findOne({ email });
+}
