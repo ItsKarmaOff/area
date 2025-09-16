@@ -6,7 +6,7 @@ import swaggerJsDoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
 
 dotenv.config();
-const app = express();
+const app : express.Express = express();
 
 const PORT = process.env.PORT;
 

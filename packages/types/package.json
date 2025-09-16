@@ -22,12 +22,14 @@
     "clean": "rimraf dist",
     "lint": "eslint \"**/*.ts\""
   },
+    "dependencies": {
+        "mongoose": "^8.18.1"
+    },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/mongoose": "^5.11.97",
     "eslint": "^8.57.0",
-    "mongoose": "^8.18.1",
     "rimraf": "^5.0.7",
     "typescript": "5.5.4"
   },

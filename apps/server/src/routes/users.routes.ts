@@ -236,6 +236,6 @@ r.put("/:email/email", ctrl.updateUsersByEmail);
  */
 r.delete("/:email/email", ctrl.deleteUsersByEmail);
 
-const usersR = r;
+const usersR : Router = r;
 
 export default usersR;

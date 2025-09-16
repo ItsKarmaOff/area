@@ -92,6 +92,6 @@ r.post(
   ctrl.login
 );
 
-const authR = r;
+const authR : Router = r;
 
 export default authR;
