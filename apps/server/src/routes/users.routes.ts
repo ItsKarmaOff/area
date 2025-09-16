@@ -6,4 +6,6 @@ const r = Router();
 r.get("/", ctrl.listUsers);
 r.get("/:id", ctrl.usersById);
 
-export default r;
+const usersR = r;
+
+export default usersR;

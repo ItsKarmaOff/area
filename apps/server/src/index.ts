@@ -2,6 +2,7 @@ import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 import r from "./routes/users.routes";
+import { launchRoutes } from "./routes/routes";
 
 dotenv.config();
 const app = express();
@@ -17,4 +18,4 @@ mongoose
   .catch((error) => console.error(error));
 
 app.use(express.json());
-app.use("/users", r);
+launchRoutes(app);
