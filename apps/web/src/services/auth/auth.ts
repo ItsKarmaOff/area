@@ -12,7 +12,7 @@ export async function loginUser(body: ILogin) {
 }
 
 export async function regiserUser(body: IRegister) {
-  console.log("inside loginUser");
+  body.role = "basic";
   const response = await fetchJSON({
     method: Methods.POST,
     path: "/register",
