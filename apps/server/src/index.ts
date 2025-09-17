@@ -4,9 +4,10 @@ import dotenv from "dotenv";
 import { launchRoutes } from "./routes/routes";
 import swaggerJsDoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
+import cors from "cors";
 
 dotenv.config();
-const app : express.Express = express();
+const app: express.Express = express();
 
 const PORT = process.env.PORT;
 
@@ -40,6 +41,7 @@ mongoose
   })
   .catch((error) => console.error(error));
 
+app.use(cors());
 app.use(express.json());
 launchRoutes(app);
 

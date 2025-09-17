@@ -14,7 +14,7 @@ export async function login(req: Request, res: Response) {
   const body: ILogin = req.body;
 
   const user = await u_srvc.findUsersByEmail(body.email);
-  if (!user) return res.status(404).json(errorF("User not found"));
+  if (!user) return res.status(404).json(errorF("Email not found"));
   if (!(await bcrypt.compare(body.password, user.password)))
     return res.status(401).json(errorF("Wrong password"));
   const token = generateAccessToken({
