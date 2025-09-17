@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { errorF } from "../utils/send";
 import { AreaService } from "../schemas/areaServices.schema";
 import { IAreaService } from "@repo/types";
+import { User } from "../schemas/users.schema";
 
 export async function listServices(req: Request, res: Response) {
   const services = await srvc.findAllServices();
@@ -55,6 +56,11 @@ export async function createService(req: Request, res: Response) {
   const newService = await srvc.createService(body);
   if (!newService)
     return res.status(400).json(errorF("Service can't be created."));
+
+  await User.findByIdAndUpdate(newService.userId, {
+    $push: { services: newService._id },
+  });
+
   return res.status(201).send(newService);
 }
 
@@ -66,9 +72,7 @@ export async function deleteServiceById(req: Request, res: Response) {
 
   const deleted = await srvc.deleteServiceById(id);
   if (!deleted) {
-    return res
-      .status(404)
-      .json(errorF(`Service not found: ${id}`));
+    return res.status(404).json(errorF(`Service not found: ${id}`));
   }
   return res.send(deleted);
 }

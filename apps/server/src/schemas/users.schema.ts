@@ -8,7 +8,7 @@ export const UserSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true },
   password: { type: String, required: true },
-  role: { type: String, enum: Object.values(UserRole), required: true },
+  role: { type: String, enum: Object.values(UserRole), required: true, default: Object.values(UserRole)[0] },
   services: [{ type: Types.ObjectId, ref: "AreaService" }],
 });
 

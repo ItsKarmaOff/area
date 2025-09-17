@@ -18,6 +18,7 @@ export async function login(req: Request, res: Response) {
     email: user.email,
     name: user.name,
     role: user.role,
+    services: []
   });
   if (!token) return res.status(422).json(errorF("An error occurred"));
   res.send(returnFToken("User connected", token));
