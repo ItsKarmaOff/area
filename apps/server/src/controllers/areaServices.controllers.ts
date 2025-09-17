@@ -10,7 +10,7 @@ export async function listServices(req: Request, res: Response) {
   return res.send(services);
 }
 
-export async function servicesById(req: Request, res: Response) {
+export async function serviceById(req: Request, res: Response) {
   const { id } = req.params;
   if (!mongoose.Types.ObjectId.isValid(id)) {
     return res.status(400).send("Id is not a valid ObjectId.");
@@ -43,9 +43,10 @@ export async function updateServiceById(req: Request, res: Response) {
   const updated = await srvc.updateServiceById(id, body);
   if (!updated) {
     return res
-      .status(400)
-      .json(errorF("Could not update the required service."));
+      .status(404)
+      .json(errorF("Service not found therefore can't be updated."));
   }
+  return res.send(updated);
 }
 
 export async function createService(req: Request, res: Response) {
@@ -66,8 +67,8 @@ export async function deleteServiceById(req: Request, res: Response) {
   const deleted = await srvc.deleteServiceById(id);
   if (!deleted) {
     return res
-      .status(400)
-      .json(errorF(`Server can't delete the service linked to ${id}`));
+      .status(404)
+      .json(errorF(`Service not found: ${id}`));
   }
   return res.send(deleted);
 }
