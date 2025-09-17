@@ -1,5 +1,10 @@
 import { IAreaService } from "@repo/types";
-import { AreaService, IAreaSchema, IAreaServiceDocument } from "../schemas/areaServices.schema";
+import {
+  AreaService,
+  IAreaSchema,
+  IAreaServiceDocument,
+} from "../schemas/areaServices.schema";
+import { User } from "../schemas/users.schema";
 
 export async function findAllServices(): Promise<IAreaService[] | null> {
   return AreaService.find();
@@ -33,9 +38,18 @@ export async function updateServiceById(
 export async function deleteServiceById(
   id: string
 ): Promise<IAreaService | null> {
+  const service = await AreaService.findById(id);
+
+  if (service) {
+    await User.findByIdAndUpdate(service.userId, {
+      $pull: { services: service._id },
+    });
+  }
   return AreaService.findByIdAndDelete(id);
 }
 
-export async function deleteServicesByUserId(id: string): Promise<{ deletedCount?: number }> {
-  return AreaService.deleteMany({userId: id});
+export async function deleteServicesByUserId(
+  id: string
+): Promise<{ deletedCount?: number }> {
+  return AreaService.deleteMany({ userId: id });
 }
