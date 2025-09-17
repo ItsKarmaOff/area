@@ -6,8 +6,7 @@ export interface AuthContextType {
   email: string;
   isExpired: boolean;
   isAuthenticated: boolean;
-  role: "admin" | "founder" | "investor";
-  startupId: number;
+  role?: string;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(
@@ -28,8 +27,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     email: decodedToken?.email || "",
     isExpired: isExpired ? true : false,
     isAuthenticated,
-    role: decodedToken?.role || "investor",
-    startupId: parseInt(decodedToken?.startupId?.toString() || "0"),
+    role: decodedToken?.role || "",
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

@@ -78,12 +78,6 @@ export function LoginForm({
                 <div className="grid gap-3">
                   <div className="flex items-center">
                     <Label htmlFor="password">Password</Label>
-                    <a
-                      href="#"
-                      className="ml-auto text-sm underline-offset-4 hover:underline"
-                    >
-                      Forgot your password?
-                    </a>
                   </div>
                   <Input
                     onChange={(e) =>
@@ -93,6 +87,7 @@ export function LoginForm({
                     id="password"
                     type="password"
                     required
+                    placeholder="password"
                   />
                   {mutation.isError && (
                     <p className="flex justify-center text-red-600">
