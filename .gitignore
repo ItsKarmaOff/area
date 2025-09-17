@@ -21,7 +21,7 @@ tsconfig.tsbuildinfo
 
 # --- Dependencies ---
 node_modules
-package.json
+package-lock.json
 
 # --- Python ---
 python-stack/venv
