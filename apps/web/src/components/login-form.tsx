@@ -1,19 +1,29 @@
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ILogin } from "@repo/types";
+import { Dispatch, SetStateAction, useState } from "react";
+import { UseMutationResult } from "@tanstack/react-query";
 
 export function LoginForm({
   className,
+  loginData,
+  setLoginData,
+  mutation,
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & {
+  loginData: ILogin;
+  setLoginData: Dispatch<SetStateAction<ILogin>>;
+  mutation: UseMutationResult<any, Error, ILogin, unknown>;
+}) {
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
@@ -55,6 +65,10 @@ export function LoginForm({
                 <div className="grid gap-3">
                   <Label htmlFor="email">Email</Label>
                   <Input
+                    onChange={(e) =>
+                      setLoginData({ ...loginData, email: e.target.value })
+                    }
+                    value={loginData.email}
                     id="email"
                     type="email"
                     placeholder="m@example.com"
@@ -71,9 +85,27 @@ export function LoginForm({
                       Forgot your password?
                     </a>
                   </div>
-                  <Input id="password" type="password" required />
+                  <Input
+                    onChange={(e) =>
+                      setLoginData({ ...loginData, password: e.target.value })
+                    }
+                    value={loginData.password}
+                    id="password"
+                    type="password"
+                    required
+                  />
+                  {mutation.isError && (
+                    <p className="flex justify-center text-red-600">
+                      {mutation.error.message}
+                    </p>
+                  )}
                 </div>
-                <Button type="submit" className="w-full">
+
+                <Button
+                  onClick={() => mutation.mutate(loginData)}
+                  type="button"
+                  className="w-full"
+                >
                   Login
                 </Button>
               </div>
@@ -92,5 +124,5 @@ export function LoginForm({
         and <a href="#">Privacy Policy</a>.
       </div>
     </div>
-  )
+  );
 }

@@ -5,22 +5,27 @@ import store from "./store";
 import { Route, Routes } from "react-router-dom";
 import Login from "./pages/auth/login";
 import { BrowserRouter } from "react-router-dom";
-import {
-  QueryClient,
-  QueryClientProvider,
-  useQuery,
-} from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "react-hot-toast";
+import { AuthProvider } from "./context/auth/auth";
+import { CookiesProvider } from "react-cookie";
+
+const queryClient = new QueryClient();
 
 const App = () => {
-  const queryClient = new QueryClient();
   return (
     <BrowserRouter>
-      <QueryClientProvider client={queryClient}>
-        <Routes>
-          <Route path="/" element={<></>} />
-          <Route path="/login" element={<Login />} />
-        </Routes>
-      </QueryClientProvider>
+      <CookiesProvider>
+        <AuthProvider>
+          <QueryClientProvider client={queryClient}>
+            <Routes>
+              <Route path="/" element={<></>} />
+              <Route path="/login" element={<Login />} />
+            </Routes>
+            <Toaster />
+          </QueryClientProvider>
+        </AuthProvider>
+      </CookiesProvider>
     </BrowserRouter>
   );
 };
