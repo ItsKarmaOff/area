@@ -275,7 +275,6 @@ paths:
                       type: string
                     type:
                       type: string
-                      enum: ["github", "google", "facebook"]
                     accessToken:
                       type: string
                     refreshToken:
@@ -283,4 +282,34 @@ paths:
                     connectedAt:
                       type: string
                       format: date-time
-
+    post:
+      summary: Create a new service
+      tags: [Services]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - userId
+                - type
+                - accessToken
+              properties:
+                userId:
+                  type: string
+                  example: "507f1f77bcf86cd799439011"
+                type:
+                  type: string
+                  example: "google"
+                accessToken:
+                  type: string
+                  example: "ya29.a0AfH6SM..."
+                refreshToken:
+                  type: string
+                  example: "1//0gL..."
+      responses:
+        201:
+          description: Service created successfully
+        400:
+          description: Invalid input

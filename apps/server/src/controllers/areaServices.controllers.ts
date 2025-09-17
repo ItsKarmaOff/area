@@ -54,7 +54,7 @@ export async function createService(req: Request, res: Response) {
   const newService = await srvc.createService(body);
   if (!newService)
     return res.status(400).json(errorF("Service can't be created."));
-  return res.send(newService);
+  return res.status(201).send(newService);
 }
 
 export async function deleteServiceById(req: Request, res: Response) {
