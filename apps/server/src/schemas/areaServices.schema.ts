@@ -1,0 +1,20 @@
+import { ServiceType } from "@repo/types";
+import mongoose, { InferSchemaType, Types } from "mongoose";
+
+export const AreaServiceSchema = new mongoose.Schema({
+  userId: { type: Types.ObjectId, ref: "User", required: true },
+
+  type: {
+    type: String,
+    enum: Object.values(ServiceType),
+    required: true,
+  },
+
+  accessToken: { type: String, required: true },
+  refreshToken: { type: String, default: null },
+  connectedAt: { type: Date, default: Date.now },
+});
+
+export const AreaService = mongoose.model("AreaService", AreaServiceSchema);
+
+export type IAreaSchema = InferSchemaType<typeof AreaServiceSchema>;

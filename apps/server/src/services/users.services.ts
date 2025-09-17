@@ -1,8 +1,9 @@
 import mongoose from "mongoose";
 import { IUserSchema, UserSchema } from "../schemas/users.schema";
 import { IRegister, IUser } from "@repo/types";
+import { User } from "../schemas/users.schema";
 
-const User = mongoose.model<IUserSchema>("users", UserSchema);
+// const User = mongoose.model<IUserSchema>("users", UserSchema);
 
 export async function findAllUsers(): Promise<IUser[] | null> {
   return User.find();
