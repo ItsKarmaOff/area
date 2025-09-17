@@ -9,7 +9,10 @@
       "output": "static",
       "favicon": "./assets/favicon.png"
     },
-    "plugins": ["expo-router", "expo-localization"],
+    "plugins": [
+      "expo-router",
+      "expo-localization"
+    ],
     "experiments": {
       "typedRoutes": true,
       "tsconfigPaths": true
@@ -22,9 +25,12 @@
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.anonymous.mobile2"
     },
     "android": {
       "adaptiveIcon": {
@@ -32,6 +38,12 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.anonymous.mobile2"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "05bb3674-14bc-4a18-9857-6e77e65b2378"
+      }
     }
   }
 }
