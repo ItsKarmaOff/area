@@ -1,26 +1,27 @@
-import "./i18n";
 import { createRoot } from "react-dom/client";
-import { useTranslation } from "react-i18next";
 import "./style.css";
-import { HelloComponent } from "./components/HelloComponent";
 import { Provider } from "react-redux";
 import store from "./store";
+import { Route, Routes } from "react-router-dom";
+import Login from "./pages/auth/login";
+import { BrowserRouter } from "react-router-dom";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from "@tanstack/react-query";
 
 const App = () => {
-  const { t, i18n } = useTranslation();
+  const queryClient = new QueryClient();
   return (
-    <div>
-      <div>
-        <HelloComponent />
-        <button
-          onClick={() =>
-            i18n.changeLanguage(i18n.language === "en" ? "fr" : "en")
-          }
-        >
-          {t("button.changeLanguage")}
-        </button>
-      </div>
-    </div>
+    <BrowserRouter>
+      <QueryClientProvider client={queryClient}>
+        <Routes>
+          <Route path="/" element={<></>} />
+          <Route path="/login" element={<Login />} />
+        </Routes>
+      </QueryClientProvider>
+    </BrowserRouter>
   );
 };
 
