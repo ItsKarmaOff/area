@@ -8,7 +8,7 @@ import { useCookies } from "react-cookie";
 import toast from "react-hot-toast";
 
 function Register() {
-  const [cookies, setCookies] = useCookies(["auth"]);
+  const [, setCookies] = useCookies(["auth"]);
 
   const mutation = useMutation({
     mutationFn: regiserUser,

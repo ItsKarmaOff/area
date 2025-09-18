@@ -15,7 +15,10 @@ export const AuthContext = createContext<AuthContextType | undefined>(
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [cookies] = useCookies(["auth"]);
-  if (!cookies) return;
+  if (Object.keys(cookies).length === 0 || !cookies.auth)
+    return (
+      <AuthContext.Provider value={undefined}>{children}</AuthContext.Provider>
+    );
   const token = cookies.auth.token;
   const { decodedToken, isExpired } = useJwt<AuthContextType | null>(
     token || ""

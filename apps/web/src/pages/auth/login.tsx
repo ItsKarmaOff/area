@@ -7,7 +7,7 @@ import { useCookies } from "react-cookie";
 import toast from "react-hot-toast";
 
 function Login() {
-  const [cookies, setCookies] = useCookies(["auth"]);
+  const [, setCookies] = useCookies(["auth"]);
 
   const mutation = useMutation({
     mutationFn: loginUser,
