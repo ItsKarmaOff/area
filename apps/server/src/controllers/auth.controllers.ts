@@ -23,10 +23,15 @@ export async function login(req: Request, res: Response) {
   if (!(await bcrypt.compare(body.password, user.password)))
     return res.status(401).json(errorF("Wrong password"));
   const token = generateAccessToken({
-    email: user.email,
+    _id: (user as any)._id.toString(),
     name: user.name,
+    email: user.email,
     role: user.role,
-    services: [],
+    services: Array.isArray(user.services)
+        ? user.services.map((s: any) =>
+            s instanceof mongoose.Types.ObjectId ? s.toString() : s._id?.toString() || ''
+          )
+        : [],
   });
   if (!token) return res.status(422).json(errorF("An error occurred"));
   res.send(returnFToken("User connected", token));
@@ -65,12 +70,13 @@ export async function loginGoogle(req: Request, res: Response) {
     };
     const newUser = await u_srvc.createUser(newUserBody);
     const token = generateAccessToken({
+      _id: (newUser as any)._id ? (newUser as any)._id.toString() : '',
       email: newUser.email as string,
       name: newUser.name as string,
       role: (newUser.role as UserRole) ?? UserRole.basic,
       services: Array.isArray(newUser.services)
         ? newUser.services.map((s: any) =>
-            s instanceof mongoose.Types.ObjectId ? s : s._id
+            s instanceof mongoose.Types.ObjectId ? s.toString() : s._id?.toString() || ''
           )
         : [],
     });
@@ -84,10 +90,15 @@ export async function loginGoogle(req: Request, res: Response) {
     providers: { google: body.credential },
   });
   const token = generateAccessToken({
-    email: user.email,
+    _id: (user as any)._id.toString(),
     name: user.name,
+    email: user.email,
     role: user.role,
-    services: [],
+    services: Array.isArray(user.services)
+        ? user.services.map((s: any) =>
+            s instanceof mongoose.Types.ObjectId ? s.toString() : s._id?.toString() || ''
+          )
+        : [],
   });
   if (!token) return res.status(422).json(errorF("An error occurred"));
   res.send(returnFToken("User connected with google", token));

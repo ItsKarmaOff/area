@@ -1,9 +1,9 @@
 import { Types } from "mongoose";
 
 export enum ServiceType {
-  github = "github",
-  google = "google",
+  gmail = "gmail",
   facebook = "facebook",
+  discord = "discord"
 }
 
 export enum HttpMethod {
@@ -14,11 +14,12 @@ export enum HttpMethod {
 }
 
 export interface IAction {
+  service: ServiceType;
   name: string;
   description: string;
   endpoint: string;
   method: HttpMethod;
-  userCanTrigger: boolean;
+  canBeTriggered: boolean;
 }
 
 export interface IAreaService {

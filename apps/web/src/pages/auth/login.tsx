@@ -1,4 +1,4 @@
-import { LoginForm } from "@/components/login-form";
+import { LoginForm } from "@/components/LoginForm";
 import { loginUser, updateGoogleToken } from "@/services/auth/auth";
 import { ILogin } from "@repo/types";
 import { useMutation } from "@tanstack/react-query";
