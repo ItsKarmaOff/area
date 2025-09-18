@@ -15,8 +15,9 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 const queryClient = new QueryClient();
 
 const App = () => {
+  const OAuthClientId = import.meta.env.VITE_OAUTH_CLIENTID;
   return (
-    <GoogleOAuthProvider clientId="543469889977-14nmgpbi09muv7kv76bp05cl99m5t3u7.apps.googleusercontent.com">
+    <GoogleOAuthProvider clientId={OAuthClientId}>
       <BrowserRouter>
         <CookiesProvider>
           <AuthProvider>
