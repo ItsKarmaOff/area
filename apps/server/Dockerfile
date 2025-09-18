@@ -10,7 +10,10 @@ RUN npm i -g pnpm
 COPY ./dist/package.json ./package.json
 RUN pnpm install --prod --frozen-lockfile || pnpm install --prod
 
-COPY ./dist/ ./
+# Create a separate directory for the source code (will be mounted as volume in dev)
+RUN mkdir -p /app/src
+COPY ./dist/ ./src/
 
 EXPOSE 8080
+WORKDIR /app/src
 ENTRYPOINT ["node", "index.js"]

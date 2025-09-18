@@ -5,6 +5,8 @@ services:
       - "8080:8080"
     env_file:
       - apps/server/.env
+    volumes:
+      - ./apps/server/dist:/app/src:ro  # Mount dist folder for live updates
 
   mobile:
     build: apps/mobile/
@@ -21,3 +23,5 @@ services:
       - server
     env_file:
       - apps/web/.env
+    volumes:
+      - ./apps/web/dist:/app/src:ro  # Mount dist folder for live updates
