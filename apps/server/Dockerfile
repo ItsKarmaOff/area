@@ -16,4 +16,4 @@ COPY ./dist/ ./src/
 
 EXPOSE 8080
 WORKDIR /app/src
-ENTRYPOINT ["node", "index.js"]
+ENTRYPOINT ["node", "index.cjs"]

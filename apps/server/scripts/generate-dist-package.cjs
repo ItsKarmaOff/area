@@ -18,8 +18,8 @@ const minimal = {
   name: pkg.name,
   version: pkg.version,
   type: pkg.type,
-  main: pkg.main || 'index.js',
-  scripts: { start: 'node index.js' },
+  main: pkg.main || 'index.cjs',
+  scripts: { start: 'node index.cjs' },
 };
 
 if (pkg.dependencies && typeof pkg.dependencies === 'object') {
