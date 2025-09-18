@@ -5,6 +5,10 @@ import { launchRoutes } from "./routes/routes";
 import swaggerJsDoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
 import cors from "cors";
+import { readFileSync } from "fs";
+import { fileURLToPath } from "url";
+import { parse } from "yaml";
+import path from "path";
 
 dotenv.config();
 const app: express.Express = express();
@@ -31,7 +35,14 @@ const swaggerOptions = {
 };
 
 const swaggersDocs = swaggerJsDoc(swaggerOptions);
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggersDocs));
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const swaggerPath = path.join(__dirname, "./swagger/doc.yaml");
+const swaggerDocument = parse(readFileSync(swaggerPath, "utf8"));
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 mongoose
   .connect(process.env.MONGO_URI ?? "")

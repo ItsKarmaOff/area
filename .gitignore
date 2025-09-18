@@ -1,12 +1,29 @@
+# --- OS & IDE ---
 .DS_Store
-node_modules
-.turbo
+.vscode
+.idea
+
+# --- Logs ---
 *.log
-dist
-dist-ssr
+
+# --- Environnements ---
 *.local
 .env
-.cache
+
+# --- Build outputs ---
+dist
+dist-ssr
 server/dist
 public/dist
+.cache
+.turbo
 tsconfig.tsbuildinfo
+
+# --- Dependencies ---
+node_modules
+package-lock.json
+
+# --- Python ---
+python-stack/venv
+python-stack/**/__pycache__/
+python-stack/**/*.pyc

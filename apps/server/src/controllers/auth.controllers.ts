@@ -7,9 +7,6 @@ import bcrypt from "bcrypt";
 import { generateAccessToken } from "../utils/token";
 
 export async function login(req: Request, res: Response) {
-  const errors = validationResult(req);
-
-  if (!errors.isEmpty()) return res.status(400).json(errorsF(errors.array()));
 
   const body: ILogin = req.body;
 
@@ -27,10 +24,6 @@ export async function login(req: Request, res: Response) {
 }
 
 export async function register(req: Request, res: Response) {
-  const errors = validationResult(req);
-
-  if (!errors.isEmpty()) return res.status(400).json(errorsF(errors.array()));
-
   const body: IRegister = req.body;
 
   const user = await u_srvc.findUsersByEmail(body.email);
