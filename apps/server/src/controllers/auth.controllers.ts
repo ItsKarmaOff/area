@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import * as u_srvc from "../services/users.services";
 import { errorF, errorsF, returnFToken } from "../utils/send";
-import { IRegister, ILogin, IProviders } from "@repo/types";
+import { IRegister, ILogin, IProviders, UserRole } from "@repo/types";
 import bcrypt from "bcrypt";
 import { generateAccessToken } from "../utils/token";
 import { verifyEmail } from "../utils/isEmailValid";
@@ -62,12 +62,25 @@ export async function loginGoogle(req: Request, res: Response) {
       role: "basic",
     };
     const newUser = await u_srvc.createUser(newUserBody);
-    return res.status(201).send(newUser);
+    const token = generateAccessToken({
+      email: newUser.email,
+      name: newUser.name,
+      role: (newUser.role as UserRole) ?? UserRole.basic,
+    });
+    if (!token) return res.status(422).json(errorF("An error occurred"));
+    return res
+      .status(201)
+      .send(returnFToken("User connected with google", token));
   }
 
   await u_srvc.updateUserByEmail(email, {
     providers: { google: body.credential },
   });
-
-  res.send("User connected with google");
+  const token = generateAccessToken({
+    email: user.email,
+    name: user.name,
+    role: user.role,
+  });
+  if (!token) return res.status(422).json(errorF("An error occurred"));
+  res.send(returnFToken("User connected with google", token));
 }

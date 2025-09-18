@@ -16,10 +16,9 @@ export async function findUsersByEmail(email: string): Promise<IUser | null> {
   return User.findOne({ email });
 }
 
-export async function createUser(body: IRegister) {
+export async function createUser(body: IRegister): Promise<IUserSchema> {
   return User.create(body);
 }
-
 export async function updateUserByEmail(
   email: string,
   update: Partial<IRegister>

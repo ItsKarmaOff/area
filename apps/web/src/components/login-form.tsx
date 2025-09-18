@@ -11,9 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ILogin } from "@repo/types";
 import { Dispatch, SetStateAction } from "react";
-import { useMutation, UseMutationResult } from "@tanstack/react-query";
+import { UseMutationResult } from "@tanstack/react-query";
 import { CredentialResponse, GoogleLogin } from "@react-oauth/google";
-import { updateGoogleToken } from "@/services/auth/auth";
 import toast from "react-hot-toast";
 
 import { jwtDecode, JwtPayload } from "jwt-decode";
@@ -24,20 +23,24 @@ export function LoginForm({
   loginData,
   setLoginData,
   mutation,
+  mutationGoogle,
   ...props
 }: React.ComponentProps<"div"> & {
   loginData: ILogin;
   setLoginData: Dispatch<SetStateAction<ILogin>>;
   mutation: UseMutationResult<any, Error, ILogin, unknown>;
-}) {
-  const mutationGoogle = useMutation({
-    mutationFn: updateGoogleToken,
-    onSuccess: () => {
-      toast.success("You are connected with Google!");
+  mutationGoogle: UseMutationResult<
+    any,
+    Error,
+    {
+      email: string;
+      credential: string;
+      name: string;
     },
-  });
+    unknown
+  >;
+}) {
   const responseMessage = (response: CredentialResponse) => {
-    console.log(response);
     if (!response.credential) {
       toast.error("An error occurred");
       return;

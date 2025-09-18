@@ -1,5 +1,5 @@
 import { LoginForm } from "@/components/login-form";
-import { loginUser } from "@/services/auth/auth";
+import { loginUser, updateGoogleToken } from "@/services/auth/auth";
 import { ILogin } from "@repo/types";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
@@ -20,6 +20,14 @@ function Login() {
     },
   });
 
+  const mutationGoogle = useMutation({
+    mutationFn: updateGoogleToken,
+    onSuccess: () => {
+      toast.success("You are connected with Google!");
+      navigate("/");
+    },
+  });
+
   const [loginData, setLoginData] = useState<ILogin>({
     email: "",
     password: "",
@@ -28,6 +36,7 @@ function Login() {
     <div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
         <LoginForm
+          mutationGoogle={mutationGoogle}
           loginData={loginData}
           setLoginData={setLoginData}
           mutation={mutation}

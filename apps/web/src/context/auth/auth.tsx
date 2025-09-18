@@ -1,4 +1,4 @@
-import React, { createContext, useEffect } from "react";
+import React, { createContext } from "react";
 import { useJwt } from "react-jwt";
 import { useCookies } from "react-cookie";
 
@@ -24,7 +24,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     token || ""
   );
   const isAuthenticated = token !== null && !isExpired;
-  useEffect(() => {}, [token, decodedToken, isExpired, isAuthenticated]);
 
   const value: AuthContextType = {
     email: decodedToken?.email || "",

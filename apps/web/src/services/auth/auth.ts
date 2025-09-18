@@ -2,7 +2,6 @@ import { fetchJSON, Methods } from "../fetch";
 import { IRegister, ILogin, IProviders } from "@repo/types";
 
 export async function loginUser(body: ILogin) {
-  console.log("inside loginUser");
   const response = await fetchJSON({
     method: Methods.POST,
     path: "/login",

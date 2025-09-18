@@ -1,5 +1,3 @@
-import { useCookies } from "react-cookie";
-
 const API = "http://localhost:8080";
 
 export enum Methods {
