@@ -1,4 +1,4 @@
-import { IOauthProvider } from "../db/db";
+import { IOauthProvider } from "../schemas/Users";
 
 export interface ILogin {
   email: string;
