@@ -1,12 +1,23 @@
 services:
-  web:
-    build: apps/web/
-    ports:
-      - "8081:8081"
-
   server:
     build: apps/server/
     ports:
       - "8080:8080"
     env_file:
       - apps/server/.env
+
+  mobile:
+    build: apps/mobile/
+    ports:
+      - "8082:8082"
+    environment:
+      - PROFILE=production-apk
+
+  web:
+    build: apps/web/
+    ports:
+      - "8081:8081"
+    depends_on:
+      - server
+    env_file:
+      - apps/web/.env
