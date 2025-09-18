@@ -16,8 +16,10 @@ dist-ssr
 server/dist
 public/dist
 .cache
+.cache.sqlite
 .turbo
 tsconfig.tsbuildinfo
+venv
 
 # --- Dependencies ---
 node_modules
