@@ -1,7 +1,7 @@
 <?php
-define('DB_HOST', 'localhost');
+define('DB_HOST', 'weather-mysql-db');
 define('DB_USER', 'root');
-define('DB_PASS', '');
+define('DB_PASS', 'rootpassword');
 define('DB_NAME', 'weather_app');
 
 session_start();

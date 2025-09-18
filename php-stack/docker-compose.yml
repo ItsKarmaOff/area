@@ -1,0 +1,66 @@
+services:
+  weather-php-app:
+    build: .
+    container_name: php-app-container
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - weather-mysql-db
+    networks:
+      - php-network
+    environment:
+      - APACHE_DOCUMENT_ROOT=/var/www/html
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  weather-mysql-db:
+    image: mariadb:10.9
+    container_name: mysql-db-container
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: weather_app
+      MYSQL_USER: weather_user
+      MYSQL_PASSWORD: weather_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database.sql:/docker-entrypoint-initdb.d/database.sql
+    networks:
+      - php-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  weather-phpmyadmin:
+    image: phpmyadmin:5.2
+    container_name: phpmyadmin-container
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: weather-mysql-db
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: rootpassword
+    depends_on:
+      weather-mysql-db:
+        condition: service_healthy
+    networks:
+      - php-network
+    restart: unless-stopped
+
+networks:
+  php-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
