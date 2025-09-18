@@ -12,7 +12,7 @@ function Login() {
   const [, setCookies] = useCookies(["auth"]);
 
   const mutation = useMutation({
-    mutationFn: loginUser,
+    mutationFn: loginUser,  
     onSuccess: async (message) => {
       toast.success("You are logged in!");
       setCookies("auth", message);

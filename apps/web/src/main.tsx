@@ -12,6 +12,7 @@ import { CookiesProvider } from "react-cookie";
 import Register from "./pages/auth/register";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import HomePage from "./pages/homepage";
+import Workflow from "./pages/auth/workflow";
 
 const queryClient = new QueryClient();
 
@@ -25,6 +26,7 @@ const App = () => {
             <QueryClientProvider client={queryClient}>
               <Routes>
                 <Route path="/" element={<HomePage />} />
+                <Route path="/workflow" element={<Workflow />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
               </Routes>
