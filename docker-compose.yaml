@@ -8,7 +8,7 @@ services:
     env_file:
       - apps/server/.env
     volumes:
-      - ./apps/server/dist:/app/src:ro  # Mount dist folder for live updates
+      - ./apps/server/dist:/app/apps/server/dist:ro  # Mount dist folder for live updates
 
   mobile:
     build: apps/mobile/

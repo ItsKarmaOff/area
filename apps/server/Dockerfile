@@ -1,23 +1,32 @@
 FROM node:22.19-slim
 
 WORKDIR /app
-COPY ./apps/server/package.json ./
 
 RUN npm i -g pnpm
 
-# Copy the @repo/types package
-RUN mkdir -p ./node_modules/@repo/types
-COPY ./packages/types/dist ./node_modules/@repo/types/dist
-COPY ./packages/types/package.json ./node_modules/@repo/types/package.json
+# Copy workspace configuration files
+COPY ./pnpm-workspace.yaml ./
+COPY ./package.json ./
 
-# Copy only the production package.json generated into dist (created by postbuild script)
-COPY ./apps/server/dist/package.json ./package.json
-RUN pnpm install --prod --frozen-lockfile || pnpm install --prod
+# Copy all @repo packages (needed for workspace dependencies)
+COPY ./packages/types ./packages/types
+COPY ./packages/eslint-config ./packages/eslint-config
+COPY ./packages/typescript-config ./packages/typescript-config
 
-# Create a separate directory for the source code (will be mounted as volume in dev)
-RUN mkdir -p /app/src
-COPY ./apps/server/dist/ ./src/
+# Copy server package.json
+COPY ./apps/server/package.json ./apps/server/package.json
+
+# Install dependencies using workspace (this will properly link @repo/types)
+RUN pnpm install --filter @repo/types --filter server
+
+# Build @repo/types
+RUN pnpm --filter @repo/types build
+
+# Now copy the dist package.json and source
+COPY ./apps/server/dist/ ./apps/server/dist/
+
+# Set working directory to server dist
+WORKDIR /app/apps/server/dist
 
 EXPOSE 8080
-WORKDIR /app/src
 ENTRYPOINT ["node", "index.cjs"]
