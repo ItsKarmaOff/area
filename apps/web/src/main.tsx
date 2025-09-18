@@ -1,26 +1,34 @@
-import "./i18n";
 import { createRoot } from "react-dom/client";
-import { useTranslation } from "react-i18next";
 import "./style.css";
-import { HelloComponent } from "./components/HelloComponent";
 import { Provider } from "react-redux";
 import store from "./store";
+import { BrowserRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "react-hot-toast";
+import { AuthProvider } from "./context/auth/auth";
+import { CookiesProvider } from "react-cookie";
+import { GoogleOAuthProvider } from "@react-oauth/google";
+import AppRoutes from "./components/AppRoutes";
+import Navbar from "./components/Navbar";
+
+const queryClient = new QueryClient();
 
 const App = () => {
-  const { t, i18n } = useTranslation();
+  const OAuthClientId = import.meta.env.VITE_OAUTH_CLIENTID;
   return (
-    <div>
-      <div>
-        <HelloComponent />
-        <button
-          onClick={() =>
-            i18n.changeLanguage(i18n.language === "en" ? "fr" : "en")
-          }
-        >
-          {t("button.changeLanguage")}
-        </button>
-      </div>
-    </div>
+    <GoogleOAuthProvider clientId={OAuthClientId}>
+      <BrowserRouter>
+        <CookiesProvider>
+          <AuthProvider>
+            <QueryClientProvider client={queryClient}>
+              <Navbar />
+              <AppRoutes />
+              <Toaster />
+            </QueryClientProvider>
+          </AuthProvider>
+        </CookiesProvider>
+      </BrowserRouter>
+    </GoogleOAuthProvider>
   );
 };
 

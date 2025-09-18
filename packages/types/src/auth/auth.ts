@@ -1,3 +1,5 @@
+import { IOauthProvider } from "../schemas/Users";
+
 export interface ILogin {
   email: string;
   password: string;
@@ -6,6 +8,12 @@ export interface ILogin {
 export interface IRegister {
   name: string;
   email: string;
-  password: string;
   role: string;
+  password?: string;
+  providers?: IOauthProvider;
+}
+
+export interface IProviders {
+  credential: string;
+  name: string;
 }

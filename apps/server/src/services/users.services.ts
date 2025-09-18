@@ -1,8 +1,11 @@
 import mongoose from "mongoose";
 import { IUserSchema, UserSchema } from "../schemas/users.schema";
 import { IRegister, IUser } from "@repo/types";
+import { User } from "../schemas/users.schema";
+import { AreaService } from "../schemas/areaServices.schema";
+import { deleteServicesByUserId } from "./areaServices.services";
 
-const User = mongoose.model<IUserSchema>("users", UserSchema);
+// const User = mongoose.model<IUserSchema>("users", UserSchema);
 
 export async function findAllUsers(): Promise<IUser[] | null> {
   return User.find();
@@ -16,10 +19,9 @@ export async function findUsersByEmail(email: string): Promise<IUser | null> {
   return User.findOne({ email });
 }
 
-export async function createUser(body: IRegister) {
+export async function createUser(body: IRegister): Promise<IUserSchema> {
   return User.create(body);
 }
-
 export async function updateUserByEmail(
   email: string,
   update: Partial<IRegister>
@@ -28,5 +30,10 @@ export async function updateUserByEmail(
 }
 
 export async function deleteUserByEmail(email: string): Promise<IUser | null> {
-  return User.findOneAndDelete({ email: email });
+  const user = await User.findOne({ email : email});
+  if (!user) return null;
+
+  await deleteServicesByUserId(String(user._id));
+
+  return await User.findOneAndDelete({email: email});
 }
