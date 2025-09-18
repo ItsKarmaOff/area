@@ -25,8 +25,13 @@ const minimal = {
 if (pkg.dependencies && typeof pkg.dependencies === 'object') {
   minimal.dependencies = {};
   for (const [name, version] of Object.entries(pkg.dependencies)) {
-    if (typeof version === 'string' && version.startsWith('workspace:')) continue;
-    if (name.startsWith('@repo/')) continue;
+    if (typeof version === 'string' && version.startsWith('workspace:')) {
+      if (name === '@repo/types') {
+        minimal.dependencies[name] = 'file:./node_modules/@repo/types';
+      }
+      continue;
+    }
+    if (name.startsWith('@repo/') && name !== '@repo/types') continue;
     minimal.dependencies[name] = version;
   }
   if (Object.keys(minimal.dependencies).length === 0) delete minimal.dependencies;
