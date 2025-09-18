@@ -14,5 +14,4 @@ export default function ProtectedRoutes({ roles }: ProtectedRoutesProps) {
       return <Navigate to="/"></Navigate>
     }
   }
-  return <Navigate to="/"></Navigate>
 };
