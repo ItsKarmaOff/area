@@ -6,8 +6,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon --watch src --exec node --loader ts-node/esm --experimental-specifier-resolution=node src/index.ts",
-    "build": "tsc -p tsconfig.json",
-    "generate-dist-package": "node ./scripts/generate-dist-package.cjs",
+    "build": "tsc -p tsconfig.json && pnpm run postbuild",
     "postbuild": "node ./scripts/generate-dist-package.cjs",
     "start": "node dist/index.js",
     "test": "node --loader ts-node/esm --experimental-specifier-resolution=node src/tests/index.test.ts",
