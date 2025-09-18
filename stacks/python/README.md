@@ -17,5 +17,8 @@ pip freeze > requirements.txt
 Run this command from the root of python-stack folder in order to run the flask web server :
 
 ```sh
-python -m flask --app server.main run --host=0.0.0.0 --debug
+python -m flask --app main run --host=0.0.0.0 --debug
 ```
+
+
+### Don't work with python 1.13
