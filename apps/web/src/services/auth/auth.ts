@@ -11,7 +11,7 @@ export async function loginUser(body: ILogin) {
   return response;
 }
 
-export async function regiserUser(body: IRegister) {
+export async function registerUser(body: IRegister) {
   body.role = "basic";
   const response = await fetchJSON<IRegister>({
     method: Methods.POST,

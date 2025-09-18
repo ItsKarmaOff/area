@@ -28,7 +28,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const value: AuthContextType = {
     email: decodedToken?.email || "",
-    isExpired: isExpired ? true : false,
+    isExpired: isExpired,
     isAuthenticated,
     role: decodedToken?.role || "",
   };

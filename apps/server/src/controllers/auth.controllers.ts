@@ -11,6 +11,14 @@ export async function login(req: Request, res: Response) {
 
   const user = await u_srvc.findUsersByEmail(body.email);
   if (!user) return res.status(404).json(errorF("Email not found"));
+  if (!user.password)
+    return res
+      .status(401)
+      .json(
+        errorF(
+          "This account does not have a password. Please log in with your provider."
+        )
+      );
   if (!(await bcrypt.compare(body.password, user.password)))
     return res.status(401).json(errorF("Wrong password"));
   const token = generateAccessToken({
@@ -54,7 +62,7 @@ export async function loginGoogle(req: Request, res: Response) {
       role: "basic",
     };
     const newUser = await u_srvc.createUser(newUserBody);
-    res.status(201).send(newUser);
+    return res.status(201).send(newUser);
   }
 
   await u_srvc.updateUserByEmail(email, {

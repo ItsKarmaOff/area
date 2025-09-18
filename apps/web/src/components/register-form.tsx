@@ -1,15 +1,11 @@
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { IRegister } from "@repo/types";
 import { Dispatch, SetStateAction, useState } from "react";
 import { UseMutationResult } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
 
 export function RegisterForm({
   className,
@@ -22,7 +18,6 @@ export function RegisterForm({
   setRegisterData: Dispatch<SetStateAction<IRegister>>;
   mutation: UseMutationResult<any, Error, IRegister, unknown>;
 }) {
-  const navigate = useNavigate();
   const [confirmPassword, setConfirmPassword] = useState<string>();
   const [confirmPasswordError, setConfirmPasswordError] = useState<string>();
 
@@ -31,7 +26,6 @@ export function RegisterForm({
       setConfirmPasswordError("Password are not the same!");
     }
     mutation.mutate(registerData);
-    navigate("/");
   }
 
   return (
@@ -100,11 +94,6 @@ export function RegisterForm({
                       {mutation.error.message}
                     </p>
                   )}
-                  {mutation.isError && (
-                    <p className="flex justify-center text-red-600">
-                      {mutation.error.message}
-                    </p>
-                  )}
                 </div>
 
                 <div className="grid gap-3">
@@ -119,16 +108,15 @@ export function RegisterForm({
                     required
                     placeholder="confirmPassword"
                   />
-                  {mutation.isError && (
-                    <p className="flex justify-center text-red-600">
-                      {mutation.error.message}
-                    </p>
-                  )}
-                  {confirmPasswordError && (
+                  {confirmPasswordError ? (
                     <p className="flex justify-center text-red-600">
                       {confirmPasswordError}
                     </p>
-                  )}
+                  ) : mutation.isError ? (
+                    <p className="flex justify-center text-red-600">
+                      {mutation.error.message}
+                    </p>
+                  ) : null}
                 </div>
 
                 <Button

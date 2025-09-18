@@ -5,15 +5,18 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useCookies } from "react-cookie";
 import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
 function Login() {
+  const navigate = useNavigate();
   const [, setCookies] = useCookies(["auth"]);
 
   const mutation = useMutation({
     mutationFn: loginUser,
     onSuccess: async (message) => {
-      toast.success("You are loggin!");
+      toast.success("You are logged in!");
       setCookies("auth", message);
+      navigate("/");
     },
   });
 

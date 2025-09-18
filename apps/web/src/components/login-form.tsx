@@ -17,7 +17,7 @@ import { updateGoogleToken } from "@/services/auth/auth";
 import toast from "react-hot-toast";
 
 import { jwtDecode, JwtPayload } from "jwt-decode";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export function LoginForm({
   className,
@@ -30,7 +30,6 @@ export function LoginForm({
   setLoginData: Dispatch<SetStateAction<ILogin>>;
   mutation: UseMutationResult<any, Error, ILogin, unknown>;
 }) {
-  const navigate = useNavigate();
   const mutationGoogle = useMutation({
     mutationFn: updateGoogleToken,
     onSuccess: () => {
@@ -56,6 +55,11 @@ export function LoginForm({
       name: decoded.name,
     });
   };
+
+  const handleLogin = async () => {
+    mutation.mutate(loginData);
+  };
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
@@ -125,7 +129,6 @@ export function LoginForm({
                 <Button
                   onClick={() => {
                     mutation.mutate(loginData);
-                    navigate("/");
                   }}
                   type="button"
                   className="w-full"
