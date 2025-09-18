@@ -2,14 +2,9 @@ import { Request, Response } from "express";
 import * as srvc from "../services/users.services";
 import mongoose from "mongoose";
 import { errorF } from "../utils/send";
-import { isEmailValid } from "../utils/isEmailValid";
+import { verifyEmail } from "../utils/isEmailValid";
 import { IUser } from "@repo/types";
 import bcrypt from "bcrypt";
-
-async function verifyEmail(email: string, res: Response) {
-  if (!isEmailValid(email))
-    return res.status(422).json(errorF("Email is not valid"));
-}
 
 export async function listUsers(req: Request, res: Response) {
   const users = await srvc.findAllUsers();
