@@ -34,15 +34,13 @@ const swaggerOptions = {
   apis: ["./src/routes/*.ts"],
 };
 
-const swaggersDocs = swaggerJsDoc(swaggerOptions);
+// const __filename = fileURLToPath(import.meta.url);
+// const __dirname = path.dirname(__filename);
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// const swaggerPath = path.join(__dirname, "./swagger/doc.yaml");
+// const swaggerDocument = parse(readFileSync(swaggerPath, "utf8"));
 
-const swaggerPath = path.join(__dirname, "./swagger/doc.yaml");
-const swaggerDocument = parse(readFileSync(swaggerPath, "utf8"));
-
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+// app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 mongoose
   .connect(process.env.MONGO_URI ?? "")

@@ -1,0 +1,27 @@
+services:
+  server:
+    build: apps/server/
+    ports:
+      - "8080:8080"
+    env_file:
+      - apps/server/.env
+    volumes:
+      - ./apps/server/dist:/app/src:ro  # Mount dist folder for live updates
+
+  mobile:
+    build: apps/mobile/
+    ports:
+      - "8082:8082"
+    env_file:
+      - apps/mobile/.env
+
+  web:
+    build: apps/web/
+    ports:
+      - "8081:8081"
+    depends_on:
+      - server
+    env_file:
+      - apps/web/.env
+    volumes:
+      - ./apps/web/dist:/app/src:ro  # Mount dist folder for live updates

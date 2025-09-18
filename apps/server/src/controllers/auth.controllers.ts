@@ -81,6 +81,9 @@ export async function loginGoogle(req: Request, res: Response) {
         : [],
     });
     if (!token) return res.status(422).json(errorF("An error occurred"));
+    await u_srvc.updateUserByEmail(email, {
+      providers: { google: body.credential },
+    });
     return res
       .status(201)
       .send(returnFToken("User connected with google", token));
