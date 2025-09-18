@@ -66,4 +66,5 @@ RUN chmod +x /usr/local/bin/run-and-serve.sh
 # Ensure output directory exists
 RUN mkdir -p /out && chown -R root:root /out
 
+EXPOSE 8082
 ENTRYPOINT ["/usr/local/bin/run-and-serve.sh"]
