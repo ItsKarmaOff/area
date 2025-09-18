@@ -6,6 +6,9 @@ export enum UserRole {
   premium = "premium",
 }
 
+export interface IOauthProvider {
+  google: string;
+}
 export interface IUser {
   _id: Types.ObjectId;
   name: string;

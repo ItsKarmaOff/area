@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <p>METEO</p>
+        <form action="{{url_for("weather")}}" method="get">
+        <select name="city" id="city">Choose your city
+            <option value="Nice">Nice</option>
+            <option value="New York">New York</option>
+        </select>
+        <button type="submit">Check weather</button>
+    </form>
+    {% if city %}
+    <h1>Weather in {{ city }}</h1>
+    <p>{{ hourly_time }}</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Temperature</th>
+                <th>Precipitation</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in range(hourly_data["date"]|length) %}
+            <tr>
+                <td>{{ hourly_data["date"][i] }}</td>
+                <td>{{ hourly_data["temperature_2m"][i] }}</td>
+                <td>{{ hourly_data["precipitation_probability"][i] }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    </div>
+</body>
+</html>

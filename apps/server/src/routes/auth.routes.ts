@@ -29,6 +29,13 @@ r.post(
   ctrl.login
 );
 
+r.put(
+  "/login/:email/google",
+  [body("credential").notEmpty().withMessage("Credential required")],
+  sendErrors,
+  ctrl.loginGoogle
+);
+
 const authR: Router = r;
 
 export default authR;
