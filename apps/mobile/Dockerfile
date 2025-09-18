@@ -59,4 +59,11 @@ ENV EAS_PROJECT_ROOT=/app
 
 RUN npm run prebuild
 
-ENTRYPOINT ["bash", "-lc", "eas build --platform android --local --profile ${PROFILE:-development}"]
+# Copy helper script that runs the build, moves the APK to /out and serves it
+COPY run-and-serve.sh /usr/local/bin/run-and-serve.sh
+RUN chmod +x /usr/local/bin/run-and-serve.sh
+
+# Ensure output directory exists
+RUN mkdir -p /out && chown -R root:root /out
+
+ENTRYPOINT ["/usr/local/bin/run-and-serve.sh"]
