@@ -57,4 +57,6 @@ RUN npm ci --no-audit --prefer-offline --silent || npm install --no-audit --pref
 ENV EAS_NO_VCS=1
 ENV EAS_PROJECT_ROOT=/app
 
+RUN npm run prebuild
+
 ENTRYPOINT ["bash", "-lc", "eas build --platform android --local --profile ${PROFILE:-development}"]
