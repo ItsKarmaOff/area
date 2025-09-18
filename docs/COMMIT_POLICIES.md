@@ -1,4 +1,4 @@
-# GitHub Commit Standards Guide - JEB Incubator
+# GitHub Commit Standards Guide - AREA
 
 ## Table of Contents
 1. [Introduction](#introduction)
