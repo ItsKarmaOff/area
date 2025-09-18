@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import { IUser } from "@repo/types";
 
 export function generateAccessToken(
-  content: Omit<IUser, "_id" | "password">
+  content: Omit<IUser, "password">
 ): string | undefined {
   const JWT_SECRET = process.env.JWT_SECRET;
   if (!JWT_SECRET) return;

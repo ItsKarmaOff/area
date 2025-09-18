@@ -16,6 +16,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@repo/actions": "workspace:^",
     "@repo/types": "workspace:*",
     "@types/supertest": "^6.0.3",
     "bcrypt": "^6.0.0",
