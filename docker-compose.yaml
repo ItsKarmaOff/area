@@ -10,8 +10,8 @@ services:
     build: apps/mobile/
     ports:
       - "8082:8082"
-    environment:
-      - PROFILE=production-apk
+    env_file:
+      - apps/mobile/.env
 
   web:
     build: apps/web/
