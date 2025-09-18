@@ -10,11 +10,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ILogin } from "@repo/types";
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction } from "react";
 import { useMutation, UseMutationResult } from "@tanstack/react-query";
 import { CredentialResponse, GoogleLogin } from "@react-oauth/google";
 import { updateGoogleToken } from "@/services/auth/auth";
 import toast from "react-hot-toast";
+
+import { jwtDecode, JwtPayload } from "jwt-decode";
+import { Link, useNavigate } from "react-router-dom";
 
 export function LoginForm({
   className,
@@ -27,6 +30,7 @@ export function LoginForm({
   setLoginData: Dispatch<SetStateAction<ILogin>>;
   mutation: UseMutationResult<any, Error, ILogin, unknown>;
 }) {
+  const navigate = useNavigate();
   const mutationGoogle = useMutation({
     mutationFn: updateGoogleToken,
     onSuccess: () => {
@@ -39,7 +43,18 @@ export function LoginForm({
       toast.error("An error occurred");
       return;
     }
-    mutationGoogle.mutate(response.credential);
+    const decoded = jwtDecode<JwtPayload & { email?: string; name?: string }>(
+      response.credential
+    );
+    if (!decoded.email || !decoded.name) {
+      toast.error("An error occurred");
+      return;
+    }
+    mutationGoogle.mutate({
+      email: decoded.email,
+      credential: response.credential,
+      name: decoded.name,
+    });
   };
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
@@ -108,7 +123,10 @@ export function LoginForm({
                 </div>
 
                 <Button
-                  onClick={() => mutation.mutate(loginData)}
+                  onClick={() => {
+                    mutation.mutate(loginData);
+                    navigate("/");
+                  }}
                   type="button"
                   className="w-full"
                 >
@@ -117,9 +135,9 @@ export function LoginForm({
               </div>
               <div className="text-center text-sm">
                 Don&apos;t have an account?{" "}
-                <a href="#" className="underline underline-offset-4">
+                <Link to={"/register"} className="underline underline-offset-4">
                   Sign up
-                </a>
+                </Link>
               </div>
             </div>
           </form>
