@@ -1,3 +1,5 @@
+import { useCookies } from "react-cookie";
+
 const API = "http://localhost:8080";
 
 export enum Methods {
@@ -8,24 +10,23 @@ export enum Methods {
 }
 
 type OptionMethods<T> =
-  | { method: Methods.GET; path: string }
-  | { method: Methods.DELETE; path: string }
+  | { method: Methods.GET; path: string; token: string }
+  | { method: Methods.DELETE; path: string; token: string }
   | {
       method: Methods.POST | Methods.PUT;
       path: string;
       body: T;
+      token: string;
       contentType?: string;
     };
 
 export async function fetchJSON<T>(opts: OptionMethods<T>) {
-  const token = "";
-
   const response = await fetch(API + opts.path, {
     method: opts.method,
     headers: {
       ...(opts.method !== Methods.GET &&
         opts.method !== Methods.DELETE && {
-          Authorization: `Bearer ${token}`,
+          ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}),
           "Content-Type": opts.contentType ?? "application/json",
         }),
     },

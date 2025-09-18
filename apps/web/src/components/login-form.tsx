@@ -56,10 +56,6 @@ export function LoginForm({
     });
   };
 
-  const handleLogin = async () => {
-    mutation.mutate(loginData);
-  };
-
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>

@@ -7,6 +7,7 @@ export async function loginUser(body: ILogin) {
     method: Methods.POST,
     path: "/login",
     body,
+    token: "",
   });
   return response;
 }
@@ -17,6 +18,7 @@ export async function registerUser(body: IRegister) {
     method: Methods.POST,
     path: "/register",
     body,
+    token: "",
   });
   return response;
 }
@@ -34,6 +36,7 @@ export async function updateGoogleToken({
     method: Methods.PUT,
     path: `/login/${email}/google`,
     body: { credential: credential, name: name },
+    token: "",
   });
   return response;
 }

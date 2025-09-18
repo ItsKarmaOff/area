@@ -1,5 +1,4 @@
 import { RegisterForm } from "@/components/register-form";
-import {} from "@/context/auth/auth";
 import { registerUser } from "@/services/auth/auth";
 import { IRegister } from "@repo/types";
 import { useMutation } from "@tanstack/react-query";

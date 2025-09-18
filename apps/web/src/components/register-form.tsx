@@ -23,7 +23,7 @@ export function RegisterForm({
 
   function handleConfirmPassword() {
     if (confirmPassword != registerData.password) {
-      setConfirmPasswordError("Password are not the same!");
+      setConfirmPasswordError("Passwords are not the same!");
     }
     mutation.mutate(registerData);
   }
