@@ -15,6 +15,10 @@ Prérequis
 
      pnpm install
 
+   - Pour lancer le web buildé il faut installer serve en faisant:
+     
+     npm i -g serve
+
 2. Aller dans le dossier de l'app mobile :
 
    cd apps/mobile

@@ -5,6 +5,7 @@ import { IRegister, ILogin, IProviders, UserRole } from "@repo/types";
 import bcrypt from "bcrypt";
 import { generateAccessToken } from "../utils/token";
 import { verifyEmail } from "../utils/isEmailValid";
+import mongoose from "mongoose";
 
 export async function login(req: Request, res: Response) {
   const body: ILogin = req.body;
@@ -25,6 +26,7 @@ export async function login(req: Request, res: Response) {
     email: user.email,
     name: user.name,
     role: user.role,
+    services: [],
   });
   if (!token) return res.status(422).json(errorF("An error occurred"));
   res.send(returnFToken("User connected", token));
@@ -63,9 +65,14 @@ export async function loginGoogle(req: Request, res: Response) {
     };
     const newUser = await u_srvc.createUser(newUserBody);
     const token = generateAccessToken({
-      email: newUser.email,
-      name: newUser.name,
+      email: newUser.email as string,
+      name: newUser.name as string,
       role: (newUser.role as UserRole) ?? UserRole.basic,
+      services: Array.isArray(newUser.services)
+        ? newUser.services.map((s: any) =>
+            s instanceof mongoose.Types.ObjectId ? s : s._id
+          )
+        : [],
     });
     if (!token) return res.status(422).json(errorF("An error occurred"));
     return res
@@ -80,6 +87,7 @@ export async function loginGoogle(req: Request, res: Response) {
     email: user.email,
     name: user.name,
     role: user.role,
+    services: [],
   });
   if (!token) return res.status(422).json(errorF("An error occurred"));
   res.send(returnFToken("User connected with google", token));
