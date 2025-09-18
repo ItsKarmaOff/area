@@ -20,3 +20,12 @@ export async function regiserUser(body: IRegister) {
   });
   return response;
 }
+
+export async function updateGoogleToken(token: string) {
+  const response = await fetchJSON({
+    method: Methods.POST,
+    path: "/login/google",
+    body: { token: token },
+  });
+  return response;
+}
