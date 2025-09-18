@@ -1,11 +1,14 @@
 import { Types } from "mongoose";
 
-enum UserRole {
+export enum UserRole {
   basic = "basic",
   admin = "admin",
   premium = "premium",
 }
 
+export interface IOauthProvider {
+  google: string;
+}
 export interface IUser {
   _id: Types.ObjectId;
   name: string;
