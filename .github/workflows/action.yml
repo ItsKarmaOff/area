@@ -30,9 +30,6 @@ jobs:
     check_client:
         runs-on: self-hosted
         needs: check_commit
-        defaults:
-            run:
-              working-directory: client
 
         #################### STEPS ############################################
         steps:
