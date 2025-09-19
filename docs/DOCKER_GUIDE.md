@@ -115,7 +115,7 @@ Les volumes suivants sont configurés pour le développement :
 
 ```yaml
 # Server
-./apps/server/dist → /app/src (dans le conteneur)
+./apps/server/dist → /app/apps/server/dist (dans le conteneur)
 
 # Web  
 ./apps/web/dist → /app/src (dans le conteneur)
