@@ -7,8 +7,13 @@
     "build": "tsup"
   },
   "exports": {
+    ".": {
+      "types": "./dist/actions.d.ts",
+      "require": "./dist/actions.cjs",
+      "default": "./dist/actions.js"
+    },
     "./actions": {
-      "types": "./dist/actions.ts",
+      "types": "./dist/actions.d.ts",
       "require": "./dist/actions.cjs",
       "default": "./dist/actions.js"
     }

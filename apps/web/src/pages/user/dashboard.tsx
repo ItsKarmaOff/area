@@ -6,12 +6,21 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { ServiceType } from "@repo/types"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { ServiceType, HttpMethod, IAction } from "@repo/types"
+import { actions } from "@repo/actions";
 import Gmail from "@/assets/gmail.svg";
 import Facebook from "@/assets/facebook.svg";
 import { useAuth } from "@/context/auth/auth";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Plus, Trash2, Settings, Activity } from "lucide-react";
+import { Plus, Trash2, Settings, Activity, Zap, Globe, Lock } from "lucide-react";
 import { areaServices } from "@/services/areaService";
 import {
   AlertDialog,
@@ -35,7 +44,7 @@ function Dashboard() {
     discord: "undefined",
   };
 
-  const { data, status, error } = useQuery({
+  const { data } = useQuery({
     queryKey: ["services"],
     queryFn: () => areaServices.getServicesByUserId(user?._id.toString() || "")
   })
@@ -52,6 +61,27 @@ function Dashboard() {
 
   const connectedServices = data?.length || 0;
   const totalServices = Object.keys(ServiceType).length;
+
+  // Get actions for a specific service
+  const getServiceActions = (serviceType: ServiceType): IAction[] => {
+    return actions.filter((action: IAction) => action.service === serviceType);
+  };
+
+  // Get method icon based on HTTP method
+  const getMethodIcon = (method: HttpMethod) => {
+    switch (method) {
+      case HttpMethod.GET:
+        return <Globe className="h-4 w-4 text-blue-500" />;
+      case HttpMethod.POST:
+        return <Plus className="h-4 w-4 text-green-500" />;
+      case HttpMethod.PUT:
+        return <Settings className="h-4 w-4 text-yellow-500" />;
+      case HttpMethod.DELETE:
+        return <Trash2 className="h-4 w-4 text-red-500" />;
+      default:
+        return <Globe className="h-4 w-4 text-gray-500" />;
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -138,10 +168,95 @@ function Dashboard() {
                         <div className="flex gap-2">
                           {isConnected ? (
                             <>
-                              <Button variant="outline" size="sm" className="flex-1">
-                                <Settings className="h-4 w-4" />
-                                Configure
-                              </Button>
+                              <Dialog>
+                                <DialogTrigger asChild>
+                                  <Button variant="outline" size="sm" className="flex-1">
+                                    <Settings className="h-4 w-4" />
+                                    Configure
+                                  </Button>
+                                </DialogTrigger>
+                                <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+                                  <DialogHeader>
+                                    <DialogTitle className="flex items-center gap-2">
+                                      {ServiceLogo[type as ServiceType] !== "undefined" ? (
+                                        <img
+                                          src={ServiceLogo[type as ServiceType]}
+                                          alt={serviceName}
+                                          width={24}
+                                          height={24}
+                                          className="object-contain"
+                                        />
+                                      ) : (
+                                        <div className="w-6 h-6 bg-primary/20 rounded flex items-center justify-center text-xs font-bold">
+                                          {serviceName.charAt(0)}
+                                        </div>
+                                      )}
+                                      {serviceName} Actions
+                                    </DialogTitle>
+                                    <DialogDescription>
+                                      Available actions for your {serviceName} service. These are the operations you can perform with this service.
+                                    </DialogDescription>
+                                  </DialogHeader>
+                                  <div className="mt-6">
+                                    {getServiceActions(type as ServiceType).length > 0 ? (
+                                      <div className="space-y-4">
+                                        {getServiceActions(type as ServiceType).map((action: IAction, index: number) => (
+                                          <Card key={`${action.name}-${index}`} className="p-4">
+                                            <div className="flex items-start justify-between">
+                                              <div className="flex-1">
+                                                <div className="flex items-center gap-2 mb-2">
+                                                  <Zap className="h-4 w-4 text-primary" />
+                                                  <h4 className="font-semibold">{action.name.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}</h4>
+                                                  <div className="flex items-center gap-1">
+                                                    {getMethodIcon(action.method)}
+                                                    <span className="text-xs font-mono bg-muted px-2 py-1 rounded">
+                                                      {action.method}
+                                                    </span>
+                                                  </div>
+                                                </div>
+                                                <p className="text-sm text-muted-foreground mb-3">
+                                                  {action.description}
+                                                </p>
+                                                <div className="space-y-2">
+                                                  <div className="flex items-center gap-2 text-xs">
+                                                    <Globe className="h-3 w-3" />
+                                                    <span className="font-mono bg-muted/50 px-2 py-1 rounded text-[10px] break-all">
+                                                      {action.endpoint}
+                                                    </span>
+                                                  </div>
+                                                  <div className="flex items-center gap-2 text-xs">
+                                                    {action.canBeTriggered ? (
+                                                      <>
+                                                        <Zap className="h-3 w-3 text-green-500" />
+                                                        <span className="text-green-600">Can be used as trigger</span>
+                                                      </>
+                                                    ) : (
+                                                      <>
+                                                        <Lock className="h-3 w-3 text-gray-500" />
+                                                        <span className="text-gray-500">Action only</span>
+                                                      </>
+                                                    )}
+                                                  </div>
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </Card>
+                                        ))}
+                                      </div>
+                                    ) : (
+                                      <div className="text-center py-8">
+                                        <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                                          <Settings className="h-8 w-8 text-muted-foreground" />
+                                        </div>
+                                        <h3 className="text-lg font-semibold mb-2">No actions available</h3>
+                                        <p className="text-muted-foreground text-sm">
+                                          There are currently no actions defined for {serviceName}.
+                                        </p>
+                                      </div>
+                                    )}
+                                  </div>
+                                </DialogContent>
+                              </Dialog>
                               <AlertDialog>
                                 <AlertDialogTrigger asChild>
                                   <Button variant="destructive" size="sm">
