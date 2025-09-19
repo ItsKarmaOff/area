@@ -1,10 +1,43 @@
+import { NoNodes } from "@/components/NoNodes";
 import { SideBar } from "@/components/SideBar";
-import { ReactFlow, Controls, Background } from "@xyflow/react";
+import {
+  ReactFlow,
+  applyNodeChanges,
+  applyEdgeChanges,
+  addEdge,
+  Controls,
+  Background,
+} from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Plus } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+
+const initialNodes: any[] = [];
+const initialEdges = [{ id: "n1-n2", source: "n1", target: "n2" }];
+
+const nodeTypes = {
+  noServices: NoNodes,
+};
 
 function Workflow() {
+  const [nodes, setNodes] = useState(initialNodes);
+  const [edges, setEdges] = useState(initialEdges);
+
+  const onNodesChange = useCallback(
+    (changes) =>
+      setNodes((nodesSnapshot) => applyNodeChanges(changes, nodesSnapshot)),
+    [initialNodes]
+  );
+  const onEdgesChange = useCallback(
+    (changes) =>
+      setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot)),
+    [initialNodes]
+  );
+  const onConnect = useCallback(
+    (params) => setEdges((edgesSnapshot) => addEdge(params, edgesSnapshot)),
+    [initialNodes]
+  );
+
   const [isSideBarOpen, setIsSideBarOpen] = useState(false);
 
   useEffect(() => {
@@ -15,28 +48,56 @@ function Workflow() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // const initialEdges = [{ id: "n1-n2", source: "n1", target: "n2" }];
+
+  function handleNewNodes(id: string) {
+    const newNodeId = `node-${Date.now()}`;
+
+    setNodes((prev) => {
+      return [
+        ...prev,
+        {
+          id: newNodeId,
+          position: { x: prev.length * 200, y: 0 },
+          data: { label: id },
+          type: "default",
+        },
+      ];
+    });
+    setIsSideBarOpen(false);
+  }
+
+  console.log("nodes: ", nodes);
+
   return (
     <div className="w-screen h-screen relative">
       <div className="absolute inset-0">
-        <ReactFlow fitView>
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          nodeTypes={nodeTypes}
+          onConnect={onConnect}
+          fitView
+        >
           <Controls />
           <Background />
         </ReactFlow>
       </div>
 
-      <div className="absolute inset-0 flex justify-center items-center pointer-events-none">
-        <div
-          className="flex flex-col items-center z-10 pointer-events-auto"
-          onClick={() => setIsSideBarOpen(!isSideBarOpen)}
-        >
-          <div className="flex w-[120px] h-[120px] justify-center items-center cursor-pointer border-1 border-black border-dashed rounded-md">
-            <Plus />
-          </div>
-          <p className="text-lg mt-2">Add first step...</p>
-        </div>
-      </div>
+      {nodes.length == 0 && (
+        <NoNodes
+          isSideBarOpen={isSideBarOpen}
+          setIsSideBarOpen={setIsSideBarOpen}
+        />
+      )}
 
-      <SideBar isOpen={isSideBarOpen} onClose={() => setIsSideBarOpen(false)} />
+      <SideBar
+        isOpen={isSideBarOpen}
+        onClose={() => setIsSideBarOpen(false)}
+        handleNewNodes={handleNewNodes}
+      />
     </div>
   );
 }

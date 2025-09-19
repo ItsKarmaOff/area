@@ -15,6 +15,7 @@ import { useMemo, useState } from "react";
 type Props = {
   isOpen: boolean;
   onClose: () => void;
+  handleNewNodes: (id: string) => void;
 };
 
 type Item = {
@@ -85,10 +86,10 @@ const ITEMS: Item[] = [
   },
 ];
 
-export const SideBar = ({ isOpen, onClose }: Props) => {
+export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
   const [q, setQ] = useState("");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-
+  console.log("expanded: ", expanded);
   const sections = useMemo(() => {
     const lowered = q.trim().toLowerCase();
     const filtered = lowered.length
@@ -184,7 +185,10 @@ export const SideBar = ({ isOpen, onClose }: Props) => {
                         const Icon = it.icon;
                         return (
                           <li key={it.id}>
-                            <button className="w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-gray-50 active:bg-gray-100 cursor-pointer">
+                            <button
+                              onClick={() => handleNewNodes(it.id)}
+                              className="w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-gray-50 active:bg-gray-100 cursor-pointer"
+                            >
                               <Icon
                                 size={20}
                                 className="mt-0.5 text-gray-600"
