@@ -10,6 +10,12 @@ export async function findFlowsById(id: string): Promise<IFlow | null> {
   return Flow.findById(id);
 }
 
+export async function findFlowsByUserId(
+  userId: string
+): Promise<IFlow[] | null> {
+  return Flow.find({ userId });
+}
+
 export async function createFlow(body: IFlow): Promise<IFlowSchema | null> {
   return Flow.create(body);
 }
