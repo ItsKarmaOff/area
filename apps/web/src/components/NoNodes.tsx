@@ -1,12 +1,18 @@
 import { Plus } from "lucide-react";
-import { SetStateAction } from "react";
+import { Dispatch, SetStateAction } from "react";
 
-export function NoNodes({ ...props }: any) {
+export function NoNodes({
+  isSideBarOpen,
+  setIsSideBarOpen,
+}: {
+  isSideBarOpen: boolean;
+  setIsSideBarOpen: Dispatch<SetStateAction<boolean>>;
+}) {
   return (
     <div className="absolute inset-0 flex justify-center items-center pointer-events-none">
       <div
         className="flex flex-col items-center z-10 pointer-events-auto"
-        onClick={() => props.setIsSideBarOpen(!props.isSideBarOpen)}
+        onClick={() => setIsSideBarOpen(!isSideBarOpen)}
       >
         <div className="flex w-[120px] h-[120px] justify-center items-center cursor-pointer border-1 border-black border-dashed rounded-md">
           <Plus />

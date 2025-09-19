@@ -1,5 +1,6 @@
 import { NoNodes } from "@/components/NoNodes";
 import { SideBar } from "@/components/SideBar";
+import { ScheduleNode } from "@/components/workflow/Schedule";
 import {
   ReactFlow,
   applyNodeChanges,
@@ -12,11 +13,18 @@ import "@xyflow/react/dist/style.css";
 import { Plus } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 
-const initialNodes: any[] = [];
+const initialNodes: any[] = [
+  {
+    id: "n1",
+    position: { x: 0, y: 0 },
+    data: { label: "" },
+    type: "schedule",
+  },
+];
 const initialEdges = [{ id: "n1-n2", source: "n1", target: "n2" }];
 
 const nodeTypes = {
-  noServices: NoNodes,
+  schedule: ScheduleNode,
 };
 
 function Workflow() {
@@ -26,16 +34,16 @@ function Workflow() {
   const onNodesChange = useCallback(
     (changes) =>
       setNodes((nodesSnapshot) => applyNodeChanges(changes, nodesSnapshot)),
-    [initialNodes]
+    []
   );
   const onEdgesChange = useCallback(
     (changes) =>
       setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot)),
-    [initialNodes]
+    []
   );
   const onConnect = useCallback(
     (params) => setEdges((edgesSnapshot) => addEdge(params, edgesSnapshot)),
-    [initialNodes]
+    []
   );
 
   const [isSideBarOpen, setIsSideBarOpen] = useState(false);
@@ -48,8 +56,6 @@ function Workflow() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // const initialEdges = [{ id: "n1-n2", source: "n1", target: "n2" }];
-
   function handleNewNodes(id: string) {
     const newNodeId = `node-${Date.now()}`;
 
@@ -58,9 +64,9 @@ function Workflow() {
         ...prev,
         {
           id: newNodeId,
-          position: { x: prev.length * 200, y: 0 },
+          position: { x: prev.length * 100, y: 0 },
           data: { label: id },
-          type: "default",
+          type: "schedule",
         },
       ];
     });
@@ -84,6 +90,17 @@ function Workflow() {
           <Controls />
           <Background />
         </ReactFlow>
+      </div>
+
+      <div className="absolute inset-0 z-10 flex justify-end mt-12 mr-12 pointer-events-none">
+        <div
+          className="flex flex-col items-center z-10 pointer-events-auto"
+          onClick={() => setIsSideBarOpen(!isSideBarOpen)}
+        >
+          <div className="flex w-[45px] h-[45px] justify-center items-center cursor-pointer border-1 border-black">
+            <Plus />
+          </div>
+        </div>
       </div>
 
       {nodes.length == 0 && (

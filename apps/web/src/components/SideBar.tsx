@@ -25,6 +25,7 @@ type Item = {
   icon: React.ComponentType<{ size?: number; className?: string }>;
   section: string;
   tags?: string[];
+  type?: string;
 };
 
 const ITEMS: Item[] = [
@@ -43,6 +44,7 @@ const ITEMS: Item[] = [
     icon: Clock,
     section: "Triggers",
     tags: ["cron", "interval", "timer"],
+    type: "schedule",
   },
   {
     id: "http-request",
