@@ -26,6 +26,6 @@ node_modules
 package-lock.json
 
 # --- Python ---
-python-stack/venv
-python-stack/**/__pycache__/
-python-stack/**/*.pyc
+stacks/python/venv
+stacks/python/**/__pycache__/
+stacks/python/**/*.pyc
