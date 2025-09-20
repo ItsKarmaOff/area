@@ -6,8 +6,11 @@ interface ProtectedRoutesProps {
 }
 
 export default function ProtectedRoutes({ roles }: ProtectedRoutesProps) {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
 
+  if (isLoading) {
+    return <></>;
+  }
   if (!user) {
     return <Navigate to="/login" />;
   }

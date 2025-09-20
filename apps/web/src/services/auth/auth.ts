@@ -43,6 +43,5 @@ export async function fetchMe()
     path: "/auth/me",
     token: ""
   })
-  console.log(response);
   return response;
 }

@@ -1,19 +1,21 @@
 import React, { createContext, useContext } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IUser } from "@repo/types";
 import { useNavigate } from "react-router-dom";
 import { fetchMe } from "@/services/auth/auth";
+import { fetchJSON, Methods } from "@/services/fetch";
 
 export interface AuthContextType {
   user: Omit<IUser, "password"> | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  // logout: () => void;
+  logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   const { data, isLoading } = useQuery({
@@ -22,16 +24,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     retry: false,
   });
 
-  // const logout = () => {
-  //   fetch("/auth/logout", { method: "POST", credentials: "include" });
-  //   navigate("/");
-  // };
+  async function logout() {
+    await fetchJSON<any>({
+      method: Methods.POST,
+      path: "/logout",
+      token: "",
+      body: {}
+    });
+    queryClient.removeQueries({queryKey: ["me"]});
+    navigate("/login");
+  };
 
   const value: AuthContextType = {
     user: data?.user || null,
     isAuthenticated: !!data?.user,
     isLoading,
-    // logout,
+    logout,
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

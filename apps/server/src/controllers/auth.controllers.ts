@@ -45,7 +45,14 @@ export async function login(req: Request, res: Response) {
       : [],
   });
   if (!token) return res.status(422).json(errorF("An error occurred"));
-  res.send(returnFToken("User connected", token));
+
+  res.cookie("auth", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production", // only https in prod
+    sameSite: "strict",
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+  });
+  res.json({ message: "User connected" });
 }
 
 export async function register(req: Request, res: Response) {
@@ -154,4 +161,12 @@ export async function getMe(req: Request, res: Response) {
   } catch (err) {
     res.status(500).json({ error: "Server error" });
   }
+}
+
+export async function logout(req: Request, res: Response) {
+  res.clearCookie("auth", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+  });
+  return res.status(200).json({ message: "Logged out successfully" });
 }

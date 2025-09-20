@@ -107,11 +107,6 @@ export function LoginForm({
                     required
                     placeholder="password"
                   />
-                  {mutation.isError && (
-                    <p className="flex justify-center text-red-600">
-                      {mutation.error.message}
-                    </p>
-                  )}
                 </div>
 
                 <Button

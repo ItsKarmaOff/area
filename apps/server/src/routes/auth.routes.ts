@@ -41,6 +41,8 @@ r.post(
   ctrl.loginGoogle
 );
 
+r.post("/logout", ctrl.logout);
+
 const authR: Router = r;
 
 export default authR;

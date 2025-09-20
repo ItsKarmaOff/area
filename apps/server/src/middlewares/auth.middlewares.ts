@@ -36,6 +36,9 @@ export function authMiddleware(
   next: NextFunction
 ) {
   const token = req.cookies?.auth; // cookie auth is required bb
+  if (!token) {
+    return res.status(401).json({ error: "Not authenticated" });
+  }
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET!);
     (req as any).user = decoded;
