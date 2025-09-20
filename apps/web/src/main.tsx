@@ -16,19 +16,19 @@ const queryClient = new QueryClient();
 const App = () => {
   const OAuthClientId = import.meta.env.VITE_OAUTH_CLIENTID;
   return (
-    <GoogleOAuthProvider clientId={OAuthClientId}>
-      <BrowserRouter>
-        <CookiesProvider>
-          <AuthProvider>
-            <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={queryClient}>
+      <GoogleOAuthProvider clientId={OAuthClientId}>
+        <BrowserRouter>
+          <CookiesProvider>
+            <AuthProvider>
               <Navbar />
               <AppRoutes />
               <Toaster />
-            </QueryClientProvider>
-          </AuthProvider>
-        </CookiesProvider>
-      </BrowserRouter>
-    </GoogleOAuthProvider>
+            </AuthProvider>
+          </CookiesProvider>
+        </BrowserRouter>
+      </GoogleOAuthProvider>
+    </QueryClientProvider>
   );
 };
 

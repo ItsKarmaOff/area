@@ -1,38 +1,44 @@
 import React, { createContext, useContext } from "react";
-import { useJwt } from "react-jwt";
-import { useCookies } from "react-cookie";
+import { useQuery } from "@tanstack/react-query";
 import { IUser } from "@repo/types";
+import { useNavigate } from "react-router-dom";
+import { fetchMe } from "@/services/auth/auth";
 
 export interface AuthContextType {
   user: Omit<IUser, "password"> | null;
-  isExpired: boolean;
   isAuthenticated: boolean;
+  isLoading: boolean;
+  // logout: () => void;
 }
 
-export const AuthContext = createContext<AuthContextType | undefined>(
-  undefined
-);
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [cookies] = useCookies(["auth"]);
+  const navigate = useNavigate();
 
-  const token = cookies.auth?.token || null;
-  const { decodedToken, isExpired } = useJwt<Omit<IUser, "password">>(
-    token || ""
-  );
+  const { data, isLoading } = useQuery({
+    queryKey: ["me"],
+    queryFn: fetchMe,
+    retry: false,
+  });
 
-  const hasValidCookies = Object.keys(cookies).length > 0 && cookies.auth;
-  const isAuthenticated = hasValidCookies && token !== null && !isExpired;
+  // const logout = () => {
+  //   fetch("/auth/logout", { method: "POST", credentials: "include" });
+  //   navigate("/");
+  // };
+
   const value: AuthContextType = {
-    user: isAuthenticated ? (decodedToken || null) : null,
-    isExpired: hasValidCookies ? isExpired : true,
-    isAuthenticated,
+    user: data?.user || null,
+    isAuthenticated: !!data?.user,
+    isLoading,
+    // logout,
   };
-
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};export const useAuth = () => {
+};
+
+export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (context === undefined) {
+  if (!context) {
     throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;

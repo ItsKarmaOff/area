@@ -26,6 +26,9 @@ function Login() {
       toast.success("You are connected with Google!");
       navigate("/");
     },
+    onError: (error: any) => {
+      toast.error(error.message || "Google login failed");
+    },
   });
 
   const [loginData, setLoginData] = useState<ILogin>({

@@ -2,8 +2,12 @@ import { Router } from "express";
 import * as ctrl from "../controllers/auth.controllers";
 import { body } from "express-validator";
 import { sendErrors } from "../middlewares/expressValidator.middleware";
+import * as mdw from "../middlewares/auth.middlewares";
+
 
 const r = Router();
+
+r.get("/auth/me", mdw.authMiddleware, ctrl.getMe);
 
 r.post(
   "/register",
@@ -29,10 +33,11 @@ r.post(
   ctrl.login
 );
 
-r.put(
-  "/login/:email/google",
+r.post(
+  "/login/google",
   [body("credential").notEmpty().withMessage("Credential required")],
   sendErrors,
+  mdw.verifyGoogleToken,
   ctrl.loginGoogle
 );
 

@@ -32,6 +32,7 @@ export async function fetchJSON<T>(opts: OptionMethods<T>) {
       opts.method !== Methods.DELETE && {
         body: JSON.stringify(opts.body),
       }),
+    credentials: "include", // to get the cookies in backend
   });
 
   const result = await response.json();

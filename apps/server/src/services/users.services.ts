@@ -1,5 +1,5 @@
-import mongoose from "mongoose";
-import { IUserSchema, UserSchema } from "../schemas/users.schema";
+import mongoose, { UpdateQuery } from "mongoose";
+import { IUserDocument, IUserSchema, UserSchema } from "../schemas/users.schema";
 import { IRegister, IUser } from "@repo/types";
 import { User } from "../schemas/users.schema";
 import { AreaService } from "../schemas/areaServices.schema";
@@ -24,9 +24,9 @@ export async function createUser(body: IRegister): Promise<IUserSchema> {
 }
 export async function updateUserByEmail(
   email: string,
-  update: Partial<IRegister>
+  update: Partial<IRegister> | UpdateQuery<IRegister>
 ): Promise<IUser | null> {
-  return User.findOneAndUpdate({ email: email }, update);
+  return User.findOneAndUpdate({ email: email }, update, {new: true});
 }
 
 export async function deleteUserByEmail(email: string): Promise<IUser | null> {
