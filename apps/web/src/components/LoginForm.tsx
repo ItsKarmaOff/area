@@ -15,7 +15,6 @@ import { UseMutationResult } from "@tanstack/react-query";
 import { CredentialResponse, GoogleLogin } from "@react-oauth/google";
 import toast from "react-hot-toast";
 
-import { jwtDecode, JwtPayload } from "jwt-decode";
 import { Link } from "react-router-dom";
 
 export function LoginForm({

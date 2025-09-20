@@ -3,7 +3,6 @@ import { loginUser, updateGoogleToken } from "@/services/auth/auth";
 import { ILogin } from "@repo/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useCookies } from "react-cookie";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 

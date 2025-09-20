@@ -1,8 +1,4 @@
 import { actions } from "@repo/actions";
-import { fetchJSON, Methods } from "./fetch";
-import { google } from "googleapis";
-
-const gmail = google.gmail({ version: "v1" });
 
 type TMail = {
   from: string;

@@ -30,7 +30,10 @@ export async function updateGoogleToken({
   const response = await fetchJSON<IProviders>({
     method: Methods.POST,
     path: `/login/google`,
-    body: { credential: credential },
+    body: {
+      credential: credential,
+      name: ""
+    },
     token: "",
   });
   return response;
