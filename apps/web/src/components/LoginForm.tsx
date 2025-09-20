@@ -33,9 +33,7 @@ export function LoginForm({
     any,
     Error,
     {
-      email: string;
       credential: string;
-      name: string;
     },
     unknown
   >;
@@ -45,17 +43,8 @@ export function LoginForm({
       toast.error("An error occurred");
       return;
     }
-    const decoded = jwtDecode<JwtPayload & { email?: string; name?: string }>(
-      response.credential
-    );
-    if (!decoded.email || !decoded.name) {
-      toast.error("An error occurred");
-      return;
-    }
     mutationGoogle.mutate({
-      email: decoded.email,
       credential: response.credential,
-      name: decoded.name,
     });
   };
 
@@ -118,11 +107,6 @@ export function LoginForm({
                     required
                     placeholder="password"
                   />
-                  {mutation.isError && (
-                    <p className="flex justify-center text-red-600">
-                      {mutation.error.message}
-                    </p>
-                  )}
                 </div>
 
                 <Button
