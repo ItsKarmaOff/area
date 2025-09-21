@@ -29,6 +29,24 @@ export async function logoutUser() {
   return response;
 }
 
+export async function fetchSessionToken() {
+  const response = await fetchJSON<any>({
+    method: Methods.GET,
+    path: '/auth/session-token',
+  });
+  return response;
+}
+
+export async function tokenToSession(token: string) {
+  const response = await fetchJSON<any>({
+    method: Methods.POST,
+    path: '/auth/token-session',
+    token,
+    body: {},
+  });
+  return response;
+}
+
 export async function registerUser(body: IRegister) {
   const requestBody = { ...body, role: 'basic' };
   const response = await fetchJSON<any>({

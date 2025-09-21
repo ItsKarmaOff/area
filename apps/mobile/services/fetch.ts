@@ -1,4 +1,5 @@
 import { getApi } from './config';
+import { getToken } from './token';
 
 export enum Methods {
   GET = 'GET',
@@ -20,12 +21,19 @@ type OptionMethods<T> =
   | ({ method: Methods.POST | Methods.PUT; body: T; contentType?: string } & BaseOpts);
 
 export async function fetchJSON<T>(opts: OptionMethods<T>) {
-  const API = getApi();
+  const API = await getApi();
   const headers: Record<string, string> = {};
+  const timeoutMs = opts.timeoutMs ?? 15000;
 
-  if (!opts.timeoutMs) opts.timeoutMs = 15000;
-
-  if ((opts as any).token) headers['Authorization'] = `Bearer ${(opts as any).token}`;
+  let token = (opts as any).token as string | undefined;
+  if (!token) {
+    try {
+      token = (await getToken()) ?? undefined;
+    } catch {
+      token = undefined;
+    }
+  }
+  if (token) headers['Authorization'] = `Bearer ${token}`;
   if (opts.method !== Methods.GET && opts.method !== Methods.DELETE) {
     headers['Content-Type'] = (opts as any).contentType ?? 'application/json';
   }
@@ -48,8 +56,8 @@ export async function fetchJSON<T>(opts: OptionMethods<T>) {
   }
 
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
-  if (opts.timeoutMs && opts.timeoutMs > 0) {
-    timeoutId = setTimeout(() => controller.abort(), opts.timeoutMs);
+  if (timeoutMs && timeoutMs > 0) {
+    timeoutId = setTimeout(() => controller.abort(), timeoutMs);
   }
 
   try {
