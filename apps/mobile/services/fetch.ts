@@ -22,8 +22,8 @@ export async function fetchJSON<T>(opts: OptionMethods<T>) {
   const API = getApi();
   const headers: Record<string, string> = {};
 
+  if ((opts as any).token) headers['Authorization'] = `Bearer ${(opts as any).token}`;
   if (opts.method !== Methods.GET && opts.method !== Methods.DELETE) {
-    if ((opts as any).token) headers['Authorization'] = `Bearer ${(opts as any).token}`;
     headers['Content-Type'] = (opts as any).contentType ?? 'application/json';
   }
   const url = API + opts.path;
