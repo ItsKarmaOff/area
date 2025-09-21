@@ -15,4 +15,6 @@ router.delete("/:id", ctrl.deleteServiceById);
 
 router.get("/:user_id/user", ctrl.servicesByUserId);
 
+router.get("/:provider/callback", ctrl.servicesCallback)
+
 export default router;

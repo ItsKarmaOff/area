@@ -1,8 +1,7 @@
-import mongoose, { UpdateQuery } from "mongoose";
-import { IUserDocument, IUserSchema, UserSchema } from "../schemas/users.schema";
+import { UpdateQuery } from "mongoose";
+import { IUserSchema } from "../schemas/users.schema";
 import { IRegister, IUser } from "@repo/types";
 import { User } from "../schemas/users.schema";
-import { AreaService } from "../schemas/areaServices.schema";
 import { deleteServicesByUserId } from "./areaServices.services";
 
 // const User = mongoose.model<IUserSchema>("users", UserSchema);

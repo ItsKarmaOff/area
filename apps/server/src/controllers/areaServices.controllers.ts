@@ -76,3 +76,8 @@ export async function deleteServiceById(req: Request, res: Response) {
   }
   return res.send(deleted);
 }
+
+export async function servicesCallback(req: Request, _res: Response) {
+  const {provider} = req.params;
+  console.log(provider);
+}
