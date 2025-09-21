@@ -11,7 +11,7 @@ type BaseOpts = {
   path: string;
   token?: string;
   signal?: AbortSignal;
-  timeoutMs?: number;
+  timeoutMs?: number; /* Default = 15000ms */
 };
 
 type OptionMethods<T> =
