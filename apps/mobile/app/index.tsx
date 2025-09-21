@@ -1,4 +1,4 @@
-import { Link, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 
 import { Container } from '~/components/Container';
 import { ScreenContent } from '~/components/ScreenContent';
@@ -8,7 +8,7 @@ import { Ping } from '~/components/Ping';
 import { KeyboardAvoidingView, View } from 'react-native';
 import { APIConfigurator } from '~/components/APIConfigurator';
 import { EditScreenInfo } from '~/components/EditScreenInfo';
-import { Button } from '~/components/Button';
+import { LoginHandler } from '~/components/LoginHandler';
 
 export default function Home() {
   return (
@@ -27,9 +27,7 @@ export default function Home() {
             <>
               <EditScreenInfo path="app/index.tsx" />
               <InternalizationExample />
-              <Link href="/login" asChild className="m-4">
-                <Button title="Se connecter" />
-              </Link>
+              <LoginHandler />
             </>
 
             <View>
