@@ -5,7 +5,7 @@ import { Button } from '~/components/Button';
 import { ErrorBox } from '~/components/ErrorBox';
 import { fetchJSON, Methods } from '~/services/fetch';
 
-type PingStatus = 'idle' | 'loading' | 'ok' | 'error'; // @TEMP -> Pas de serveur et port non ouvert en destination == Reste en loading tout le temps
+type PingStatus = 'idle' | 'loading' | 'ok' | 'error';
 type TargetState = { status: PingStatus; error?: any };
 
 export const Ping = () => {
@@ -17,7 +17,7 @@ export const Ping = () => {
   const handlePingApi = async () => {
     setState((s) => ({ ...s, api: { status: 'loading' } }));
     try {
-      await fetchJSON<any>({ method: Methods.GET, path: '/alive' });
+      await fetchJSON<any>({ method: Methods.GET, path: '/alive', timeoutMs: 5000 });
       setState((s) => ({ ...s, api: { status: 'ok' } }));
     } catch (err: any) {
       setState((s) => ({ ...s, api: { status: 'error', error: err } }));
