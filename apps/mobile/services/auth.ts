@@ -30,11 +30,11 @@ export async function logoutUser() {
 }
 
 export async function registerUser(body: IRegister) {
-  body.role = 'basic';
+  const requestBody = { ...body, role: 'basic' }; // @TEMP -> Insecure -> Toute personne ayant accès à l'API peut changer son rôle
   const response = await fetchJSON<any>({
     method: Methods.POST,
     path: '/register',
-    body,
+    body: requestBody,
   });
   return response;
 }

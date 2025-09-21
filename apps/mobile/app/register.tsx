@@ -58,7 +58,12 @@ export default function Register() {
         email: registerData.email,
         password: registerData.password,
       });
-      const token = res?.token || res?.accessToken || res?.message || JSON.stringify(res);
+
+      const token = res?.token || res?.accessToken;
+      if (!token) {
+        throw new Error('Token manquant dans la réponse du serveur');
+      }
+
       await saveToken(token);
 
       Alert.alert('Succès', 'Inscription réussie !');
