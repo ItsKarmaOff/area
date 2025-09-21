@@ -6,7 +6,7 @@ let memoryToken: string | null = null;
 export async function saveToken(token: string): Promise<void> {
   memoryToken = token;
   try {
-    await SecureStore.setItemAsync(TOKEN_KEY, token);
+    await SecureStore.setItemAsync(TOKEN_KEY, token); // @TEMP -> Pas de token renvoyé par le serveur mais direct un cookie
   } catch {}
 }
 
