@@ -3,7 +3,7 @@ import * as srvc from "../services/flows.services";
 import * as u_srvc from "../services/users.services";
 import mongoose from "mongoose";
 import { errorF } from "../utils/send";
-import { IFlow } from "@repo/types";
+import { IEdge, IFlow } from "@repo/types";
 import { verifyEmail } from "../utils/isEmailValid";
 import { JwtPayload } from "jsonwebtoken";
 import { decodeToken, verifyToken } from "../utils/token";
@@ -25,9 +25,7 @@ export async function flowsById(req: Request, res: Response) {
 
 export async function flowsByUser(req: Request, res: Response) {
   const user = (req as any).user;
-  console.log("user: ", user);
   const flows = await srvc.findFlowsByUserEmail(user.email);
-  console.log("server flowos: ", flows);
   res.json(flows);
 }
 
@@ -38,6 +36,19 @@ export async function createFlow(req: Request, res: Response) {
 
   const newFlow = await srvc.createFlow(body);
   res.status(201).send(newFlow);
+}
+
+export async function updateFlowEdgeUpsert(req: Request, res: Response) {
+  const user = (req as any).user;
+  const id = req.params.id;
+  if (!mongoose.Types.ObjectId.isValid(id))
+    return res.status(400).json(errorF("Format ID error"));
+  const edge = req.body as IEdge;
+  if (!edge) return res.status(400).json(errorF("Edge id mismatch"));
+  const updated = await srvc.upsertFlowEdge(id, user.email, edge);
+  if (!updated)
+    return res.status(409).json(errorF("Conflict or flow not found"));
+  res.json(updated);
 }
 
 export async function deleteFlow(req: Request, res: Response) {

@@ -27,6 +27,7 @@ export function ScheduleNode({ ...props }: any) {
         <div className="border-1 border-black p-2">
           <DialogTrigger>Schedule a task</DialogTrigger>
           <Handle type="source" position={Position.Right} />
+          <Handle type="target" position={Position.Bottom} />
         </div>
         <form>
           <DialogContent className="sm:max-w-[425px]">

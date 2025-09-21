@@ -1,4 +1,4 @@
-import { IFlow } from "@repo/types";
+import { IEdge, IFlow } from "@repo/types";
 import { fetchJSON, Methods } from "../fetch";
 
 export async function getFlows(): Promise<IFlow[]> {
@@ -18,6 +18,16 @@ export async function createNewFlow(body: Omit<IFlow, "_id" | "email">) {
     body,
   });
   return response;
+}
+
+export async function upsertFlowEdge(flowId: string, edge: IEdge) {
+  const { id, ...rest } = edge;
+  return fetchJSON({
+    method: Methods.PUT,
+    path: `/flows/${flowId}/edges/${id}`,
+    token: "",
+    body: rest,
+  });
 }
 
 export async function deleteFlow(id: string) {

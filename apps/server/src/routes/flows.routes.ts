@@ -6,7 +6,11 @@ const r = Router();
 
 r.get("/", mdw.authMiddleware, ctrl.flowsByUser);
 r.get("/:id", ctrl.flowsById);
+
 r.post("/", mdw.authMiddleware, ctrl.createFlow);
+
+r.put("/:id/edges/:edgeId", mdw.authMiddleware, ctrl.updateFlowEdgeUpsert);
+
 r.delete("/:id", mdw.authMiddleware, ctrl.deleteFlow);
 
 const flowR: Router = r;

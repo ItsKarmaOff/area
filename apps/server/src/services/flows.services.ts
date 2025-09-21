@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { IFlow } from "@repo/types";
+import { IEdge, IFlow } from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
@@ -23,3 +23,52 @@ export async function createFlow(body: IFlow): Promise<IFlowSchema | null> {
 export async function deleteFlow(id: string): Promise<IFlowSchema | null> {
   return Flow.findOneAndDelete({ _id: id });
 }
+
+export async function updateFlowsEdges(
+  flowId: string,
+  email: string,
+  edges: IEdge[]
+): Promise<IFlow | null> {
+  return Flow.findOneAndUpdate(
+    { _id: flowId, email },
+    { $set: { edges } },
+    { new: true }
+  );
+}
+
+export async function upsertFlowEdge(
+  flowId: string,
+  email: string,
+  edge: IEdge
+) {
+  const r1 = await Flow.updateOne(
+    { _id: flowId, email, "edges.id": edge.id },
+    { $set: { "edges.$": edge } }
+  );
+  if (r1.modifiedCount > 0) return Flow.findById(flowId);
+
+  const r2 = await Flow.updateOne(
+    { _id: flowId, email, "edges.id": { $ne: edge.id } },
+    { $push: { edges: edge } }
+  );
+  if (r2.modifiedCount > 0) return Flow.findById(flowId);
+
+  return null;
+}
+
+export async function removeFlowEdge(
+  flowId: string,
+  email: string,
+  edgeId: string
+) {
+  const r = await Flow.updateOne(
+    { _id: flowId, email },
+    { $pull: { edges: { id: edgeId } } }
+  );
+  if (r.modifiedCount > 0) return Flow.findById(flowId);
+  return null;
+}
+
+// export async function findFlowsByEdgeSourceAndTargetId(id: string): Promise<IFlow | null> {
+//   return Flow.find({edges: [{}]});
+// }

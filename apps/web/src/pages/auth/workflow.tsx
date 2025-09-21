@@ -1,7 +1,12 @@
 import { NoNodes } from "@/components/NoNodes";
 import { SideBar } from "@/components/SideBar";
 import { ScheduleNode } from "@/components/workflow/Schedule";
-import { createNewFlow, deleteFlow, getFlows } from "@/services/flows/flows";
+import {
+  createNewFlow,
+  deleteFlow,
+  getFlows,
+  upsertFlowEdge,
+} from "@/services/flows/flows";
 import { IFlow } from "@repo/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -22,7 +27,6 @@ import { useState, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
 
 type FlowNodeData = { label: string };
-
 type FlowNode = Node<FlowNodeData>;
 type FlowEdge = Edge;
 
@@ -32,8 +36,6 @@ type NewFlowPayload = {
   data: FlowNodeData;
   edges: { id: string; source: string; target: string }[];
 };
-
-type DeleteFlowVariables = string;
 
 const initialNodes: FlowNode[] = [];
 const initialEdges: FlowEdge[] = [];
@@ -47,18 +49,7 @@ function Workflow() {
     useNodesState<FlowNode>(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [isSideBarOpen, setIsSideBarOpen] = useState(false);
-
   const queryClient = useQueryClient();
-
-  const onConnect = useCallback(
-    (params: Connection) => {
-      setEdges((eds) => {
-        console.log("eds :", eds);
-        return addEdge(params, eds);
-      });
-    },
-    [setEdges]
-  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -75,14 +66,12 @@ function Workflow() {
 
   useEffect(() => {
     if (!flows) return;
-
     const mappedNodes: FlowNode[] = flows.map((flow) => ({
       id: String(flow._id),
       position: flow.position,
       data: { label: flow.data.label },
       type: flow.type,
     }));
-
     const mappedEdges: FlowEdge[] = flows.flatMap((flow) =>
       flow.edges.map((e) => ({
         id: e.id,
@@ -90,33 +79,51 @@ function Workflow() {
         target: e.target,
       }))
     );
-
     setNodes(mappedNodes);
     setEdges(mappedEdges);
-  }, [flows, setNodes]);
+  }, [flows, setNodes, setEdges]);
 
   const mutationNewFlow = useMutation({
     mutationKey: ["addNode"],
-    mutationFn: (payload: NewFlowPayload) => createNewFlow(payload),
+    mutationFn: (payload: NewFlowPayload) => createNewFlow(payload as any),
     onSuccess: async () => {
-      toast.success("New node created!");
+      toast.success("Node created");
       await queryClient.invalidateQueries({ queryKey: ["flows"] });
     },
     onError: (err: unknown) => {
-      toast.error("Failed to create node");
+      toast.error("Create failed");
+      console.error(err);
+    },
+  });
+
+  const mutationUpsertEdge = useMutation({
+    mutationKey: ["upsertEdge"],
+    mutationFn: (args: {
+      sourceFlowId: string;
+      edge: {
+        id: string;
+        source: string;
+        target: string;
+      };
+    }) => upsertFlowEdge(args.sourceFlowId, args.edge),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["flows"] });
+    },
+    onError: (err: unknown) => {
+      toast.error("Edge update failed");
       console.error(err);
     },
   });
 
   const mutationDeleteFlow = useMutation({
     mutationKey: ["deleteNode"],
-    mutationFn: (id: DeleteFlowVariables) => deleteFlow(id),
+    mutationFn: (id: string) => deleteFlow(id),
     onSuccess: async () => {
-      toast.success("Node deleted!");
+      toast.success("Node deleted");
       await queryClient.invalidateQueries({ queryKey: ["flows"] });
     },
     onError: (err: unknown) => {
-      toast.error("Failed to delete node");
+      toast.error("Delete failed");
       console.error(err);
     },
   });
@@ -124,11 +131,32 @@ function Workflow() {
   const onNodesDelete = useCallback(
     (deleted: FlowNode[]) => {
       const first = deleted[0];
-      if (first) {
-        mutationDeleteFlow.mutate(first.id);
-      }
+      if (first) mutationDeleteFlow.mutate(first.id);
     },
     [mutationDeleteFlow]
+  );
+
+  const onConnect = useCallback(
+    (params: Connection) => {
+      const id =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `e-${Date.now()}`;
+      const edge = {
+        id,
+        source: String(params.source),
+        target: String(params.target),
+      };
+      console.log("edge: ", edge);
+      setEdges((eds) => addEdge({ id, ...params }, eds));
+      if (params.source) {
+        mutationUpsertEdge.mutate({
+          sourceFlowId: String(params.source),
+          edge,
+        });
+      }
+    },
+    [setEdges, mutationUpsertEdge]
   );
 
   function handleNewNodes(id: string) {
@@ -136,13 +164,8 @@ function Workflow() {
       type: "schedule",
       position: { x: 300, y: 0 },
       data: { label: id },
-      edges: initialEdges.map((e) => ({
-        id: e.id,
-        source: e.source,
-        target: e.target,
-      })),
+      edges: [],
     };
-
     mutationNewFlow.mutate(payload);
     setIsSideBarOpen(false);
   }
