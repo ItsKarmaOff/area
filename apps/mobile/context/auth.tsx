@@ -3,21 +3,21 @@ import { fetchMe, logoutUser } from '~/services/auth';
 import { removeToken } from '~/services/token';
 
 declare enum UserRole {
-    basic = "basic",
-    admin = "admin",
-    premium = "premium"
+  basic = 'basic',
+  admin = 'admin',
+  premium = 'premium',
 }
 interface IUser {
-    _id: any;
-    name: string;
-    email: string;
-    password: string;
-    role: UserRole;
-    services: any[];
+  _id: any;
+  name: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  services: any[];
 }
 
 type AuthContextType = {
-  user: Omit<IUser, "password"> | null;
+  user: Omit<IUser, 'password'> | null;
   isLoading: boolean;
   refreshUser: () => Promise<void>;
   logout: () => Promise<void>;
@@ -26,7 +26,7 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<Omit<IUser, "password"> | null>(null);
+  const [user, setUser] = useState<Omit<IUser, 'password'> | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   async function refreshUser() {
