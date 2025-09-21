@@ -1,0 +1,149 @@
+import { useState } from 'react';
+import { View, Alert, KeyboardAvoidingView } from 'react-native';
+import { Stack, useRouter } from 'expo-router';
+import { Button } from '~/components/Button';
+import { Container } from '~/components/Container';
+import { Input } from '~/components/Input';
+import { ScreenContent } from '~/components/ScreenContent';
+import { registerUser } from '~/services/auth';
+import { saveToken } from '~/services/token';
+import { useAuth } from '~/context/auth';
+import { ErrorBox } from '~/components/ErrorBox';
+
+interface RegisterData {
+  name: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}
+
+export default function Register() {
+  const router = useRouter();
+  const { refreshUser } = useAuth();
+  const [registerData, setRegisterData] = useState<RegisterData>({
+    name: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+  });
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<any>(null);
+
+  const handleRegister = async () => {
+    if (
+      !registerData.name ||
+      !registerData.email ||
+      !registerData.password ||
+      !registerData.confirmPassword
+    ) {
+      Alert.alert('Erreur', 'Veuillez remplir tous les champs');
+      return;
+    }
+
+    if (registerData.password !== registerData.confirmPassword) {
+      Alert.alert('Erreur', 'Les mots de passe ne correspondent pas');
+      return;
+    }
+
+    if (registerData.password.length < 6) {
+      Alert.alert('Erreur', 'Le mot de passe doit contenir au moins 6 caractères');
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const res = await registerUser({
+        name: registerData.name,
+        email: registerData.email,
+        password: registerData.password,
+      });
+      const token = res?.token || res?.accessToken || res?.message || JSON.stringify(res);
+      await saveToken(token);
+
+      Alert.alert('Succès', 'Inscription réussie !');
+      try {
+        await refreshUser();
+      } catch {}
+
+      try {
+        router.navigate('/');
+      } catch {}
+    } catch (err: any) {
+      setError(err ?? { message: String(err) });
+      Alert.alert('Erreur', err?.message || "Échec de l'inscription");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <Stack.Screen options={{ title: 'Inscription' }} />
+      <KeyboardAvoidingView className="flex-1" behavior="height">
+        <Container>
+          <ScreenContent title="Inscription">
+            <View className="flex-1 justify-center px-4">
+              {/* Register Form Card */}
+              <View className="mb-6 rounded-lg bg-white p-6 shadow-lg">
+                <View className="space-y-4">
+                  <ErrorBox error={error} onClear={() => setError(null)} />
+                  <Input
+                    label="Nom"
+                    value={registerData.name}
+                    onChangeText={(text) => setRegisterData({ ...registerData, name: text })}
+                    placeholder="Votre nom complet"
+                    autoComplete="name"
+                    textContentType="name"
+                  />
+
+                  <Input
+                    label="Email"
+                    value={registerData.email}
+                    onChangeText={(text) => setRegisterData({ ...registerData, email: text })}
+                    placeholder="m@example.com"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoComplete="email"
+                    textContentType="emailAddress"
+                  />
+
+                  <Input
+                    label="Mot de passe"
+                    value={registerData.password}
+                    onChangeText={(text) => setRegisterData({ ...registerData, password: text })}
+                    placeholder="Au moins 6 caractères"
+                    secureTextEntry
+                    autoComplete="new-password"
+                    textContentType="newPassword"
+                  />
+
+                  <Input
+                    label="Confirmer le mot de passe"
+                    value={registerData.confirmPassword}
+                    onChangeText={(text) =>
+                      setRegisterData({ ...registerData, confirmPassword: text })
+                    }
+                    placeholder="Confirmez votre mot de passe"
+                    secureTextEntry
+                    autoComplete="new-password"
+                    textContentType="newPassword"
+                  />
+
+                  <View className="mt-6">
+                    <Button
+                      title={isLoading ? 'Inscription...' : "S'inscrire"}
+                      onPress={handleRegister}
+                      disabled={isLoading}
+                      className={`w-full ${isLoading ? 'opacity-50' : ''}`}
+                    />
+                  </View>
+                </View>
+              </View>
+            </View>
+          </ScreenContent>
+        </Container>
+      </KeyboardAvoidingView>
+    </>
+  );
+}

@@ -59,12 +59,7 @@ export default function Login() {
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          title: 'Connexion',
-          headerBackVisible: true,
-        }}
-      />
+      <Stack.Screen options={{ title: 'Connexion' }} />
       <KeyboardAvoidingView className="flex-1" behavior="height">
         <Container>
           <ScreenContent title="Connexion">

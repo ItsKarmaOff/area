@@ -1,6 +1,7 @@
 import { fetchJSON, Methods } from './fetch';
 
 export type ILogin = { email: string; password: string };
+export type IRegister = { name: string; email: string; password: string; role?: string };
 
 export async function loginUser(body: ILogin) {
   const response = await fetchJSON<any>({
@@ -24,6 +25,16 @@ export async function logoutUser() {
     method: Methods.POST,
     path: '/logout',
     body: {},
+  });
+  return response;
+}
+
+export async function registerUser(body: IRegister) {
+  body.role = 'basic';
+  const response = await fetchJSON<any>({
+    method: Methods.POST,
+    path: '/register',
+    body,
   });
   return response;
 }
