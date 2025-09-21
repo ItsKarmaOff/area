@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { View, Alert, KeyboardAvoidingView } from 'react-native';
-import { Stack, useRouter } from 'expo-router';
+import { View, Alert, KeyboardAvoidingView, Text } from 'react-native';
+import { Link, Stack, useRouter } from 'expo-router';
 import { Button } from '~/components/Button';
 import { Container } from '~/components/Container';
 import { Input } from '~/components/Input';
@@ -97,6 +97,13 @@ export default function Login() {
                       className={`w-full ${isLoading ? 'opacity-50' : ''}`}
                     />
                   </View>
+                </View>
+
+                {/* Footer */}
+                <View className="items-center justify-center pt-4 text-center">
+                  <Link href="/register" asChild>
+                    <Text className="font-medium text-indigo-600 underline">S&apos;inscrire</Text>
+                  </Link>
                 </View>
               </View>
             </View>
