@@ -5,7 +5,7 @@ import { Button } from '~/components/Button';
 import { Container } from '~/components/Container';
 import { Input } from '~/components/Input';
 import { ScreenContent } from '~/components/ScreenContent';
-import { registerUser } from '~/services/auth';
+import { registerUser, fetchSessionToken } from '~/services/auth';
 import { saveToken } from '~/services/token';
 import { useAuth } from '~/context/auth';
 import { ErrorBox } from '~/components/ErrorBox';
@@ -53,15 +53,19 @@ export default function Register() {
     setIsLoading(true);
 
     try {
-      const res = await registerUser({
+      await registerUser({
         name: registerData.name,
         email: registerData.email,
         password: registerData.password,
       });
 
-      const token = res?.token || res?.accessToken || res?.message || JSON.stringify(res);
-
-      await saveToken(token);
+      try {
+        const tokenRes = await fetchSessionToken();
+        const token = tokenRes?.token;
+        if (token) await saveToken(token);
+      } catch (tokenErr) {
+        console.warn('Failed to fetch session token:', tokenErr);
+      }
 
       Alert.alert('Succès', 'Inscription réussie !');
       try {

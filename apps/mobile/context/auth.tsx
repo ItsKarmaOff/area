@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { fetchMe, logoutUser } from '~/services/auth';
-import { removeToken } from '~/services/token';
+import { fetchMe, logoutUser, fetchSessionToken, tokenToSession } from '~/services/auth';
+import { removeToken, getToken, saveToken } from '~/services/token';
+import { getApi } from '~/services/config';
 
 declare enum UserRole {
   basic = 'basic',
@@ -21,6 +22,7 @@ type AuthContextType = {
   isLoading: boolean;
   refreshUser: () => Promise<void>;
   logout: () => Promise<void>;
+  resyncAuth: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -51,12 +53,49 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(null);
   }
 
+  async function resyncAuth() {
+    try {
+      const storedToken = await getToken();
+      if (storedToken) {
+        await tokenToSession(storedToken);
+        await refreshUser();
+      }
+    } catch {
+      setUser(null);
+    }
+  }
+
   useEffect(() => {
-    refreshUser();
+    let mounted = true;
+    (async () => {
+      try {
+        await getApi();
+      } catch {}
+
+      try {
+        const storedToken = await getToken();
+        console.log('Hydrated token from storage:', !!storedToken);
+        if (!storedToken) {
+          try {
+            const tokenRes = await fetchSessionToken();
+            console.log('Fetched session token:', tokenRes);
+            if (tokenRes?.token) {
+              await saveToken(tokenRes.token);
+            }
+          } catch {}
+        }
+      } catch {}
+
+      if (!mounted) return;
+      await refreshUser();
+    })();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, refreshUser, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, refreshUser, logout, resyncAuth }}>
       {children}
     </AuthContext.Provider>
   );
