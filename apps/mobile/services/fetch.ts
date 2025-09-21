@@ -7,20 +7,23 @@ export enum Methods {
   DELETE = 'DELETE',
 }
 
+type BaseOpts = {
+  path: string;
+  token?: string;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+};
+
 type OptionMethods<T> =
-  | { method: Methods.GET; path: string; token?: string }
-  | { method: Methods.DELETE; path: string; token?: string }
-  | {
-      method: Methods.POST | Methods.PUT;
-      path: string;
-      body: T;
-      token?: string;
-      contentType?: string;
-    };
+  | ({ method: Methods.GET } & BaseOpts)
+  | ({ method: Methods.DELETE } & BaseOpts)
+  | ({ method: Methods.POST | Methods.PUT; body: T; contentType?: string } & BaseOpts);
 
 export async function fetchJSON<T>(opts: OptionMethods<T>) {
   const API = getApi();
   const headers: Record<string, string> = {};
+
+  if (!opts.timeoutMs) opts.timeoutMs = 15000;
 
   if ((opts as any).token) headers['Authorization'] = `Bearer ${(opts as any).token}`;
   if (opts.method !== Methods.GET && opts.method !== Methods.DELETE) {
@@ -32,11 +35,29 @@ export async function fetchJSON<T>(opts: OptionMethods<T>) {
   const bodyToSend = hasBody ? JSON.stringify((opts as any).body) : undefined;
   if (bodyToSend) bodyPreview = bodyToSend.slice(0, 2000);
 
+  const controller = new AbortController();
+  const signals: AbortSignal[] = [];
+  if (opts.signal) signals.push(opts.signal);
+  signals.push(controller.signal);
+
+  let externalListener: (() => void) | undefined;
+  if (opts.signal) {
+    externalListener = () => controller.abort();
+    if (!opts.signal.aborted) opts.signal.addEventListener('abort', externalListener);
+    else controller.abort();
+  }
+
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  if (opts.timeoutMs && opts.timeoutMs > 0) {
+    timeoutId = setTimeout(() => controller.abort(), opts.timeoutMs);
+  }
+
   try {
     const res = await fetch(url, {
       method: opts.method,
       headers,
       credentials: 'include',
+      signal: controller.signal,
       ...(hasBody && { body: bodyToSend }),
     });
 
@@ -65,6 +86,19 @@ export async function fetchJSON<T>(opts: OptionMethods<T>) {
 
     return parsed as T;
   } catch (err: any) {
+    if (externalListener && opts.signal) opts.signal.removeEventListener('abort', externalListener);
+    if (timeoutId) clearTimeout(timeoutId);
+
+    if (err && err.name === 'AbortError') {
+      const error = new Error(`Request aborted${opts.timeoutMs ? ' (timeout)' : ''}`) as any;
+      error.name = 'AbortError';
+      error.url = url;
+      error.method = opts.method;
+      error.headers = headers;
+      error.body = bodyPreview;
+      throw error;
+    }
+
     if (err && err.status) throw err;
 
     const message = `Network request failed: ${String(err?.message ?? err)}`;
@@ -76,5 +110,8 @@ export async function fetchJSON<T>(opts: OptionMethods<T>) {
     error.body = bodyPreview;
 
     throw error;
+  } finally {
+    if (externalListener && opts.signal) opts.signal.removeEventListener('abort', externalListener);
+    if (timeoutId) clearTimeout(timeoutId);
   }
 }
