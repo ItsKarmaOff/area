@@ -10,6 +10,7 @@ COPY ./package.json ./
 
 # Copy all @repo packages (needed for workspace dependencies)
 COPY ./packages/types ./packages/types
+COPY ./packages/actions ./packages/actions
 COPY ./packages/eslint-config ./packages/eslint-config
 COPY ./packages/typescript-config ./packages/typescript-config
 
