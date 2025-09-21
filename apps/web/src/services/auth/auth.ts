@@ -12,11 +12,11 @@ export async function loginUser(body: ILogin) {
 }
 
 export async function registerUser(body: IRegister) {
-  body.role = "basic";
+  const requestBody = { ...body, role: 'basic' };
   const response = await fetchJSON<IRegister>({
     method: Methods.POST,
     path: "/register",
-    body,
+    body: requestBody,
     token: "",
   });
   return response;
