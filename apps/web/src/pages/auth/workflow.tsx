@@ -1,7 +1,7 @@
 import { NoNodes } from "@/components/NoNodes";
 import { SideBar } from "@/components/SideBar";
 import { ScheduleNode } from "@/components/workflow/Schedule";
-import { AuthContext } from "@/context/auth/auth";
+import { useAuth } from "@/context/auth/auth";
 import { createNewFlow, getFlows } from "@/services/flows/flows";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -36,8 +36,9 @@ const nodeTypes = {
 };
 
 function Workflow() {
-  const auth = useContext(AuthContext);
+  const auth = useAuth();
 
+  console.log("auth: ", auth);
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [isSideBarOpen, setIsSideBarOpen] = useState(false);
@@ -86,8 +87,7 @@ function Workflow() {
   const flows = useQuery({
     queryKey: ["flows"],
     queryFn: async () => {
-      if (!auth) return;
-      return await getFlows(auth.token);
+      return await getFlows();
     },
   });
 

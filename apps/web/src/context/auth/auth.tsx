@@ -8,7 +8,6 @@ import { fetchJSON, Methods } from "@/services/fetch";
 export interface AuthContextType {
   user: Omit<IUser, "password"> | null;
   isAuthenticated: boolean;
-  token: string;
   role?: string;
   isLoading: boolean;
   logout: () => void;
@@ -31,11 +30,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       method: Methods.POST,
       path: "/logout",
       token: "",
-      body: {}
+      body: {},
     });
-    queryClient.removeQueries({queryKey: ["me"]});
+    queryClient.removeQueries({ queryKey: ["me"] });
     navigate("/login");
-  };
+  }
 
   const value: AuthContextType = {
     user: data?.user || null,

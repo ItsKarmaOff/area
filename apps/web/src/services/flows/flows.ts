@@ -1,11 +1,11 @@
 import { IFlow } from "@repo/types";
 import { fetchJSON, Methods } from "../fetch";
 
-export async function getFlows(token: string) {
+export async function getFlows() {
   const response = await fetchJSON({
     method: Methods.GET,
     path: "/flows",
-    token,
+    token: "",
   });
   return response;
 }
