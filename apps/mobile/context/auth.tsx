@@ -46,9 +46,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   async function logout() {
     try {
       await logoutUser();
-    } catch {
-      // ignore
-    }
+    } catch {}
     await removeToken();
     setUser(null);
   }
@@ -62,6 +60,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     } catch {
       setUser(null);
+      throw new Error('Failed to resync authentication');
     }
   }
 
