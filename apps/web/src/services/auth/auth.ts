@@ -1,5 +1,5 @@
 import { fetchJSON, Methods } from "../fetch";
-import { IRegister, ILogin, IProviders } from "@repo/types";
+import { IRegister, ILogin, IProviders, IUser } from "@repo/types";
 
 export async function loginUser(body: ILogin) {
   const response = await fetchJSON({
@@ -23,19 +23,28 @@ export async function registerUser(body: IRegister) {
 }
 
 export async function updateGoogleToken({
-  email,
   credential,
-  name,
 }: {
-  email: string;
   credential: string;
-  name: string;
 }) {
   const response = await fetchJSON<IProviders>({
-    method: Methods.PUT,
-    path: `/login/${email}/google`,
-    body: { credential: credential, name: name },
+    method: Methods.POST,
+    path: `/login/google`,
+    body: {
+      credential: credential,
+      name: ""
+    },
     token: "",
   });
+  return response;
+}
+
+export async function fetchMe()
+{
+  const response = fetchJSON<Omit<IUser, "password">>({
+    method: Methods.GET,
+    path: "/auth/me",
+    token: ""
+  })
   return response;
 }

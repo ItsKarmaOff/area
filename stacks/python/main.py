@@ -16,10 +16,10 @@ app = Flask(__name__)
 def weather_api(city):
     url = "https://api.open-meteo.com/v1/forecast"
     params = {"hourly": ["temperature_2m", "precipitation_probability"]}
-    if (city == "Nice"):
+    if city == "Nice":
         params["latitude"] = 43.700000
         params["longitude"] = 7.250000
-    if (city == "New York"):
+    if city == "New York":
         params["latitude"] = 40.712784
         params["longitude"] = -74.005941
     return openmeteo.weather_api(url, params=params)
@@ -48,13 +48,14 @@ def weather():
         hourly = response.Hourly()
         hourly_temp = hourly.Variables(0).ValuesAsNumpy()
         hourly_data = {"date": pd.date_range(
-        start = pd.to_datetime(hourly.Time(), unit = "s", utc = True),
-        end = pd.to_datetime(hourly.TimeEnd(), unit = "s", utc = True),
-        freq = pd.Timedelta(seconds = hourly.Interval()),
-        inclusive = "left"
-        )}
-        hourly_data["temperature_2m"] = hourly_temp
-        hourly_data["precipitation_probability"] = hourly.Variables(1).ValuesAsNumpy()
+                start=pd.to_datetime(hourly.Time(), unit="s", utc=True),
+                end=pd.to_datetime(hourly.TimeEnd(), unit="s", utc=True),
+                freq=pd.Timedelta(seconds=hourly.Interval()),
+                inclusive="left"
+            ),
+            "temperature_2m": hourly_temp,
+            "precipitation_probability": hourly.Variables(1).ValuesAsNumpy()
+        }
 
     return render_template("weather.html", city=city, weather=weather, hourly_data=hourly_data)
 

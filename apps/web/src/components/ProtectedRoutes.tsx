@@ -1,10 +1,21 @@
-import { AuthContext } from "@/context/auth/auth";
-import { useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/context/auth/auth";
+import { Navigate, Outlet } from "react-router-dom";
 
-export const ProtectedRoutes = () => {
-  const auth = useContext(AuthContext);
-  const navigate = useNavigate();
+interface ProtectedRoutesProps {
+  roles: string[]
+}
 
-  if (!auth?.isAuthenticated) navigate("/");
-};
+export default function ProtectedRoutes({ roles }: ProtectedRoutesProps) {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <></>;
+  }
+  if (!user) {
+    return <Navigate to="/login" />;
+  }
+  if (roles.includes(user.role)) {
+    return <Outlet />;
+  }
+  return <Navigate to="/" />;
+}

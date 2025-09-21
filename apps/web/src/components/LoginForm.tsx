@@ -15,7 +15,6 @@ import { UseMutationResult } from "@tanstack/react-query";
 import { CredentialResponse, GoogleLogin } from "@react-oauth/google";
 import toast from "react-hot-toast";
 
-import { jwtDecode, JwtPayload } from "jwt-decode";
 import { Link } from "react-router-dom";
 
 export function LoginForm({
@@ -33,9 +32,7 @@ export function LoginForm({
     any,
     Error,
     {
-      email: string;
       credential: string;
-      name: string;
     },
     unknown
   >;
@@ -45,17 +42,8 @@ export function LoginForm({
       toast.error("An error occurred");
       return;
     }
-    const decoded = jwtDecode<JwtPayload & { email?: string; name?: string }>(
-      response.credential
-    );
-    if (!decoded.email || !decoded.name) {
-      toast.error("An error occurred");
-      return;
-    }
     mutationGoogle.mutate({
-      email: decoded.email,
       credential: response.credential,
-      name: decoded.name,
     });
   };
 
@@ -118,11 +106,6 @@ export function LoginForm({
                     required
                     placeholder="password"
                   />
-                  {mutation.isError && (
-                    <p className="flex justify-center text-red-600">
-                      {mutation.error.message}
-                    </p>
-                  )}
                 </div>
 
                 <Button

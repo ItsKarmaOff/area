@@ -1,37 +1,55 @@
-import React, { createContext } from "react";
-import { useJwt } from "react-jwt";
-import { useCookies } from "react-cookie";
+import React, { createContext, useContext } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { IUser } from "@repo/types";
+import { useNavigate } from "react-router-dom";
+import { fetchMe } from "@/services/auth/auth";
+import { fetchJSON, Methods } from "@/services/fetch";
 
 export interface AuthContextType {
-  email: string;
-  isExpired: boolean;
+  user: Omit<IUser, "password"> | null;
   isAuthenticated: boolean;
   token: string;
   role?: string;
+  isLoading: boolean;
+  logout: () => void;
 }
 
-export const AuthContext = createContext<AuthContextType | undefined>(
-  undefined
-);
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [cookies] = useCookies(["auth"]);
-  if (Object.keys(cookies).length === 0 || !cookies.auth)
-    return (
-      <AuthContext.Provider value={undefined}>{children}</AuthContext.Provider>
-    );
-  const token = cookies.auth.token;
-  const { decodedToken, isExpired } = useJwt<AuthContextType | null>(
-    token || ""
-  );
-  const isAuthenticated = token !== null && !isExpired;
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["me"],
+    queryFn: fetchMe,
+    retry: false,
+  });
+
+  async function logout() {
+    await fetchJSON<any>({
+      method: Methods.POST,
+      path: "/logout",
+      token: "",
+      body: {}
+    });
+    queryClient.removeQueries({queryKey: ["me"]});
+    navigate("/login");
+  };
 
   const value: AuthContextType = {
-    email: decodedToken?.email || "",
-    isExpired: isExpired,
-    isAuthenticated,
-    role: decodedToken?.role || "",
-    token,
+    user: data?.user || null,
+    isAuthenticated: !!data?.user,
+    isLoading,
+    logout,
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
 };

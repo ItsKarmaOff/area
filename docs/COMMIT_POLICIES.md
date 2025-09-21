@@ -1,25 +1,31 @@
-# GitHub Commit Standards Guide - JEB Incubator
+# Git Commit Standards Guide - AREA
 
 ## Table of Contents
 1. [Introduction](#introduction)
 2. [Commit message format](#commit-message-format)
 3. [Commit types](#commit-types)
 
+
+
 ## Introduction
 
 This document defines the standards to follow for commit messages in our project. Good commit conventions improve history readability, facilitate automatic changelog generation, and help team collaboration, which is particularly important in complex projects.
 
+
+
 ## Commit message format
 
 We use the **Conventional Commits** convention with the following structure:
-
 ```
 <type>: <description>
 ```
 
 ### Basic rules
+
 - **Language**: English
 - **Case**: Uppercase for type and Lowercase for description
+
+
 
 ## Commit types
 

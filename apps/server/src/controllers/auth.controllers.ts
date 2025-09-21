@@ -1,11 +1,20 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import * as u_srvc from "../services/users.services";
+import * as as_srvc from "../services/areaServices.services";
 import { errorF, errorsF, returnFToken } from "../utils/send";
-import { IRegister, ILogin, IProviders, UserRole } from "@repo/types";
+import {
+  IRegister,
+  ILogin,
+  IProviders,
+  UserRole,
+  IAreaService,
+} from "@repo/types";
 import bcrypt from "bcrypt";
 import { generateAccessToken } from "../utils/token";
 import { verifyEmail } from "../utils/isEmailValid";
 import mongoose from "mongoose";
+import { OAuth2Client } from "google-auth-library";
+import process from "process";
 
 export async function login(req: Request, res: Response) {
   const body: ILogin = req.body;
@@ -23,13 +32,27 @@ export async function login(req: Request, res: Response) {
   if (!(await bcrypt.compare(body.password, user.password)))
     return res.status(401).json(errorF("Wrong password"));
   const token = generateAccessToken({
-    email: user.email,
+    _id: (user as any)._id.toString(),
     name: user.name,
+    email: user.email,
     role: user.role,
-    services: [],
+    services: Array.isArray(user.services)
+      ? user.services.map((s: any) =>
+          s instanceof mongoose.Types.ObjectId
+            ? s.toString()
+            : s._id?.toString() || ""
+        )
+      : [],
   });
   if (!token) return res.status(422).json(errorF("An error occurred"));
-  res.send(returnFToken("User connected", token));
+
+  res.cookie("auth", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production", // only https in prod
+    sameSite: "strict",
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+  });
+  res.json({ message: "User connected" });
 }
 
 export async function register(req: Request, res: Response) {
@@ -50,48 +73,100 @@ export async function register(req: Request, res: Response) {
   res.status(201).send(newUser);
 }
 
+// ----- GOOGLE -----
+
 export async function loginGoogle(req: Request, res: Response) {
-  const email = req.params.email;
-  await verifyEmail(email, res);
-
-  const body: IProviders = req.body;
-
-  const user = await u_srvc.findUsersByEmail(email);
+  const UserBody: IRegister = {
+    name: req.body.name,
+    email: req.body.email,
+    role: "basic",
+  };
+  console.log("Google body:", req.body);
+  let user = await u_srvc.findUsersByEmail(UserBody.email);
   if (!user) {
-    const newUserBody: IRegister = {
-      name: body.name,
-      email: email,
-      role: "basic",
-    };
-    const newUser = await u_srvc.createUser(newUserBody);
+    try {
+      const newUser = await u_srvc.createUser(UserBody);
+      await u_srvc.updateUserByEmail(UserBody.email, {
+        providers: { google: req.body.sub },
+      });
+      const token = generateAccessToken({
+        _id: (newUser as any)._id ? (newUser as any)._id.toString() : "",
+        email: newUser.email as string,
+        name: newUser.name as string,
+        role: (newUser.role as UserRole) ?? UserRole.basic,
+        services: Array.isArray(newUser.services)
+          ? newUser.services.map((s: any) =>
+              s instanceof mongoose.Types.ObjectId
+                ? s.toString()
+                : s._id?.toString() || ""
+            )
+          : [],
+      });
+      if (!token) return res.status(422).json(errorF("An error occurred"));
+      res.cookie("auth", token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production", // only https in prod
+        sameSite: "strict",
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      });
+      return res
+        .status(newUser ? 200 : 201)
+        .json({ message: "User connected with Google" });
+    } catch (err) {
+      res
+        .status(500)
+        .json(
+          errorF(
+            `Internal Server Error:${err instanceof Error ? err.message : "Unknown error"}`
+          )
+        );
+    }
+  } else {
+    await u_srvc.updateUserByEmail(UserBody.email, {
+      $set: { "providers.google": req.body.sub },
+    });
     const token = generateAccessToken({
-      email: newUser.email as string,
-      name: newUser.name as string,
-      role: (newUser.role as UserRole) ?? UserRole.basic,
-      services: Array.isArray(newUser.services)
-        ? newUser.services.map((s: any) =>
-            s instanceof mongoose.Types.ObjectId ? s : s._id
+      _id: (user as any)._id ? (user as any)._id.toString() : "",
+      email: user.email as string,
+      name: user.name as string,
+      role: (user.role as UserRole) ?? UserRole.basic,
+      services: Array.isArray(user.services)
+        ? user.services.map((s: any) =>
+            s instanceof mongoose.Types.ObjectId
+              ? s.toString()
+              : s._id?.toString() || ""
           )
         : [],
     });
     if (!token) return res.status(422).json(errorF("An error occurred"));
-    await u_srvc.updateUserByEmail(email, {
-      providers: { google: body.credential },
+
+    res.cookie("auth", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production", // only https in prod
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     });
     return res
-      .status(201)
-      .send(returnFToken("User connected with google", token));
+      .status(user ? 200 : 201)
+      .json({ message: "User connected with Google" });
   }
+}
 
-  await u_srvc.updateUserByEmail(email, {
-    providers: { google: body.credential },
+export async function getMe(req: Request, res: Response) {
+  try {
+    const user = await u_srvc.findUsersByEmail((req as any).user.email);
+    if (!user) return res.status(404).json({ error: "User not found" });
+    // const { password, ...safeUser } = user;
+    res.json({ user: user });
+  } catch (err) {
+    res.status(500).json({ error: "Server error" });
+  }
+}
+
+export async function logout(req: Request, res: Response) {
+  res.clearCookie("auth", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
   });
-  const token = generateAccessToken({
-    email: user.email,
-    name: user.name,
-    role: user.role,
-    services: [],
-  });
-  if (!token) return res.status(422).json(errorF("An error occurred"));
-  res.send(returnFToken("User connected with google", token));
+  return res.status(200).json({ message: "Logged out successfully" });
 }

@@ -1,0 +1,29 @@
+{
+  "name": "@repo/actions",
+  "main": "./dist/actions.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "tsup --watch",
+    "build": "tsup"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/actions.d.ts",
+      "require": "./dist/actions.cjs",
+      "default": "./dist/actions.js"
+    },
+    "./actions": {
+      "types": "./dist/actions.d.ts",
+      "require": "./dist/actions.cjs",
+      "default": "./dist/actions.js"
+    }
+  },
+  "dependencies": {
+    "@repo/types": "workspace:*",
+    "tsup": "^8.5.0"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "typescript": "5.5.4"
+  }
+}

@@ -16,14 +16,16 @@ dist-ssr
 server/dist
 public/dist
 .cache
+.cache.sqlite
 .turbo
 tsconfig.tsbuildinfo
+venv
 
 # --- Dependencies ---
 node_modules
 package-lock.json
 
 # --- Python ---
-python-stack/venv
-python-stack/**/__pycache__/
-python-stack/**/*.pyc
+stacks/python/venv
+stacks/python/**/__pycache__/
+stacks/python/**/*.pyc
