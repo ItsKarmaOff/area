@@ -1,0 +1,113 @@
+import { useState } from 'react';
+import { View, Alert, KeyboardAvoidingView } from 'react-native';
+import { Stack, useRouter } from 'expo-router';
+import { Button } from '~/components/Button';
+import { Container } from '~/components/Container';
+import { Input } from '~/components/Input';
+import { ScreenContent } from '~/components/ScreenContent';
+import { loginUser } from '~/services/auth';
+import { saveToken } from '~/services/token';
+import { useAuth } from '~/context/auth';
+import { ErrorBox } from '~/components/ErrorBox';
+
+interface LoginData {
+  email: string;
+  password: string;
+}
+
+export default function Login() {
+  const router = useRouter();
+  const { refreshUser } = useAuth();
+  const [loginData, setLoginData] = useState<LoginData>({
+    email: '',
+    password: '',
+  });
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<any>(null);
+
+  const handleLogin = async () => {
+    if (!loginData.email || !loginData.password) {
+      Alert.alert('Erreur', 'Veuillez remplir tous les champs');
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const res = await loginUser({ email: loginData.email, password: loginData.password });
+
+      const token = res?.token || res?.accessToken || res?.message || JSON.stringify(res);
+      await saveToken(token);
+
+      Alert.alert('Succès', 'Connexion réussie !');
+      try {
+        await refreshUser();
+      } catch { }
+
+      try {
+        router.navigate('/');
+      } catch { }
+    } catch (err: any) {
+      setError(err ?? { message: String(err) });
+      try {
+        Alert.alert('Erreur', err?.message || 'Échec de la connexion');
+      } catch { }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          title: 'Connexion',
+          headerBackVisible: true,
+        }}
+      />
+      <KeyboardAvoidingView className='flex-1' behavior="height">
+        <Container>
+          <ScreenContent title="Connexion">
+            <View className="flex-1 justify-center px-4">
+              {/* Login Form Card */}
+              <View className="mb-6 rounded-lg bg-white p-6 shadow-lg">
+                <View className="space-y-4">
+                  <ErrorBox error={error} onClear={() => setError(null)} />
+                  <Input
+                    label="Email"
+                    value={loginData.email}
+                    onChangeText={(text) => setLoginData({ ...loginData, email: text })}
+                    placeholder="m@example.com"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoComplete="email"
+                    textContentType="emailAddress"
+                  />
+
+                  <Input
+                    label="Mot de passe"
+                    value={loginData.password}
+                    onChangeText={(text) => setLoginData({ ...loginData, password: text })}
+                    placeholder="Votre mot de passe"
+                    secureTextEntry
+                    autoComplete="password"
+                    textContentType="password"
+                  />
+
+                  <View className="mt-6">
+                    <Button
+                      title={isLoading ? 'Connexion...' : 'Se connecter'}
+                      onPress={handleLogin}
+                      disabled={isLoading}
+                      className={`w-full ${isLoading ? 'opacity-50' : ''}`}
+                    />
+                  </View>
+                </View>
+              </View>
+            </View>
+          </ScreenContent>
+        </Container>
+      </KeyboardAvoidingView>
+    </>
+  );
+}
