@@ -36,10 +36,7 @@ export default function Login() {
     try {
       const res = await loginUser({ email: loginData.email, password: loginData.password });
 
-      const token = res?.token || res?.accessToken;
-      if (!token) {
-        throw new Error('Token manquant dans la réponse du serveur');
-      }
+      const token = res?.token || res?.accessToken ||  res?.message || JSON.stringify(res);
 
       await saveToken(token);
 
