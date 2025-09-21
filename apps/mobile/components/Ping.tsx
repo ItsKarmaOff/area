@@ -5,7 +5,7 @@ import { Button } from '~/components/Button';
 import { ErrorBox } from '~/components/ErrorBox';
 import { fetchJSON, Methods } from '~/services/fetch';
 
-type PingStatus = 'idle' | 'loading' | 'ok' | 'error';
+type PingStatus = 'idle' | 'loading' | 'ok' | 'error'; // @TEMP -> Pas de serveur et port non ouvert en destination == Reste en loading tout le temps
 type TargetState = { status: PingStatus; error?: any };
 
 export const Ping = () => {
