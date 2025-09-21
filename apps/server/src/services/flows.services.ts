@@ -10,10 +10,10 @@ export async function findFlowsById(id: string): Promise<IFlow | null> {
   return Flow.findById(id);
 }
 
-export async function findFlowsByUserId(
-  userId: string
+export async function findFlowsByUserEmail(
+  email: string
 ): Promise<IFlow[] | null> {
-  return Flow.find({ userId });
+  return Flow.find({ email });
 }
 
 export async function createFlow(body: IFlow): Promise<IFlowSchema | null> {

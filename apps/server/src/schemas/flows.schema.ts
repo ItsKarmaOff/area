@@ -6,7 +6,9 @@ export const FlowSchema = new mongoose.Schema({
     x: { type: String, required: true },
     y: { type: String, required: true },
   },
-  data: { label: String, required: true },
+  data: {
+    label: { type: String, required: true },
+  },
   edges: [
     {
       id: { type: String },
@@ -14,6 +16,7 @@ export const FlowSchema = new mongoose.Schema({
       target: { type: String },
     },
   ],
+  email: { type: String, required: true },
 });
 
 export const Flow = mongoose.model("Flow", FlowSchema);

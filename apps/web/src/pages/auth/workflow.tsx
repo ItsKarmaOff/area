@@ -1,10 +1,11 @@
 import { NoNodes } from "@/components/NoNodes";
 import { SideBar } from "@/components/SideBar";
 import { ScheduleNode } from "@/components/workflow/Schedule";
+import { AuthContext } from "@/context/auth/auth";
+import { createNewFlow, getFlows } from "@/services/flows/flows";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   ReactFlow,
-  applyNodeChanges,
-  applyEdgeChanges,
   addEdge,
   Controls,
   Background,
@@ -13,10 +14,12 @@ import {
   getConnectedEdges,
   useNodesState,
   useEdgesState,
+  Connection,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Plus } from "lucide-react";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useContext } from "react";
+import toast from "react-hot-toast";
 
 const initialNodes: any[] = [
   {
@@ -33,15 +36,16 @@ const nodeTypes = {
 };
 
 function Workflow() {
+  const auth = useContext(AuthContext);
+
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-
+  const [isSideBarOpen, setIsSideBarOpen] = useState(false);
   const onConnect = useCallback(
-    (params) => setEdges((edgesSnapshot) => addEdge(params, edgesSnapshot)),
+    (params: Connection) =>
+      setEdges((edgesSnapshot) => addEdge(params, edgesSnapshot)),
     []
   );
-
-  const [isSideBarOpen, setIsSideBarOpen] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -52,10 +56,10 @@ function Workflow() {
   }, []);
 
   const onNodesDelete = useCallback(
-    (deleted) => {
+    (deleted: any[]) => {
       let remainingNodes = [...nodes];
       setEdges(
-        deleted.reduce((acc, node) => {
+        deleted.reduce((acc: any[], node: any) => {
           const incomers = getIncomers(node, remainingNodes, acc);
           const outgoers = getOutgoers(node, remainingNodes, acc);
           const connectedEdges = getConnectedEdges([node], acc);
@@ -71,9 +75,7 @@ function Workflow() {
               target,
             }))
           );
-
           remainingNodes = remainingNodes.filter((rn) => rn.id !== node.id);
-
           return [...remainingEdges, ...createdEdges];
         }, edges)
       );
@@ -81,10 +83,36 @@ function Workflow() {
     [nodes, edges]
   );
 
+  const flows = useQuery({
+    queryKey: ["flows"],
+    queryFn: async () => {
+      if (!auth) return;
+      return await getFlows(auth.token);
+    },
+  });
+
+  console.log("flows: ", flows);
+
+  const mutation = useMutation({
+    mutationKey: ["addNode"],
+    mutationFn: createNewFlow,
+    onSuccess: async () => {
+      toast.success("New node created!");
+    },
+  });
+
   function handleNewNodes(id: string) {
     const newNodeId = `node-${Date.now()}`;
 
     setNodes((prev) => {
+      const newNode = {
+        data: { label: id },
+        position: { x: prev.length * 100, y: 0 },
+        type: "schedule",
+        edges: initialEdges,
+      };
+      console.log("newNode: ", newNode);
+      mutation.mutate(newNode);
       return [
         ...prev,
         {
@@ -97,8 +125,6 @@ function Workflow() {
     });
     setIsSideBarOpen(false);
   }
-
-  console.log("nodes: ", nodes);
 
   return (
     <div className="w-screen h-screen relative">

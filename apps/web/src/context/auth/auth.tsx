@@ -6,6 +6,7 @@ export interface AuthContextType {
   email: string;
   isExpired: boolean;
   isAuthenticated: boolean;
+  token: string;
   role?: string;
 }
 
@@ -30,6 +31,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     isExpired: isExpired,
     isAuthenticated,
     role: decodedToken?.role || "",
+    token,
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

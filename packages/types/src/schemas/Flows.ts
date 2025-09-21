@@ -1,7 +1,6 @@
 import { Types } from "mongoose";
 
 export interface IEdge {
-  _id: number;
   id: string;
   source: string;
   target: string;
@@ -13,4 +12,5 @@ export interface IFlow {
   edges: IEdge[];
   position: { x: number; y: number };
   data: { label: string };
+  email: string;
 }
