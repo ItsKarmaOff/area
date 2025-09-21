@@ -10,6 +10,7 @@ export interface AuthContextType {
   isAuthenticated: boolean;
   role?: string;
   isLoading: boolean;
+  token: string;
   logout: () => void;
 }
 
@@ -41,6 +42,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     isAuthenticated: !!data?.user,
     isLoading,
     logout,
+    token: "",
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

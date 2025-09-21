@@ -23,24 +23,26 @@ export async function flowsById(req: Request, res: Response) {
   res.send(flow);
 }
 
-export async function flowsByUserToken(req: Request, res: Response) {
-  console.log("req.header: ", req.headers.authorization?.split(" ")[1]);
-  const userToken = req.headers.authorization?.split(" ")[1];
-  if (!userToken) return res.status(401).json(errorF("User token not found"));
-
-  const tokenDecoded = verifyToken(userToken);
-  if (!tokenDecoded)
-    return res.status(401).json(errorF("Invalid or expired token"));
-
-  console.log("token Decoded: ", tokenDecoded);
-
-  const flows = await srvc.findFlowsByUserEmail(tokenDecoded.email);
+export async function flowsByUser(req: Request, res: Response) {
+  const user = (req as any).user;
+  console.log("user: ", user);
+  const flows = await srvc.findFlowsByUserEmail(user.email);
+  console.log("server flowos: ", flows);
   res.json(flows);
 }
 
 export async function createFlow(req: Request, res: Response) {
+  const user = (req as any).user;
   const body: IFlow = req.body;
+  body.email = user.email;
 
   const newFlow = await srvc.createFlow(body);
   res.status(201).send(newFlow);
+}
+
+export async function deleteFlow(req: Request, res: Response) {
+  const id = req.params.id;
+  console.log("id: ", id);
+  await srvc.deleteFlow(id);
+  res.status(204).send({ status: "ok", message: "flow deleted" });
 }

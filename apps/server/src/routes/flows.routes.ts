@@ -1,11 +1,13 @@
 import { Router } from "express";
 import * as ctrl from "../controllers/flows.controllers";
+import * as mdw from "../middlewares/auth.middlewares";
 
 const r = Router();
 
-r.get("/", ctrl.flowsByUserToken);
+r.get("/", mdw.authMiddleware, ctrl.flowsByUser);
 r.get("/:id", ctrl.flowsById);
-r.post("/", ctrl.createFlow);
+r.post("/", mdw.authMiddleware, ctrl.createFlow);
+r.delete("/:id", mdw.authMiddleware, ctrl.deleteFlow);
 
 const flowR: Router = r;
 

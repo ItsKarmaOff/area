@@ -19,3 +19,7 @@ export async function findFlowsByUserEmail(
 export async function createFlow(body: IFlow): Promise<IFlowSchema | null> {
   return Flow.create(body);
 }
+
+export async function deleteFlow(id: string): Promise<IFlowSchema | null> {
+  return Flow.findOneAndDelete({ _id: id });
+}

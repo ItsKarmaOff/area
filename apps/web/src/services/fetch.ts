@@ -24,10 +24,10 @@ export async function fetchJSON<T>(opts: OptionMethods<T>) {
     headers: {
       ...(opts.method !== Methods.GET &&
         opts.method !== Methods.DELETE && {
-          ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}),
           "Content-Type": opts.contentType ?? "application/json",
-          mode: "cors",
         }),
+      ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}),
+      mode: "cors",
     },
     ...(opts.method !== Methods.GET &&
       opts.method !== Methods.DELETE && {

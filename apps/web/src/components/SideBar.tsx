@@ -91,7 +91,7 @@ const ITEMS: Item[] = [
 export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
   const [q, setQ] = useState("");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  console.log("expanded: ", expanded);
+
   const sections = useMemo(() => {
     const lowered = q.trim().toLowerCase();
     const filtered = lowered.length
