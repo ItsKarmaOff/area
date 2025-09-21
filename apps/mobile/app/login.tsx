@@ -42,16 +42,16 @@ export default function Login() {
       Alert.alert('Succès', 'Connexion réussie !');
       try {
         await refreshUser();
-      } catch { }
+      } catch {}
 
       try {
         router.navigate('/');
-      } catch { }
+      } catch {}
     } catch (err: any) {
       setError(err ?? { message: String(err) });
       try {
         Alert.alert('Erreur', err?.message || 'Échec de la connexion');
-      } catch { }
+      } catch {}
     } finally {
       setIsLoading(false);
     }
@@ -65,7 +65,7 @@ export default function Login() {
           headerBackVisible: true,
         }}
       />
-      <KeyboardAvoidingView className='flex-1' behavior="height">
+      <KeyboardAvoidingView className="flex-1" behavior="height">
         <Container>
           <ScreenContent title="Connexion">
             <View className="flex-1 justify-center px-4">

@@ -13,8 +13,15 @@ import { Button } from '~/components/Button';
 export default function Home() {
   return (
     <>
-      <Stack.Screen options={{ title: 'Home' }} />
-      <KeyboardAvoidingView className='flex-1' behavior="height">
+      <Stack.Screen
+        options={{
+          title: 'Home',
+          headerBackVisible: false,
+          headerLeft: () => null,
+          gestureEnabled: false,
+        }}
+      />
+      <KeyboardAvoidingView className="flex-1" behavior="height">
         <Container>
           <ScreenContent title="Home">
             <>
