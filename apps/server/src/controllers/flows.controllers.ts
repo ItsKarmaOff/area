@@ -51,6 +51,18 @@ export async function updateFlowEdgeUpsert(req: Request, res: Response) {
   res.json(updated);
 }
 
+export async function deleteFlowEdge(req: Request, res: Response) {
+  const user = (req as any).user;
+  const id = req.params.id;
+  const edgeId = req.params.edgeId;
+  if (!mongoose.Types.ObjectId.isValid(id))
+    return res.status(400).json(errorF("Format ID error"));
+  const updated = await srvc.removeFlowEdge(id, user.email, edgeId);
+  if (!updated)
+    return res.status(409).json(errorF("Conflict or flow not found"));
+  res.json(updated);
+}
+
 export async function deleteFlow(req: Request, res: Response) {
   const id = req.params.id;
   console.log("id: ", id);
