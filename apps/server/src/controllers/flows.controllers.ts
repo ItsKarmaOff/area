@@ -3,14 +3,15 @@ import * as srvc from "../services/flows.services";
 import * as u_srvc from "../services/users.services";
 import mongoose from "mongoose";
 import { errorF } from "../utils/send";
-import { IEdge, IFlow } from "@repo/types";
+import { IEdge, IFlow, INodes } from "@repo/types";
 import { verifyEmail } from "../utils/isEmailValid";
 import { JwtPayload } from "jsonwebtoken";
 import { decodeToken, verifyToken } from "../utils/token";
+import cron, { ScheduledTask } from "node-cron";
 
 export async function listFlows(req: Request, res: Response) {
-  const users = await srvc.findAllFlows();
-  res.send(users);
+  const flows = await srvc.findAllFlows();
+  res.send(flows);
 }
 
 export async function flowsById(req: Request, res: Response) {
@@ -38,14 +39,59 @@ export async function createFlow(req: Request, res: Response) {
   res.status(201).send(newFlow);
 }
 
+const tasks = new Map<string, ScheduledTask>();
+
+export async function activateWorkflow(req: Request, res: Response) {
+  const user = (req as any).user;
+
+  const flows = await srvc.findFlowsByEmail("kiksou@epitech.eu");
+  if (!flows) return;
+  // const firstFlow = flows.find((flow) => flow.first_node === true);
+  // if (!firstFlow) return;
+  // console.log("firstFlow: ", firstFlow);
+  // if (firstFlow.type === "schedule") {
+  //   // faire un enum pour les types de flow
+  //   console.log("create a cron");
+  //   const taskId = `flow-${firstFlow._id}`;
+  //   if (tasks.has(taskId)) {
+  //     tasks.get(taskId)?.stop();
+  //     tasks.delete(taskId);
+  //   }
+
+  //   const task = cron.schedule(
+  //     "* * * * *",
+  //     async () => {
+  //       console.log(
+  //         `[CRON] Workflow ${firstFlow._id} tick à ${new Date().toISOString()}`
+  //       );
+  //     },
+  //     {
+  //       timezone: "Europe/Paris",
+  //     }
+  //   );
+
+  //   tasks.set(taskId, task);
+  // }
+  // firstFlow?.edges.map(async (edge) => {
+  //   const flow = await srvc.findFlowsById(edge.target);
+  //   console.log("second flow: ", flow);
+  // });
+  res.status(201).send(flows);
+}
+
 export async function updateFlowEdgeUpsert(req: Request, res: Response) {
   const user = (req as any).user;
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id))
     return res.status(400).json(errorF("Format ID error"));
-  const edge = req.body as IEdge;
-  if (!edge) return res.status(400).json(errorF("Edge id mismatch"));
-  const updated = await srvc.upsertFlowEdge(id, user.email, edge);
+  const body = req.body as { edge: IEdge; node: INodes };
+  if (!body) return res.status(400).json(errorF("Edge id mismatch"));
+  const updated = await srvc.upsertFlowEdge(
+    id,
+    user.email,
+    body.edge,
+    body.node
+  );
   if (!updated)
     return res.status(409).json(errorF("Conflict or flow not found"));
   res.json(updated);

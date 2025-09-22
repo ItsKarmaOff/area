@@ -1,19 +1,20 @@
 import mongoose, { InferSchemaType, Model, Types } from "mongoose";
 
 export const FlowSchema = new mongoose.Schema({
-  type: { type: String, required: true },
-  position: {
-    x: { type: Number, required: true },
-    y: { type: Number, required: true },
-  },
-  data: {
-    label: { type: String, required: true },
-  },
   edges: [
     {
-      id: { type: String },
-      source: { type: String },
-      target: { type: String },
+      source: { type: String, required: true },
+      target: { type: String, required: true },
+    },
+  ],
+  nodes: [
+    {
+      type: { type: String, required: true },
+      label: { type: String, required: true },
+      position: {
+        x: { type: Number, required: true },
+        y: { type: Number, required: true },
+      },
     },
   ],
   email: { type: String, required: true },

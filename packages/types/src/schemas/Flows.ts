@@ -6,16 +6,21 @@ export interface IEdge {
   target: string;
 }
 
-export interface IFlowPosition {
+export interface INodePosition {
   x: number;
   y: number;
 }
 
-export interface IFlow {
+export interface INodes {
   _id: Types.ObjectId;
   type: string;
+  label: string;
+  position: INodePosition;
+}
+
+export interface IFlow {
+  _id: Types.ObjectId;
   edges: IEdge[];
-  position: IFlowPosition;
-  data: { label: string };
+  nodes: INodes[];
   email: string;
 }

@@ -1,14 +1,17 @@
 import { NoNodes } from "@/components/NoNodes";
 import { SideBar } from "@/components/SideBar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ScheduleNode } from "@/components/workflow/Schedule";
 import {
+  activateWorkflow,
   createNewFlow,
   deleteFlow,
-  getFlows,
+  getFlow,
   updateFlowPosition,
   upsertFlowEdge,
 } from "@/services/flows/flows";
-import { IEdge, IFlow, IFlowPosition } from "@repo/types";
+import { IEdge, IFlow, INodePosition, INodes } from "@repo/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ReactFlow,
@@ -37,9 +40,7 @@ type FlowNode = Node<FlowNodeData>;
 type FlowEdge = Edge;
 
 type NewFlowPayload = {
-  type: "schedule";
-  position: { x: number; y: number };
-  data: FlowNodeData;
+  nodes: Omit<INodes, "_id">[];
   edges: IEdge[];
 };
 
@@ -64,29 +65,32 @@ function Workflow() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const { data: flows } = useQuery<IFlow[]>({
+  const { data: flow } = useQuery<IFlow>({
     queryKey: ["flows"],
-    queryFn: getFlows,
+    queryFn: getFlow,
   });
 
   useEffect(() => {
-    if (!flows) return;
-    const mappedNodes: FlowNode[] = flows.map((flow) => ({
-      id: String(flow._id),
-      position: flow.position,
-      data: { label: flow.data.label },
-      type: flow.type,
-    }));
-    const mappedEdges: FlowEdge[] = flows.flatMap((flow) =>
-      flow.edges.map((e) => ({
-        id: e._id as any,
-        source: e.source,
-        target: e.target,
-      }))
-    );
+    if (!flow) return;
+    const mappedNodes: FlowNode[] = flow.nodes.map((node) => {
+      return {
+        id: String(node._id),
+        type: node.type,
+        data: { label: node.label },
+        position: node.position,
+      };
+    });
+    console.log("mappedNodes: ", mappedNodes);
+    // const mappedEdges: FlowEdge[] = flows.flatMap((flow) =>
+    //   flow.edges.map((e) => ({
+    //     id: e._id as any,
+    //     source: e.source,
+    //     target: e.target,
+    //   }))
+    // );
     setNodes(mappedNodes);
-    setEdges(mappedEdges);
-  }, [flows, setNodes, setEdges]);
+    // setEdges(mappedEdges);
+  }, [flow, setNodes, setEdges]);
 
   const mutationNewFlow = useMutation({
     mutationKey: ["addNode"],
@@ -103,8 +107,8 @@ function Workflow() {
 
   const mutationUpsertEdge = useMutation({
     mutationKey: ["upsertEdge"],
-    mutationFn: (args: { sourceFlowId: string; edge: IEdge }) =>
-      upsertFlowEdge(args.sourceFlowId, args.edge),
+    mutationFn: (args: { sourceFlowId: string; edge: IEdge; node: INodes }) =>
+      upsertFlowEdge(args.sourceFlowId, args.edge, args.node),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["flows"] });
     },
@@ -116,7 +120,7 @@ function Workflow() {
 
   const mutationUpdateFlowPosition = useMutation({
     mutationKey: ["updateFlowPosition"],
-    mutationFn: (args: { sourceFlowId: string; position: IFlowPosition }) =>
+    mutationFn: (args: { sourceFlowId: string; position: INodePosition }) =>
       updateFlowPosition(args.sourceFlowId, args.position),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["flows"] });
@@ -136,6 +140,18 @@ function Workflow() {
     },
     onError: (err: unknown) => {
       toast.error("Delete failed");
+      console.error(err);
+    },
+  });
+
+  const mutationActivateWorkflow = useMutation({
+    mutationKey: ["activateWorkflow"],
+    mutationFn: () => activateWorkflow(),
+    onSuccess: async () => {
+      toast.success("Workflow executed");
+    },
+    onError: (err: unknown) => {
+      toast.error("Workflow failed");
       console.error(err);
     },
   });
@@ -181,6 +197,12 @@ function Workflow() {
             source: String(params.source),
             target: String(params.target),
           },
+          node: {
+            _id: id as any,
+            label: "testiing",
+            position: { x: 123, y: 2 },
+            type: "schedule",
+          },
         });
       }
     },
@@ -188,18 +210,13 @@ function Workflow() {
   );
 
   function handleNewNodes(id: string) {
-    let lastPosition;
-    console.log("flows: ", flows);
-    if (flows && flows.length > 0)
-      lastPosition = flows[flows.length - 1].position;
-    const payload: NewFlowPayload = {
+    const newNode: Omit<INodes, "_id"> = {
       type: "schedule",
-      position: {
-        ...(lastPosition
-          ? { x: lastPosition.x + 100, y: lastPosition.y }
-          : { x: 0, y: 0 }),
-      },
-      data: { label: id },
+      label: id,
+      position: { x: 100, y: 0 },
+    };
+    const payload: NewFlowPayload = {
+      nodes: [newNode],
       edges: [],
     };
     mutationNewFlow.mutate(payload);
@@ -234,6 +251,15 @@ function Workflow() {
             <Plus />
           </div>
         </div>
+      </div>
+
+      <div className="absolute inset-0 z-10 flex justify-center items-end mb-24 pointer-events-none">
+        <Button
+          onClick={() => mutationActivateWorkflow.mutate()}
+          className="bg-orange-600 w-[150px] h-[40px]"
+        >
+          Execute Workflow
+        </Button>
       </div>
 
       {nodes.length === 0 && (

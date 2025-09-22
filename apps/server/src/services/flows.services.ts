@@ -1,12 +1,17 @@
 import mongoose from "mongoose";
-import { IEdge, IFlow, IFlowPosition } from "@repo/types";
+import { IEdge, IFlow, INodePosition, INodes } from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
 }
 
+export async function findFlowsByEmail(email: string): Promise<IFlow[] | null> {
+  return Flow.find({ email });
+}
+
 export async function findFlowsById(id: string): Promise<IFlow | null> {
+  // faudra rename par findFlow pas findFlows
   return Flow.findById(id);
 }
 
@@ -39,7 +44,8 @@ export async function updateFlowsEdges(
 export async function upsertFlowEdge(
   flowId: string,
   email: string,
-  edge: IEdge
+  edge: IEdge,
+  node: INodes
 ) {
   const r1 = await Flow.updateOne(
     { _id: flowId, email, "edges.id": edge._id },
@@ -53,13 +59,25 @@ export async function upsertFlowEdge(
   );
   if (r2.modifiedCount > 0) return Flow.findById(flowId);
 
+  const r3 = await Flow.updateOne(
+    { _id: flowId, email, "nodes.id": node._id },
+    { $set: { "nodes.$": node } }
+  );
+  if (r3.modifiedCount > 0) return Flow.findById(flowId);
+
+  const r4 = await Flow.updateOne(
+    { _id: flowId, email, "nodes.id": { $ne: node._id } },
+    { $push: { nodes: node } }
+  );
+  if (r4.modifiedCount > 0) return Flow.findById(flowId);
+
   return null;
 }
 
 export async function updateFlowPosition(
   flowId: string,
   email: string,
-  position: IFlowPosition
+  position: INodePosition
 ) {
   const updatedFlow = await Flow.findOneAndUpdate(
     {

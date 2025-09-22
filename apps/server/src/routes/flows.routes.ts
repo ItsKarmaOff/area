@@ -8,6 +8,7 @@ r.get("/", mdw.authMiddleware, ctrl.flowsByUser);
 r.get("/:id", ctrl.flowsById);
 
 r.post("/", mdw.authMiddleware, ctrl.createFlow);
+r.post("/activate", ctrl.activateWorkflow);
 
 r.put("/:id/edges/:edgeId", mdw.authMiddleware, ctrl.updateFlowEdgeUpsert);
 r.put("/:id/position", mdw.authMiddleware, ctrl.updateFlowPosition);
