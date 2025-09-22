@@ -38,7 +38,7 @@ const ITEMS: Item[] = [
     tags: ["manual", "start", "run"],
   },
   {
-    id: "trigger-schedule",
+    id: "triggerSchedule",
     title: "Schedule",
     description: "Run at a specific time or interval",
     icon: Clock,
@@ -63,7 +63,7 @@ const ITEMS: Item[] = [
     tags: ["incoming", "events", "callback"],
   },
   {
-    id: "send-email",
+    id: "sendEmail",
     title: "Send Email",
     description: "Send messages using SMTP or a provider",
     icon: Mail,

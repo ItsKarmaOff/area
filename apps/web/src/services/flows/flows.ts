@@ -46,12 +46,13 @@ export async function updateFlowPosition(
   return response;
 }
 
-export async function activateWorkflow() {
+export async function activateWorkflow(flowId: string) {
+  console.log("there");
   const response = await fetchJSON({
     method: Methods.POST,
-    path: `/flows/activate`,
+    path: `/flows/${flowId}/activate`,
     token: "",
-    body: "",
+    body: { flow: flowId },
   });
   return response;
 }

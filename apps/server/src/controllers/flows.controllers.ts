@@ -16,10 +16,12 @@ export async function listFlows(req: Request, res: Response) {
 
 export async function flowsById(req: Request, res: Response) {
   const id = req.params.id;
+  const user = (req as any).user;
+
   if (!mongoose.Types.ObjectId.isValid(id))
     return res.status(400).json(errorF("Format ID error"));
 
-  const flow = await srvc.findFlowsById(id);
+  const flow = await srvc.findFlowsById(id, user.email);
   if (flow == null) return res.status(404).json(errorF("Flow not found"));
   res.send(flow);
 }
@@ -51,33 +53,66 @@ export async function createNewNode(req: Request, res: Response) {
 const tasks = new Map<string, ScheduledTask>();
 
 export async function activateWorkflow(req: Request, res: Response) {
+  const id = req.params.id;
   const user = (req as any).user;
 
-  const flows = await srvc.findFlowsByEmail("kiksou@epitech.eu");
-  if (!flows) return;
-  // const firstFlow = flows.find((flow) => flow.first_node === true);
-  // if (!firstFlow) return;
-  // console.log("firstFlow: ", firstFlow);
-  // if (firstFlow.type === "schedule") {
-  //   // faire un enum pour les types de flow
-  //   console.log("create a cron");
-  //   const taskId = `flow-${firstFlow._id}`;
+  const flow = await srvc.findFlowsById(id, user.email);
+  if (!flow) return;
+
+  console.log("flow: ", flow);
+  const allTargets = new Set(flow.edges.map((e) => e.target));
+  console.log("allTargets: ", allTargets);
+  const n = flow.nodes
+    .map((n) => n._id.toString())
+    .filter((id) => !allTargets.has(id));
+  console.log("n: ", n);
+  const nextBySource = new Map<string, string[]>();
+  for (const e of flow.edges) {
+    if (!nextBySource.has(e.source)) nextBySource.set(e.source, []);
+    nextBySource.get(e.source)!.push(e.target);
+  }
+  console.log("nextBySource: ", nextBySource);
+
+  const firstEntry = flow.nodes.find((node) => String(node._id) === n[0]);
+  if (!firstEntry) return;
+
+  const queue: string[] = [String(firstEntry?._id)];
+  const visited = new Set<string>();
+
+  while (queue.length) {}
+
+  // if (node.type === "triggerSchedule") {
+  //   const taskId = `flow-${node._id}`;
   //   if (tasks.has(taskId)) {
   //     tasks.get(taskId)?.stop();
   //     tasks.delete(taskId);
   //   }
-
   //   const task = cron.schedule(
   //     "* * * * *",
   //     async () => {
   //       console.log(
-  //         `[CRON] Workflow ${firstFlow._id} tick à ${new Date().toISOString()}`
+  //         `[CRON] Workflow ${node._id} tick à ${new Date().toISOString()}`
   //       );
+  //       while (allTargets.size > 0) {
+  //         const firstElement = Array.from(allTargets)[0];
+  //         const firstSet = flow.nodes.find(
+  //           (node) => String(node._id) === firstElement
+  //         );
+  //         if (firstSet?.type === "sendEmail") {
+  //           console.log("sendEmail");
+  //         }
+  //         console.log("first: ", firstSet);
+  //         allTargets.delete(firstElement);
+  //       }
+  //       console.log("allTargets: ", allTargets);
   //     },
   //     {
   //       timezone: "Europe/Paris",
   //     }
   //   );
+  //   tasks.set(taskId, task);
+  // }
+  // console.log("node: ", node);
 
   //   tasks.set(taskId, task);
   // }
@@ -85,7 +120,7 @@ export async function activateWorkflow(req: Request, res: Response) {
   //   const flow = await srvc.findFlowsById(edge.target);
   //   console.log("second flow: ", flow);
   // });
-  res.status(201).send(flows);
+  // res.status(201).send(flows);
 }
 
 export async function updateFlowEdgeUpsert(req: Request, res: Response) {

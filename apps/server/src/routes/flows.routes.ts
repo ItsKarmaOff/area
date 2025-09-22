@@ -5,11 +5,11 @@ import * as mdw from "../middlewares/auth.middlewares";
 const r = Router();
 
 r.get("/", mdw.authMiddleware, ctrl.flowsByUser);
-r.get("/:id", ctrl.flowsById);
+r.get("/:id", mdw.authMiddleware, ctrl.flowsById);
 
 r.post("/", ctrl.createFlow);
 r.post("/:id", mdw.authMiddleware, ctrl.createNewNode);
-r.post("/activate", ctrl.activateWorkflow);
+r.post("/:id/activate", mdw.authMiddleware, ctrl.activateWorkflow);
 
 r.put("/:id/edges/:edgeId", mdw.authMiddleware, ctrl.updateFlowEdgeUpsert);
 r.put("/:id/position", mdw.authMiddleware, ctrl.updateFlowPosition);

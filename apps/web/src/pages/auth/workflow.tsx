@@ -2,6 +2,7 @@ import { NoNodes } from "@/components/NoNodes";
 import { SideBar } from "@/components/SideBar";
 import { Button } from "@/components/ui/button";
 import { ScheduleNode } from "@/components/workflow/Schedule";
+import { SendEmail } from "@/components/workflow/SendMail";
 import {
   activateWorkflow,
   createNewNode,
@@ -40,7 +41,8 @@ const initialNodes: FlowNode[] = [];
 const initialEdges: FlowEdge[] = [];
 
 const nodeTypes: NodeTypes = {
-  schedule: ScheduleNode,
+  triggerSchedule: ScheduleNode,
+  sendEmail: SendEmail,
 };
 
 function Workflow() {
@@ -145,7 +147,7 @@ function Workflow() {
 
   const mutationActivateWorkflow = useMutation({
     mutationKey: ["activateWorkflow"],
-    mutationFn: () => activateWorkflow(),
+    mutationFn: (id: string) => activateWorkflow(id),
     onSuccess: async () => {
       toast.success("Workflow executed");
     },
@@ -218,8 +220,9 @@ function Workflow() {
   );
 
   function handleNewNodes(id: string) {
+    console.log("id: ", id);
     const newNode: Omit<INodes, "_id"> = {
-      type: "schedule",
+      type: id,
       label: id,
       position: { x: 100, y: 0 },
     };
@@ -257,13 +260,19 @@ function Workflow() {
         </div>
       </div>
 
-      <div className="absolute inset-0 z-10 flex justify-center items-end mb-24 pointer-events-none">
-        <Button
-          onClick={() => mutationActivateWorkflow.mutate()}
-          className="bg-orange-600 w-[150px] h-[40px]"
+      <div className="absolute inset-0 z-20 flex justify-center items-end mb-24 pointer-events-none">
+        <div
+          className="flex flex-col items-center z-10 pointer-events-auto"
+          onClick={() => {
+            console.log("click");
+            if (!flowId) return;
+            mutationActivateWorkflow.mutate(flowId);
+          }}
         >
-          Execute Workflow
-        </Button>
+          <Button className="bg-orange-600 w-[150px] h-[40px]">
+            Execute Workflow
+          </Button>
+        </div>
       </div>
 
       {nodes.length === 0 && (
