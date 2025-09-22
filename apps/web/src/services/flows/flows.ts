@@ -1,19 +1,19 @@
 import { IEdge, IFlow, INodePosition, INodes } from "@repo/types";
 import { fetchJSON, Methods } from "../fetch";
 
-export async function getFlow(): Promise<IFlow> {
+export async function getFlow(flowId: string): Promise<IFlow> {
   const response = await fetchJSON({
     method: Methods.GET,
-    path: `/flows/${"68d141f753f91f72340403da"}`, // à changer
+    path: `/flows/${flowId}`,
     token: "",
   });
   return response;
 }
 
-export async function createNewNode(body: Omit<INodes, "_id">) {
+export async function createNewNode(flowId: string, body: Omit<INodes, "_id">) {
   const response = await fetchJSON({
     method: Methods.POST,
-    path: `/flows/${"68d141f753f91f72340403da"}`,
+    path: `/flows/${flowId}`,
     token: "",
     body,
   });

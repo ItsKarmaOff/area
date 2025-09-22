@@ -1,7 +1,6 @@
 import { NoNodes } from "@/components/NoNodes";
 import { SideBar } from "@/components/SideBar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { ScheduleNode } from "@/components/workflow/Schedule";
 import {
   activateWorkflow,
@@ -24,24 +23,18 @@ import {
   Node,
   Edge,
   NodeTypes,
-  OnEdgesChange,
-  OnNodesChange,
   applyEdgeChanges,
   applyNodeChanges,
-  getNodesBounds,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Plus } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
+import { useSearchParams } from "react-router-dom";
 
 type FlowNodeData = { label: string };
 type FlowNode = Node<FlowNodeData>;
 type FlowEdge = Edge;
-
-type NewNodePayload = {
-  node: Omit<INodes, "_id">;
-};
 
 const initialNodes: FlowNode[] = [];
 const initialEdges: FlowEdge[] = [];
@@ -55,6 +48,8 @@ function Workflow() {
   const [edges, setEdges] = useEdgesState(initialEdges);
   const [isSideBarOpen, setIsSideBarOpen] = useState(false);
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
+  const flowId = searchParams.get("id");
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -66,7 +61,9 @@ function Workflow() {
 
   const { data: flow } = useQuery<IFlow>({
     queryKey: ["flows"],
-    queryFn: getFlow,
+    queryFn: async () => {
+      return getFlow(flowId ?? "");
+    },
   });
 
   useEffect(() => {
@@ -93,7 +90,8 @@ function Workflow() {
 
   const mutationNewNode = useMutation({
     mutationKey: ["addNode"],
-    mutationFn: (payload: Omit<INodes, "_id">) => createNewNode(payload as any),
+    mutationFn: (payload: Omit<INodes, "_id">) =>
+      createNewNode(flowId ?? "", payload as any),
     onSuccess: async () => {
       toast.success("Node created");
       await queryClient.invalidateQueries({ queryKey: ["flows"] });
@@ -160,11 +158,11 @@ function Workflow() {
   const onNodesDelete = useCallback(
     (deleted: FlowNode[]) => {
       console.log("there");
-      if (!flow) return;
+      if (!flowId) return;
       const first = deleted[0];
       if (first)
         mutationDeleteNode.mutate({
-          flowId: String(flow._id),
+          flowId: flowId,
           nodeId: first.id,
         });
     },
@@ -178,9 +176,9 @@ function Workflow() {
   const onNodeDragStop = useCallback(
     (_event: any, node: FlowNode) => {
       console.log("node: ", node);
-      if (!flow) return;
+      if (!flowId) return;
       mutationUpdateFlowPosition.mutate({
-        flowId: String(flow._id),
+        flowId: flowId,
         body: { position: node.position, nodeId: node.id },
       });
     },
@@ -193,7 +191,7 @@ function Workflow() {
 
   const onConnect = useCallback(
     (params: Connection) => {
-      if (!flow) return;
+      if (!flowId) return;
       const id =
         typeof crypto !== "undefined" && "randomUUID" in crypto
           ? crypto.randomUUID()
@@ -201,7 +199,7 @@ function Workflow() {
       setEdges((eds) => addEdge({ id, ...params }, eds));
       if (params.source) {
         mutationUpsertEdge.mutate({
-          sourceFlowId: String(flow._id),
+          sourceFlowId: flowId,
           edge: {
             _id: id as any,
             source: String(params.source),
