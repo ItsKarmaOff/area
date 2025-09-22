@@ -4,17 +4,16 @@ import { fetchJSON, Methods } from "../fetch";
 export async function getFlow(): Promise<IFlow> {
   const response = await fetchJSON({
     method: Methods.GET,
-    path: `/flows/${"68d12fa3875b3aef574be5de"}`, // à changer
+    path: `/flows/${"68d141f753f91f72340403da"}`, // à changer
     token: "",
   });
   return response;
 }
 
-export async function createNewFlow(body: Omit<IFlow, "_id" | "email">) {
-  console.log("body: ", body);
+export async function createNewNode(body: Omit<INodes, "_id">) {
   const response = await fetchJSON({
     method: Methods.POST,
-    path: `/flows`,
+    path: `/flows/${"68d141f753f91f72340403da"}`,
     token: "",
     body,
   });
@@ -38,13 +37,13 @@ export async function upsertFlowEdge(
 
 export async function updateFlowPosition(
   flowId: string,
-  position: INodePosition
+  body: { position: INodePosition; nodeId: string }
 ) {
   const response = await fetchJSON({
     method: Methods.PUT,
     path: `/flows/${flowId}/position`,
     token: "",
-    body: position,
+    body,
   });
   return response;
 }

@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { ScheduleNode } from "@/components/workflow/Schedule";
 import {
   activateWorkflow,
-  createNewFlow,
+  createNewNode,
   deleteFlow,
   getFlow,
   updateFlowPosition,
@@ -39,9 +39,8 @@ type FlowNodeData = { label: string };
 type FlowNode = Node<FlowNodeData>;
 type FlowEdge = Edge;
 
-type NewFlowPayload = {
-  nodes: Omit<INodes, "_id">[];
-  edges: IEdge[];
+type NewNodePayload = {
+  node: Omit<INodes, "_id">;
 };
 
 const initialNodes: FlowNode[] = [];
@@ -92,9 +91,9 @@ function Workflow() {
     // setEdges(mappedEdges);
   }, [flow, setNodes, setEdges]);
 
-  const mutationNewFlow = useMutation({
+  const mutationNewNode = useMutation({
     mutationKey: ["addNode"],
-    mutationFn: (payload: NewFlowPayload) => createNewFlow(payload as any),
+    mutationFn: (payload: Omit<INodes, "_id">) => createNewNode(payload as any),
     onSuccess: async () => {
       toast.success("Node created");
       await queryClient.invalidateQueries({ queryKey: ["flows"] });
@@ -120,8 +119,10 @@ function Workflow() {
 
   const mutationUpdateFlowPosition = useMutation({
     mutationKey: ["updateFlowPosition"],
-    mutationFn: (args: { sourceFlowId: string; position: INodePosition }) =>
-      updateFlowPosition(args.sourceFlowId, args.position),
+    mutationFn: (args: {
+      flowId: string;
+      body: { position: INodePosition; nodeId: string };
+    }) => updateFlowPosition(args.flowId, args.body),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["flows"] });
     },
@@ -170,9 +171,11 @@ function Workflow() {
 
   const onNodeDragStop = useCallback(
     (_event: any, node: FlowNode) => {
+      console.log("node: ", node);
+      if (!flow) return;
       mutationUpdateFlowPosition.mutate({
-        sourceFlowId: node.id,
-        position: node.position,
+        flowId: String(flow._id),
+        body: { position: node.position, nodeId: node.id },
       });
     },
     [mutationUpdateFlowPosition]
@@ -215,11 +218,7 @@ function Workflow() {
       label: id,
       position: { x: 100, y: 0 },
     };
-    const payload: NewFlowPayload = {
-      nodes: [newNode],
-      edges: [],
-    };
-    mutationNewFlow.mutate(payload);
+    mutationNewNode.mutate(newNode);
     setIsSideBarOpen(false);
   }
 

@@ -3,7 +3,7 @@ import * as srvc from "../services/flows.services";
 import * as u_srvc from "../services/users.services";
 import mongoose from "mongoose";
 import { errorF } from "../utils/send";
-import { IEdge, IFlow, INodes } from "@repo/types";
+import { IEdge, IFlow, INodePosition, INodes } from "@repo/types";
 import { verifyEmail } from "../utils/isEmailValid";
 import { JwtPayload } from "jsonwebtoken";
 import { decodeToken, verifyToken } from "../utils/token";
@@ -33,9 +33,18 @@ export async function flowsByUser(req: Request, res: Response) {
 export async function createFlow(req: Request, res: Response) {
   const user = (req as any).user;
   const body: IFlow = req.body;
-  body.email = user.email;
+  body.email = "kiksou@epitech.eu";
 
   const newFlow = await srvc.createFlow(body);
+  res.status(201).send(newFlow);
+}
+
+export async function createNewNode(req: Request, res: Response) {
+  const id = req.params.id;
+  const user = (req as any).user;
+  const body: INodes = req.body;
+  console.log("body: ", body);
+  const newFlow = await srvc.createNewNode(id, user.email, body);
   res.status(201).send(newFlow);
 }
 
@@ -102,9 +111,11 @@ export async function updateFlowPosition(req: Request, res: Response) {
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id))
     return res.status(400).json(errorF("Format ID error"));
-  const position = req.body;
-  if (!position) return res.status(400).json(errorF("position mismatch"));
-  const updated = await srvc.updateFlowPosition(id, user.email, position);
+  const body: { position: INodePosition; nodeId: string } = req.body;
+  if (!body) return res.status(400).json(errorF("Body mismatch"));
+  console.log("body: ", body);
+  const updated = await srvc.updateFlowPosition(id, user.email, body);
+  console.log("updated: ", updated);
   if (!updated)
     return res.status(409).json(errorF("Conflict or flow not found"));
   res.json(updated);

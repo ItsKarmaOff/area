@@ -7,7 +7,8 @@ const r = Router();
 r.get("/", mdw.authMiddleware, ctrl.flowsByUser);
 r.get("/:id", ctrl.flowsById);
 
-r.post("/", mdw.authMiddleware, ctrl.createFlow);
+r.post("/", ctrl.createFlow);
+r.post("/:id", mdw.authMiddleware, ctrl.createNewNode);
 r.post("/activate", ctrl.activateWorkflow);
 
 r.put("/:id/edges/:edgeId", mdw.authMiddleware, ctrl.updateFlowEdgeUpsert);

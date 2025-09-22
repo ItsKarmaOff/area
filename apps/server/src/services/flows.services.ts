@@ -25,6 +25,23 @@ export async function createFlow(body: IFlow): Promise<IFlowSchema | null> {
   return Flow.create(body);
 }
 
+export async function createNewNode(
+  id: string,
+  email: string,
+  body: INodes
+): Promise<any> {
+  try {
+    console.log("body: ", body);
+    return Flow.findOneAndUpdate(
+      { _id: id, email },
+      { $push: { nodes: body } },
+      { new: true }
+    );
+  } catch (e) {
+    console.log("e: ", e);
+  }
+}
+
 export async function deleteFlow(id: string): Promise<IFlowSchema | null> {
   return Flow.findOneAndDelete({ _id: id });
 }
@@ -77,14 +94,15 @@ export async function upsertFlowEdge(
 export async function updateFlowPosition(
   flowId: string,
   email: string,
-  position: INodePosition
+  body: { position: INodePosition; nodeId: string }
 ) {
   const updatedFlow = await Flow.findOneAndUpdate(
     {
       _id: flowId,
       email,
+      "nodes._id": body.nodeId,
     },
-    { position }
+    { $set: { "nodes.$.position": body.position } }
   );
   return updatedFlow;
 }
