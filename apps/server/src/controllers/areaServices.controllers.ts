@@ -199,5 +199,4 @@ export async function thirdServicesCallback(req: Request, res: Response) {
   } else {
     return res.status(500).json("This provider is not yet supported on back-end.");
   }
-
 }
