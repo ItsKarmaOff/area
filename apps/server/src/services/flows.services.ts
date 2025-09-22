@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { IEdge, IFlow } from "@repo/types";
+import { IEdge, IFlow, IFlowPosition } from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
@@ -42,18 +42,33 @@ export async function upsertFlowEdge(
   edge: IEdge
 ) {
   const r1 = await Flow.updateOne(
-    { _id: flowId, email, "edges.id": edge.id },
+    { _id: flowId, email, "edges.id": edge._id },
     { $set: { "edges.$": edge } }
   );
   if (r1.modifiedCount > 0) return Flow.findById(flowId);
 
   const r2 = await Flow.updateOne(
-    { _id: flowId, email, "edges.id": { $ne: edge.id } },
+    { _id: flowId, email, "edges.id": { $ne: edge._id } },
     { $push: { edges: edge } }
   );
   if (r2.modifiedCount > 0) return Flow.findById(flowId);
 
   return null;
+}
+
+export async function updateFlowPosition(
+  flowId: string,
+  email: string,
+  position: IFlowPosition
+) {
+  const updatedFlow = await Flow.findOneAndUpdate(
+    {
+      _id: flowId,
+      email,
+    },
+    { position }
+  );
+  return updatedFlow;
 }
 
 export async function removeFlowEdge(

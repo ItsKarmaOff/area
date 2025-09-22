@@ -51,6 +51,19 @@ export async function updateFlowEdgeUpsert(req: Request, res: Response) {
   res.json(updated);
 }
 
+export async function updateFlowPosition(req: Request, res: Response) {
+  const user = (req as any).user;
+  const id = req.params.id;
+  if (!mongoose.Types.ObjectId.isValid(id))
+    return res.status(400).json(errorF("Format ID error"));
+  const position = req.body;
+  if (!position) return res.status(400).json(errorF("position mismatch"));
+  const updated = await srvc.updateFlowPosition(id, user.email, position);
+  if (!updated)
+    return res.status(409).json(errorF("Conflict or flow not found"));
+  res.json(updated);
+}
+
 export async function deleteFlowEdge(req: Request, res: Response) {
   const user = (req as any).user;
   const id = req.params.id;

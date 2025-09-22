@@ -10,6 +10,7 @@ r.get("/:id", ctrl.flowsById);
 r.post("/", mdw.authMiddleware, ctrl.createFlow);
 
 r.put("/:id/edges/:edgeId", mdw.authMiddleware, ctrl.updateFlowEdgeUpsert);
+r.put("/:id/position", mdw.authMiddleware, ctrl.updateFlowPosition);
 
 r.delete("/:id", mdw.authMiddleware, ctrl.deleteFlow);
 

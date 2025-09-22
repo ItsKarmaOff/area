@@ -5,9 +5,10 @@ import {
   createNewFlow,
   deleteFlow,
   getFlows,
+  updateFlowPosition,
   upsertFlowEdge,
 } from "@/services/flows/flows";
-import { IFlow } from "@repo/types";
+import { IEdge, IFlow, IFlowPosition } from "@repo/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ReactFlow,
@@ -20,6 +21,11 @@ import {
   Node,
   Edge,
   NodeTypes,
+  OnEdgesChange,
+  OnNodesChange,
+  applyEdgeChanges,
+  applyNodeChanges,
+  getNodesBounds,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Plus } from "lucide-react";
@@ -34,7 +40,7 @@ type NewFlowPayload = {
   type: "schedule";
   position: { x: number; y: number };
   data: FlowNodeData;
-  edges: { id: string; source: string; target: string }[];
+  edges: IEdge[];
 };
 
 const initialNodes: FlowNode[] = [];
@@ -45,9 +51,8 @@ const nodeTypes: NodeTypes = {
 };
 
 function Workflow() {
-  const [nodes, setNodes, onNodesChange] =
-    useNodesState<FlowNode>(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+  const [nodes, setNodes] = useNodesState<FlowNode>(initialNodes);
+  const [edges, setEdges] = useEdgesState(initialEdges);
   const [isSideBarOpen, setIsSideBarOpen] = useState(false);
   const queryClient = useQueryClient();
 
@@ -74,7 +79,7 @@ function Workflow() {
     }));
     const mappedEdges: FlowEdge[] = flows.flatMap((flow) =>
       flow.edges.map((e) => ({
-        id: e.id,
+        id: e._id as any,
         source: e.source,
         target: e.target,
       }))
@@ -98,14 +103,21 @@ function Workflow() {
 
   const mutationUpsertEdge = useMutation({
     mutationKey: ["upsertEdge"],
-    mutationFn: (args: {
-      sourceFlowId: string;
-      edge: {
-        id: string;
-        source: string;
-        target: string;
-      };
-    }) => upsertFlowEdge(args.sourceFlowId, args.edge),
+    mutationFn: (args: { sourceFlowId: string; edge: IEdge }) =>
+      upsertFlowEdge(args.sourceFlowId, args.edge),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["flows"] });
+    },
+    onError: (err: unknown) => {
+      toast.error("Edge update failed");
+      console.error(err);
+    },
+  });
+
+  const mutationUpdateFlowPosition = useMutation({
+    mutationKey: ["updateFlowPosition"],
+    mutationFn: (args: { sourceFlowId: string; position: IFlowPosition }) =>
+      updateFlowPosition(args.sourceFlowId, args.position),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["flows"] });
     },
@@ -136,23 +148,40 @@ function Workflow() {
     [mutationDeleteFlow]
   );
 
+  const onNodesChange = useCallback((changes: any[]) => {
+    setNodes((nodesSnapshot) => applyNodeChanges(changes, nodesSnapshot));
+  }, []);
+
+  const onNodeDragStop = useCallback(
+    (_event: any, node: FlowNode) => {
+      console.log("Node drag stopped:", node);
+      mutationUpdateFlowPosition.mutate({
+        sourceFlowId: node.id,
+        position: node.position,
+      });
+    },
+    [mutationUpdateFlowPosition]
+  );
+  const onEdgesChange = useCallback((changes: any) => {
+    console.log("Edgechanges: ", changes);
+    setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot));
+  }, []);
+
   const onConnect = useCallback(
     (params: Connection) => {
       const id =
         typeof crypto !== "undefined" && "randomUUID" in crypto
           ? crypto.randomUUID()
           : `e-${Date.now()}`;
-      const edge = {
-        id,
-        source: String(params.source),
-        target: String(params.target),
-      };
-      console.log("edge: ", edge);
       setEdges((eds) => addEdge({ id, ...params }, eds));
       if (params.source) {
         mutationUpsertEdge.mutate({
           sourceFlowId: String(params.source),
-          edge,
+          edge: {
+            _id: id as any,
+            source: String(params.source),
+            target: String(params.target),
+          },
         });
       }
     },
@@ -189,6 +218,7 @@ function Workflow() {
           onEdgesChange={onEdgesChange}
           onNodesDelete={onNodesDelete}
           onConnect={onConnect}
+          onNodeDragStop={onNodeDragStop}
           fitView
         >
           <Controls />
