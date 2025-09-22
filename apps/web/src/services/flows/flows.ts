@@ -25,13 +25,11 @@ export async function upsertFlowEdge(
   edge: IEdge,
   node: INodes
 ) {
-  const { _id: edgeId, ...restEdge } = edge;
-  const { _id: nodeId, ...restNode } = node;
   return fetchJSON({
     method: Methods.PUT,
-    path: `/flows/${flowId}/edges/${edgeId}`,
+    path: `/flows/${flowId}/edges/${edge._id}`,
     token: "",
-    body: { edge: restEdge, node: restNode },
+    body: { edge: edge, node: node },
   });
 }
 
@@ -58,10 +56,11 @@ export async function activateWorkflow() {
   return response;
 }
 
-export async function deleteFlow(id: string) {
+export async function deleteNode(body: { flowId: string; nodeId: string }) {
+  console.log("deleteNode: ", body);
   const response = await fetchJSON({
-    method: Methods.DELETE,
-    path: `/flows/${id}`,
+    method: Methods.PUT,
+    path: `/flows/${body.flowId}/node/${body.nodeId}`,
     token: "",
   });
   return response;

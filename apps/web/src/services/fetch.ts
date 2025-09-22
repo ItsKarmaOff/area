@@ -13,7 +13,7 @@ type OptionMethods<T> =
   | {
       method: Methods.POST | Methods.PUT;
       path: string;
-      body: T;
+      body?: T;
       token: string;
       contentType?: string;
     };

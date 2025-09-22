@@ -46,6 +46,22 @@ export async function deleteFlow(id: string): Promise<IFlowSchema | null> {
   return Flow.findOneAndDelete({ _id: id });
 }
 
+export async function deleteNode(
+  flowId: string,
+  email: string,
+  nodeId: string
+): Promise<IFlowSchema | null> {
+  return Flow.findOneAndUpdate(
+    { _id: flowId, email },
+    {
+      $pull: {
+        nodes: { _id: nodeId },
+        edges: { $or: [{ source: nodeId }, { target: nodeId }] },
+      },
+    }
+  );
+}
+
 export async function updateFlowsEdges(
   flowId: string,
   email: string,
@@ -61,32 +77,21 @@ export async function updateFlowsEdges(
 export async function upsertFlowEdge(
   flowId: string,
   email: string,
-  edge: IEdge,
-  node: INodes
+  edge: IEdge
 ) {
+  console.log("edge: ", edge);
+  const { _id, ...restEdge } = edge;
   const r1 = await Flow.updateOne(
     { _id: flowId, email, "edges.id": edge._id },
-    { $set: { "edges.$": edge } }
+    { $set: { "edges.$": restEdge } }
   );
   if (r1.modifiedCount > 0) return Flow.findById(flowId);
-
+  console.log("there");
   const r2 = await Flow.updateOne(
-    { _id: flowId, email, "edges.id": { $ne: edge._id } },
-    { $push: { edges: edge } }
+    { _id: flowId, email },
+    { $push: { edges: restEdge } }
   );
   if (r2.modifiedCount > 0) return Flow.findById(flowId);
-
-  const r3 = await Flow.updateOne(
-    { _id: flowId, email, "nodes.id": node._id },
-    { $set: { "nodes.$": node } }
-  );
-  if (r3.modifiedCount > 0) return Flow.findById(flowId);
-
-  const r4 = await Flow.updateOne(
-    { _id: flowId, email, "nodes.id": { $ne: node._id } },
-    { $push: { nodes: node } }
-  );
-  if (r4.modifiedCount > 0) return Flow.findById(flowId);
 
   return null;
 }

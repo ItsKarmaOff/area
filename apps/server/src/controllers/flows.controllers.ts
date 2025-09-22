@@ -33,7 +33,7 @@ export async function flowsByUser(req: Request, res: Response) {
 export async function createFlow(req: Request, res: Response) {
   const user = (req as any).user;
   const body: IFlow = req.body;
-  body.email = "kiksou@epitech.eu";
+  body.email = user.email;
 
   const newFlow = await srvc.createFlow(body);
   res.status(201).send(newFlow);
@@ -95,12 +95,7 @@ export async function updateFlowEdgeUpsert(req: Request, res: Response) {
     return res.status(400).json(errorF("Format ID error"));
   const body = req.body as { edge: IEdge; node: INodes };
   if (!body) return res.status(400).json(errorF("Edge id mismatch"));
-  const updated = await srvc.upsertFlowEdge(
-    id,
-    user.email,
-    body.edge,
-    body.node
-  );
+  const updated = await srvc.upsertFlowEdge(id, user.email, body.edge);
   if (!updated)
     return res.status(409).json(errorF("Conflict or flow not found"));
   res.json(updated);
@@ -133,7 +128,15 @@ export async function deleteFlowEdge(req: Request, res: Response) {
 
 export async function deleteFlow(req: Request, res: Response) {
   const id = req.params.id;
-  console.log("id: ", id);
   await srvc.deleteFlow(id);
   res.status(204).send({ status: "ok", message: "flow deleted" });
+}
+
+export async function deleteNode(req: Request, res: Response) {
+  const user = (req as any).user;
+
+  const flowId = req.params.id;
+  const nodeId = req.params.nodeId;
+  await srvc.deleteNode(flowId, user.email, nodeId);
+  res.status(200).send({ status: "ok", message: "flow deleted" });
 }

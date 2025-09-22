@@ -6,7 +6,7 @@ import { ScheduleNode } from "@/components/workflow/Schedule";
 import {
   activateWorkflow,
   createNewNode,
-  deleteFlow,
+  deleteNode,
   getFlow,
   updateFlowPosition,
   upsertFlowEdge,
@@ -80,15 +80,15 @@ function Workflow() {
       };
     });
     console.log("mappedNodes: ", mappedNodes);
-    // const mappedEdges: FlowEdge[] = flows.flatMap((flow) =>
-    //   flow.edges.map((e) => ({
-    //     id: e._id as any,
-    //     source: e.source,
-    //     target: e.target,
-    //   }))
-    // );
+    const mappedEdges: FlowEdge[] = flow.edges.map((edge) => {
+      return {
+        id: String(edge._id),
+        source: edge.source,
+        target: edge.target,
+      };
+    });
     setNodes(mappedNodes);
-    // setEdges(mappedEdges);
+    setEdges(mappedEdges);
   }, [flow, setNodes, setEdges]);
 
   const mutationNewNode = useMutation({
@@ -132,9 +132,9 @@ function Workflow() {
     },
   });
 
-  const mutationDeleteFlow = useMutation({
+  const mutationDeleteNode = useMutation({
     mutationKey: ["deleteNode"],
-    mutationFn: (id: string) => deleteFlow(id),
+    mutationFn: (body: { flowId: string; nodeId: string }) => deleteNode(body),
     onSuccess: async () => {
       toast.success("Node deleted");
       await queryClient.invalidateQueries({ queryKey: ["flows"] });
@@ -159,10 +159,16 @@ function Workflow() {
 
   const onNodesDelete = useCallback(
     (deleted: FlowNode[]) => {
+      console.log("there");
+      if (!flow) return;
       const first = deleted[0];
-      if (first) mutationDeleteFlow.mutate(first.id);
+      if (first)
+        mutationDeleteNode.mutate({
+          flowId: String(flow._id),
+          nodeId: first.id,
+        });
     },
-    [mutationDeleteFlow]
+    [mutationDeleteNode]
   );
 
   const onNodesChange = useCallback((changes: any[]) => {
@@ -187,6 +193,7 @@ function Workflow() {
 
   const onConnect = useCallback(
     (params: Connection) => {
+      if (!flow) return;
       const id =
         typeof crypto !== "undefined" && "randomUUID" in crypto
           ? crypto.randomUUID()
@@ -194,7 +201,7 @@ function Workflow() {
       setEdges((eds) => addEdge({ id, ...params }, eds));
       if (params.source) {
         mutationUpsertEdge.mutate({
-          sourceFlowId: String(params.source),
+          sourceFlowId: String(flow._id),
           edge: {
             _id: id as any,
             source: String(params.source),
