@@ -160,9 +160,17 @@ function Workflow() {
   );
 
   function handleNewNodes(id: string) {
+    let lastPosition;
+    console.log("flows: ", flows);
+    if (flows && flows.length > 0)
+      lastPosition = flows[flows.length - 1].position;
     const payload: NewFlowPayload = {
       type: "schedule",
-      position: { x: 300, y: 0 },
+      position: {
+        ...(lastPosition
+          ? { x: lastPosition.x + 100, y: lastPosition.y }
+          : { x: 0, y: 0 }),
+      },
       data: { label: id },
       edges: [],
     };

@@ -3,8 +3,8 @@ import mongoose, { InferSchemaType, Model, Types } from "mongoose";
 export const FlowSchema = new mongoose.Schema({
   type: { type: String, required: true },
   position: {
-    x: { type: String, required: true },
-    y: { type: String, required: true },
+    x: { type: Number, required: true },
+    y: { type: Number, required: true },
   },
   data: {
     label: { type: String, required: true },
