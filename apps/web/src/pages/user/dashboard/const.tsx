@@ -70,7 +70,7 @@ export function getOAuthUrl(type: string) {
       return (
         `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?` +
         new URLSearchParams({
-          client_id: import.meta.env.VITE_MS_CLIENT_ID,
+          client_id: import.meta.env.VITE_MICROSOFT_CLIENT_ID,
           redirect_uri: redirectUri,
           response_type: "code",
           response_mode: "query",
