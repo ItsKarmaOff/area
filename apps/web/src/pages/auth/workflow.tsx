@@ -154,7 +154,6 @@ function Workflow() {
 
   const onNodeDragStop = useCallback(
     (_event: any, node: FlowNode) => {
-      console.log("Node drag stopped:", node);
       mutationUpdateFlowPosition.mutate({
         sourceFlowId: node.id,
         position: node.position,
