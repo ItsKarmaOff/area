@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { View, Alert, Text } from 'react-native';
+import { useState, useEffect } from 'react';
+import { View, Alert, Text, Keyboard } from 'react-native';
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Link, Stack, useRouter } from 'expo-router';
 import { Button } from '~/components/Button';
@@ -25,6 +25,21 @@ export default function Login() {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<any>(null);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+      setIsKeyboardVisible(true);
+    });
+    const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+      setIsKeyboardVisible(false);
+    });
+
+    return () => {
+      keyboardDidShowListener?.remove();
+      keyboardDidHideListener?.remove();
+    };
+  }, []);
 
   const handleLogin = async () => {
     if (!loginData.email || !loginData.password) {
@@ -71,7 +86,7 @@ export default function Login() {
           <ScreenContent title="Connexion">
             <KeyboardAwareScrollView
               className="my-5"
-              contentContainerClassName="flex-1 justify-center px-4 pt-6">
+              contentContainerClassName={`justify-center px-4 pt-6 ${!isKeyboardVisible ? 'flex-1' : ''}`}>
               {/* Login Form Card */}
               <View className="mb-6 rounded-lg bg-white p-6 shadow-lg">
                 <View className="space-y-4">

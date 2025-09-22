@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { View, Alert } from 'react-native';
+import { useState, useEffect } from 'react';
+import { View, Alert, Keyboard } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { Button } from '~/components/Button';
 import { Container } from '~/components/Container';
@@ -29,6 +29,21 @@ export default function Register() {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<any>(null);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+      setIsKeyboardVisible(true);
+    });
+    const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+      setIsKeyboardVisible(false);
+    });
+
+    return () => {
+      keyboardDidShowListener?.remove();
+      keyboardDidHideListener?.remove();
+    };
+  }, []);
 
   const handleRegister = async () => {
     if (
@@ -92,7 +107,7 @@ export default function Register() {
           <ScreenContent title="Inscription">
             <KeyboardAwareScrollView
               className="my-5"
-              contentContainerClassName="flex-1 justify-center px-4 pt-6">
+              contentContainerClassName={`justify-center px-4 pt-6 ${!isKeyboardVisible ? 'flex-1' : ''}`}>
               {/* Register Form Card */}
               <View className="mb-6 rounded-lg bg-white p-6 shadow-lg">
                 <View className="space-y-4">

@@ -9,6 +9,7 @@ declare enum UserRole {
   premium = 'premium',
 }
 interface IUser {
+  // @TEMP -> import from shared @repos/types
   _id: any;
   name: string;
   email: string;
