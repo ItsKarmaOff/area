@@ -43,6 +43,7 @@ export const getServiceActions = (serviceType: ServiceType): IAction[] => {
 
 export function getOAuthUrl(type: string) {
   const redirectUri = "http://localhost:8080/services/{provider}/callback".replace("{provider}", type);
+  console.log("Redirect URI:", redirectUri);
 
   switch (type) {
     case "google":
@@ -65,14 +66,23 @@ export function getOAuthUrl(type: string) {
     //       scope: "identify email connections",
     //     }).toString();
 
-    // case "microsoft":
-    //   return `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?` +
-    //     new URLSearchParams({
-    //       client_id: import.meta.env.VITE_MS_CLIENT_ID,
-    //       redirect_uri: redirectUri,
-    //       response_type: "code",
-    //       scope: "openid profile email offline_access User.Read Calendars.Read",
-    //     }).toString();
+    case "microsoft":
+      return (
+        `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?` +
+        new URLSearchParams({
+          client_id: import.meta.env.VITE_MS_CLIENT_ID,
+          redirect_uri: redirectUri,
+          response_type: "code",
+          response_mode: "query",
+          scope: [
+            "openid",
+            "profile",
+            "offline_access",
+            "User.Read",
+            "Calendars.ReadWrite"
+          ].join(" ")
+        }).toString()
+      );
 
     default:
       throw new Error(`Unknown service: ${type}`);

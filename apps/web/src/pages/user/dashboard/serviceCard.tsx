@@ -37,7 +37,8 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
             </>
           ) : (
             <Button className="w-full" size="sm" onClick={() => {
-              window.location.href = getOAuthUrl(type);
+              window.open(getOAuthUrl(type), "_self");
+              // window.location.href = getOAuthUrl(type);
             }}>
               <Plus className="h-4 w-4" />
               Connect
