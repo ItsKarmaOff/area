@@ -27,7 +27,7 @@ jobs:
     ###########################################################################
 
     ######################## BUILD ############################################
-    check_client:
+    check_build:
         runs-on: self-hosted
         needs: check_commit
 
@@ -35,6 +35,7 @@ jobs:
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
+
             - name: Set up pnpm
               uses: pnpm/action-setup@v4
               with:
@@ -46,8 +47,51 @@ jobs:
                 cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
+
             - name: Build client
               run: pnpm run build
-   ############################################################################
+    ###########################################################################
+
+    ######################## FORMAT ###########################################
+    format_code:
+        runs-on: self-hosted
+        if: github.ref == 'refs/heads/main'
+        needs: check_build
+
+        #################### STEPS ############################################
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+              with:
+                fetch-depth: 0
+                token: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Set up pnpm
+              uses: pnpm/action-setup@v4
+              with:
+                version: 8.15.6
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                node-version: 22.19.0
+                cache: 'pnpm'
+            - name: Install dependencies
+              run: pnpm install
+
+            - name: Reformat code
+              run: pnpm run format
+            - name: Configure Git
+              run: |
+                git config --global user.email "action@github.com"
+                git config --global user.name "GitHub Actions"
+                git config --global --add safe.directory $(pwd)
+            - name: Commit and push documentation
+              run: |
+                git add -f .
+                git commit -m "STYLE: reformat the code "
+                git push
+              env:
+                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    ###########################################################################
 
 ###############################################################################
