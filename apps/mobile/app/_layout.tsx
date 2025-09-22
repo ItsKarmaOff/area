@@ -1,4 +1,4 @@
-import { KeyboardProvider } from "react-native-keyboard-controller";
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import '../global.css';
 
 import '../translation';

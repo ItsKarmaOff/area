@@ -66,10 +66,12 @@ export default function Login() {
   return (
     <>
       <Stack.Screen options={{ title: 'Connexion' }} />
-      <KeyboardAvoidingView className="flex-1" behavior="padding" >
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
         <Container>
           <ScreenContent title="Connexion">
-            <KeyboardAwareScrollView className="my-5" contentContainerClassName='flex-1 justify-center px-4 pt-6'>
+            <KeyboardAwareScrollView
+              className="my-5"
+              contentContainerClassName="flex-1 justify-center px-4 pt-6">
               {/* Login Form Card */}
               <View className="mb-6 rounded-lg bg-white p-6 shadow-lg">
                 <View className="space-y-4">

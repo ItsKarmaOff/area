@@ -26,21 +26,23 @@ export default function Home() {
       <KeyboardAvoidingView className="flex-1" behavior="padding">
         <Container>
           <ScreenContent title="Home">
-            <KeyboardAwareScrollView className="my-5" contentContainerClassName='justify-center px-4 pt-6'>
-            <>
-              <EditScreenInfo path="app/index.tsx" />
-              <InternalizationExample />
-              <LoginHandler />
-            </>
+            <KeyboardAwareScrollView
+              className="my-5"
+              contentContainerClassName="justify-center px-4 pt-6">
+              <>
+                <EditScreenInfo path="app/index.tsx" />
+                <InternalizationExample />
+                <LoginHandler />
+              </>
 
-            <View>
-              <Ping />
-              <APIConfigurator />
-              <Link href="/weather" asChild className="m-4">
-                <Button title="Go to Weather" />
-              </Link>
-            </View>
-          </KeyboardAwareScrollView>
+              <View>
+                <Ping />
+                <APIConfigurator />
+                <Link href="/weather" asChild className="m-4">
+                  <Button title="Go to Weather" />
+                </Link>
+              </View>
+            </KeyboardAwareScrollView>
           </ScreenContent>
         </Container>
       </KeyboardAvoidingView>
