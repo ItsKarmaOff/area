@@ -30,7 +30,7 @@ export async function verifyGoogleToken(
   next();
 }
 
-export function authMiddleware(
+export function getUserFromCookies(
   req: Request,
   res: Response,
   next: NextFunction

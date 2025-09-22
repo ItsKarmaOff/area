@@ -1,5 +1,7 @@
 import { Router } from "express";
 import * as ctrl from "../controllers/areaServices.controllers";
+import * as auth_mdw from "../middlewares/auth.middlewares";
+import { auth } from "google-auth-library";
 
 const router: Router = Router();
 
@@ -15,6 +17,8 @@ router.delete("/:id", ctrl.deleteServiceById);
 
 router.get("/:user_id/user", ctrl.servicesByUserId);
 
-router.get("/:provider/callback", ctrl.servicesCallback)
+router.get("/:provider/callback", ctrl.thirdServicesCallback);
+
+router.post("/:provider/url", auth_mdw.getUserFromCookies, ctrl.thirdServicesUrl);
 
 export default router;

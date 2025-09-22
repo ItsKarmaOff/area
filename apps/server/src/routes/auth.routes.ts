@@ -7,7 +7,7 @@ import * as mdw from "../middlewares/auth.middlewares";
 
 const r = Router();
 
-r.get("/auth/me", mdw.authMiddleware, ctrl.getMe);
+r.get("/auth/me", mdw.getUserFromCookies, ctrl.getMe);
 
 r.post(
   "/register",

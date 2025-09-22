@@ -5,7 +5,8 @@ import { Plus } from "lucide-react";
 import ServiceCardHeader from "./serviceCardHeader";
 import ServiceActionDialog from "./serviceActionDialog";
 import ServiceDeleteDialog from "./serviceDeleteDialog";
-import { getOAuthUrl } from "./const";
+import { fetchJSON, Methods } from "@/services/fetch";
+import { toast } from "react-hot-toast";
 
 interface ServiceCardProps {
   data: IAreaService[] | undefined,
@@ -36,9 +37,19 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
               />
             </>
           ) : (
-            <Button className="w-full" size="sm" onClick={() => {
-              window.open(getOAuthUrl(type), "_self");
-              // window.location.href = getOAuthUrl(type);
+            <Button className="w-full" size="sm" onClick={async () => {
+              try {
+                const resp = await fetchJSON({
+                  method: Methods.POST,
+                  path: "/services/" + type + "/url",
+                  body: { redirect_uri: "http://localhost:8080/services/{provider}/callback".replace("{provider}", type) },
+                  token: "",
+                });
+                const { url } = resp;
+                window.open(url, "_blank");
+              } catch (error) {
+                toast.error("Failed to connect service:" + (error as Error).message);
+              }
             }}>
               <Plus className="h-4 w-4" />
               Connect
