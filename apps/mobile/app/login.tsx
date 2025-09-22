@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { View, Alert, KeyboardAvoidingView, Text } from 'react-native';
+import { View, Alert, Text } from 'react-native';
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Link, Stack, useRouter } from 'expo-router';
 import { Button } from '~/components/Button';
 import { Container } from '~/components/Container';
@@ -65,10 +66,10 @@ export default function Login() {
   return (
     <>
       <Stack.Screen options={{ title: 'Connexion' }} />
-      <KeyboardAvoidingView className="flex-1" behavior="height">
+      <KeyboardAvoidingView className="flex-1" behavior="padding" >
         <Container>
           <ScreenContent title="Connexion">
-            <View className="flex-1 justify-center px-4">
+            <KeyboardAwareScrollView className="my-5" contentContainerClassName='flex-1 justify-center px-4 pt-6'>
               {/* Login Form Card */}
               <View className="mb-6 rounded-lg bg-white p-6 shadow-lg">
                 <View className="space-y-4">
@@ -111,7 +112,7 @@ export default function Login() {
                   </Link>
                 </View>
               </View>
-            </View>
+            </KeyboardAwareScrollView>
           </ScreenContent>
         </Container>
       </KeyboardAvoidingView>

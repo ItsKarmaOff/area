@@ -1,3 +1,4 @@
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import '../global.css';
 
 import '../translation';
@@ -7,8 +8,10 @@ import { AuthProvider } from '~/context/auth';
 
 export default function Layout() {
   return (
-    <AuthProvider>
-      <Stack />
-    </AuthProvider>
+    <KeyboardProvider>
+      <AuthProvider>
+        <Stack />
+      </AuthProvider>
+    </KeyboardProvider>
   );
 }

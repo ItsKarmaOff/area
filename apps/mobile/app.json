@@ -41,11 +41,12 @@
       "bundleIdentifier": "com.anonymous.mobile2"
     },
     "android": {
+      "package": "com.anonymous.mobile2",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.anonymous.mobile2"
+      "softwareKeyboardLayoutMode": "pan"
     },
     "extra": {
       "router": {},

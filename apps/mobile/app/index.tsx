@@ -5,7 +5,8 @@ import { ScreenContent } from '~/components/ScreenContent';
 
 import { InternalizationExample } from 'components/InternalizationExample';
 import { Ping } from '~/components/Ping';
-import { KeyboardAvoidingView, View } from 'react-native';
+import { View } from 'react-native';
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { APIConfigurator } from '~/components/APIConfigurator';
 import { EditScreenInfo } from '~/components/EditScreenInfo';
 import { LoginHandler } from '~/components/LoginHandler';
@@ -22,9 +23,10 @@ export default function Home() {
           gestureEnabled: false,
         }}
       />
-      <KeyboardAvoidingView className="flex-1" behavior="height">
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
         <Container>
           <ScreenContent title="Home">
+            <KeyboardAwareScrollView className="my-5" contentContainerClassName='justify-center px-4 pt-6'>
             <>
               <EditScreenInfo path="app/index.tsx" />
               <InternalizationExample />
@@ -38,6 +40,7 @@ export default function Home() {
                 <Button title="Go to Weather" />
               </Link>
             </View>
+          </KeyboardAwareScrollView>
           </ScreenContent>
         </Container>
       </KeyboardAvoidingView>
