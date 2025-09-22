@@ -113,9 +113,7 @@ export async function updateFlowPosition(req: Request, res: Response) {
     return res.status(400).json(errorF("Format ID error"));
   const body: { position: INodePosition; nodeId: string } = req.body;
   if (!body) return res.status(400).json(errorF("Body mismatch"));
-  console.log("body: ", body);
   const updated = await srvc.updateFlowPosition(id, user.email, body);
-  console.log("updated: ", updated);
   if (!updated)
     return res.status(409).json(errorF("Conflict or flow not found"));
   res.json(updated);
