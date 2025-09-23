@@ -26,8 +26,8 @@ fi
 echo "Found APK: $APK_PATH"
 
 APK_BASENAME=$(basename "$APK_PATH")
-cp "$APK_PATH" "$OUT_DIR/$APK_BASENAME"
-echo "Copied APK to $OUT_DIR/$APK_BASENAME"
+cp "$APK_PATH" "$OUT_DIR/client.apk"
+echo "Copied APK to $OUT_DIR/client.apk"
 
 echo "Serving /out on port 8082"
 cd "$OUT_DIR"
