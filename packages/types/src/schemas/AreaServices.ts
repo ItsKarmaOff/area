@@ -1,9 +1,13 @@
 import { Types } from "mongoose";
 
 export enum ServiceType {
-  gmail = "gmail",
+  google = "google",
   facebook = "facebook",
   discord = "discord",
+  microsoft = "microsoft",
+  linkedin = "linkedin",
+  github = "github",
+  gitlab = "gitlab",
 }
 
 export enum HttpMethod {
