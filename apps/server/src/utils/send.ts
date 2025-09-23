@@ -1,4 +1,4 @@
-import { Result, ValidationError } from "express-validator";
+import { ValidationError } from "express-validator";
 
 type BasicReturnFunction = {
   status: string;

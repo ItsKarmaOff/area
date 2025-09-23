@@ -1,5 +1,5 @@
-import { IntervalType } from "@repo/types";
-import mongoose, { InferSchemaType, Model, Types } from "mongoose";
+import { INodeCron, INodeGoogle, IntervalType } from "@repo/types";
+import mongoose, { InferSchemaType, model, Types } from "mongoose";
 
 export const CronSchema = new mongoose.Schema({
   flowId: { type: Types.ObjectId, required: true },
@@ -15,7 +15,7 @@ export const CronSchema = new mongoose.Schema({
   email: { type: String, required: true },
 });
 
-export const Cron = mongoose.model("Cron", CronSchema);
+export const Cron = model<INodeCron & Document>("Cron", CronSchema);
 export type ICronSchema = InferSchemaType<typeof CronSchema>;
 
 export const GoogleSchema = new mongoose.Schema({
@@ -27,5 +27,5 @@ export const GoogleSchema = new mongoose.Schema({
   message: { type: String, required: false },
 });
 
-export const Google = mongoose.model("Google", GoogleSchema);
+export const Google = model<INodeGoogle & Document>("Google", GoogleSchema);
 export type IGoogleSchema = InferSchemaType<typeof GoogleSchema>;

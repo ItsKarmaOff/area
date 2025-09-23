@@ -1,20 +1,10 @@
-import { NextFunction, Request, Response } from "express";
+import { Request, Response } from "express";
 import * as u_srvc from "../services/users.services";
-import * as as_srvc from "../services/areaServices.services";
-import { errorF, errorsF, returnFToken } from "../utils/send";
-import {
-  IRegister,
-  ILogin,
-  IProviders,
-  UserRole,
-  IAreaService,
-} from "@repo/types";
+import { errorF } from "../utils/send";
+import { IRegister, ILogin, UserRole } from "@repo/types";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { generateAccessToken } from "../utils/token";
-import { verifyEmail } from "../utils/isEmailValid";
-import mongoose from "mongoose";
-import { OAuth2Client } from "google-auth-library";
 import process from "process";
 
 export async function login(req: Request, res: Response) {
@@ -33,17 +23,11 @@ export async function login(req: Request, res: Response) {
   if (!(await bcrypt.compare(body.password, user.password)))
     return res.status(401).json(errorF("Wrong password"));
   const token = generateAccessToken({
-    _id: (user as any)._id.toString(),
+    _id: user._id,
     name: user.name,
     email: user.email,
     role: user.role,
-    services: Array.isArray(user.services)
-      ? user.services.map((s: any) =>
-          s instanceof mongoose.Types.ObjectId
-            ? s.toString()
-            : s._id?.toString() || ""
-        )
-      : [],
+    services: user.services,
   });
   if (!token) return res.status(422).json(errorF("An error occurred"));
 
@@ -64,7 +48,7 @@ export async function register(req: Request, res: Response) {
   if (!body.password) return res.status(400).json(errorF("No password"));
 
   const saltRounds = 10;
-  body.password = await new Promise<string>((resolve, reject) => {
+  body.password = await new Promise<string>((resolve) => {
     bcrypt.hash(body.password!, saltRounds, (err, hash) => {
       if (err) return res.status(500).json(errorF("Internal server error"));
       resolve(hash);
@@ -82,8 +66,7 @@ export async function loginGoogle(req: Request, res: Response) {
     email: req.body.email,
     role: "basic",
   };
-  console.log("Google body:", req.body);
-  let user = await u_srvc.findUsersByEmail(UserBody.email);
+  const user = await u_srvc.findUsersByEmail(UserBody.email);
   if (!user) {
     try {
       const newUser = await u_srvc.createUser(UserBody);
@@ -91,17 +74,11 @@ export async function loginGoogle(req: Request, res: Response) {
         providers: { google: req.body.sub },
       });
       const token = generateAccessToken({
-        _id: (newUser as any)._id ? (newUser as any)._id.toString() : "",
+        _id: newUser._id,
         email: newUser.email as string,
         name: newUser.name as string,
         role: (newUser.role as UserRole) ?? UserRole.basic,
-        services: Array.isArray(newUser.services)
-          ? newUser.services.map((s: any) =>
-              s instanceof mongoose.Types.ObjectId
-                ? s.toString()
-                : s._id?.toString() || ""
-            )
-          : [],
+        services: newUser.services,
       });
       if (!token) return res.status(422).json(errorF("An error occurred"));
       res.cookie("auth", token, {
@@ -127,17 +104,11 @@ export async function loginGoogle(req: Request, res: Response) {
       $set: { "providers.google": req.body.sub },
     });
     const token = generateAccessToken({
-      _id: (user as any)._id ? (user as any)._id.toString() : "",
+      _id: user._id,
       email: user.email as string,
       name: user.name as string,
       role: (user.role as UserRole) ?? UserRole.basic,
-      services: Array.isArray(user.services)
-        ? user.services.map((s: any) =>
-            s instanceof mongoose.Types.ObjectId
-              ? s.toString()
-              : s._id?.toString() || ""
-          )
-        : [],
+      services: user.services,
     });
     if (!token) return res.status(422).json(errorF("An error occurred"));
 
@@ -155,7 +126,7 @@ export async function loginGoogle(req: Request, res: Response) {
 
 export async function getMe(req: Request, res: Response) {
   try {
-    const user = await u_srvc.findUsersByEmail((req as any).user.email);
+    const user = await u_srvc.findUsersByEmail(req.user.email);
     if (!user) return res.status(404).json({ error: "User not found" });
     // const { password, ...safeUser } = user;
     res.json({ user: user });

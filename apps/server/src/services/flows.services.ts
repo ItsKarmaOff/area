@@ -1,4 +1,3 @@
-import mongoose from "mongoose";
 import { IEdge, IFlow, INodePosition, INodes } from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
 import { Cron, Google } from "../schemas/triggers.schema";
@@ -34,15 +33,12 @@ export async function findFlowsByUserEmail(
   return Flow.find({ email });
 }
 
-export async function createFlow(body: IFlow): Promise<IFlowSchema | null> {
-  return Flow.create(body);
+export async function createFlow(body: IFlow): Promise<IFlow> {
+  const result = await Flow.create(body);
+  return result.toObject();
 }
 
-export async function createNewNode(
-  id: string,
-  email: string,
-  body: INodes
-): Promise<any> {
+export async function createNewNode(id: string, email: string, body: INodes) {
   return Flow.findOneAndUpdate(
     { _id: id, email },
     { $push: { nodes: body } },
@@ -126,7 +122,7 @@ export async function upsertFlowEdge(
     { $push: { edges: restEdge } }
   );
   if (r2.modifiedCount > 0) return Flow.findById(flowId);
-
+  void _id;
   return null;
 }
 

@@ -1,5 +1,5 @@
-import { FlowType } from "@repo/types";
-import mongoose, { InferSchemaType, Model, Types } from "mongoose";
+import { FlowType, IFlow } from "@repo/types";
+import mongoose, { InferSchemaType, model, Types } from "mongoose";
 
 export const FlowSchema = new mongoose.Schema({
   edges: [
@@ -27,6 +27,6 @@ export const FlowSchema = new mongoose.Schema({
   name: { type: String, required: true },
 });
 
-export const Flow = mongoose.model("Flow", FlowSchema);
+export const Flow = model<IFlow & Document>("Flow", FlowSchema);
 
 export type IFlowSchema = InferSchemaType<typeof FlowSchema>;

@@ -1,7 +1,6 @@
 import { IAreaService } from "@repo/types";
 import {
   AreaService,
-  IAreaSchema,
   IAreaServiceDocument,
 } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
