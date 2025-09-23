@@ -39,9 +39,13 @@ function Dashboard() {
   const queryClient = useQueryClient();
 
   const ServiceLogo: Record<ServiceType, string> = {
-    gmail: Gmail,
+    google: Gmail,
     facebook: Facebook,
     discord: "undefined",
+    github: "undefined",
+    gitlab: "undefined",
+    linkedin: "undefined",
+    microsoft: "undefined",
   };
 
   const { data } = useQuery({
