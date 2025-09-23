@@ -4,9 +4,9 @@ import * as mdw from "../middlewares/auth.middlewares";
 
 const r = Router();
 
-r.get("/cron/:id", mdw.authMiddleware, ctrl.getNodeCron);
+r.get("/cron/:id", mdw.getUserFromCookies, ctrl.getNodeCron);
 
-r.put("/cron/:id", mdw.authMiddleware, ctrl.updateNodeCronValue);
+r.put("/cron/:id", mdw.getUserFromCookies, ctrl.updateNodeCronValue);
 
 const triggerR: Router = r;
 

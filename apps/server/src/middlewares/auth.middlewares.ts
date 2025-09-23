@@ -42,7 +42,7 @@ export function getUserFromCookies(
   }
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET!) as IUser;
-    req.user = decoded;
+    (req as any).user = decoded;
     next();
   } catch (err) {
     console.error("JWT verification failed:", err);

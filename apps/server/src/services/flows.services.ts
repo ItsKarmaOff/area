@@ -122,7 +122,7 @@ export async function upsertFlowEdge(
     { $push: { edges: restEdge } }
   );
   if (r2.modifiedCount > 0) return Flow.findById(flowId);
-  void _id;
+  // void _id;
   return null;
 }
 
@@ -157,8 +157,8 @@ export async function deleteFlow(
   id: string,
   email: string
 ): Promise<IFlowSchema | null> {
-  await Cron.findOneAndDelete({ flowId: id });
-  await Google.findOneAndDelete({ flowId: id });
+  await Cron.deleteMany({ flowId: id });
+  await Google.deleteMany({ flowId: id });
 
   return Flow.findOneAndDelete({ _id: id, email });
 }

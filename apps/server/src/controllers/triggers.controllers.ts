@@ -5,7 +5,7 @@ import * as srvc from "../services/triggers.services";
 import { ICronConfig } from "@repo/types";
 
 export async function getNodeCron(req: Request, res: Response) {
-  const user = req.user;
+  const user = (req as any).user;
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id))
     return res.status(400).json(errorF("Format ID error"));
@@ -15,7 +15,7 @@ export async function getNodeCron(req: Request, res: Response) {
 }
 
 export async function updateNodeCronValue(req: Request, res: Response) {
-  const user = req.user;
+  const user = (req as any).user;
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id))
     return res.status(400).json(errorF("Format ID error"));

@@ -23,7 +23,7 @@ export async function listFlows(_req: Request, res: Response) {
 
 export async function flowsById(req: Request, res: Response) {
   const id = req.params.id;
-  const user = req.user;
+  const user = (req as any).user;
 
   if (!mongoose.Types.ObjectId.isValid(id))
     return res.status(400).json(errorF("Format ID error"));
@@ -34,13 +34,13 @@ export async function flowsById(req: Request, res: Response) {
 }
 
 export async function flowsByUser(req: Request, res: Response) {
-  const user = req.user;
+  const user = (req as any).user;
   const flows = await srvc.findFlowsByUserEmail(user.email);
   res.json(flows);
 }
 
 export async function createFlow(req: Request, res: Response) {
-  const user = req.user;
+  const user = (req as any).user;
   const body: IFlow = req.body;
   body.email = user.email;
 
@@ -50,7 +50,7 @@ export async function createFlow(req: Request, res: Response) {
 
 export async function createNewNode(req: Request, res: Response) {
   const id = req.params.id;
-  const user = req.user;
+  const user = (req as any).user;
   const body: INodes = req.body;
   let node: INodeCron | INodeGoogle | null = null;
 
@@ -116,7 +116,7 @@ async function execTrigglerSchedule(
 
 export async function activateWorkflow(req: Request, res: Response) {
   const id = req.params.id;
-  const user = req.user;
+  const user = (req as any).user;
 
   const flow = await srvc.findFlowsById(id, user.email);
   if (!flow) return res.status(404).json(errorF("Flow not found"));
@@ -143,7 +143,7 @@ export async function activateWorkflow(req: Request, res: Response) {
 }
 
 export async function updateFlowEdgeUpsert(req: Request, res: Response) {
-  const user = req.user;
+  const user = (req as any).user;
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id))
     return res.status(400).json(errorF("Format ID error"));
@@ -156,7 +156,7 @@ export async function updateFlowEdgeUpsert(req: Request, res: Response) {
 }
 
 export async function updateFlowPosition(req: Request, res: Response) {
-  const user = req.user;
+  const user = (req as any).user;
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id))
     return res.status(400).json(errorF("Format ID error"));
@@ -169,7 +169,7 @@ export async function updateFlowPosition(req: Request, res: Response) {
 }
 
 export async function deleteFlowEdge(req: Request, res: Response) {
-  const user = req.user;
+  const user = (req as any).user;
   const flowId = req.params.id;
   const edgeId = req.params.edgeId;
   if (!mongoose.Types.ObjectId.isValid(flowId))
@@ -183,7 +183,7 @@ export async function deleteFlowEdge(req: Request, res: Response) {
 }
 
 export async function deleteFlow(req: Request, res: Response) {
-  const user = req.user;
+  const user = (req as any).user;
 
   const id = req.params.id;
   await srvc.deleteFlow(id, user.email);
@@ -192,7 +192,7 @@ export async function deleteFlow(req: Request, res: Response) {
 }
 
 export async function deleteNode(req: Request, res: Response) {
-  const user = req.user;
+  const user = (req as any).user;
 
   const flowId = req.params.id;
   const nodeId = req.params.nodeId;

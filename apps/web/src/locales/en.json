@@ -33,5 +33,38 @@
         }
       }
     }
+  },
+  "flows": {
+    "card": {
+      "title": "Create a workflow",
+      "description": "Create and manage your flows"
+    },
+    "button": {
+      "new": "New Flow"
+    },
+    "dialog": {
+      "title": "Create a new flow",
+      "subtitle": "Pick a name for your flow",
+      "label": "Flow name",
+      "placeholder": "ex: Send mail every 10 seconds"
+    },
+    "empty": {
+      "title": "No flows yet",
+      "subtitle": "Create your first automation by clicking “New Flow”."
+    },
+    "toast": {
+      "created": "Flow created",
+      "createError": "Failed to create flow",
+      "deleted": "Flow deleted",
+      "deleteError": "Failed to delete flow",
+      "noName": "Please enter a flow name"
+    }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "create": "Create",
+    "creating": "Creating...",
+    "loading": "Loading...",
+    "error": "Something went wrong."
   }
 }

@@ -126,7 +126,7 @@ export async function loginGoogle(req: Request, res: Response) {
 
 export async function getMe(req: Request, res: Response) {
   try {
-    const user = await u_srvc.findUsersByEmail(req.user.email);
+    const user = await u_srvc.findUsersByEmail((req as any).user.email);
     if (!user) return res.status(404).json({ error: "User not found" });
     // const { password, ...safeUser } = user;
     res.json({ user: user });
