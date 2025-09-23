@@ -47,10 +47,6 @@ jobs:
                 cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
-            - name: Install mobile dependencies
-              run: |
-                cd apps/mobile
-                pnpm install
 
             - name: Build client
               run: pnpm run build
@@ -81,6 +77,10 @@ jobs:
                 cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
+            - name: Install mobile dependencies
+              run: |
+                cd apps/mobile
+                pnpm install
 
             - name: Reformat code
               run: pnpm run format
