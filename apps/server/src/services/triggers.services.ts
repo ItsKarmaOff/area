@@ -17,7 +17,7 @@ export async function createNodeCron(body: {
 }
 
 export async function createNodeGoogle(
-  body: INodeGoogle | null
+  body: Omit<INodeGoogle, "_id">
 ): Promise<INodeGoogle | null> {
   try {
     const result = await Google.create(body);

@@ -59,13 +59,13 @@ export async function createNewNode(req: Request, res: Response) {
     node = await t_srvc.createNodeCron({
       cronConfig: {
         cronExpression: "* * * * *",
-        interval: IntervalType.seconds,
-        value: 0,
+        interval: IntervalType.minutes,
+        value: 1,
       },
       email: user.email,
     });
   if (body.type === FlowType.sendGoogle)
-    node = await t_srvc.createNodeGoogle(null);
+    node = await t_srvc.createNodeGoogle({ email: user.email });
   if (node) body.nodeId = node._id;
 
   const newFlow = await srvc.createNewNode(id, user.email, body);
