@@ -74,7 +74,7 @@ function Workflow() {
       return {
         id: String(node._id),
         type: node.type,
-        data: { label: node.label },
+        data: { label: node.label, nodeId: node.nodeId },
         position: node.position,
       };
     });

@@ -120,7 +120,6 @@ export function ScheduleNode({ ...props }: any) {
   });
 
   const handleSubmit = (e: React.FormEvent) => {
-    console.log("there");
     e.preventDefault();
     const config: CronConfig = {
       value: intervalValue,
@@ -128,10 +127,9 @@ export function ScheduleNode({ ...props }: any) {
       cronExpression,
     };
     mutationUpdateCronValue.mutate({
-      cronId: props._id,
+      cronId: props.data.nodeId,
       body: { cronValue: config.cronExpression },
     });
-    console.log("Schedule config:", config);
   };
   return (
     <>
@@ -145,7 +143,7 @@ export function ScheduleNode({ ...props }: any) {
           </div>
           {cronExpression && (
             <div className="text-xs text-gray-500 font-mono bg-gray-50 px-2 py-1 rounded">
-              {cronExpression}
+              Every {intervalValue} {intervalType}
             </div>
           )}
           <Handle
@@ -218,9 +216,6 @@ export function ScheduleNode({ ...props }: any) {
                   {intervalType}
                 </div>
               </div>
-              <p className="text-xs text-gray-500">
-                Range: {constraints.min} - {constraints.max} {intervalType}
-              </p>
             </div>
 
             {/* Cron Expression Preview */}
