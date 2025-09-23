@@ -4,11 +4,19 @@ import * as t_srvc from "../services/triggers.services";
 import * as u_srvc from "../services/users.services";
 import mongoose from "mongoose";
 import { errorF } from "../utils/send";
-import { IEdge, IFlow, INodePosition, INodes } from "@repo/types";
+import {
+  IEdge,
+  IFlow,
+  INodeCron,
+  INodeGoogle,
+  INodePosition,
+  INodes,
+} from "@repo/types";
 import { verifyEmail } from "../utils/isEmailValid";
 import { JwtPayload } from "jsonwebtoken";
 import { decodeToken, verifyToken } from "../utils/token";
 import cron, { ScheduledTask } from "node-cron";
+import { ICronSchema, IGoogleSchema } from "../schemas/triggers.schema";
 
 export async function listFlows(req: Request, res: Response) {
   const flows = await srvc.findAllFlows();
@@ -46,9 +54,17 @@ export async function createNewNode(req: Request, res: Response) {
   const id = req.params.id;
   const user = (req as any).user;
   const body: INodes = req.body;
-
+  let node: INodeCron | INodeGoogle | null = null;
   if (body.type === "triggerSchedule")
-    await t_srvc.createNodeCron({ cronValue: "* * * * *" });
+    node = await t_srvc.createNodeCron({ cronValue: "* * * * *" });
+  if (body.type === "sendEmail")
+    node = await t_srvc.createNodeGoogle({
+      email: "",
+      content: "",
+      subject: "",
+    }); // sûrement changer sendEmail par autre chose ?
+  console.log("nodeId: ", node);
+  if (node) body.nodeId = node._id;
   console.log("body: ", body);
   const newFlow = await srvc.createNewNode(id, user.email, body);
   res.status(201).send(newFlow);

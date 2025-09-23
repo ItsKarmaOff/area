@@ -8,12 +8,12 @@ import {
 
 export async function createNodeCron(
   body: Omit<INodeCron, "_id">
-): Promise<ICronSchema | null> {
+): Promise<INodeCron | null> {
   return Cron.create(body);
 }
 
 export async function createNodeGoogle(
   body: Omit<INodeGoogle, "_id">
-): Promise<IGoogleSchema | null> {
+): Promise<INodeGoogle | null> {
   return Google.create(body);
 }
