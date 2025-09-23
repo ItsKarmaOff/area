@@ -131,13 +131,16 @@ export async function activateWorkflow(req: Request, res: Response) {
     if (!nextBySource.has(e.source)) nextBySource.set(e.source, []);
     nextBySource.get(e.source)!.push(e.target);
   }
-  n_sources.map(async (source) => {
-    const firstEntry = flow.nodes.find((node) => String(node._id) === source);
-    if (!firstEntry) return;
-    if (firstEntry.type === FlowType.triggerSchedule) {
-      await execTrigglerSchedule(flow, firstEntry, nextBySource);
-    }
-  });
+  await Promise.all(
+    n_sources.map(async (source) => {
+      const firstEntry = flow.nodes.find((node) => String(node._id) === source);
+      if (!firstEntry) return;
+      if (firstEntry.type === FlowType.triggerSchedule) {
+        await execTrigglerSchedule(flow, firstEntry, nextBySource);
+      }
+    })
+  );
+  return res.status(200).json({ message: "Workflow activated" });
 }
 
 export async function updateFlowEdgeUpsert(req: Request, res: Response) {
