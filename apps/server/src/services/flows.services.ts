@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { IEdge, IFlow, INodePosition, INodes } from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
+import { Cron, Google } from "../schemas/triggers.schema";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
@@ -58,20 +59,53 @@ export async function deleteFlow(id: string): Promise<IFlowSchema | null> {
   return Flow.findOneAndDelete({ _id: id });
 }
 
+async function cleanupSpecializedData(
+  nodeType: string,
+  nodeId: string
+): Promise<void> {
+  console.log("cleanup nodeId: ", nodeId);
+  const cleanupMap = {
+    triggerSchedule: async () => await Cron.findOneAndDelete({ _id: nodeId }),
+    triggerGoogle: async () => await Google.findOneAndDelete({ _id: nodeId }),
+  };
+  const cleanupFn = cleanupMap[nodeType as keyof typeof cleanupMap];
+  if (cleanupFn) {
+    await cleanupFn();
+  }
+}
+
 export async function deleteNode(
   flowId: string,
   email: string,
   nodeId: string
 ): Promise<IFlowSchema | null> {
-  return Flow.findOneAndUpdate(
-    { _id: flowId, email },
-    {
-      $pull: {
-        nodes: { _id: nodeId },
-        edges: { $or: [{ source: nodeId }, { target: nodeId }] },
+  try {
+    const flow = await Flow.findOne({ _id: flowId, email });
+    if (!flow) return null;
+
+    const nodeToDelete = flow.nodes.find(
+      (node) => node._id?.toString() === nodeId
+    );
+    if (!nodeToDelete) return null;
+    await cleanupSpecializedData(
+      nodeToDelete.type,
+      String(nodeToDelete.nodeId)
+    );
+
+    return Flow.findOneAndUpdate(
+      { _id: flowId, email },
+      {
+        $pull: {
+          nodes: { _id: nodeId },
+          edges: { $or: [{ source: nodeId }, { target: nodeId }] },
+        },
       },
-    }
-  );
+      { new: true }
+    );
+  } catch (error) {
+    console.error("Error deleting node:", error);
+    return null;
+  }
 }
 
 export async function updateFlowsEdges(

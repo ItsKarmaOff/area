@@ -119,47 +119,6 @@ export async function activateWorkflow(req: Request, res: Response) {
       tasks.set(taskId, task);
     }
   });
-
-  // if (node.type === "triggerSchedule") {
-  //   const taskId = `flow-${node._id}`;
-  //   if (tasks.has(taskId)) {
-  //     tasks.get(taskId)?.stop();
-  //     tasks.delete(taskId);
-  //   }
-  //   const task = cron.schedule(
-  //     "* * * * *",
-  //     async () => {
-  //       console.log(
-  //         `[CRON] Workflow ${node._id} tick à ${new Date().toISOString()}`
-  //       );
-  //       while (allTargets.size > 0) {
-  //         const firstElement = Array.from(allTargets)[0];
-  //         const firstSet = flow.nodes.find(
-  //           (node) => String(node._id) === firstElement
-  //         );
-  //         if (firstSet?.type === "sendEmail") {
-  //           console.log("sendEmail");
-  //         }
-  //         console.log("first: ", firstSet);
-  //         allTargets.delete(firstElement);
-  //       }
-  //       console.log("allTargets: ", allTargets);
-  //     },
-  //     {
-  //       timezone: "Europe/Paris",
-  //     }
-  //   );
-  //   tasks.set(taskId, task);
-  // }
-  // console.log("node: ", node);
-
-  //   tasks.set(taskId, task);
-  // }
-  // firstFlow?.edges.map(async (edge) => {
-  //   const flow = await srvc.findFlowsById(edge.target);
-  //   console.log("second flow: ", flow);
-  // });
-  // res.status(201).send(flows);
 }
 
 export async function updateFlowEdgeUpsert(req: Request, res: Response) {
@@ -212,5 +171,6 @@ export async function deleteNode(req: Request, res: Response) {
   const flowId = req.params.id;
   const nodeId = req.params.nodeId;
   await srvc.deleteNode(flowId, user.email, nodeId);
+  console.log("there");
   res.status(200).send({ status: "ok", message: "flow deleted" });
 }
