@@ -29,5 +29,15 @@ fi
 
 
 
+
+if pnpm run format > /dev/null; then
+    echo "✅ Project formated successfully"
+else
+    echo "❌ Project cannot be formated"
+    exit 1
+fi
+
+
+
 echo "All checks passed! You can push your changes."
 exit 0

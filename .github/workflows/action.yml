@@ -89,10 +89,10 @@ jobs:
                 git config --global user.email "action@github.com"
                 git config --global user.name "GitHub Actions"
                 git config --global --add safe.directory $(pwd)
-            - name: Commit and push documentation
+            - name: Commit and push
               run: |
-                git add -f .
-                git commit -m "STYLE: reformat the code "
+                git add -u
+                git commit -m "STYLE: reformat the code" || echo "No changes to commit"
                 git push
               env:
                 GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
