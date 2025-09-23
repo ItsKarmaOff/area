@@ -18,6 +18,8 @@ import { ServiceType, HttpMethod, IAction } from "@repo/types";
 import { actions } from "@repo/actions";
 import Gmail from "@/assets/gmail.svg";
 import Facebook from "@/assets/facebook.svg";
+import Discord from "@/assets/discord.svg";
+import Linkedin from "@/assets/linkedin.svg";
 import { useAuth } from "@/context/auth/auth";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -48,7 +50,8 @@ function Dashboard() {
   const ServiceLogo: Record<ServiceType, string> = {
     gmail: Gmail,
     facebook: Facebook,
-    discord: "undefined",
+    discord: Discord,
+    linkedin: Linkedin,
   };
 
   const { data } = useQuery({
