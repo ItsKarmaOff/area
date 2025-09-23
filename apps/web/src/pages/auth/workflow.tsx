@@ -26,10 +26,12 @@ import {
   NodeTypes,
   applyEdgeChanges,
   applyNodeChanges,
+  NodeChange,
+  EdgeChange,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Plus } from "lucide-react";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, MouseEvent } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 
@@ -169,12 +171,12 @@ function Workflow() {
     [mutationDeleteNode]
   );
 
-  const onNodesChange = useCallback((changes: any[]) => {
+  const onNodesChange = useCallback((changes: NodeChange<FlowNode>[]) => {
     setNodes((nodesSnapshot) => applyNodeChanges(changes, nodesSnapshot));
   }, []);
 
   const onNodeDragStop = useCallback(
-    (_event: any, node: FlowNode) => {
+    (_event: MouseEvent, node: FlowNode) => {
       if (!flowId) return;
       mutationUpdateFlowPosition.mutate({
         flowId: flowId,
@@ -183,7 +185,7 @@ function Workflow() {
     },
     [mutationUpdateFlowPosition]
   );
-  const onEdgesChange = useCallback((changes: any) => {
+  const onEdgesChange = useCallback((changes: EdgeChange<Edge>[]) => {
     setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot));
   }, []);
 
