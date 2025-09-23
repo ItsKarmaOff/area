@@ -141,7 +141,7 @@ export async function updateFlowEdgeUpsert(req: Request, res: Response) {
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id))
     return res.status(400).json(errorF("Format ID error"));
-  const body = req.body as { edge: IEdge; node: INodes };
+  const body = req.body as { edge: IEdge };
   if (!body) return res.status(400).json(errorF("Edge id mismatch"));
   const updated = await srvc.upsertFlowEdge(id, user.email, body.edge);
   if (!updated)

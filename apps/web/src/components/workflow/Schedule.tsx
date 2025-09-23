@@ -35,7 +35,6 @@ export function ScheduleNode({ ...props }: any) {
     },
   });
 
-
   const [intervalType, setIntervalType] = useState<IntervalType>(
     IntervalType.minutes
   );
@@ -82,11 +81,6 @@ export function ScheduleNode({ ...props }: any) {
     setIntervalValue(newValue);
     const newCron = generateCronExpression(newValue, intervalType);
     setCronExpression(newCron);
-    console.log("Value changed:", {
-      interval: intervalType,
-      value: newValue,
-      cron: newCron,
-    });
   };
 
   const getInputConstraints = (interval: IntervalType) => {

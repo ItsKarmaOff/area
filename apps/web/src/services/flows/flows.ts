@@ -23,16 +23,12 @@ export async function createNewNode(
   return response;
 }
 
-export async function upsertFlowEdge(
-  flowId: string,
-  edge: IEdge,
-  node: Omit<INodes, "nodeId">
-) {
+export async function upsertFlowEdge(flowId: string, edge: IEdge) {
   return fetchJSON({
     method: Methods.PUT,
     path: `/flows/${flowId}/edges/${edge._id}`,
     token: "",
-    body: { edge: edge, node: node },
+    body: { edge: edge },
   });
 }
 

@@ -1,6 +1,5 @@
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { IUser } from "@repo/types";
-import { cp } from "fs";
 
 export function generateAccessToken(
   content: Omit<IUser, "password">
