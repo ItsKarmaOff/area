@@ -59,27 +59,47 @@ export async function activateWorkflow(req: Request, res: Response) {
   const flow = await srvc.findFlowsById(id, user.email);
   if (!flow) return;
 
-  console.log("flow: ", flow);
   const allTargets = new Set(flow.edges.map((e) => e.target));
-  console.log("allTargets: ", allTargets);
   const n = flow.nodes
     .map((n) => n._id.toString())
     .filter((id) => !allTargets.has(id));
-  console.log("n: ", n);
   const nextBySource = new Map<string, string[]>();
   for (const e of flow.edges) {
     if (!nextBySource.has(e.source)) nextBySource.set(e.source, []);
     nextBySource.get(e.source)!.push(e.target);
   }
-  console.log("nextBySource: ", nextBySource);
-
   const firstEntry = flow.nodes.find((node) => String(node._id) === n[0]);
   if (!firstEntry) return;
+  if (firstEntry.type === "triggerSchedule") {
+    const taskId = `flow-${firstEntry._id}`;
+    if (tasks.has(taskId)) {
+      tasks.get(taskId)?.stop();
+      tasks.delete(taskId);
+    }
+    const task = cron.schedule("*/10 * * * * *", async () => {
+      console.log(
+        `[CRON] Workflow ${firstEntry._id} tick à ${new Date().toISOString()}`
+      );
+      const queue: string[] = [String(firstEntry?._id)];
+      const visited = new Set<string>();
 
-  const queue: string[] = [String(firstEntry?._id)];
-  const visited = new Set<string>();
+      while (queue.length) {
+        const curId = queue.shift()!;
+        if (visited.has(curId)) continue;
+        if (!curId) break;
 
-  while (queue.length) {}
+        visited.add(curId);
+
+        const node = flow.nodes.find((node) => String(node._id) === curId);
+        if (node?.type === "sendEmail") {
+          console.log("sendEmail");
+        }
+        const targets = nextBySource.get(curId) ?? [];
+        queue.push(targets[0]);
+      }
+    });
+    tasks.set(taskId, task);
+  }
 
   // if (node.type === "triggerSchedule") {
   //   const taskId = `flow-${node._id}`;
