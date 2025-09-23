@@ -116,7 +116,7 @@ export async function activateWorkflow(req: Request, res: Response) {
   const user = (req as any).user;
 
   const flow = await srvc.findFlowsById(id, user.email);
-  if (!flow) return;
+  if (!flow) return res.status(404).json(errorF("Flow not found"));
 
   const allTargets = new Set(flow.edges.map((e) => e.target));
   const n_sources = flow.nodes
