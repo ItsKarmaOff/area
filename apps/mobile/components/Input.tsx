@@ -14,7 +14,12 @@ export const Input = forwardRef<TextInput, InputProps>(
         {label && <Text className="mb-2 text-sm font-medium text-gray-700">{label}</Text>}
         <TextInput
           ref={ref}
-          className={`rounded-md border border-gray-300 bg-white px-3 py-3 text-base shadow-sm focus:border-indigo-500 focus:ring-indigo-500 ${error ? 'border-red-500' : ''} `}
+          className={`
+            rounded-md border border-gray-300 bg-white px-3 py-3
+            text-base shadow-sm
+            focus:border-indigo-500 focus:ring-indigo-500
+            ${error ? 'border-red-500' : ''}
+          `}
           placeholderTextColor="#9CA3AF"
           {...props}
         />

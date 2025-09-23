@@ -29,11 +29,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       method: Methods.POST,
       path: "/logout",
       token: "",
-      body: {},
+      body: {}
     });
-    queryClient.removeQueries({ queryKey: ["me"] });
+    queryClient.removeQueries({queryKey: ["me"]});
     navigate("/login");
-  }
+  };
 
   const value: AuthContextType = {
     user: data?.user || null,

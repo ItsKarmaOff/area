@@ -3,7 +3,7 @@ import { Types } from "mongoose";
 export enum ServiceType {
   gmail = "gmail",
   facebook = "facebook",
-  discord = "discord",
+  discord = "discord"
 }
 
 export enum HttpMethod {

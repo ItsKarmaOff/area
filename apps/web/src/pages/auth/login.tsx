@@ -6,13 +6,15 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 
+
+
 function Login() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   function onSuccessLogin(provider?: string) {
     if (provider) {
-      toast.success(`You are logged in with ${provider}!`);
+    toast.success(`You are logged in with ${provider}!`);
     } else {
       toast.success(`You are logged in!`);
     }
@@ -20,12 +22,13 @@ function Login() {
     navigate("/");
   }
 
+
   const mutation = useMutation({
     mutationFn: loginUser,
     onSuccess: () => onSuccessLogin(),
     onError: (error: any) => {
       toast.error(error.message || "Login failed");
-    },
+    }
   });
 
   const mutationGoogle = useMutation({

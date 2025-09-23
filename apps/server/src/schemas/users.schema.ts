@@ -22,3 +22,4 @@ export const User = mongoose.model("User", UserSchema);
 export type IUserSchema = InferSchemaType<typeof UserSchema>;
 
 export type IUserDocument = IUserSchema & Document;
+
