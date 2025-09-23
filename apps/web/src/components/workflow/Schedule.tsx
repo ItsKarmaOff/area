@@ -19,35 +19,38 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Clock, Calendar, Timer } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
-import { updateNodeCronValue } from "@/services/triggers/cron";
-
-type IntervalType =
-  | "seconds"
-  | "minutes"
-  | "hours"
-  | "days"
-  | "weeks"
-  | "months";
-
-interface CronConfig {
-  value: number;
-  interval: IntervalType;
-  cronExpression: string;
-}
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { getNodeCron, updateNodeCronValue } from "@/services/triggers/cron";
+import { ICronConfig, TIntervalType } from "@repo/types";
 
 export function ScheduleNode({ ...props }: any) {
   console.log("props: ", props);
 
-  const [intervalType, setIntervalType] = useState<IntervalType>("minutes");
+  const { data: nodeCron } = useQuery({
+    queryKey: ["nodeCron"],
+    queryFn: async () => {
+      return await getNodeCron(props.data.nodeId);
+    },
+  });
+
+  console.log("nodeCron: ", nodeCron);
+
+  const [intervalType, setIntervalType] = useState<TIntervalType>("minutes");
   const [intervalValue, setIntervalValue] = useState<number>(5);
   const [cronExpression, setCronExpression] = useState<string>("*/5 * * * *");
 
+  useEffect(() => {
+    if (!nodeCron) return;
+    setCronExpression(nodeCron.cronConfig.cronExpression);
+    setIntervalValue(nodeCron.cronConfig.value);
+    setIntervalType(nodeCron.cronConfig.interval);
+  }, [nodeCron]);
+
   const generateCronExpression = (
     value: number,
-    interval: IntervalType
+    interval: TIntervalType
   ): string => {
     switch (interval) {
       case "seconds":
@@ -67,7 +70,7 @@ export function ScheduleNode({ ...props }: any) {
     }
   };
 
-  const handleIntervalChange = (newInterval: IntervalType) => {
+  const handleIntervalChange = (newInterval: TIntervalType) => {
     setIntervalType(newInterval);
     const newCron = generateCronExpression(intervalValue, newInterval);
     setCronExpression(newCron);
@@ -90,7 +93,7 @@ export function ScheduleNode({ ...props }: any) {
     });
   };
 
-  const getInputConstraints = (interval: IntervalType) => {
+  const getInputConstraints = (interval: TIntervalType) => {
     switch (interval) {
       case "seconds":
         return { min: 1, max: 59, step: 1 };
@@ -115,20 +118,20 @@ export function ScheduleNode({ ...props }: any) {
     mutationKey: ["updateCron"],
     mutationFn: async (updateCronValue: {
       cronId: string;
-      body: { cronValue: string };
+      body: ICronConfig;
     }) => await updateNodeCronValue(updateCronValue),
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const config: CronConfig = {
+    const config: ICronConfig = {
       value: intervalValue,
       interval: intervalType,
       cronExpression,
     };
     mutationUpdateCronValue.mutate({
       cronId: props.data.nodeId,
-      body: { cronValue: config.cronExpression },
+      body: config,
     });
   };
   return (
@@ -176,7 +179,7 @@ export function ScheduleNode({ ...props }: any) {
               </Label>
               <Select
                 value={intervalType}
-                onValueChange={(value: IntervalType) =>
+                onValueChange={(value: TIntervalType) =>
                   handleIntervalChange(value)
                 }
               >

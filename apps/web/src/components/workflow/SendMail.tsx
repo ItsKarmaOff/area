@@ -2,7 +2,6 @@ import { Handle, Position } from "@xyflow/react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -20,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export function SendEmail({ ...props }: any) {
+export function SendEmail({}: any) {
   return (
     <>
       <Dialog>

@@ -1,8 +1,18 @@
+import { ICronConfig, INodeCron } from "@repo/types";
 import { fetchJSON, Methods } from "../fetch";
+
+export async function getNodeCron(cronId: string): Promise<INodeCron> {
+  const response = await fetchJSON({
+    method: Methods.GET,
+    path: `/triggers/cron/${cronId}`,
+    token: "",
+  });
+  return response;
+}
 
 export async function updateNodeCronValue(updateCronValue: {
   cronId: string;
-  body: { cronValue: string };
+  body: ICronConfig;
 }) {
   const response = await fetchJSON({
     method: Methods.PUT,

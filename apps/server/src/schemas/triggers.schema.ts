@@ -1,7 +1,12 @@
+import { FlowType } from "@repo/types";
 import mongoose, { InferSchemaType, Model, Types } from "mongoose";
 
 export const CronSchema = new mongoose.Schema({
-  cronValue: { type: String, required: true },
+  cronConfig: {
+    value: { type: Number, required: true },
+    interval: { type: String, enum: Object.values(FlowType), required: true },
+    cronExpression: { type: String, required: true },
+  },
   email: { type: String, required: true },
 });
 

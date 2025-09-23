@@ -1,15 +1,19 @@
-import { INodeCron, INodeGoogle } from "@repo/types";
-import {
-  Cron,
-  ICronSchema,
-  Google,
-  IGoogleSchema,
-} from "../schemas/triggers.schema";
+import { ICronConfig, INodeCron, INodeGoogle } from "@repo/types";
+import { Cron, Google } from "../schemas/triggers.schema";
 
-export async function createNodeCron(
-  body: Omit<INodeCron, "_id">
+export async function findNodeCronById(
+  id: string,
+  email: string
 ): Promise<INodeCron | null> {
-  return Cron.create(body);
+  return Cron.findOne({ _id: id, email });
+}
+
+export async function createNodeCron(body: {
+  cronConfig: ICronConfig;
+  email: string;
+}): Promise<INodeCron | null> {
+  const result = await Cron.create(body);
+  return result.toObject() as any;
 }
 
 export async function createNodeGoogle(
@@ -27,7 +31,7 @@ export async function createNodeGoogle(
 export async function updateNodeCronValue(
   _id: string,
   email: string,
-  body: Pick<INodeCron, "cronValue">
-) {
+  body: ICronConfig
+): Promise<INodeCron | null> {
   return Cron.findOneAndUpdate({ _id, email }, body);
 }

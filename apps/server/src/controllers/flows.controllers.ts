@@ -56,7 +56,11 @@ export async function createNewNode(req: Request, res: Response) {
 
   if (body.type === FlowType.triggerSchedule)
     node = await t_srvc.createNodeCron({
-      cronValue: "* * * * *",
+      cronConfig: {
+        cronExpression: "* * * * *",
+        interval: "seconds",
+        value: 0,
+      },
       email: user.email,
     });
   if (body.type === FlowType.sendGoogle)
@@ -80,7 +84,10 @@ async function execTrigglerSchedule(
     tasks.delete(taskId);
   }
   const cronDoc = await Cron.findOne({ _id: firstEntry.nodeId });
-  const cronValue = cronDoc ? cronDoc.cronValue : "* * * * *";
+  const cronValue =
+    cronDoc && cronDoc.cronConfig?.cronExpression
+      ? cronDoc.cronConfig?.cronExpression
+      : "* * * * *";
   const task = cron.schedule(cronValue, async () => {
     const queue: string[] = [String(firstEntry?._id)];
     const visited = new Set<string>();

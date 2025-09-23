@@ -42,7 +42,7 @@ const initialEdges: FlowEdge[] = [];
 
 const nodeTypes: NodeTypes = {
   triggerSchedule: ScheduleNode,
-  sendEmail: SendEmail,
+  sendGoogle: SendEmail,
 };
 
 function Workflow() {
@@ -64,7 +64,7 @@ function Workflow() {
   const { data: flow } = useQuery<IFlow>({
     queryKey: ["flows"],
     queryFn: async () => {
-      return getFlow(flowId ?? "");
+      return await getFlow(flowId ?? "");
     },
   });
 
