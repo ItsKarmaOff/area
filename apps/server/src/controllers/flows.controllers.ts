@@ -15,7 +15,7 @@ import {
   IntervalType,
 } from "@repo/types";
 import cron, { ScheduledTask } from "node-cron";
-import { Cron, ICronSchema, IGoogleSchema } from "../schemas/triggers.schema";
+import { Cron } from "../schemas/triggers.schema";
 
 export async function listFlows(req: Request, res: Response) {
   const flows = await srvc.findAllFlows();

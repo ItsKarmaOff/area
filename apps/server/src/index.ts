@@ -12,9 +12,6 @@ import path from "path";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 
-
-
-
 dotenv.config();
 const app: express.Express = express();
 
@@ -39,13 +36,13 @@ const swaggerOptions = {
   apis: ["./src/routes/*.ts"],
 };
 
-// const __filename = fileURLToPath(import.meta.url);
-// const __dirname = path.dirname(__filename);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-// const swaggerPath = path.join(__dirname, "./swagger/doc.yaml");
-// const swaggerDocument = parse(readFileSync(swaggerPath, "utf8"));
+const swaggerPath = path.join(__dirname, "./swagger/doc.yaml");
+const swaggerDocument = parse(readFileSync(swaggerPath, "utf8"));
 
-// app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 mongoose
   .connect(process.env.MONGO_URI ?? "")
@@ -55,10 +52,12 @@ mongoose
   })
   .catch((error) => console.error(error));
 
-app.use(cors({
-  origin: process.env.WEB_URL,
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: process.env.WEB_URL,
+    credentials: true,
+  })
+);
 app.use(cookieParser());
 app.use(express.json());
 app.use(morgan("dev"));

@@ -6,8 +6,226 @@ info:
 servers:
   - url: http://localhost:8080
 
+tags:
+  - name: Auth
+  - name: Users
+  - name: Services
+  - name: Flows
+  - name: Triggers
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ObjectId:
+      type: string
+      description: MongoDB ObjectId
+      example: "507f1f77bcf86cd799439011"
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      example:
+        message: "Not found"
+
+    IntervalType:
+      type: string
+      enum: [seconds, minutes, hours, days, weeks, months]
+
+    CronConfig:
+      type: object
+      required: [value, interval, cronExpression]
+      properties:
+        value:
+          type: integer
+          minimum: 0
+          example: 1
+        interval:
+          $ref: "#/components/schemas/IntervalType"
+        cronExpression:
+          type: string
+          description: Expression CRON calculée/stockée
+          example: "*/1 * * * *"
+
+    NodeCron:
+      type: object
+      required: [_id, cronConfig, email]
+      properties:
+        _id:
+          $ref: "#/components/schemas/ObjectId"
+        cronConfig:
+          $ref: "#/components/schemas/CronConfig"
+        email:
+          type: string
+          format: email
+          example: user@example.com
+
+    Mail:
+      type: object
+      required: [from, to, subject, message]
+      properties:
+        from:
+          type: string
+          format: email
+          example: noreply@area.app
+        to:
+          type: string
+          format: email
+          example: user@example.com
+        subject:
+          type: string
+          example: "Hello"
+        message:
+          type: string
+          example: "World"
+
+    NodeGoogle:
+      allOf:
+        - $ref: "#/components/schemas/Mail"
+        - type: object
+          required: [_id, email]
+          properties:
+            _id:
+              $ref: "#/components/schemas/ObjectId"
+            email:
+              type: string
+              format: email
+
+    Edge:
+      type: object
+      required: [_id, source, target]
+      properties:
+        _id:
+          $ref: "#/components/schemas/ObjectId"
+        source:
+          type: string
+          description: nodeId source (stringifié)
+          example: "n1"
+        target:
+          type: string
+          description: nodeId cible (stringifié)
+          example: "n2"
+
+    NodePosition:
+      type: object
+      required: [x, y]
+      properties:
+        x:
+          type: number
+          example: 100
+        y:
+          type: number
+          example: 200
+
+    FlowType:
+      type: string
+      enum: [triggerSchedule, sendGoogle]
+
+    Node:
+      type: object
+      required: [_id, nodeId, type, label, position]
+      properties:
+        _id:
+          $ref: "#/components/schemas/ObjectId"
+        nodeId:
+          $ref: "#/components/schemas/ObjectId"
+        type:
+          type: string
+          description: Type fonctionnel du nœud
+          example: "triggerSchedule"
+        label:
+          type: string
+          example: "Cron (1 min)"
+        position:
+          $ref: "#/components/schemas/NodePosition"
+
+    Flow:
+      type: object
+      required: [_id, edges, nodes, email]
+      properties:
+        _id:
+          $ref: "#/components/schemas/ObjectId"
+        edges:
+          type: array
+          items: { $ref: "#/components/schemas/Edge" }
+        nodes:
+          type: array
+          items: { $ref: "#/components/schemas/Node" }
+        email:
+          type: string
+          format: email
+
+    CreateFlowRequest:
+      type: object
+      required: [type, position, data]
+      properties:
+        type:
+          $ref: "#/components/schemas/FlowType"
+        position:
+          $ref: "#/components/schemas/NodePosition"
+        data:
+          type: object
+          properties:
+            label:
+              type: string
+              example: "Scheduled trigger"
+      example:
+        type: triggerSchedule
+        position: { x: 120, y: 80 }
+        data: { label: "Cron 1 min" }
+
+    CreateNodeRequest:
+      type: object
+      required: [type, position, label]
+      properties:
+        type:
+          type: string
+          example: "sendGoogle"
+        position:
+          $ref: "#/components/schemas/NodePosition"
+        label:
+          type: string
+          example: "Send Mail"
+
+    UpdateEdgeRequest:
+      type: object
+      required: [source, target]
+      properties:
+        source:
+          type: string
+          example: "n1"
+        target:
+          type: string
+          example: "n2"
+
+    UpdateNodePositionRequest:
+      type: object
+      required: [nodeId, position]
+      properties:
+        nodeId:
+          $ref: "#/components/schemas/ObjectId"
+        position:
+          $ref: "#/components/schemas/NodePosition"
+
+    ActivateWorkflowResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Workflow activated"
+        flowId:
+          $ref: "#/components/schemas/ObjectId"
+
 paths:
-# Auth
+  # =========================
+  # Auth
+  # =========================
   /register:
     post:
       summary: Register user
@@ -18,11 +236,7 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - name
-                - email
-                - password
-                - role
+              required: [name, email, password, role]
               properties:
                 name:
                   type: string
@@ -37,10 +251,13 @@ paths:
                   type: string
                   example: "premium"
       responses:
-        200:
-          description: User successfully logged in
-        400:
+        "200":
+          description: User successfully registered
+        "400":
           description: Invalid input
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
 
   /login:
     post:
@@ -52,9 +269,7 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - email
-                - password
+              required: [email, password]
               properties:
                 email:
                   type: string
@@ -62,18 +277,24 @@ paths:
                 password:
                   type: string
                   example: "secret123"
-              responses:
-                200:
-                  description: User successfully logged in
-                400:
-                  description: Invalid input
-# Users
+      responses:
+        "200":
+          description: User successfully logged in
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  # =========================
+  # Users
+  # =========================
   /users:
     get:
       summary: Retrieve a list of users
       tags: [Users]
       responses:
-        200:
+        "200":
           description: A list of users
           content:
             application/json:
@@ -82,17 +303,11 @@ paths:
                 items:
                   type: object
                   properties:
-                    _id:
-                      type: string
-                    name:
-                      type: string
-                    email:
-                      type: string
-                    password:
-                      type: string
-                    role:
-                      type: string
-
+                    _id: { $ref: "#/components/schemas/ObjectId" }
+                    name: { type: string }
+                    email: { type: string }
+                    password: { type: string }
+                    role: { type: string }
 
   /users/{id}:
     get:
@@ -103,37 +318,24 @@ paths:
           name: id
           required: true
           description: The unique identifier of the user
-          schema:
-            type: string
-            example: "507f1f77bcf86cd799439011"
+          schema: { $ref: "#/components/schemas/ObjectId" }
       responses:
-        200:
+        "200":
           description: User found successfully
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  _id:
-                    type: string
-                    description: The user's unique identifier
-                  name:
-                    type: string
-                    description: The user's full name
-                  email:
-                    type: string
-                    description: The user's email address
-                  password:
-                    type: string
-                    description: The user's encrypted password
-                  role:
-                    type: string
-                    description: The user's role in the system
-        400:
+                  _id: { $ref: "#/components/schemas/ObjectId" }
+                  name: { type: string }
+                  email: { type: string }
+                  password: { type: string }
+                  role: { type: string }
+        "400":
           description: Invalid user ID format
-        404:
+        "404":
           description: User not found
-
 
   /users/{email}/email:
     get:
@@ -143,38 +345,28 @@ paths:
         - in: path
           name: email
           required: true
-          description: The email address of the user
           schema:
             type: string
             format: email
-            example: "user@example.com"
+            example: user@example.com
       responses:
-        200:
+        "200":
           description: User found successfully
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  _id:
-                    type: string
-                    description: The user's unique identifier
-                  name:
-                    type: string
-                    description: The user's full name
-                  email:
-                    type: string
-                    description: The user's email address
-                  password:
-                    type: string
-                    description: The user's encrypted password
-                  role:
-                    type: string
-                    description: The user's role in the system
-        400:
+                  _id: { $ref: "#/components/schemas/ObjectId" }
+                  name: { type: string }
+                  email: { type: string }
+                  password: { type: string }
+                  role: { type: string }
+        "400":
           description: Invalid email format
-        404:
+        "404":
           description: User not found with the provided email
+
     put:
       summary: Update a user by email address
       tags: [Users]
@@ -182,11 +374,10 @@ paths:
         - in: path
           name: email
           required: true
-          description: The email address of the user to update
           schema:
             type: string
             format: email
-            example: "user@example.com"
+            example: user@example.com
       requestBody:
         required: true
         description: User data to update
@@ -195,44 +386,15 @@ paths:
             schema:
               type: object
               properties:
-                name:
-                  type: string
-                  description: The user's full name
-                  example: "John Doe"
-                password:
-                  type: string
-                  description: The user's new password
-                  example: "newPassword123"
-                role:
-                  type: string
-                  description: The user's role in the system
-                  example: "admin"
+                name: { type: string, example: "John Doe" }
+                password: { type: string, example: "newPassword123" }
+                role: { type: string, example: "admin" }
       responses:
-        200:
+        "200":
           description: User updated successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  _id:
-                    type: string
-                    description: The user's unique identifier
-                  name:
-                    type: string
-                    description: The user's updated full name
-                  email:
-                    type: string
-                    description: The user's email address
-                  password:
-                    type: string
-                    description: The user's encrypted password
-                  role:
-                    type: string
-                    description: The user's updated role
-        400:
+        "400":
           description: Invalid email format or request data
-        404:
+        "404":
           description: User not found with the provided email
 
     delete:
@@ -242,25 +404,27 @@ paths:
         - in: path
           name: email
           required: true
-          description: The email address of the user to delete
           schema:
             type: string
             format: email
-            example: "user@example.com"
+            example: user@example.com
       responses:
-        204:
+        "204":
           description: User deleted successfully (no content)
-        400:
+        "400":
           description: Invalid email format
-        404:
+        "404":
           description: User not found with the provided email
 
+  # =========================
+  # Services
+  # =========================
   /services:
     get:
       summary: Retrieve a list of services
       tags: [Services]
       responses:
-        200:
+        "200":
           description: A list of services
           content:
             application/json:
@@ -269,19 +433,12 @@ paths:
                 items:
                   type: object
                   properties:
-                    _id:
-                      type: string
-                    userId:
-                      type: string
-                    type:
-                      type: string
-                    accessToken:
-                      type: string
-                    refreshToken:
-                      type: string
-                    connectedAt:
-                      type: string
-                      format: date-time
+                    _id: { $ref: "#/components/schemas/ObjectId" }
+                    userId: { $ref: "#/components/schemas/ObjectId" }
+                    type: { type: string }
+                    accessToken: { type: string }
+                    refreshToken: { type: string }
+                    connectedAt: { type: string, format: date-time }
     post:
       summary: Create a new service
       tags: [Services]
@@ -291,27 +448,16 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - userId
-                - type
-                - accessToken
+              required: [userId, type, accessToken]
               properties:
-                userId:
-                  type: string
-                  example: "507f1f77bcf86cd799439011"
-                type:
-                  type: string
-                  example: "google"
-                accessToken:
-                  type: string
-                  example: "ya29.a0AfH6SM..."
-                refreshToken:
-                  type: string
-                  example: "1//0gL..."
+                userId: { $ref: "#/components/schemas/ObjectId" }
+                type: { type: string, example: "google" }
+                accessToken: { type: string, example: "ya29.a0AfH6SM..." }
+                refreshToken: { type: string, example: "1//0gL..." }
       responses:
-        201:
+        "201":
           description: Service created successfully
-        400:
+        "400":
           description: Invalid input
 
   /services/{id}:
@@ -322,40 +468,24 @@ paths:
         - in: path
           name: id
           required: true
-          description: The unique identifier of the service
-          schema:
-            type: string
-            example: "507f1f77bcf86cd799439011"
+          schema: { $ref: "#/components/schemas/ObjectId" }
       responses:
-        200:
+        "200":
           description: Service found successfully
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  _id:
-                    type: string
-                    description: The service's unique identifier
-                  userId:
-                    type: string
-                    description: The ID of the user associated with the service
-                  type:
-                    type: string
-                    description: The type of service (e.g., google, dropbox)
-                  accessToken:
-                    type: string
-                    description: The access token for the service
-                  refreshToken:
-                    type: string
-                    description: The refresh token for the service
-                  connectedAt:
-                    type: string
-                    format: date-time
-                    description: The date and time when the service was connected
-        400:
+                  _id: { $ref: "#/components/schemas/ObjectId" }
+                  userId: { $ref: "#/components/schemas/ObjectId" }
+                  type: { type: string }
+                  accessToken: { type: string }
+                  refreshToken: { type: string }
+                  connectedAt: { type: string, format: date-time }
+        "400":
           description: Invalid service ID format
-        404:
+        "404":
           description: Service not found
     put:
       summary: Update a service by ID
@@ -364,10 +494,7 @@ paths:
         - in: path
           name: id
           required: true
-          description: The unique identifier of the service to update
-          schema:
-            type: string
-            example: "507f1f77bcf86cd799439011"
+          schema: { $ref: "#/components/schemas/ObjectId" }
       requestBody:
         required: true
         content:
@@ -375,16 +502,12 @@ paths:
             schema:
               type: object
               properties:
-                accessToken:
-                  type: string
-                  example: "newAccessToken123"
-                refreshToken:
-                  type: string
-                  example: "newRefreshToken123"
+                accessToken: { type: string, example: "newAccessToken123" }
+                refreshToken: { type: string, example: "newRefreshToken123" }
       responses:
-        200:
+        "200":
           description: Service updated successfully
-        404:
+        "404":
           description: Service not found
     delete:
       summary: Delete a service by ID
@@ -393,16 +516,13 @@ paths:
         - in: path
           name: id
           required: true
-          description: The unique identifier of the service to delete
-          schema:
-            type: string
-            example: "507f1f77bcf86cd799439011"
+          schema: { $ref: "#/components/schemas/ObjectId" }
       responses:
-        204:
+        "204":
           description: Service deleted successfully (no content)
-        400:
+        "400":
           description: Invalid service ID format
-        404:
+        "404":
           description: Service not found
 
   /services/{user_id}/user:
@@ -413,12 +533,9 @@ paths:
         - in: path
           name: user_id
           required: true
-          description: The unique identifier of the user
-          schema:
-            type: string
-            example: "507f1f77bcf86cd799439011"
+          schema: { $ref: "#/components/schemas/ObjectId" }
       responses:
-        200:
+        "200":
           description: A list of services for the specified user
           content:
             application/json:
@@ -427,18 +544,237 @@ paths:
                 items:
                   type: object
                   properties:
-                    _id:
-                      type: string
-                    userId:
-                      type: string
-                    type:
-                      type: string
-                    accessToken:
-                      type: string
-                    refreshToken:
-                      type: string
-                    connectedAt:
-                      type: string
-                      format: date-time
-        400:
+                    _id: { $ref: "#/components/schemas/ObjectId" }
+                    userId: { $ref: "#/components/schemas/ObjectId" }
+                    type: { type: string }
+                    accessToken: { type: string }
+                    refreshToken: { type: string }
+                    connectedAt: { type: string, format: date-time }
+        "400":
           description: Invalid user ID format
+
+  # =========================
+  # Flows (protected par BearerAuth sauf création)
+  # =========================
+  /flows:
+    get:
+      summary: List flows for authenticated user
+      tags: [Flows]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: User flows
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Flow" }
+    post:
+      summary: Create a new flow (first node)
+      tags: [Flows]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateFlowRequest" }
+      responses:
+        "201":
+          description: Flow created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Flow" }
+        "400":
+          description: Invalid input
+
+  /flows/{id}:
+    get:
+      summary: Get flow by ID
+      tags: [Flows]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Flow
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Flow" }
+        "404":
+          description: Flow not found
+    post:
+      summary: Add a new node to a flow
+      tags: [Flows]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateNodeRequest" }
+      responses:
+        "201":
+          description: Node created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Node" }
+        "404":
+          description: Flow not found
+    delete:
+      summary: Delete a flow
+      tags: [Flows]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Flow not found
+
+  /flows/{id}/activate:
+    post:
+      summary: Activate a workflow (schedule/cron, etc.)
+      tags: [Flows]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Activation status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActivateWorkflowResponse" }
+        "404":
+          description: Flow not found
+
+  /flows/{id}/edges/{edgeId}:
+    put:
+      summary: Upsert edge (update/create)
+      tags: [Flows]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+        - in: path
+          name: edgeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateEdgeRequest" }
+      responses:
+        "200":
+          description: Edge updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Edge" }
+        "404":
+          description: Flow/Edge not found
+
+  /flows/{id}/position:
+    put:
+      summary: Update node position
+      tags: [Flows]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateNodePositionRequest" }
+      responses:
+        "200":
+          description: Node updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Node" }
+        "404":
+          description: Flow/Node not found
+
+  /flows/{id}/node/{nodeId}:
+    put:
+      summary: Delete a node from flow (semantic DELETE via PUT)
+      tags: [Flows]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "204":
+          description: Node deleted
+        "404":
+          description: Flow/Node not found
+
+  # =========================
+  # Triggers
+  # =========================
+  /triggers/cron/{id}:
+    get:
+      summary: Get CRON config for node
+      tags: [Triggers]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: CRON configuration
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NodeCron" }
+        "404":
+          description: Node not found
+    put:
+      summary: Update CRON config for node
+      tags: [Triggers]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CronConfig"
+      responses:
+        "200":
+          description: Updated CRON configuration
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NodeCron" }
+        "400":
+          description: Invalid CRON config
+        "404":
+          description: Node not found
