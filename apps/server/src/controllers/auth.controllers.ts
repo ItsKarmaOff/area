@@ -166,7 +166,7 @@ export async function getMe(req: Request, res: Response) {
 
 export async function tokenToSession(req: Request, res: Response) {
   const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json(errorF("No token provided"));
   }
 
