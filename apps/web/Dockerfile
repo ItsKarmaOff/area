@@ -4,10 +4,10 @@ WORKDIR /app
 
 RUN npm install -g serve
 
-# Create a separate directory for the source code (will be mounted as volume in dev)
-RUN mkdir -p /app/src
+RUN mkdir -p /app/src /app/apk
+
 COPY ./dist/ ./src/
 
 EXPOSE 8081
-WORKDIR /app/src
-ENTRYPOINT ["serve", "-s", ".", "-l", "8081"]
+
+ENTRYPOINT ["serve", "-s", "src", "-l", "8081", "-n"]

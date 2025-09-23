@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, StyleSheet, View } from 'react-native';
+import { Button, View } from 'react-native';
 
 export const InternalizationExample = () => {
   const { t, i18n } = useTranslation();
@@ -9,15 +9,13 @@ export const InternalizationExample = () => {
     i18n.changeLanguage(locale);
   };
   return (
-    <>
-      <View style={styles.content}>
+    <View className="flex-col justify-center p-3">
+      <View className="my-1">
         <Button title={t('button.french')} onPress={() => toggleLanguage('fr')} />
+      </View>
+      <View className="my-1">
         <Button title={t('button.english')} onPress={() => toggleLanguage('en')} />
       </View>
-    </>
+    </View>
   );
 };
-
-export const styles = StyleSheet.create({
-  content: { gap: 20, padding: 20 },
-});

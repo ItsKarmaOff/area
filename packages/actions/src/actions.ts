@@ -1,4 +1,3 @@
-
 import { HttpMethod, IAction, ServiceType } from "@repo/types";
 
 
@@ -9,7 +8,7 @@ export const googleActions: IAction[] = [
     description: "get list of message IDs in the inbox",
     endpoint: "https://gmail.googleapis.com/gmail/v1/users/me/messages",
     method: HttpMethod.GET,
-    canBeTriggered: true
+    canBeTriggered: true,
   },
   {
     service: ServiceType.google,

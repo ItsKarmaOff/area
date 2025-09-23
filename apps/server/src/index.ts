@@ -12,9 +12,6 @@ import path from "path";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 
-
-
-
 dotenv.config();
 const app: express.Express = express();
 
@@ -55,10 +52,12 @@ mongoose
   })
   .catch((error) => console.error(error));
 
-app.use(cors({
-  origin: process.env.WEB_URL,
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: process.env.WEB_URL,
+    credentials: true,
+  })
+);
 app.use(cookieParser());
 app.use(express.json());
 app.use(morgan("dev"));

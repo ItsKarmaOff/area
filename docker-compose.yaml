@@ -10,20 +10,27 @@ services:
     volumes:
       - ./apps/server/dist:/app/apps/server/dist:ro  # Mount dist folder for live updates
 
-  mobile:
+  client_mobile:
     build: apps/mobile/
     ports:
       - "8082:8082"
     env_file:
       - apps/mobile/.env
+    volumes:
+      - shared-apk:/out
 
-  web:
+  client_web:
     build: apps/web/
     ports:
       - "8081:8081"
     depends_on:
       - server
+      - client_mobile
     env_file:
       - apps/web/.env
     volumes:
       - ./apps/web/dist:/app/src:ro  # Mount dist folder for live updates
+      - shared-apk:/app/apk
+
+volumes:
+  shared-apk:

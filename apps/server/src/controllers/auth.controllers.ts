@@ -10,6 +10,7 @@ import {
   IAreaService,
 } from "@repo/types";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 import { generateAccessToken } from "../utils/token";
 import { verifyEmail } from "../utils/isEmailValid";
 import mongoose from "mongoose";
@@ -161,6 +162,38 @@ export async function getMe(req: Request, res: Response) {
   } catch (err) {
     res.status(500).json({ error: "Server error" });
   }
+}
+
+export async function tokenToSession(req: Request, res: Response) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json(errorF("No token provided"));
+  }
+
+  const token = authHeader.substring(7);
+
+  try {
+    jwt.verify(token, process.env.JWT_SECRET!);
+
+    res.cookie("auth", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    });
+
+    res.json({ message: "Token exchanged for session cookie" });
+  } catch (err) {
+    return res.status(401).json(errorF("Invalid token"));
+  }
+}
+
+export async function getSessionToken(req: Request, res: Response) {
+  const token = req.cookies?.auth;
+  if (!token) {
+    return res.status(401).json(errorF("No session found"));
+  }
+  res.json({ token });
 }
 
 export async function logout(req: Request, res: Response) {
