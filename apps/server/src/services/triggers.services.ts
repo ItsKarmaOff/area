@@ -8,10 +8,9 @@ export async function findNodeCronById(
   return Cron.findOne({ _id: id, email });
 }
 
-export async function createNodeCron(body: {
-  cronConfig: ICronConfig;
-  email: string;
-}): Promise<INodeCron | null> {
+export async function createNodeCron(
+  body: Omit<INodeCron, "_id">
+): Promise<INodeCron | null> {
   const result = await Cron.create(body);
   return result.toObject() as any;
 }
@@ -21,7 +20,7 @@ export async function createNodeGoogle(
 ): Promise<INodeGoogle | null> {
   try {
     const result = await Google.create(body);
-    return result.toObject() as INodeGoogle;
+    return result.toObject() as any;
   } catch (error) {
     console.error("Error creating Google node:", error);
     return null;

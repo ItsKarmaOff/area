@@ -50,13 +50,6 @@ export async function createNewNode(
   );
 }
 
-export async function deleteFlow(
-  id: string,
-  email: string
-): Promise<IFlowSchema | null> {
-  return Flow.findOneAndDelete({ _id: id, email });
-}
-
 async function cleanupSpecializedData(
   nodeType: string,
   nodeId: string
@@ -164,6 +157,16 @@ export async function removeFlowEdge(
   );
   if (r.modifiedCount > 0) return Flow.findById(flowId);
   return null;
+}
+
+export async function deleteFlow(
+  id: string,
+  email: string
+): Promise<IFlowSchema | null> {
+  await Cron.findOneAndDelete({ flowId: id });
+  await Google.findOneAndDelete({ flowId: id });
+
+  return Flow.findOneAndDelete({ _id: id, email });
 }
 
 // export async function findFlowsByEdgeSourceAndTargetId(id: string): Promise<IFlow | null> {

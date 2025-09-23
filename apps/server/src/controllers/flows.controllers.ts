@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import * as srvc from "../services/flows.services";
 import * as t_srvc from "../services/triggers.services";
 import * as u_srvc from "../services/users.services";
-import mongoose from "mongoose";
+import mongoose, { Types } from "mongoose";
 import { errorF } from "../utils/send";
 import {
   FlowType,
@@ -63,9 +63,13 @@ export async function createNewNode(req: Request, res: Response) {
         value: 1,
       },
       email: user.email,
+      flowId: new mongoose.Types.ObjectId(id),
     });
   if (body.type === FlowType.sendGoogle)
-    node = await t_srvc.createNodeGoogle({ email: user.email });
+    node = await t_srvc.createNodeGoogle({
+      email: user.email,
+      flowId: new mongoose.Types.ObjectId(id),
+    });
   if (node) body.nodeId = node._id;
 
   const newFlow = await srvc.createNewNode(id, user.email, body);

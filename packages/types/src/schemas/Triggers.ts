@@ -18,11 +18,13 @@ export interface ICronConfig {
 
 export interface INodeCron {
   _id: Types.ObjectId;
+  flowId: Types.ObjectId;
   cronConfig: ICronConfig;
   email: string;
 }
 
 export interface INodeGoogle extends Partial<TMail> {
   _id: Types.ObjectId;
+  flowId: Types.ObjectId;
   email: string;
 }

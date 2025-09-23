@@ -2,6 +2,7 @@ import { IntervalType } from "@repo/types";
 import mongoose, { InferSchemaType, Model, Types } from "mongoose";
 
 export const CronSchema = new mongoose.Schema({
+  flowId: { type: Types.ObjectId, required: true },
   cronConfig: {
     value: { type: Number, required: true },
     interval: {
@@ -18,11 +19,12 @@ export const Cron = mongoose.model("Cron", CronSchema);
 export type ICronSchema = InferSchemaType<typeof CronSchema>;
 
 export const GoogleSchema = new mongoose.Schema({
+  email: { type: String, required: true },
+  flowId: { type: Types.ObjectId, required: true },
   from: { type: String, required: false },
   to: { type: String, required: false },
   subject: { type: String, required: false },
   message: { type: String, required: false },
-  email: { type: String, required: true },
 });
 
 export const Google = mongoose.model("Google", GoogleSchema);
