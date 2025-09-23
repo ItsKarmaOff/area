@@ -4,7 +4,6 @@ import { body } from "express-validator";
 import { sendErrors } from "../middlewares/expressValidator.middleware";
 import * as mdw from "../middlewares/auth.middlewares";
 
-
 const r = Router();
 
 r.get("/auth/me", mdw.authMiddleware, ctrl.getMe);
