@@ -12,11 +12,8 @@ import {
   INodePosition,
   INodes,
 } from "@repo/types";
-import { verifyEmail } from "../utils/isEmailValid";
-import { JwtPayload } from "jsonwebtoken";
-import { decodeToken, verifyToken } from "../utils/token";
 import cron, { ScheduledTask } from "node-cron";
-import { ICronSchema, IGoogleSchema } from "../schemas/triggers.schema";
+import { Cron, ICronSchema, IGoogleSchema } from "../schemas/triggers.schema";
 
 export async function listFlows(req: Request, res: Response) {
   const flows = await srvc.findAllFlows();
@@ -57,12 +54,7 @@ export async function createNewNode(req: Request, res: Response) {
   let node: INodeCron | INodeGoogle | null = null;
   if (body.type === "triggerSchedule")
     node = await t_srvc.createNodeCron({ cronValue: "* * * * *" });
-  if (body.type === "sendEmail")
-    node = await t_srvc.createNodeGoogle({
-      email: "",
-      content: "",
-      subject: "",
-    }); // sûrement changer sendEmail par autre chose ?
+  if (body.type === "sendEmail") node = await t_srvc.createNodeGoogle(null); // sûrement changer sendEmail par autre chose ?
   console.log("nodeId: ", node);
   if (node) body.nodeId = node._id;
   console.log("body: ", body);
@@ -88,7 +80,7 @@ export async function activateWorkflow(req: Request, res: Response) {
     if (!nextBySource.has(e.source)) nextBySource.set(e.source, []);
     nextBySource.get(e.source)!.push(e.target);
   }
-  n_sources.map((source) => {
+  n_sources.map(async (source) => {
     const firstEntry = flow.nodes.find((node) => String(node._id) === source);
     if (!firstEntry) return;
     if (firstEntry.type === "triggerSchedule") {
@@ -97,7 +89,9 @@ export async function activateWorkflow(req: Request, res: Response) {
         tasks.get(taskId)?.stop();
         tasks.delete(taskId);
       }
-      const task = cron.schedule("*/5 * * * * *", async () => {
+      const cronDoc = await Cron.findOne({ _id: firstEntry.nodeId });
+      const cronValue = cronDoc ? cronDoc.cronValue : "* * * * *";
+      const task = cron.schedule(cronValue, async () => {
         const queue: string[] = [String(firstEntry?._id)];
         const visited = new Set<string>();
 

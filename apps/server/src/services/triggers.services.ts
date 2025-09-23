@@ -13,7 +13,13 @@ export async function createNodeCron(
 }
 
 export async function createNodeGoogle(
-  body: Omit<INodeGoogle, "_id">
+  body: INodeGoogle | null
 ): Promise<INodeGoogle | null> {
-  return Google.create(body);
+  try {
+    const result = await Google.create(body);
+    return result.toObject() as INodeGoogle;
+  } catch (error) {
+    console.error("Error creating Google node:", error);
+    return null;
+  }
 }

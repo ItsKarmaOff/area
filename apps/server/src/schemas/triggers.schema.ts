@@ -8,9 +8,9 @@ export const Cron = mongoose.model("Cron", CronSchema);
 export type ICronSchema = InferSchemaType<typeof CronSchema>;
 
 export const GoogleSchema = new mongoose.Schema({
-  email: { type: String, required: true },
-  subject: { type: String, required: true },
-  content: { type: String, required: true },
+  email: { type: String, required: false },
+  subject: { type: String, required: false },
+  content: { type: String, required: false },
 });
 
 export const Google = mongoose.model("Google", GoogleSchema);
