@@ -11,6 +11,7 @@ export const FlowSchema = new mongoose.Schema({
     {
       type: { type: String, required: true },
       label: { type: String, required: true },
+      nodeId: { type: String, required: true },
       position: {
         x: { type: Number, required: true },
         y: { type: Number, required: true },

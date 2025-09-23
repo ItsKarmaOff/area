@@ -13,6 +13,7 @@ export interface INodePosition {
 
 export interface INodes {
   _id: Types.ObjectId;
+  nodeId: Types.ObjectId;
   type: string;
   label: string;
   position: INodePosition;

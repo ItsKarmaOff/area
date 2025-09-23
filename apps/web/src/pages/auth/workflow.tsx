@@ -92,7 +92,7 @@ function Workflow() {
 
   const mutationNewNode = useMutation({
     mutationKey: ["addNode"],
-    mutationFn: (payload: Omit<INodes, "_id">) =>
+    mutationFn: (payload: Omit<INodes, "_id" | "nodeId">) =>
       createNewNode(flowId ?? "", payload as any),
     onSuccess: async () => {
       toast.success("Node created");
@@ -106,8 +106,11 @@ function Workflow() {
 
   const mutationUpsertEdge = useMutation({
     mutationKey: ["upsertEdge"],
-    mutationFn: (args: { sourceFlowId: string; edge: IEdge; node: INodes }) =>
-      upsertFlowEdge(args.sourceFlowId, args.edge, args.node),
+    mutationFn: (args: {
+      sourceFlowId: string;
+      edge: IEdge;
+      node: Omit<INodes, "nodeId">;
+    }) => upsertFlowEdge(args.sourceFlowId, args.edge, args.node),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["flows"] });
     },
@@ -221,7 +224,7 @@ function Workflow() {
 
   function handleNewNodes(id: string) {
     console.log("id: ", id);
-    const newNode: Omit<INodes, "_id"> = {
+    const newNode: Omit<INodes, "_id" | "nodeId"> = {
       type: id,
       label: id,
       position: { x: 100, y: 0 },

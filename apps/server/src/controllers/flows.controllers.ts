@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import * as srvc from "../services/flows.services";
+import * as t_srvc from "../services/triggers.services";
 import * as u_srvc from "../services/users.services";
 import mongoose from "mongoose";
 import { errorF } from "../utils/send";
@@ -45,6 +46,9 @@ export async function createNewNode(req: Request, res: Response) {
   const id = req.params.id;
   const user = (req as any).user;
   const body: INodes = req.body;
+
+  if (body.type === "triggerSchedule")
+    await t_srvc.createNodeCron({ cronValue: "* * * * *" });
   console.log("body: ", body);
   const newFlow = await srvc.createNewNode(id, user.email, body);
   res.status(201).send(newFlow);
@@ -69,7 +73,6 @@ export async function activateWorkflow(req: Request, res: Response) {
     nextBySource.get(e.source)!.push(e.target);
   }
   n_sources.map((source) => {
-    console.log("source: ", source);
     const firstEntry = flow.nodes.find((node) => String(node._id) === source);
     if (!firstEntry) return;
     if (firstEntry.type === "triggerSchedule") {
@@ -79,7 +82,6 @@ export async function activateWorkflow(req: Request, res: Response) {
         tasks.delete(taskId);
       }
       const task = cron.schedule("*/5 * * * * *", async () => {
-        console.log("Inside the cron");
         const queue: string[] = [String(firstEntry?._id)];
         const visited = new Set<string>();
 

@@ -10,7 +10,10 @@ export async function getFlow(flowId: string): Promise<IFlow> {
   return response;
 }
 
-export async function createNewNode(flowId: string, body: Omit<INodes, "_id">) {
+export async function createNewNode(
+  flowId: string,
+  body: Omit<INodes, "_id" | "nodeId">
+) {
   const response = await fetchJSON({
     method: Methods.POST,
     path: `/flows/${flowId}`,
@@ -23,7 +26,7 @@ export async function createNewNode(flowId: string, body: Omit<INodes, "_id">) {
 export async function upsertFlowEdge(
   flowId: string,
   edge: IEdge,
-  node: INodes
+  node: Omit<INodes, "nodeId">
 ) {
   return fetchJSON({
     method: Methods.PUT,
