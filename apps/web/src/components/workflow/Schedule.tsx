@@ -23,10 +23,11 @@ import { useEffect, useState } from "react";
 import { Clock, Calendar, Timer } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { getNodeCron, updateNodeCronValue } from "@/services/triggers/cron";
-import { ICronConfig, TIntervalType } from "@repo/types";
+import { ICronConfig, IntervalType } from "@repo/types";
 
 export function ScheduleNode({ ...props }: any) {
   console.log("props: ", props);
+  const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
 
   const { data: nodeCron } = useQuery({
     queryKey: ["nodeCron"],
@@ -37,12 +38,14 @@ export function ScheduleNode({ ...props }: any) {
 
   console.log("nodeCron: ", nodeCron);
 
-  const [intervalType, setIntervalType] = useState<TIntervalType>("minutes");
+  const [intervalType, setIntervalType] = useState<IntervalType>(
+    IntervalType.minutes
+  );
   const [intervalValue, setIntervalValue] = useState<number>(5);
   const [cronExpression, setCronExpression] = useState<string>("*/5 * * * *");
 
   useEffect(() => {
-    if (!nodeCron) return;
+    if (!nodeCron || !nodeCron.cronConfig) return;
     setCronExpression(nodeCron.cronConfig.cronExpression);
     setIntervalValue(nodeCron.cronConfig.value);
     setIntervalType(nodeCron.cronConfig.interval);
@@ -50,7 +53,7 @@ export function ScheduleNode({ ...props }: any) {
 
   const generateCronExpression = (
     value: number,
-    interval: TIntervalType
+    interval: IntervalType
   ): string => {
     switch (interval) {
       case "seconds":
@@ -70,7 +73,7 @@ export function ScheduleNode({ ...props }: any) {
     }
   };
 
-  const handleIntervalChange = (newInterval: TIntervalType) => {
+  const handleIntervalChange = (newInterval: IntervalType) => {
     setIntervalType(newInterval);
     const newCron = generateCronExpression(intervalValue, newInterval);
     setCronExpression(newCron);
@@ -93,7 +96,7 @@ export function ScheduleNode({ ...props }: any) {
     });
   };
 
-  const getInputConstraints = (interval: TIntervalType) => {
+  const getInputConstraints = (interval: IntervalType) => {
     switch (interval) {
       case "seconds":
         return { min: 1, max: 59, step: 1 };
@@ -133,10 +136,11 @@ export function ScheduleNode({ ...props }: any) {
       cronId: props.data.nodeId,
       body: config,
     });
+    setIsDialogOpen(false);
   };
   return (
     <>
-      <Dialog>
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center gap-2 mb-2">
             <Clock className="w-4 h-4 text-blue-600" />
@@ -179,7 +183,7 @@ export function ScheduleNode({ ...props }: any) {
               </Label>
               <Select
                 value={intervalType}
-                onValueChange={(value: TIntervalType) =>
+                onValueChange={(value: IntervalType) =>
                   handleIntervalChange(value)
                 }
               >
@@ -239,6 +243,7 @@ export function ScheduleNode({ ...props }: any) {
             <DialogClose asChild>
               <Button variant="outline">Cancel</Button>
             </DialogClose>
+
             <Button
               onClick={handleSubmit}
               type="submit"

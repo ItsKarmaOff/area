@@ -12,6 +12,7 @@ import {
   INodeGoogle,
   INodePosition,
   INodes,
+  IntervalType,
 } from "@repo/types";
 import cron, { ScheduledTask } from "node-cron";
 import { Cron, ICronSchema, IGoogleSchema } from "../schemas/triggers.schema";
@@ -58,7 +59,7 @@ export async function createNewNode(req: Request, res: Response) {
     node = await t_srvc.createNodeCron({
       cronConfig: {
         cronExpression: "* * * * *",
-        interval: "seconds",
+        interval: IntervalType.seconds,
         value: 0,
       },
       email: user.email,

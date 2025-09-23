@@ -5,12 +5,7 @@ export { ServiceType, HttpMethod } from "./schemas/AreaServices";
 export type { IAreaService, IAction } from "./schemas/AreaServices";
 export type { IFlow, IEdge, INodePosition, INodes } from "./schemas/Flows";
 export { FlowType } from "./schemas/Flows";
-export type {
-  INodeCron,
-  TIntervalType,
-  ICronConfig,
-  INodeGoogle,
-} from "./schemas/Triggers";
+export type { INodeCron, ICronConfig, INodeGoogle } from "./schemas/Triggers";
 export { IntervalType } from "./schemas/Triggers";
 export type { ILogin, IRegister, IProviders } from "./auth/auth";
 export type { IToken } from "./auth/token";

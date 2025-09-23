@@ -10,17 +10,9 @@ export enum IntervalType {
   months = "months",
 }
 
-export type TIntervalType =
-  | "seconds"
-  | "minutes"
-  | "hours"
-  | "days"
-  | "weeks"
-  | "months";
-
 export interface ICronConfig {
   value: number;
-  interval: TIntervalType;
+  interval: IntervalType;
   cronExpression: string;
 }
 

@@ -33,5 +33,5 @@ export async function updateNodeCronValue(
   email: string,
   body: ICronConfig
 ): Promise<INodeCron | null> {
-  return Cron.findOneAndUpdate({ _id, email }, body);
+  return Cron.findOneAndUpdate({ _id, email }, { cronConfig: body });
 }

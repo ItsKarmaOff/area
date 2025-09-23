@@ -21,6 +21,7 @@ export async function updateNodeCronValue(req: Request, res: Response) {
   if (!mongoose.Types.ObjectId.isValid(id))
     return res.status(400).json(errorF("Format ID error"));
   const body: ICronConfig = req.body;
+  console.log("update body: ", body);
   const updated = await srvc.updateNodeCronValue(id, user.email, body);
   res.json(updated);
 }
