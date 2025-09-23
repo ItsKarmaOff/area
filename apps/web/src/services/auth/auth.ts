@@ -12,11 +12,11 @@ export async function loginUser(body: ILogin) {
 }
 
 export async function registerUser(body: IRegister) {
-  body.role = "basic";
+  const requestBody = { ...body, role: "basic" };
   const response = await fetchJSON<IRegister>({
     method: Methods.POST,
     path: "/register",
-    body,
+    body: requestBody,
     token: "",
   });
   return response;
@@ -32,19 +32,18 @@ export async function updateGoogleToken({
     path: `/login/google`,
     body: {
       credential: credential,
-      name: ""
+      name: "",
     },
     token: "",
   });
   return response;
 }
 
-export async function fetchMe()
-{
+export async function fetchMe() {
   const response = fetchJSON<Omit<IUser, "password">>({
     method: Methods.GET,
     path: "/auth/me",
-    token: ""
-  })
+    token: "",
+  });
   return response;
 }

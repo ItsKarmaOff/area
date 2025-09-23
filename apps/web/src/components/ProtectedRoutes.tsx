@@ -2,7 +2,7 @@ import { useAuth } from "@/context/auth/auth";
 import { Navigate, Outlet } from "react-router-dom";
 
 interface ProtectedRoutesProps {
-  roles: string[]
+  roles: string[];
 }
 
 export default function ProtectedRoutes({ roles }: ProtectedRoutesProps) {
