@@ -145,11 +145,6 @@ export function ScheduleNode({ ...props }: any) {
             position={Position.Right}
             className="w-3 h-3 bg-blue-500"
           />
-          <Handle
-            type="target"
-            position={Position.Left}
-            className="w-3 h-3 bg-green-500"
-          />
         </div>
 
         <DialogContent className="sm:max-w-[500px]">

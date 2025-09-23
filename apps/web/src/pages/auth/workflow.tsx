@@ -205,7 +205,6 @@ function Workflow() {
         mutationDeleteEdge.mutate({ flowId: flowId, edgeId: change.id });
       }
     });
-    console.log("changes: ", changes);
     setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot));
   }, []);
 
