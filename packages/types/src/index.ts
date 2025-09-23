@@ -4,6 +4,8 @@ export { ServiceType, HttpMethod } from "./schemas/AreaServices";
 
 export type { IAreaService, IAction } from "./schemas/AreaServices";
 export type { IFlow, IEdge, INodePosition, INodes } from "./schemas/Flows";
+export { FlowType } from "./schemas/Flows";
 export type { INodeCron, INodeGoogle } from "./schemas/Triggers";
 export type { ILogin, IRegister, IProviders } from "./auth/auth";
 export type { IToken } from "./auth/token";
+export type { TMail } from "./components/Mailing";

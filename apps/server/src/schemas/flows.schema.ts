@@ -1,3 +1,4 @@
+import { FlowType } from "@repo/types";
 import mongoose, { InferSchemaType, Model, Types } from "mongoose";
 
 export const FlowSchema = new mongoose.Schema({
@@ -9,7 +10,11 @@ export const FlowSchema = new mongoose.Schema({
   ],
   nodes: [
     {
-      type: { type: String, required: true },
+      type: {
+        type: String,
+        enum: Object.values(FlowType),
+        required: true,
+      },
       label: { type: String, required: true },
       nodeId: { type: Types.ObjectId, required: true },
       position: {

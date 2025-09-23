@@ -25,3 +25,8 @@ export interface IFlow {
   nodes: INodes[];
   email: string;
 }
+
+export enum FlowType {
+  triggerSchedule = "triggerSchedule",
+  sendGoogle = "sendGoogle",
+}

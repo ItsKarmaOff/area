@@ -5,6 +5,7 @@ import * as u_srvc from "../services/users.services";
 import mongoose from "mongoose";
 import { errorF } from "../utils/send";
 import {
+  FlowType,
   IEdge,
   IFlow,
   INodeCron,
@@ -52,17 +53,52 @@ export async function createNewNode(req: Request, res: Response) {
   const user = (req as any).user;
   const body: INodes = req.body;
   let node: INodeCron | INodeGoogle | null = null;
-  if (body.type === "triggerSchedule")
+
+  if (body.type === FlowType.triggerSchedule)
     node = await t_srvc.createNodeCron({ cronValue: "* * * * *" });
-  if (body.type === "sendEmail") node = await t_srvc.createNodeGoogle(null); // sûrement changer sendEmail par autre chose ?
-  console.log("nodeId: ", node);
+  if (body.type === FlowType.sendGoogle)
+    node = await t_srvc.createNodeGoogle(null);
   if (node) body.nodeId = node._id;
-  console.log("body: ", body);
+
   const newFlow = await srvc.createNewNode(id, user.email, body);
   res.status(201).send(newFlow);
 }
 
 const tasks = new Map<string, ScheduledTask>();
+
+async function execTrigglerSchedule(
+  flow: IFlow,
+  firstEntry: INodes,
+  nextBySource: Map<string, string[]>
+) {
+  const taskId = `flow-${firstEntry._id}`;
+  if (tasks.has(taskId)) {
+    tasks.get(taskId)?.stop();
+    tasks.delete(taskId);
+  }
+  const cronDoc = await Cron.findOne({ _id: firstEntry.nodeId });
+  const cronValue = cronDoc ? cronDoc.cronValue : "* * * * *";
+  const task = cron.schedule(cronValue, async () => {
+    const queue: string[] = [String(firstEntry?._id)];
+    const visited = new Set<string>();
+
+    while (queue.length) {
+      const curId = queue.shift()!;
+      if (visited.has(curId)) continue;
+      if (!curId) break;
+
+      visited.add(curId);
+
+      const node = flow.nodes.find((node) => String(node._id) === curId);
+      if (node?.type === FlowType.sendGoogle) {
+        console.log("sendEmail");
+      }
+      const targets = nextBySource.get(curId) ?? [];
+      queue.push(targets[0]);
+    }
+  });
+  tasks.set(taskId, task);
+}
 
 export async function activateWorkflow(req: Request, res: Response) {
   const id = req.params.id;
@@ -83,34 +119,8 @@ export async function activateWorkflow(req: Request, res: Response) {
   n_sources.map(async (source) => {
     const firstEntry = flow.nodes.find((node) => String(node._id) === source);
     if (!firstEntry) return;
-    if (firstEntry.type === "triggerSchedule") {
-      const taskId = `flow-${firstEntry._id}`;
-      if (tasks.has(taskId)) {
-        tasks.get(taskId)?.stop();
-        tasks.delete(taskId);
-      }
-      const cronDoc = await Cron.findOne({ _id: firstEntry.nodeId });
-      const cronValue = cronDoc ? cronDoc.cronValue : "* * * * *";
-      const task = cron.schedule(cronValue, async () => {
-        const queue: string[] = [String(firstEntry?._id)];
-        const visited = new Set<string>();
-
-        while (queue.length) {
-          const curId = queue.shift()!;
-          if (visited.has(curId)) continue;
-          if (!curId) break;
-
-          visited.add(curId);
-
-          const node = flow.nodes.find((node) => String(node._id) === curId);
-          if (node?.type === "sendEmail") {
-            console.log("sendEmail");
-          }
-          const targets = nextBySource.get(curId) ?? [];
-          queue.push(targets[0]);
-        }
-      });
-      tasks.set(taskId, task);
+    if (firstEntry.type === FlowType.triggerSchedule) {
+      await execTrigglerSchedule(flow, firstEntry, nextBySource);
     }
   });
 }

@@ -1,13 +1,11 @@
 import { Types } from "mongoose";
+import { TMail } from "../components/Mailing";
 
 export interface INodeCron {
   _id: Types.ObjectId;
   cronValue: string;
 }
 
-export interface INodeGoogle {
+export interface INodeGoogle extends Partial<TMail> {
   _id: Types.ObjectId;
-  email: string;
-  subject: string;
-  content: string;
 }

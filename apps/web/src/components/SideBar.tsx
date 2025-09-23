@@ -11,6 +11,7 @@ import {
 import { Input } from "./ui/input";
 import { cn } from "@/lib/utils";
 import { useMemo, useState } from "react";
+import { FlowType } from "@repo/types";
 
 type Props = {
   isOpen: boolean;
@@ -38,7 +39,7 @@ const ITEMS: Item[] = [
     tags: ["manual", "start", "run"],
   },
   {
-    id: "triggerSchedule",
+    id: FlowType.triggerSchedule,
     title: "Schedule",
     description: "Run at a specific time or interval",
     icon: Clock,
@@ -63,8 +64,8 @@ const ITEMS: Item[] = [
     tags: ["incoming", "events", "callback"],
   },
   {
-    id: "sendEmail",
-    title: "Send Email",
+    id: FlowType.sendGoogle,
+    title: "Send Google Email",
     description: "Send messages using SMTP or a provider",
     icon: Mail,
     section: "Actions",

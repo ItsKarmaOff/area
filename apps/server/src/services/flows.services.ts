@@ -66,7 +66,7 @@ async function cleanupSpecializedData(
   console.log("cleanup nodeId: ", nodeId);
   const cleanupMap = {
     triggerSchedule: async () => await Cron.findOneAndDelete({ _id: nodeId }),
-    triggerGoogle: async () => await Google.findOneAndDelete({ _id: nodeId }),
+    sendGoogle: async () => await Google.findOneAndDelete({ _id: nodeId }),
   };
   const cleanupFn = cleanupMap[nodeType as keyof typeof cleanupMap];
   if (cleanupFn) {
