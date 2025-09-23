@@ -2,22 +2,12 @@ import { Handle, Position } from "@xyflow/react";
 import {
   Dialog,
   DialogContent,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button } from "../ui/button";
 import { Label } from "@radix-ui/react-label";
 import { Input } from "../ui/input";
-import { DialogClose } from "@radix-ui/react-dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 export function SendEmail({}: any) {
   return (
@@ -33,40 +23,34 @@ export function SendEmail({}: any) {
             <DialogHeader>
               <DialogTitle>Send a mail</DialogTitle>
             </DialogHeader>
-            <div className="grid gap-4">
-              <div className="grid gap-3">
-                <Label htmlFor="name-1">Trigger Interval</Label>
-                <Select name="triggerInterval">
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select interval" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="seconds">Seconds</SelectItem>
-                    <SelectItem value="minutes">Minutes</SelectItem>
-                    <SelectItem value="hours">Hours</SelectItem>
-                    <SelectItem value="days">Days</SelectItem>
-                    <SelectItem value="weeks">Weeks</SelectItem>
-                    <SelectItem value="months">Months</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid gap-3">
-                <Label htmlFor="interval-value">Interval Value</Label>
-                <Input
-                  id="interval-value"
-                  name="intervalValue"
-                  type="number"
-                  min="1"
-                  placeholder="Enter number"
-                />
-              </div>
+            <Label htmlFor="to-email">To</Label>
+            <Input
+              id="to-email"
+              name="to"
+              type="email"
+              placeholder="recipient@example.com"
+              required
+            />
+            <div className="grid gap-3">
+              <Label htmlFor="subject">Subject</Label>
+              <Input
+                id="subject"
+                name="subject"
+                type="text"
+                placeholder="Enter subject"
+                required
+              />
             </div>
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button variant="outline">Cancel</Button>
-              </DialogClose>
-              <Button type="submit">Save changes</Button>
-            </DialogFooter>
+            <div className="grid gap-3">
+              <Label htmlFor="body">Body</Label>
+              <textarea
+                id="body"
+                name="body"
+                className="border rounded p-2 w-full min-h-[100px]"
+                placeholder="Type your message here..."
+                required
+              />
+            </div>
           </DialogContent>
         </form>
       </Dialog>
