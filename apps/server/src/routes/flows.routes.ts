@@ -7,7 +7,7 @@ const r = Router();
 r.get("/", mdw.authMiddleware, ctrl.flowsByUser);
 r.get("/:id", mdw.authMiddleware, ctrl.flowsById);
 
-r.post("/", ctrl.createFlow);
+r.post("/", mdw.authMiddleware, ctrl.createFlow);
 r.post("/:id", mdw.authMiddleware, ctrl.createNewNode);
 r.post("/:id/activate", mdw.authMiddleware, ctrl.activateWorkflow);
 

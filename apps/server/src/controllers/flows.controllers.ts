@@ -175,9 +175,12 @@ export async function deleteFlowEdge(req: Request, res: Response) {
 }
 
 export async function deleteFlow(req: Request, res: Response) {
+  const user = (req as any).user;
+
   const id = req.params.id;
-  await srvc.deleteFlow(id);
-  res.status(204).send({ status: "ok", message: "flow deleted" });
+  const deleted = await srvc.deleteFlow(id, user.email);
+  //Supprimer avec les parties associés en ajoutant flowId aux triggers
+  res.status(200).send({ status: "ok", message: "flow deleted" });
 }
 
 export async function deleteNode(req: Request, res: Response) {

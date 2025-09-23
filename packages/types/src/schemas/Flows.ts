@@ -24,6 +24,7 @@ export interface IFlow {
   edges: IEdge[];
   nodes: INodes[];
   email: string;
+  name: string;
 }
 
 export enum FlowType {

@@ -24,6 +24,7 @@ export const FlowSchema = new mongoose.Schema({
     },
   ],
   email: { type: String, required: true },
+  name: { type: String, required: true },
 });
 
 export const Flow = mongoose.model("Flow", FlowSchema);

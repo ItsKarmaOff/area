@@ -50,8 +50,11 @@ export async function createNewNode(
   );
 }
 
-export async function deleteFlow(id: string): Promise<IFlowSchema | null> {
-  return Flow.findOneAndDelete({ _id: id });
+export async function deleteFlow(
+  id: string,
+  email: string
+): Promise<IFlowSchema | null> {
+  return Flow.findOneAndDelete({ _id: id, email });
 }
 
 async function cleanupSpecializedData(
