@@ -151,12 +151,10 @@ export async function removeFlowEdge(
   email: string,
   edgeId: string
 ) {
-  const r = await Flow.updateOne(
-    { _id: flowId, email },
-    { $pull: { edges: { id: edgeId } } }
+  return Flow.updateOne(
+    { _id: flowId, email: email },
+    { $pull: { edges: { _id: edgeId } } }
   );
-  if (r.modifiedCount > 0) return Flow.findById(flowId);
-  return null;
 }
 
 export async function deleteFlow(

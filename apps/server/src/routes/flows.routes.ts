@@ -12,6 +12,7 @@ r.post("/:id", mdw.authMiddleware, ctrl.createNewNode);
 r.post("/:id/activate", mdw.authMiddleware, ctrl.activateWorkflow);
 
 r.put("/:id/edges/:edgeId", mdw.authMiddleware, ctrl.updateFlowEdgeUpsert);
+r.put("/:id/edge/:edgeId/delete", mdw.authMiddleware, ctrl.deleteFlowEdge);
 r.put("/:id/position", mdw.authMiddleware, ctrl.updateFlowPosition);
 r.put("/:id/node/:nodeId", mdw.authMiddleware, ctrl.deleteNode);
 

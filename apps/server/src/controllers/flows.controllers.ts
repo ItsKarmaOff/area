@@ -168,11 +168,13 @@ export async function updateFlowPosition(req: Request, res: Response) {
 
 export async function deleteFlowEdge(req: Request, res: Response) {
   const user = (req as any).user;
-  const id = req.params.id;
+  const flowId = req.params.id;
   const edgeId = req.params.edgeId;
-  if (!mongoose.Types.ObjectId.isValid(id))
+  if (!mongoose.Types.ObjectId.isValid(flowId))
     return res.status(400).json(errorF("Format ID error"));
-  const updated = await srvc.removeFlowEdge(id, user.email, edgeId);
+  if (!mongoose.Types.ObjectId.isValid(edgeId))
+    return res.status(400).json(errorF("Format ID error"));
+  const updated = await srvc.removeFlowEdge(flowId, user.email, edgeId);
   if (!updated)
     return res.status(409).json(errorF("Conflict or flow not found"));
   res.json(updated);

@@ -91,3 +91,12 @@ export async function deleteNode(body: { flowId: string; nodeId: string }) {
   });
   return response;
 }
+
+export async function deleteEdge(body: { flowId: string; edgeId: string }) {
+  const response = await fetchJSON({
+    method: Methods.PUT,
+    path: `/flows/${body.flowId}/edge/${body.edgeId}/delete`,
+    token: "",
+  });
+  return response;
+}

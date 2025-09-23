@@ -6,6 +6,7 @@ import { SendEmail } from "@/components/workflow/SendMail";
 import {
   activateWorkflow,
   createNewNode,
+  deleteEdge,
   deleteNode,
   getFlow,
   updateFlowPosition,
@@ -64,7 +65,7 @@ function Workflow() {
   }, []);
 
   const { data: flow } = useQuery<IFlow>({
-    queryKey: ["flows"],
+    queryKey: ["flow"],
     queryFn: async () => {
       return await getFlow(flowId ?? "");
     },
@@ -97,7 +98,7 @@ function Workflow() {
       createNewNode(flowId ?? "", payload),
     onSuccess: async () => {
       toast.success("Node created");
-      await queryClient.invalidateQueries({ queryKey: ["flows"] });
+      await queryClient.invalidateQueries({ queryKey: ["flow"] });
     },
     onError: (err: unknown) => {
       toast.error("Create failed");
@@ -110,7 +111,7 @@ function Workflow() {
     mutationFn: (args: { sourceFlowId: string; edge: IEdge }) =>
       upsertFlowEdge(args.sourceFlowId, args.edge),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["flows"] });
+      await queryClient.invalidateQueries({ queryKey: ["flow"] });
     },
     onError: (err: unknown) => {
       toast.error("Edge update failed");
@@ -125,7 +126,7 @@ function Workflow() {
       body: { position: INodePosition; nodeId: string };
     }) => updateFlowPosition(args.flowId, args.body),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["flows"] });
+      await queryClient.invalidateQueries({ queryKey: ["flow"] });
     },
     onError: (err: unknown) => {
       toast.error("Edge update failed");
@@ -138,7 +139,20 @@ function Workflow() {
     mutationFn: (body: { flowId: string; nodeId: string }) => deleteNode(body),
     onSuccess: async () => {
       toast.success("Node deleted");
-      await queryClient.invalidateQueries({ queryKey: ["flows"] });
+      await queryClient.invalidateQueries({ queryKey: ["flow"] });
+    },
+    onError: (err: unknown) => {
+      toast.error("Delete failed");
+      console.error(err);
+    },
+  });
+
+  const mutationDeleteEdge = useMutation({
+    mutationKey: ["deleteEdge"],
+    mutationFn: (body: { flowId: string; edgeId: string }) => deleteEdge(body),
+    onSuccess: async () => {
+      toast.success("Edge deleted");
+      await queryClient.invalidateQueries({ queryKey: ["flow"] });
     },
     onError: (err: unknown) => {
       toast.error("Delete failed");
@@ -186,6 +200,12 @@ function Workflow() {
     [mutationUpdateFlowPosition]
   );
   const onEdgesChange = useCallback((changes: EdgeChange<Edge>[]) => {
+    changes.map((change) => {
+      if (change.type === "remove" && flowId) {
+        mutationDeleteEdge.mutate({ flowId: flowId, edgeId: change.id });
+      }
+    });
+    console.log("changes: ", changes);
     setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot));
   }, []);
 
