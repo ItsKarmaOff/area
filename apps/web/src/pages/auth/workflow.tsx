@@ -78,7 +78,6 @@ function Workflow() {
         position: node.position,
       };
     });
-    console.log("mappedNodes: ", mappedNodes);
     const mappedEdges: FlowEdge[] = flow.edges.map((edge) => {
       return {
         id: String(edge._id),
@@ -162,7 +161,6 @@ function Workflow() {
 
   const onNodesDelete = useCallback(
     (deleted: FlowNode[]) => {
-      console.log("there");
       if (!flowId) return;
       const first = deleted[0];
       if (first)
@@ -180,7 +178,6 @@ function Workflow() {
 
   const onNodeDragStop = useCallback(
     (_event: any, node: FlowNode) => {
-      console.log("node: ", node);
       if (!flowId) return;
       mutationUpdateFlowPosition.mutate({
         flowId: flowId,
@@ -190,7 +187,6 @@ function Workflow() {
     [mutationUpdateFlowPosition]
   );
   const onEdgesChange = useCallback((changes: any) => {
-    console.log("Edgechanges: ", changes);
     setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot));
   }, []);
 
@@ -223,7 +219,6 @@ function Workflow() {
   );
 
   function handleNewNodes(id: string) {
-    console.log("id: ", id);
     const newNode: Omit<INodes, "_id" | "nodeId"> = {
       type: id,
       label: id,
@@ -267,7 +262,6 @@ function Workflow() {
         <div
           className="flex flex-col items-center z-10 pointer-events-auto"
           onClick={() => {
-            console.log("click");
             if (!flowId) return;
             mutationActivateWorkflow.mutate(flowId);
           }}

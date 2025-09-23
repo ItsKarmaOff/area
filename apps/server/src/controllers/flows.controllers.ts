@@ -186,6 +186,5 @@ export async function deleteNode(req: Request, res: Response) {
   const flowId = req.params.id;
   const nodeId = req.params.nodeId;
   await srvc.deleteNode(flowId, user.email, nodeId);
-  console.log("there");
   res.status(200).send({ status: "ok", message: "flow deleted" });
 }

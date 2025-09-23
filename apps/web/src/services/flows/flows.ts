@@ -50,7 +50,6 @@ export async function updateFlowPosition(
 }
 
 export async function activateWorkflow(flowId: string) {
-  console.log("there");
   const response = await fetchJSON({
     method: Methods.POST,
     path: `/flows/${flowId}/activate`,
@@ -61,7 +60,6 @@ export async function activateWorkflow(flowId: string) {
 }
 
 export async function deleteNode(body: { flowId: string; nodeId: string }) {
-  console.log("deleteNode: ", body);
   const response = await fetchJSON({
     method: Methods.PUT,
     path: `/flows/${body.flowId}/node/${body.nodeId}`,

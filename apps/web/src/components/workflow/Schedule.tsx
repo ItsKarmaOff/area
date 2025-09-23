@@ -26,7 +26,6 @@ import { getNodeCron, updateNodeCronValue } from "@/services/triggers/cron";
 import { ICronConfig, IntervalType } from "@repo/types";
 
 export function ScheduleNode({ ...props }: any) {
-  console.log("props: ", props);
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
 
   const { data: nodeCron } = useQuery({
@@ -36,7 +35,6 @@ export function ScheduleNode({ ...props }: any) {
     },
   });
 
-  console.log("nodeCron: ", nodeCron);
 
   const [intervalType, setIntervalType] = useState<IntervalType>(
     IntervalType.minutes
@@ -77,11 +75,6 @@ export function ScheduleNode({ ...props }: any) {
     setIntervalType(newInterval);
     const newCron = generateCronExpression(intervalValue, newInterval);
     setCronExpression(newCron);
-    console.log("Interval changed:", {
-      interval: newInterval,
-      value: intervalValue,
-      cron: newCron,
-    });
   };
 
   const handleValueChange = (newValue: number) => {

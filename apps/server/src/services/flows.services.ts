@@ -43,16 +43,11 @@ export async function createNewNode(
   email: string,
   body: INodes
 ): Promise<any> {
-  try {
-    console.log("body: ", body);
-    return Flow.findOneAndUpdate(
-      { _id: id, email },
-      { $push: { nodes: body } },
-      { new: true }
-    );
-  } catch (e) {
-    console.log("e: ", e);
-  }
+  return Flow.findOneAndUpdate(
+    { _id: id, email },
+    { $push: { nodes: body } },
+    { new: true }
+  );
 }
 
 export async function deleteFlow(id: string): Promise<IFlowSchema | null> {
@@ -63,7 +58,6 @@ async function cleanupSpecializedData(
   nodeType: string,
   nodeId: string
 ): Promise<void> {
-  console.log("cleanup nodeId: ", nodeId);
   const cleanupMap = {
     triggerSchedule: async () => await Cron.findOneAndDelete({ _id: nodeId }),
     sendGoogle: async () => await Google.findOneAndDelete({ _id: nodeId }),
@@ -125,14 +119,12 @@ export async function upsertFlowEdge(
   email: string,
   edge: IEdge
 ) {
-  console.log("edge: ", edge);
   const { _id, ...restEdge } = edge;
   const r1 = await Flow.updateOne(
     { _id: flowId, email, "edges.id": edge._id },
     { $set: { "edges.$": restEdge } }
   );
   if (r1.modifiedCount > 0) return Flow.findById(flowId);
-  console.log("there");
   const r2 = await Flow.updateOne(
     { _id: flowId, email },
     { $push: { edges: restEdge } }
