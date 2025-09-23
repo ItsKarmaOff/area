@@ -123,7 +123,7 @@ export async function thirdServicesUrl(req: Request, res: Response) {
   if (provider == "microsoft") {
     return consentToMicrosoft(req, res);
   } else {
-    return res.status(500).json(errorF("function to consent is not defined."));
+    return res.status(500).json(errorF("You must implement the backend route for this service."));
   }
 }
 

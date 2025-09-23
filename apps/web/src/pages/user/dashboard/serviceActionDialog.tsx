@@ -11,6 +11,7 @@ import {
 import { ServiceType, IAction } from '@repo/types'
 import { Settings, Zap, Globe, Lock } from 'lucide-react'
 import { ServiceLogo, getServiceActions, getMethodIcon } from './const'
+import { useTranslation } from 'react-i18next'
 
 interface ServiceActionDialogProps {
   type: string,
@@ -19,12 +20,13 @@ interface ServiceActionDialogProps {
 
 
 function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
+  const { t } = useTranslation();
   return (
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="flex-1">
           <Settings className="h-4 w-4" />
-          Configure
+          {t('dashboard.card.service.configure')}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
@@ -46,7 +48,7 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
             {serviceName} Actions
           </DialogTitle>
           <DialogDescription>
-            Available actions for your {serviceName} service. These are the operations you can perform with this service.
+            {t('dashboard.card.service.configureDescription', { serviceName: serviceName })}
           </DialogDescription>
         </DialogHeader>
         <div className="mt-6">
@@ -80,12 +82,12 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
                           {action.canBeTriggered ? (
                             <>
                               <Zap className="h-3 w-3 text-green-500" />
-                              <span className="text-green-600">Can be used as trigger</span>
+                              <span className="text-green-600">{t('dashboard.card.service.actionType.both')}</span>
                             </>
                           ) : (
                             <>
                               <Lock className="h-3 w-3 text-gray-500" />
-                              <span className="text-gray-500">Action only</span>
+                              <span className="text-gray-500">{t('dashboard.card.service.actionType.reaction')}</span>
                             </>
                           )}
                         </div>
@@ -100,9 +102,9 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
               <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
                 <Settings className="h-8 w-8 text-muted-foreground" />
               </div>
-              <h3 className="text-lg font-semibold mb-2">No actions available</h3>
+              <h3 className="text-lg font-semibold mb-2">{t('dashboard.card.service.actionsUnavailable.noActions')}</h3>
               <p className="text-muted-foreground text-sm">
-                There are currently no actions defined for {serviceName}.
+                {t('dashboard.card.service.actionsUnavailable.moreInfo', { serviceName: serviceName })}
               </p>
             </div>
           )}

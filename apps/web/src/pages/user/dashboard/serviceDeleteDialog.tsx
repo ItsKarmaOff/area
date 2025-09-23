@@ -15,6 +15,7 @@ import { IAreaService, ServiceType } from "@repo/types";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 interface ServiceDeleteDialogProps {
   data: IAreaService[] | undefined,
@@ -23,6 +24,7 @@ interface ServiceDeleteDialogProps {
 }
 
 function ServiceDeleteDialog({ data, type, serviceName }: ServiceDeleteDialogProps) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
@@ -42,15 +44,13 @@ function ServiceDeleteDialog({ data, type, serviceName }: ServiceDeleteDialogPro
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Disconnect {serviceName}?</AlertDialogTitle>
+            <AlertDialogTitle>{t('dashboard.card.service.delete.title', { serviceName })}</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently disconnect your{' '}
-              <span className="font-semibold">{serviceName}</span> service and remove
-              your data from our servers.
+              {t('dashboard.card.service.delete.description', { serviceName })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('dashboard.card.service.delete.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => {
@@ -58,7 +58,7 @@ function ServiceDeleteDialog({ data, type, serviceName }: ServiceDeleteDialogPro
                 if (service) mutation.mutate(service._id.toString());
               }}
             >
-              Disconnect
+              {t('dashboard.card.service.delete.confirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

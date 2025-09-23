@@ -13,10 +13,12 @@ import { Settings } from "lucide-react";
 import { areaServices } from "@/services/areaService";
 import DashboardHeader from "./dashboardHeader";
 import ServiceCard from "./serviceCard";
+import { useTranslation } from "react-i18next";
 
 
 
 function Dashboard() {
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
 
   const { data } = useQuery({
@@ -39,10 +41,10 @@ function Dashboard() {
                 <div>
                   <CardTitle className="text-2xl flex items-center gap-2">
                     <Settings className="h-6 w-6" />
-                    Your Services
+                    {t('dashboard.card.title')}
                   </CardTitle>
                   <CardDescription className="text-base mt-2">
-                    Connect and manage your third-party services
+                    {t('dashboard.card.description')}
                   </CardDescription>
                 </div>
               </div>

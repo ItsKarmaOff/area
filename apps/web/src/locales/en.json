@@ -2,5 +2,36 @@
   "hello": "Hello from the app!",
   "button": {
     "changeLanguage": "Change language"
+  },
+  "dashboard": {
+    "header": "Dashboard",
+    "welcome": "Welcome to the dashboard {{name}}! Manage your services here.",
+    "connectedServices": "connected services",
+    "card": {
+      "title": "Your services",
+      "description": "Connect and manage your third-party services.",
+      "service": {
+        "configure": "Configure",
+        "connect": "Connect",
+        "configureDescription": "Available actions for your {{serviceName}} service. These are the operations you can perform with this service.",
+        "connected": "Connected",
+        "disconnected": "Not connected",
+        "actionType": {
+          "action": "Action",
+          "reaction": "Reaction",
+          "both": "Action and Reaction"
+        },
+        "actionsUnavailable": {
+          "noActions": "No actions available",
+          "moreInfo": "There are currently no actions defined for {{serviceName}}."
+        },
+        "delete": {
+          "title": "Delete {{serviceName}} service?",
+          "description": "All data, actions, and reactions associated with the {{serviceName}} service will be lost.",
+          "cancel": "Cancel",
+          "confirm": "Confirm"
+        }
+      }
+    }
   }
 }

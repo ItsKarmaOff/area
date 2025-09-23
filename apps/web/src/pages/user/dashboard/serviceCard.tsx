@@ -7,6 +7,7 @@ import ServiceActionDialog from "./serviceActionDialog";
 import ServiceDeleteDialog from "./serviceDeleteDialog";
 import { fetchJSON, Methods } from "@/services/fetch";
 import { toast } from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 interface ServiceCardProps {
   data: IAreaService[] | undefined,
@@ -16,6 +17,7 @@ interface ServiceCardProps {
 }
 
 function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps) {
+  const { t } = useTranslation();
   return (
     <Card className={`relative transition-all duration-200 hover:shadow-md ${isConnected
       ? 'border-primary/20 bg-primary/5'
@@ -52,7 +54,7 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
               }
             }}>
               <Plus className="h-4 w-4" />
-              Connect
+              {t('dashboard.card.service.connect')}
             </Button>
           )}
         </div>

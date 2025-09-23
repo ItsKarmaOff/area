@@ -1,5 +1,6 @@
 import { ServiceType } from "@repo/types"
 import { ServiceLogo } from "./const"
+import { useTranslation } from "react-i18next";
 
 interface ServiceCardHeaderProps {
   isConnected: boolean | undefined;
@@ -8,6 +9,7 @@ interface ServiceCardHeaderProps {
 }
 
 function ServiceCardHeader({ isConnected, type, serviceName }: ServiceCardHeaderProps) {
+  const { t } = useTranslation();
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
@@ -31,7 +33,7 @@ function ServiceCardHeader({ isConnected, type, serviceName }: ServiceCardHeader
           <div>
             <h3 className="font-semibold">{serviceName}</h3>
             <p className="text-sm text-muted-foreground">
-              {isConnected ? 'Connected' : 'Not connected'}
+              {isConnected ? t('dashboard.card.service.connected') : t('dashboard.card.service.disconnected')}
             </p>
           </div>
         </div>
