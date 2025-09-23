@@ -6,8 +6,8 @@ import * as mdw from "../middlewares/auth.middlewares";
 
 const r = Router();
 
-r.get("/auth/me", mdw.authMiddleware, ctrl.getMe);
-r.get("/auth/session-token", mdw.authMiddleware, ctrl.getSessionToken);
+r.get("/auth/me", mdw.getUserFromCookies, ctrl.getMe);
+r.get("/auth/session-token", mdw.getUserFromCookies, ctrl.getSessionToken);
 r.post("/auth/token-session", ctrl.tokenToSession);
 
 r.post(

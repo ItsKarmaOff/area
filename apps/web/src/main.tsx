@@ -10,6 +10,7 @@ import { CookiesProvider } from "react-cookie";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import AppRoutes from "./components/AppRoutes";
 import Navbar from "./components/Navbar";
+import "./i18n";
 
 const queryClient = new QueryClient();
 

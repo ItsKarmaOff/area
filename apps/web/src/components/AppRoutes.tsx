@@ -1,7 +1,7 @@
 import Login from "@/pages/auth/login";
 import Register from "@/pages/auth/register";
 import Home from "@/pages/home";
-import Dashboard from "@/pages/user/dashboard";
+import Dashboard from "@/pages/user/dashboard/dashboard";
 import { Route, Routes } from "react-router-dom";
 import ProtectedRoutes from "./ProtectedRoutes";
 
