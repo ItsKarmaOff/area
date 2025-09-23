@@ -55,7 +55,10 @@ export async function createNewNode(req: Request, res: Response) {
   let node: INodeCron | INodeGoogle | null = null;
 
   if (body.type === FlowType.triggerSchedule)
-    node = await t_srvc.createNodeCron({ cronValue: "* * * * *" });
+    node = await t_srvc.createNodeCron({
+      cronValue: "* * * * *",
+      email: user.email,
+    });
   if (body.type === FlowType.sendGoogle)
     node = await t_srvc.createNodeGoogle(null);
   if (node) body.nodeId = node._id;

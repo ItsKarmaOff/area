@@ -23,3 +23,11 @@ export async function createNodeGoogle(
     return null;
   }
 }
+
+export async function updateNodeCronValue(
+  _id: string,
+  email: string,
+  body: Pick<INodeCron, "cronValue">
+) {
+  return Cron.findOneAndUpdate({ _id, email }, body);
+}
