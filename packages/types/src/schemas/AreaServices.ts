@@ -4,6 +4,7 @@ export enum ServiceType {
   gmail = "gmail",
   facebook = "facebook",
   discord = "discord",
+  linkedin = "linkedin",
 }
 
 export enum HttpMethod {
