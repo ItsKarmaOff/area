@@ -12,6 +12,9 @@ export interface IRegister {
   password?: string;
   providers?: IOauthProvider;
 }
+export interface IRegisterFormData extends IRegister {
+  confirmPassword: string;
+}
 
 export interface IProviders {
   credential: string;
