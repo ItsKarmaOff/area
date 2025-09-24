@@ -1,10 +1,11 @@
 import { Request, Response } from "express";
+import type { AuthenticatedRequest } from "../types/express";
 import * as srvc from "../services/areaServices.services";
 import * as u_srvc from "../services/users.services";
 import mongoose from "mongoose";
 import { errorF } from "../utils/send";
 import { AreaService } from "../schemas/areaServices.schema";
-import { IAreaService, IUser, ServiceType } from "@repo/types";
+import { IAreaService, ServiceType } from "@repo/types";
 import { User } from "../schemas/users.schema";
 import jwt from "jsonwebtoken";
 
@@ -81,9 +82,9 @@ export async function deleteServiceById(req: Request, res: Response) {
 
 // EVERYTHING UNDER IS WHEN THE USER WANT TO CONNECT TO A THIRD SERVICE, WE SEND HIM THE ENDPOINT TO GO ON THE THIRD SERVICE
 
-async function consentToMicrosoft(req: Request, res: Response) {
+async function consentToMicrosoft(req: AuthenticatedRequest, res: Response) {
   try {
-    const user: IUser = (req as any).user;
+    const user = req.user;
     const { redirect_uri } = req.body;
 
     if (!redirect_uri) {
@@ -118,7 +119,7 @@ async function consentToMicrosoft(req: Request, res: Response) {
   }
 }
 
-export async function thirdServicesUrl(req: Request, res: Response) {
+export async function thirdServicesUrl(req: AuthenticatedRequest, res: Response) {
   const { provider } = req.params;
   if (!provider) {
     return res.status(400).json(errorF("No provider provided."));

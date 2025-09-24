@@ -1,11 +1,12 @@
-import { Request, Response } from "express";
+import { Response } from "express";
 import mongoose from "mongoose";
 import { errorF } from "../utils/send";
 import * as srvc from "../services/triggers.services";
 import { ICronConfig } from "@repo/types";
+import { AuthenticatedRequest } from "../types/express";
 
-export async function getNodeCron(req: Request, res: Response) {
-  const user = (req as any).user;
+export async function getNodeCron(req: AuthenticatedRequest, res: Response) {
+  const user = req.user;
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id))
     return res.status(400).json(errorF("Format ID error"));
@@ -14,8 +15,8 @@ export async function getNodeCron(req: Request, res: Response) {
   res.json(cron);
 }
 
-export async function updateNodeCronValue(req: Request, res: Response) {
-  const user = (req as any).user;
+export async function updateNodeCronValue(req: AuthenticatedRequest, res: Response) {
+  const user = req.user;
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id))
     return res.status(400).json(errorF("Format ID error"));

@@ -1,3 +1,5 @@
+// Launch with node --loader ts-node/esm --experimental-specifier-resolution=node run-debug.mjs
+
 (async () => {
   try {
     await import('./src/index.ts');

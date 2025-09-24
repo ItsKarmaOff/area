@@ -15,15 +15,16 @@ import {
 } from "@repo/types";
 import cron, { ScheduledTask } from "node-cron";
 import { Cron } from "../schemas/triggers.schema";
+import { AuthenticatedRequest } from "../types/express";
 
 export async function listFlows(_req: Request, res: Response) {
   const flows = await srvc.findAllFlows();
   res.send(flows);
 }
 
-export async function flowsById(req: Request, res: Response) {
+export async function flowsById(req: AuthenticatedRequest, res: Response) {
   const id = req.params.id;
-  const user = (req as any).user;
+  const user = req.user;
 
   if (!mongoose.Types.ObjectId.isValid(id))
     return res.status(400).json(errorF("Format ID error"));
@@ -33,14 +34,14 @@ export async function flowsById(req: Request, res: Response) {
   res.send(flow);
 }
 
-export async function flowsByUser(req: Request, res: Response) {
-  const user = (req as any).user;
+export async function flowsByUser(req: AuthenticatedRequest, res: Response) {
+  const user = req.user;
   const flows = await srvc.findFlowsByUserEmail(user.email);
   res.json(flows);
 }
 
-export async function createFlow(req: Request, res: Response) {
-  const user = (req as any).user;
+export async function createFlow(req: AuthenticatedRequest, res: Response) {
+  const user = req.user;
   const body: IFlow = req.body;
   body.email = user.email;
 
@@ -48,9 +49,9 @@ export async function createFlow(req: Request, res: Response) {
   res.status(201).send(newFlow);
 }
 
-export async function createNewNode(req: Request, res: Response) {
+export async function createNewNode(req: AuthenticatedRequest, res: Response) {
   const id = req.params.id;
-  const user = (req as any).user;
+  const user = req.user;
   const body: INodes = req.body;
   let node: INodeCron | INodeGoogle | null = null;
 
@@ -114,9 +115,9 @@ async function execTrigglerSchedule(
   tasks.set(taskId, task);
 }
 
-export async function activateWorkflow(req: Request, res: Response) {
+export async function activateWorkflow(req: AuthenticatedRequest, res: Response) {
   const id = req.params.id;
-  const user = (req as any).user;
+  const user = req.user;
 
   const flow = await srvc.findFlowsById(id, user.email);
   if (!flow) return res.status(404).json(errorF("Flow not found"));
@@ -142,8 +143,8 @@ export async function activateWorkflow(req: Request, res: Response) {
   return res.status(200).json({ message: "Workflow activated" });
 }
 
-export async function updateFlowEdgeUpsert(req: Request, res: Response) {
-  const user = (req as any).user;
+export async function updateFlowEdgeUpsert(req: AuthenticatedRequest, res: Response) {
+  const user = req.user;
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id))
     return res.status(400).json(errorF("Format ID error"));
@@ -155,8 +156,8 @@ export async function updateFlowEdgeUpsert(req: Request, res: Response) {
   res.json(updated);
 }
 
-export async function updateFlowPosition(req: Request, res: Response) {
-  const user = (req as any).user;
+export async function updateFlowPosition(req: AuthenticatedRequest, res: Response) {
+  const user = req.user;
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id))
     return res.status(400).json(errorF("Format ID error"));
@@ -168,8 +169,8 @@ export async function updateFlowPosition(req: Request, res: Response) {
   res.json(updated);
 }
 
-export async function deleteFlowEdge(req: Request, res: Response) {
-  const user = (req as any).user;
+export async function deleteFlowEdge(req: AuthenticatedRequest, res: Response) {
+  const user = req.user;
   const flowId = req.params.id;
   const edgeId = req.params.edgeId;
   if (!mongoose.Types.ObjectId.isValid(flowId))
@@ -182,8 +183,8 @@ export async function deleteFlowEdge(req: Request, res: Response) {
   res.json(updated);
 }
 
-export async function deleteFlow(req: Request, res: Response) {
-  const user = (req as any).user;
+export async function deleteFlow(req: AuthenticatedRequest, res: Response) {
+  const user = req.user;
 
   const id = req.params.id;
   await srvc.deleteFlow(id, user.email);
@@ -191,8 +192,8 @@ export async function deleteFlow(req: Request, res: Response) {
   res.status(200).send({ status: "ok", message: "flow deleted" });
 }
 
-export async function deleteNode(req: Request, res: Response) {
-  const user = (req as any).user;
+export async function deleteNode(req: AuthenticatedRequest, res: Response) {
+  const user = req.user;
 
   const flowId = req.params.id;
   const nodeId = req.params.nodeId;

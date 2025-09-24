@@ -6,6 +6,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { generateAccessToken } from "../utils/token";
 import process from "process";
+import { AuthenticatedRequest } from "../types/express";
 
 export async function login(req: Request, res: Response) {
   const body: ILogin = req.body;
@@ -124,9 +125,9 @@ export async function loginGoogle(req: Request, res: Response) {
   }
 }
 
-export async function getMe(req: Request, res: Response) {
+export async function getMe(req: AuthenticatedRequest, res: Response) {
   try {
-    const user = await u_srvc.findUsersByEmail((req as any).user.email);
+    const user = await u_srvc.findUsersByEmail(req.user.email);
     if (!user) return res.status(404).json({ error: "User not found" });
     // const { password, ...safeUser } = user;
     res.json({ user: user });

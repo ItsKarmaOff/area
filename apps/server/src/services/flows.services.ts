@@ -122,7 +122,7 @@ export async function upsertFlowEdge(
     { $push: { edges: restEdge } }
   );
   if (r2.modifiedCount > 0) return Flow.findById(flowId);
-  // void _id;
+  void _id;
   return null;
 }
 
