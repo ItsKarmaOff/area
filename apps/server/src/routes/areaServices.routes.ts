@@ -19,6 +19,10 @@ router.get("/:user_id/user", ctrl.servicesByUserId);
 
 router.get("/:provider/callback", ctrl.thirdServicesCallback);
 
-router.post("/:provider/url", auth_mdw.getUserFromCookies, ctrl.thirdServicesUrl);
+router.post(
+  "/:provider/url",
+  auth_mdw.getUserFromCookies,
+  ctrl.thirdServicesUrl
+);
 
 export default router;

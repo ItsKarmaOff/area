@@ -18,12 +18,16 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
 interface ServiceDeleteDialogProps {
-  data: IAreaService[] | undefined,
-  type: string,
-  serviceName: string,
+  data: IAreaService[] | undefined;
+  type: string;
+  serviceName: string;
 }
 
-function ServiceDeleteDialog({ data, type, serviceName }: ServiceDeleteDialogProps) {
+function ServiceDeleteDialog({
+  data,
+  type,
+  serviceName,
+}: ServiceDeleteDialogProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
@@ -31,9 +35,9 @@ function ServiceDeleteDialog({ data, type, serviceName }: ServiceDeleteDialogPro
     mutationFn: areaServices.deleteServiceById,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["services"] });
-      toast.success("Successfully removed!")
-    }
-  })
+      toast.success("Successfully removed!");
+    },
+  });
   return (
     <div>
       <AlertDialog>
@@ -44,27 +48,33 @@ function ServiceDeleteDialog({ data, type, serviceName }: ServiceDeleteDialogPro
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t('dashboard.card.service.delete.title', { serviceName })}</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t("dashboard.card.service.delete.title", { serviceName })}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              {t('dashboard.card.service.delete.description', { serviceName })}
+              {t("dashboard.card.service.delete.description", { serviceName })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t('dashboard.card.service.delete.cancel')}</AlertDialogCancel>
+            <AlertDialogCancel>
+              {t("dashboard.card.service.delete.cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => {
-                const service = data?.find(s => s.type === type as ServiceType);
+                const service = data?.find(
+                  (s) => s.type === (type as ServiceType)
+                );
                 if (service) mutation.mutate(service._id.toString());
               }}
             >
-              {t('dashboard.card.service.delete.confirm')}
+              {t("dashboard.card.service.delete.confirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  )
+  );
 }
 
-export default ServiceDeleteDialog
+export default ServiceDeleteDialog;
