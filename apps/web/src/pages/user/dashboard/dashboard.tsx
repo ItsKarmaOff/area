@@ -18,7 +18,7 @@ import { useTranslation } from "react-i18next";
 
 
 function Dashboard() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user } = useAuth();
 
   const { data } = useQuery({

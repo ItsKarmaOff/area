@@ -19,7 +19,6 @@ export const ServiceLogo: Record<ServiceType, string> = {
   linkedin: Linkedin,
   github: Github,
   gitlab: Gitlab,
-
 };
 
 export const getMethodIcon = (method: HttpMethod) => {
