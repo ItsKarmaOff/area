@@ -146,7 +146,7 @@ async function linkMicrosoftService(req: Request, res: Response) {
   } catch (err) {
     return res.status(400).json({ error: "Invalid state" });
   }
-  const user_id = (payload as any).userId;
+  const user_id = (payload as jwt.JwtPayload).userId;
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json("User in payload doesn't exist.");
   }
@@ -181,7 +181,7 @@ async function linkMicrosoftService(req: Request, res: Response) {
     return res.status(400).json(errorF(tokens.error_description));
   }
 
-  const srv = await srvc.createService({
+  await srvc.createService({
     userId: user_id,
     type: ServiceType.microsoft,
     accessToken: tokens.access_token,
