@@ -6,8 +6,9 @@
   "main": "index.cjs",
   "scripts": {
     "dev": "nodemon --watch src --exec node --loader ts-node/esm --experimental-specifier-resolution=node src/index.ts",
-    "build": "tsup",
-    "start": "node dist/index.cjs",
+    "build": "tsup && pnpm run postbuild",
+    "postbuild": "node scripts/mv-doc.cjs",
+    "start": "node dist/index.js",
     "test": "node --loader ts-node/esm --experimental-specifier-resolution=node src/tests/index.test.ts",
     "lint": "eslint \"src/**/*.ts\""
   },
@@ -27,6 +28,7 @@
     "dotenv": "^17.2.2",
     "express": "^5.1.0",
     "express-validator": "^7.2.1",
+    "fs-extra": "^11.3.2",
     "google-auth-library": "^10.3.0",
     "googleapis": "^160.0.0",
     "helmet": "^8.1.0",
