@@ -104,14 +104,17 @@ async function consentToMicrosoft(req: Request, res: Response) {
       redirect_uri: redirect_uri,
       response_type: "code",
       response_mode: "query",
-      scope: "openid profile email offline_access User.Read Calendars.ReadWrite",
+      scope:
+        "openid profile email offline_access User.Read Calendars.ReadWrite",
       state,
     });
     const url = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?${params.toString()}`;
     return res.json({ url: url });
   } catch (error) {
     console.error("Error in consentToMicrosoft:", error);
-    return res.status(500).json(errorF("Failed to generate Microsoft consent URL"));
+    return res
+      .status(500)
+      .json(errorF("Failed to generate Microsoft consent URL"));
   }
 }
 
@@ -123,7 +126,9 @@ export async function thirdServicesUrl(req: Request, res: Response) {
   if (provider == "microsoft") {
     return consentToMicrosoft(req, res);
   } else {
-    return res.status(500).json(errorF("You must implement the backend route for this service."));
+    return res
+      .status(500)
+      .json(errorF("You must implement the backend route for this service."));
   }
 }
 
@@ -142,7 +147,7 @@ async function linkMicrosoftService(req: Request, res: Response) {
     return res.status(400).json({ error: "Invalid state" });
   }
   const user_id = (payload as any).userId;
-  if (!await u_srvc.findUsersById(user_id)) {
+  if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json("User in payload doesn't exist.");
   }
 
@@ -193,10 +198,11 @@ export async function thirdServicesCallback(req: Request, res: Response) {
   }
   console.log("Provider:", provider);
 
-
   if (provider == "microsoft") {
     return linkMicrosoftService(req, res);
   } else {
-    return res.status(500).json("This provider is not yet supported on back-end.");
+    return res
+      .status(500)
+      .json("This provider is not yet supported on back-end.");
   }
 }
