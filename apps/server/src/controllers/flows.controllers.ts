@@ -115,7 +115,10 @@ async function execTrigglerSchedule(
   tasks.set(taskId, task);
 }
 
-export async function activateWorkflow(req: AuthenticatedRequest, res: Response) {
+export async function activateWorkflow(
+  req: AuthenticatedRequest,
+  res: Response
+) {
   const id = req.params.id;
   const user = req.user;
 
@@ -143,7 +146,10 @@ export async function activateWorkflow(req: AuthenticatedRequest, res: Response)
   return res.status(200).json({ message: "Workflow activated" });
 }
 
-export async function updateFlowEdgeUpsert(req: AuthenticatedRequest, res: Response) {
+export async function updateFlowEdgeUpsert(
+  req: AuthenticatedRequest,
+  res: Response
+) {
   const user = req.user;
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id))
@@ -156,7 +162,10 @@ export async function updateFlowEdgeUpsert(req: AuthenticatedRequest, res: Respo
   res.json(updated);
 }
 
-export async function updateFlowPosition(req: AuthenticatedRequest, res: Response) {
+export async function updateFlowPosition(
+  req: AuthenticatedRequest,
+  res: Response
+) {
   const user = req.user;
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id))

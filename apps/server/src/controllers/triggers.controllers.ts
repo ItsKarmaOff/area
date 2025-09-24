@@ -15,7 +15,10 @@ export async function getNodeCron(req: AuthenticatedRequest, res: Response) {
   res.json(cron);
 }
 
-export async function updateNodeCronValue(req: AuthenticatedRequest, res: Response) {
+export async function updateNodeCronValue(
+  req: AuthenticatedRequest,
+  res: Response
+) {
   const user = req.user;
   const id = req.params.id;
   if (!mongoose.Types.ObjectId.isValid(id))

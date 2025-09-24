@@ -2,7 +2,11 @@ import type { RequestHandler, Request, Response, NextFunction } from "express";
 import type { AuthenticatedRequest } from "../types/express";
 
 export function withAuth(
-  handler: (req: AuthenticatedRequest, res: Response, next?: NextFunction) => Promise<unknown> | unknown
+  handler: (
+    req: AuthenticatedRequest,
+    res: Response,
+    next?: NextFunction
+  ) => Promise<unknown> | unknown
 ): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
     try {

@@ -8,7 +8,11 @@ import { withAuth } from "../utils/withAuth";
 const r = Router();
 
 r.get("/auth/me", mdw.getUserFromCookies, withAuth(ctrl.getMe));
-r.get("/auth/session-token", mdw.getUserFromCookies, withAuth(ctrl.getSessionToken));
+r.get(
+  "/auth/session-token",
+  mdw.getUserFromCookies,
+  withAuth(ctrl.getSessionToken)
+);
 r.post("/auth/token-session", ctrl.tokenToSession);
 
 r.post(

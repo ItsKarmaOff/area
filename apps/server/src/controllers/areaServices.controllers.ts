@@ -119,7 +119,10 @@ async function consentToMicrosoft(req: AuthenticatedRequest, res: Response) {
   }
 }
 
-export async function thirdServicesUrl(req: AuthenticatedRequest, res: Response) {
+export async function thirdServicesUrl(
+  req: AuthenticatedRequest,
+  res: Response
+) {
   const { provider } = req.params;
   if (!provider) {
     return res.status(400).json(errorF("No provider provided."));

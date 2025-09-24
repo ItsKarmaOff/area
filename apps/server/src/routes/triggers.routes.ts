@@ -7,11 +7,7 @@ const r = Router();
 
 r.get("/cron/:id", mdw.getUserFromCookies, withAuth(ctrl.getNodeCron));
 
-r.put(
-	"/cron/:id",
-	mdw.getUserFromCookies,
-	withAuth(ctrl.updateNodeCronValue)
-);
+r.put("/cron/:id", mdw.getUserFromCookies, withAuth(ctrl.updateNodeCronValue));
 
 const triggerR: Router = r;
 
