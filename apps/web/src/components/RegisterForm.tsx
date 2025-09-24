@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { IRegister } from "@repo/types";
+import { IRegisterFormData } from "@repo/types";
 import { Dispatch, SetStateAction, useState } from "react";
 import { UseMutationResult } from "@tanstack/react-query";
 
@@ -14,15 +14,14 @@ export function RegisterForm({
   mutation,
   ...props
 }: React.ComponentProps<"div"> & {
-  registerData: IRegister;
-  setRegisterData: Dispatch<SetStateAction<IRegister>>;
-  mutation: UseMutationResult<any, Error, IRegister, unknown>;
+  registerData: IRegisterFormData;
+  setRegisterData: Dispatch<SetStateAction<IRegisterFormData>>;
+  mutation: UseMutationResult<any, Error, IRegisterFormData, unknown>;
 }) {
-  const [confirmPassword, setConfirmPassword] = useState<string>();
   const [confirmPasswordError, setConfirmPasswordError] = useState<string>();
 
   function handleConfirmPassword() {
-    if (confirmPassword != registerData.password) {
+    if (registerData.confirmPassword != registerData.password) {
       setConfirmPasswordError("Passwords are not the same!");
       return;
     }
@@ -102,8 +101,13 @@ export function RegisterForm({
                     <Label htmlFor="confirmPassword">Confirm password</Label>
                   </div>
                   <Input
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    value={confirmPassword}
+                    onChange={(e) =>
+                      setRegisterData({
+                        ...registerData,
+                        confirmPassword: e.target.value,
+                      })
+                    }
+                    value={registerData.confirmPassword}
                     id="confirmPassword"
                     type="password"
                     required
