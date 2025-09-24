@@ -56,7 +56,23 @@ export async function register(req: Request, res: Response) {
     });
   });
   const newUser = await u_srvc.createUser(body);
-  res.status(201).send(newUser);
+  if (!newUser) return res.status(500).json(errorF("Internal server error"));
+  const token = generateAccessToken({
+    _id: newUser._id,
+    name: newUser.name,
+    email: newUser.email,
+    role: newUser.role,
+    services: newUser.services,
+  });
+  if (!token) return res.status(422).json(errorF("An error occurred"));
+
+  res.cookie("auth", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production", // only https in prod
+    sameSite: "strict",
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+  });
+  return res.status(201).json({ message: "User created" });
 }
 
 // ----- GOOGLE -----
