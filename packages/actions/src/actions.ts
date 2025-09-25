@@ -1,9 +1,8 @@
 import { HttpMethod, IAction, ServiceType } from "@repo/types";
 
-
 export const googleActions: IAction[] = [
   {
-    service : ServiceType.google,
+    service: ServiceType.google,
     name: "gmail_list_of_mails",
     description: "get list of message IDs in the inbox",
     endpoint: "https://gmail.googleapis.com/gmail/v1/users/me/messages",
@@ -17,8 +16,8 @@ export const googleActions: IAction[] = [
     endpoint: `https://gmail.googleapis.com/upload/gmail/v1/users/{userId}/messages/send`,
     method: HttpMethod.POST,
     canBeTriggered: true,
-  }
-]
+  },
+];
 
 // export const microsoftActions: IAction[] = [
 //   {
@@ -27,4 +26,4 @@ export const googleActions: IAction[] = [
 //   }
 // ]
 
-export const actions: IAction[] = [...googleActions]
+export const actions: IAction[] = [...googleActions];

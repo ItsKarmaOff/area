@@ -10,7 +10,6 @@ import { HttpMethod, IAction, ServiceType } from "@repo/types";
 import { Plus, Trash2, Settings, Globe } from "lucide-react";
 import { actions } from "@repo/actions";
 
-
 export const ServiceLogo: Record<ServiceType, string> = {
   google: Google,
   facebook: Facebook,
@@ -19,7 +18,6 @@ export const ServiceLogo: Record<ServiceType, string> = {
   linkedin: Linkedin,
   github: Github,
   gitlab: Gitlab,
-
 };
 
 export const getMethodIcon = (method: HttpMethod) => {
@@ -42,20 +40,27 @@ export const getServiceActions = (serviceType: ServiceType): IAction[] => {
 };
 
 export function getOAuthUrl(type: string) {
-  const redirectUri = "http://localhost:8080/services/{provider}/callback".replace("{provider}", type);
+  const redirectUri =
+    "http://localhost:8080/services/{provider}/callback".replace(
+      "{provider}",
+      type
+    );
   console.log("Redirect URI:", redirectUri);
 
   switch (type) {
     case "google":
-      return `https://accounts.google.com/o/oauth2/v2/auth?` +
+      return (
+        `https://accounts.google.com/o/oauth2/v2/auth?` +
         new URLSearchParams({
           client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
           redirect_uri: redirectUri,
           response_type: "code",
-          scope: "openid email profile https://www.googleapis.com/auth/calendar.readonly",
+          scope:
+            "openid email profile https://www.googleapis.com/auth/calendar.readonly",
           access_type: "offline",
           prompt: "consent",
-        }).toString();
+        }).toString()
+      );
 
     // case "discord":
     //   return `https://discord.com/api/oauth2/authorize?` +
@@ -79,8 +84,8 @@ export function getOAuthUrl(type: string) {
             "profile",
             "offline_access",
             "User.Read",
-            "Calendars.ReadWrite"
-          ].join(" ")
+            "Calendars.ReadWrite",
+          ].join(" "),
         }).toString()
       );
 
@@ -97,4 +102,3 @@ export function getOAuthUrl(type: string) {
       throw new Error(`Unknown service: ${type}`);
   }
 }
-
