@@ -90,13 +90,15 @@ export function getOAuthUrl(type: string) {
       );
 
     case "linkedin":
-      return `https://www.linkedin.com/oauth/v2/authorization?` +
+      return (
+        `https://www.linkedin.com/oauth/v2/authorization?` +
         new URLSearchParams({
           response_type: "code",
           client_id: import.meta.env.VITE_LINKEDIN_CLIENT_ID,
           redirect_uri: redirectUri,
           scope: "openid profile email",
-        }).toString();
+        }).toString()
+      );
 
     default:
       throw new Error(`Unknown service: ${type}`);
