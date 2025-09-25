@@ -115,6 +115,42 @@ async function consentToMicrosoft(req: Request, res: Response) {
   }
 }
 
+async function consentToLinkedIin(req: Request, res: Response) {
+  try {
+    const user: IUser = (req as any).user;
+    const { redirect_uri } = req.body;
+
+    if (!redirect_uri) {
+      return res
+        .status(400)
+        .json(errorF("No redirect_uri has been provided by the call."));
+    }
+
+    if (!process.env.JWT_SECRET) {
+      console.error("JWT_SECRET is not defined in environment variables");
+      return res.status(500).json(errorF("Server configuration error"));
+    }
+
+    const state = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "10m",
+    });
+
+    const params = new URLSearchParams({
+      response_type: "code",
+      client_id: process.env.VITE_LINKEDIN_CLIENT_ID!,
+      redirect_uri: redirect_uri,
+      scope: "openid profile email",
+      state,
+    });
+
+    const url = `https://www.linkedin.com/oauth/v2/authorization?${params.toString()}`;
+    return res.json({ url: url });
+  } catch (error) {
+    console.error("Error in consentToLinkedIin:", error);
+    return res.status(500).json(errorF("Failed to generate LinkedIn consent URL"));
+  }
+}
+
 export async function thirdServicesUrl(req: Request, res: Response) {
   const { provider } = req.params;
   if (!provider) {
@@ -122,6 +158,8 @@ export async function thirdServicesUrl(req: Request, res: Response) {
   }
   if (provider == "microsoft") {
     return consentToMicrosoft(req, res);
+  } else if (provider == "linkedin") {
+    return consentToLinkedIin(req, res);
   } else {
     return res.status(500).json(errorF("You must implement the backend route for this service."));
   }
