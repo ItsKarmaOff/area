@@ -1,5 +1,7 @@
 import { View, Text, ScrollView } from 'react-native';
-import { Button } from '~/components/Button';
+import { Button } from '~/components/ui/button';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertCircleIcon, CircleX } from 'lucide-react-native';
 
 type Props = {
   error: any;
@@ -19,16 +21,20 @@ export function ErrorBox({ error, onClear }: Props) {
   if (error.original) lines.push(`Original: ${String(error.original)}`);
 
   return (
-    <View className="my-2 rounded-md border border-red-300 bg-red-50 p-3">
-      <Text className="mb-2 font-bold text-red-800">Erreur réseau</Text>
-      <ScrollView style={{ maxHeight: 180 }}>
-        {lines.map((l, i) => (
-          <Text key={i} className="text-sm text-red-700">
-            {l}
-          </Text>
-        ))}
-      </ScrollView>
-      {onClear ? <Button title="Fermer" onPress={onClear} className="mt-2" /> : null}
+    <View>
+      <Alert variant="destructive" icon={CircleX}>
+        <AlertTitle>
+          Erreur réseau
+        </AlertTitle>
+        <ScrollView style={{ maxHeight: 180 }}>
+          {lines.map((l, i) => (
+            <Text key={i} className="text-sm">
+              {l}
+            </Text>
+          ))}
+        </ScrollView>
+        {onClear ? <Button onPress={onClear} className="mt-2" >Fermer</Button> : null}
+      </Alert>
     </View>
   );
 }
