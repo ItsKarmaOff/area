@@ -65,16 +65,16 @@ export default function Login() {
       Alert.alert('Succès', 'Connexion réussie !');
       try {
         await refreshUser();
-      } catch { }
+      } catch {}
 
       try {
         router.navigate('/');
-      } catch { }
+      } catch {}
     } catch (err: any) {
       setError(err ?? { message: String(err) });
       try {
         Alert.alert('Erreur', err?.message || 'Échec de la connexion');
-      } catch { }
+      } catch {}
     } finally {
       setIsLoading(false);
     }
@@ -117,8 +117,8 @@ export default function Login() {
                     <Button
                       onPress={handleLogin}
                       disabled={isLoading}
-                      className={`w-full ${isLoading ? 'opacity-50' : ''}`}
-                    >{isLoading ? 'Connexion...' : 'Se connecter'}
+                      className={`w-full ${isLoading ? 'opacity-50' : ''}`}>
+                      {isLoading ? 'Connexion...' : 'Se connecter'}
                     </Button>
                   </View>
                 </View>

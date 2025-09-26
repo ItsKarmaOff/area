@@ -1,12 +1,12 @@
-import { IAreaService } from "@repo/types";
-import { fetchJSON, Methods } from "./fetch";
+import { IAreaService } from '@repo/types';
+import { fetchJSON, Methods } from './fetch';
 
 export class areaServices {
   static async getServicesByUserId(id: string): Promise<IAreaService[]> {
     const res = await fetchJSON<IAreaService[]>({
       method: Methods.GET,
       path: `/services/${id}/user`,
-      token: "",
+      token: '',
     });
     return res;
   }
@@ -15,7 +15,7 @@ export class areaServices {
     const res = await fetchJSON<IAreaService[]>({
       method: Methods.DELETE,
       path: `/services/${id}`,
-      token: "",
+      token: '',
     });
     return res;
   }

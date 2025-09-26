@@ -1,6 +1,6 @@
-import { View } from "react-native";
-import { ServiceLogo } from "./const";
-import { ServiceType } from "@repo/types";
+import { View } from 'react-native';
+import { ServiceLogo } from './const';
+import { ServiceType } from '@repo/types';
 
 type Props = {
   type: ServiceType;
@@ -11,9 +11,7 @@ type Props = {
 export default function ServiceIcon({ type, isConnected, serviceName }: Props) {
   const Logo = ServiceLogo[type];
   return (
-    <View
-      className={`p-2 rounded-lg ${isConnected ? "bg-primary/10" : "bg-muted"}`}
-    >
+    <View className={`rounded-lg p-2 ${isConnected ? 'bg-primary/10' : 'bg-muted'}`}>
       {Logo ? <Logo width={24} height={24} accessibilityLabel={serviceName} /> : null}
     </View>
   );

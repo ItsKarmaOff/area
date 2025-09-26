@@ -74,19 +74,14 @@ export const Ping = () => {
       <View className="m-4 flex-col items-center">
         <View className="flex-row">
           <View className="flex-1">
-            <Button
-              onPress={handlePingApi}
-              disabled={state.api.status === 'loading'}
-            >
+            <Button onPress={handlePingApi} disabled={state.api.status === 'loading'}>
               {state.api.status === 'loading' ? 'Pinging...' : 'Ping API'}
             </Button>
           </View>
           <View className="w-2" />
           <View className="flex-1">
-            <Button
-              onPress={handlePingGoogle}
-              disabled={state.google.status === 'loading'}
-            >{state.google.status === 'loading' ? 'Pinging...' : 'Ping Google'}
+            <Button onPress={handlePingGoogle} disabled={state.google.status === 'loading'}>
+              {state.google.status === 'loading' ? 'Pinging...' : 'Ping Google'}
             </Button>
           </View>
         </View>

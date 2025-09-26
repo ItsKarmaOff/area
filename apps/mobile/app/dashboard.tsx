@@ -1,35 +1,35 @@
-import { ServiceType } from "@repo/types"
-import { useQuery } from "@tanstack/react-query"
-import { Stack } from "expo-router"
-import { Settings } from "lucide-react-native"
-import { useTranslation } from "react-i18next"
-import { FlatList, KeyboardAvoidingView, ScrollView, View } from "react-native"
-import DashboardHeader from "~/components/dashboard/dashboardHeader"
-import ServiceCard from "~/components/dashboard/serviceCard"
-import { ScreenContent } from "~/components/ScreenContent"
-import { Text } from "~/components/ui/text"
-import { useAuth } from "~/context/auth"
-import { areaServices } from "~/services/areaService"
+import { ServiceType } from '@repo/types';
+import { useQuery } from '@tanstack/react-query';
+import { Stack } from 'expo-router';
+import { Settings } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { FlatList, KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import DashboardHeader from '~/components/dashboard/dashboardHeader';
+import ServiceCard from '~/components/dashboard/serviceCard';
+import { ScreenContent } from '~/components/ScreenContent';
+import { Text } from '~/components/ui/text';
+import { useAuth } from '~/context/auth';
+import { areaServices } from '~/services/areaService';
 
 function Dashboard() {
   const { t } = useTranslation();
   const { user } = useAuth();
 
   const { data } = useQuery({
-    queryKey: ["services"],
-    queryFn: () => areaServices.getServicesByUserId(user?._id.toString() || "")
-  })
+    queryKey: ['services'],
+    queryFn: () => areaServices.getServicesByUserId(user?._id.toString() || ''),
+  });
 
   // Préparer les données pour la FlatList
   const services = Object.keys(ServiceType).map((type) => {
-    const isConnected = data?.some(service => service.type === type as ServiceType);
+    const isConnected = data?.some((service) => service.type === (type as ServiceType));
     const serviceName = type.charAt(0).toUpperCase() + type.slice(1);
     return {
       id: type,
       type,
       isConnected,
       serviceName,
-      data
+      data,
     };
   });
 
@@ -46,23 +46,22 @@ function Dashboard() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Dashboard" }} />
-      <View className="flex-1 bg-background">
+      <Stack.Screen options={{ title: 'Dashboard' }} />
+      <View className="bg-background flex-1">
         <ScrollView
           className="flex-1"
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 20 }}
-        >
+          contentContainerStyle={{ paddingBottom: 20 }}>
           {/* Header avec statistiques */}
           <DashboardHeader data={data} />
 
           {/* Section Services */}
-          <View className="px-4 mt-6">
-            <View className="flex-row items-center mb-4">
-              <Settings className="h-6 w-6 text-primary mr-3" />
+          <View className="mt-6 px-4">
+            <View className="mb-4 flex-row items-center">
+              <Settings className="text-primary mr-3 h-6 w-6" />
               <Text className="text-2xl font-bold">{t('dashboard.card.title')}</Text>
             </View>
-            <Text className="text-base text-muted-foreground mb-6">
+            <Text className="text-muted-foreground mb-6 text-base">
               {t('dashboard.card.description')}
             </Text>
 
@@ -78,7 +77,7 @@ function Dashboard() {
         </ScrollView>
       </View>
     </>
-  )
+  );
 }
 
-export default Dashboard
+export default Dashboard;

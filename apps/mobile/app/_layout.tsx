@@ -14,8 +14,6 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toasts } from '@backpackapp-io/react-native-toast';
 
-
-
 const queryClient = new QueryClient();
 
 export default function Layout() {

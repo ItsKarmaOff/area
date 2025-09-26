@@ -13,7 +13,6 @@ import { Text } from '~/components/ui/text';
 import { useAuth } from '~/context/auth';
 import Dashboard from './dashboard';
 
-
 export default function Home() {
   const { user } = useAuth();
   return (
@@ -43,13 +42,13 @@ export default function Home() {
                 <Link href="/weather" asChild className="m-4">
                   <Button>Go to Weather</Button>
                 </Link>
-                {user &&
+                {user && (
                   <>
                     <Link href="/dashboard" asChild className="m-4">
                       <Button>Dashboard</Button>
                     </Link>
                   </>
-                }
+                )}
               </View>
             </KeyboardAwareScrollView>
           </ScreenContent>
