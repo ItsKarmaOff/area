@@ -4,5 +4,36 @@
     "english": "Changer la langue en anglais"
   },
   "getStarted": "Ouvrez le code de cet écran :",
-  "changeCode": "Modifiez n'importe quel texte, enregistrez le fichier et votre application sera automatiquement mise à jour."
+  "changeCode": "Modifiez n'importe quel texte, enregistrez le fichier et votre application sera automatiquement mise à jour.",
+  "dashboard": {
+    "header": "Tableau de bord",
+    "welcome": "Bienvenue sur le tableau de bord {{name}}! Gère tes services ici.",
+    "connectedServices": "Services Connectés",
+    "card": {
+      "title": "Vos Services",
+      "description": "Connectez et gérez vos services tiers.",
+      "service": {
+        "configure": "Configurer",
+        "connect": "Connecter",
+        "configureDescription": "Actions disponibles pour votre service {{serviceName}}. Ce sont les opérations que vous pouvez effectuer avec ce service.",
+        "connected": "Connecté",
+        "disconnected": "Déconnecté",
+        "actionType": {
+          "action": "Action",
+          "reaction": "Réaction",
+          "both": "Action et Réaction"
+        },
+        "actionsUnavailable": {
+          "noActions": "Aucune action disponible",
+          "moreInfo": "Il n'y a aucune action définie pour {{serviceName}} pour le moment."
+        },
+        "delete": {
+          "title": "Supprimer le service {{serviceName}}?",
+          "description": "Toutes les données, actions et réactions associées au service {{serviceName}} seront perdues.",
+          "cancel": "Annuler",
+          "confirm": "Confirmer"
+        }
+      }
+    }
+  }
 }

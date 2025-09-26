@@ -1,6 +1,8 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
+
+import { Text } from '@/components/ui/text';
 
 export const EditScreenInfo = ({ path }: { path: string }) => {
   const { t } = useTranslation();

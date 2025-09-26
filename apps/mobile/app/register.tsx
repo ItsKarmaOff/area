@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react';
 import { View, Alert, Keyboard } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { Button } from '~/components/Button';
 import { Container } from '~/components/Container';
-import { Input } from '~/components/Input';
 import { ScreenContent } from '~/components/ScreenContent';
 import { registerUser, fetchSessionToken } from '~/services/auth';
 import { saveToken } from '~/services/token';
 import { useAuth } from '~/context/auth';
 import { ErrorBox } from '~/components/ErrorBox';
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { Button } from '~/components/ui/button';
+import { Input } from '~/components/ui/input';
+import { Text } from '~/components/ui/text';
 
 interface RegisterData {
   name: string;
@@ -86,11 +87,11 @@ export default function Register() {
       Alert.alert('Succès', 'Inscription réussie !');
       try {
         await refreshUser();
-      } catch {}
+      } catch { }
 
       try {
         router.navigate('/');
-      } catch {}
+      } catch { }
     } catch (err: any) {
       setError(err ?? { message: String(err) });
       Alert.alert('Erreur', err?.message || "Échec de l'inscription");
@@ -112,8 +113,8 @@ export default function Register() {
               <View className="mb-6 rounded-lg bg-white p-6 shadow-lg">
                 <View className="space-y-4">
                   <ErrorBox error={error} onClear={() => setError(null)} />
+                  <Text>Name</Text>
                   <Input
-                    label="Nom"
                     value={registerData.name}
                     onChangeText={(text) => setRegisterData({ ...registerData, name: text })}
                     placeholder="Votre nom complet"
@@ -121,8 +122,8 @@ export default function Register() {
                     textContentType="name"
                   />
 
+                  <Text>Email</Text>
                   <Input
-                    label="Email"
                     value={registerData.email}
                     onChangeText={(text) => setRegisterData({ ...registerData, email: text })}
                     placeholder="m@example.com"
@@ -132,8 +133,8 @@ export default function Register() {
                     textContentType="emailAddress"
                   />
 
+                  <Text>Mot de passe</Text>
                   <Input
-                    label="Mot de passe"
                     value={registerData.password}
                     onChangeText={(text) => setRegisterData({ ...registerData, password: text })}
                     placeholder="Au moins 6 caractères"
@@ -142,8 +143,8 @@ export default function Register() {
                     textContentType="newPassword"
                   />
 
+                  <Text>Confirmer le mot de passe</Text>
                   <Input
-                    label="Confirmer le mot de passe"
                     value={registerData.confirmPassword}
                     onChangeText={(text) =>
                       setRegisterData({ ...registerData, confirmPassword: text })
@@ -156,11 +157,10 @@ export default function Register() {
 
                   <View className="mt-6">
                     <Button
-                      title={isLoading ? 'Inscription...' : "S'inscrire"}
                       onPress={handleRegister}
                       disabled={isLoading}
                       className={`w-full ${isLoading ? 'opacity-50' : ''}`}
-                    />
+                    >{isLoading ? 'Inscription...' : "S'inscrire"}</Button>
                   </View>
                 </View>
               </View>

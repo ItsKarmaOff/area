@@ -1,15 +1,17 @@
 import { useState, useEffect } from 'react';
-import { View, Alert, Text, Keyboard } from 'react-native';
+import { View, Alert, Keyboard } from 'react-native';
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Link, Stack, useRouter } from 'expo-router';
-import { Button } from '~/components/Button';
 import { Container } from '~/components/Container';
-import { Input } from '~/components/Input';
 import { ScreenContent } from '~/components/ScreenContent';
 import { loginUser, fetchSessionToken } from '~/services/auth';
 import { saveToken } from '~/services/token';
 import { useAuth } from '~/context/auth';
 import { ErrorBox } from '~/components/ErrorBox';
+
+import { Input } from '~/components/ui/input';
+import { Text } from '~/components/ui/text';
+import { Button } from '~/components/ui/button';
 
 interface LoginData {
   email: string;
@@ -63,16 +65,16 @@ export default function Login() {
       Alert.alert('Succès', 'Connexion réussie !');
       try {
         await refreshUser();
-      } catch {}
+      } catch { }
 
       try {
         router.navigate('/');
-      } catch {}
+      } catch { }
     } catch (err: any) {
       setError(err ?? { message: String(err) });
       try {
         Alert.alert('Erreur', err?.message || 'Échec de la connexion');
-      } catch {}
+      } catch { }
     } finally {
       setIsLoading(false);
     }
@@ -91,8 +93,8 @@ export default function Login() {
               <View className="mb-6 rounded-lg bg-white p-6 shadow-lg">
                 <View className="space-y-4">
                   <ErrorBox error={error} onClear={() => setError(null)} />
+                  <Text>Email</Text>
                   <Input
-                    label="Email"
                     value={loginData.email}
                     onChangeText={(text) => setLoginData({ ...loginData, email: text })}
                     placeholder="m@example.com"
@@ -101,9 +103,8 @@ export default function Login() {
                     autoComplete="email"
                     textContentType="emailAddress"
                   />
-
+                  <Text>Mot de passe</Text>
                   <Input
-                    label="Mot de passe"
                     value={loginData.password}
                     onChangeText={(text) => setLoginData({ ...loginData, password: text })}
                     placeholder="Votre mot de passe"
@@ -114,11 +115,11 @@ export default function Login() {
 
                   <View className="mt-6">
                     <Button
-                      title={isLoading ? 'Connexion...' : 'Se connecter'}
                       onPress={handleLogin}
                       disabled={isLoading}
                       className={`w-full ${isLoading ? 'opacity-50' : ''}`}
-                    />
+                    >{isLoading ? 'Connexion...' : 'Se connecter'}
+                    </Button>
                   </View>
                 </View>
 
