@@ -12,6 +12,7 @@ import { ErrorBox } from '~/components/ErrorBox';
 import { Input } from '~/components/ui/input';
 import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
+import { toast } from '@backpackapp-io/react-native-toast';
 
 interface LoginData {
   email: string;
@@ -26,7 +27,7 @@ export default function Login() {
     password: '',
   });
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<any>(null);
+  const [error, setError] = useState<Error | null>(null);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
   useEffect(() => {
@@ -61,8 +62,8 @@ export default function Login() {
       } catch (tokenErr) {
         console.warn('Failed to fetch session token:', tokenErr);
       }
-
-      Alert.alert('Succès', 'Connexion réussie !');
+      toast.success('Connexion réussie !');
+      // Alert.alert('Succès', 'Connexion réussie !');
       try {
         await refreshUser();
       } catch {}
@@ -70,10 +71,10 @@ export default function Login() {
       try {
         router.navigate('/');
       } catch {}
-    } catch (err: any) {
-      setError(err ?? { message: String(err) });
+    } catch (err) {
+      setError(err as Error);
       try {
-        Alert.alert('Erreur', err?.message || 'Échec de la connexion');
+        toast.error('Échec de la connexion');
       } catch {}
     } finally {
       setIsLoading(false);

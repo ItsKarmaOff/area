@@ -2,7 +2,7 @@ import { IAreaService, ServiceType } from '@repo/types';
 import { Button } from '~/components/ui/button';
 import { Card, CardContent } from '~/components/ui/card';
 import { Plus } from 'lucide-react-native';
-import { View, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity, Linking } from 'react-native';
 import { Text } from '~/components/ui/text';
 import { ServiceCardHeader } from './serviceCardHeader';
 import ServiceActionDialog from './serviceActionDialog';
@@ -61,7 +61,7 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
                     token: '',
                   });
                   const { url } = resp;
-                  // Note: Linking.openURL(url) pour React Native
+                  Linking.openURL(url);
                   console.log('Connect to:', url);
                 } catch (error) {
                   toast.error('Failed to initiate connection: ' + (error as Error).message);
