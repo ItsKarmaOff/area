@@ -83,14 +83,14 @@ export function getOAuthUrl(type: string) {
         }).toString()
       );
 
-    case "linkedin":
+    case 'linkedin':
       return (
         `https://www.linkedin.com/oauth/v2/authorization?` +
         new URLSearchParams({
-          response_type: "code",
+          response_type: 'code',
           client_id: process.env.VITE_LINKEDIN_CLIENT_ID!,
           redirect_uri: redirectUri,
-          scope: "openid profile email",
+          scope: 'openid profile email',
         }).toString()
       );
 
