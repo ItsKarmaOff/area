@@ -1,7 +1,7 @@
-import { View, Text } from "react-native";
-import { ServiceType } from "@repo/types";
-import ServiceIcon from "./serviceIcon";
-import { useTranslation } from "react-i18next";
+import { View, Text } from 'react-native';
+import { ServiceType } from '@repo/types';
+import ServiceIcon from './serviceIcon';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   isConnected: boolean | undefined;
@@ -14,25 +14,19 @@ export function ServiceCardHeader({ isConnected, type, serviceName }: Props) {
 
   return (
     <View>
-      <View className="flex-row items-center justify-between mb-4">
+      <View className="mb-4 flex-row items-center justify-between">
         <View className="flex-row items-center gap-3">
-          <ServiceIcon
-            type={type}
-            isConnected={isConnected}
-            serviceName={serviceName}
-          />
+          <ServiceIcon type={type} isConnected={isConnected} serviceName={serviceName} />
           <View>
             <Text className="font-semibold">{serviceName}</Text>
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-muted-foreground text-sm">
               {isConnected
-                ? t("dashboard.card.service.connected")
-                : t("dashboard.card.service.disconnected")}
+                ? t('dashboard.card.service.connected')
+                : t('dashboard.card.service.disconnected')}
             </Text>
           </View>
         </View>
-        {isConnected && (
-          <View className="w-3 h-3 bg-green-500 rounded-full" />
-        )}
+        {isConnected && <View className="h-3 w-3 rounded-full bg-green-500" />}
       </View>
     </View>
   );

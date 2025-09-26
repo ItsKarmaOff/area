@@ -47,8 +47,9 @@ export const APIConfigurator = () => {
       <Button
         onPress={handleSetApi}
         disabled={isLoading}
-        className={`w-full ${isLoading ? 'opacity-50' : ''}`}
-      >{isLoading ? 'Mise à jour...' : 'Set API'}</Button>
+        className={`w-full ${isLoading ? 'opacity-50' : ''}`}>
+        {isLoading ? 'Mise à jour...' : 'Set API'}
+      </Button>
     </View>
   );
 };

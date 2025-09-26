@@ -1,26 +1,25 @@
-import { Button } from '~/components/ui/button'
-import { Card } from '~/components/ui/card'
+import { Button } from '~/components/ui/button';
+import { Card } from '~/components/ui/card';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger
-} from '~/components/ui/dialog'
-import { ServiceType, IAction } from '@repo/types'
-import { Settings, Zap, Globe, Lock } from 'lucide-react-native'
-import { View, ScrollView } from 'react-native'
-import { Text } from '~/components/ui/text'
-import { ServiceLogo, getServiceActions, getMethodIcon } from './const'
-import { useTranslation } from 'react-i18next'
-import ServiceIcon from './serviceIcon'
+  DialogTrigger,
+} from '~/components/ui/dialog';
+import { ServiceType, IAction } from '@repo/types';
+import { Settings, Zap, Globe, Lock } from 'lucide-react-native';
+import { View, ScrollView } from 'react-native';
+import { Text } from '~/components/ui/text';
+import { ServiceLogo, getServiceActions, getMethodIcon } from './const';
+import { useTranslation } from 'react-i18next';
+import ServiceIcon from './serviceIcon';
 
 interface ServiceActionDialogProps {
-  type: string,
-  serviceName: string,
+  type: string;
+  serviceName: string;
 }
-
 
 function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
   const { t } = useTranslation();
@@ -32,58 +31,50 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
           <Text>{t('dashboard.card.service.configure')}</Text>
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-full max-h-[90vh] mx-4">
+      <DialogContent className="mx-4 max-h-[90vh] max-w-full">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-3 mb-2">
-            <ServiceIcon
-              type={type as ServiceType}
-              isConnected={true}
-              serviceName={serviceName}
-            />
+          <DialogTitle className="mb-2 flex items-center gap-3">
+            <ServiceIcon type={type as ServiceType} isConnected={true} serviceName={serviceName} />
             <Text className="text-lg font-semibold">{serviceName} Actions</Text>
           </DialogTitle>
           <DialogDescription>
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-muted-foreground text-sm">
               {t('dashboard.card.service.configureDescription', { serviceName: serviceName })}
             </Text>
           </DialogDescription>
         </DialogHeader>
-        <ScrollView
-          className="max-h-[60vh] mt-4"
-          showsVerticalScrollIndicator={false}
-        >
+        <ScrollView className="mt-4 max-h-[60vh]" showsVerticalScrollIndicator={false}>
           {getServiceActions(type as ServiceType).length > 0 ? (
             <View className="space-y-3">
               {getServiceActions(type as ServiceType).map((action: IAction, index: number) => (
                 <View
                   key={`${action.name}-${index}`}
-                  className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700"
-                >
+                  className="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800">
                   {/* Action Header */}
-                  <View className="flex-row items-center justify-between mb-3">
-                    <View className="flex-row items-center flex-1">
-                      <Zap className="h-5 w-5 text-primary mr-2" />
-                      <Text className="font-semibold text-base flex-1" numberOfLines={2}>
-                        {action.name.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
+                  <View className="mb-3 flex-row items-center justify-between">
+                    <View className="flex-1 flex-row items-center">
+                      <Zap className="text-primary mr-2 h-5 w-5" />
+                      <Text className="flex-1 text-base font-semibold" numberOfLines={2}>
+                        {action.name
+                          .replace(/_/g, ' ')
+                          .replace(/\b\w/g, (l: string) => l.toUpperCase())}
                       </Text>
                     </View>
-                    <View className="bg-primary/10 px-3 py-1 rounded-full">
-                      <Text className="text-xs font-mono text-primary">
-                        {action.method}
-                      </Text>
+                    <View className="bg-primary/10 rounded-full px-3 py-1">
+                      <Text className="text-primary font-mono text-xs">{action.method}</Text>
                     </View>
                   </View>
 
                   {/* Description */}
-                  <Text className="text-sm text-muted-foreground mb-3">
-                    {action.description}
-                  </Text>
+                  <Text className="text-muted-foreground mb-3 text-sm">{action.description}</Text>
 
                   {/* Action Details */}
                   <View className="space-y-2">
                     <View className="flex-row items-center">
-                      <Globe className="h-4 w-4 text-muted-foreground mr-2" />
-                      <Text className="text-xs font-mono bg-white dark:bg-gray-900 px-2 py-1 rounded flex-1" numberOfLines={1}>
+                      <Globe className="text-muted-foreground mr-2 h-4 w-4" />
+                      <Text
+                        className="flex-1 rounded bg-white px-2 py-1 font-mono text-xs dark:bg-gray-900"
+                        numberOfLines={1}>
                         {action.endpoint}
                       </Text>
                     </View>
@@ -91,13 +82,17 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
                     <View className="flex-row items-center">
                       {action.canBeTriggered ? (
                         <>
-                          <Zap className="h-4 w-4 text-green-500 mr-2" />
-                          <Text className="text-sm text-green-600">{t('dashboard.card.service.actionType.both')}</Text>
+                          <Zap className="mr-2 h-4 w-4 text-green-500" />
+                          <Text className="text-sm text-green-600">
+                            {t('dashboard.card.service.actionType.both')}
+                          </Text>
                         </>
                       ) : (
                         <>
-                          <Lock className="h-4 w-4 text-gray-500 mr-2" />
-                          <Text className="text-sm text-gray-500">{t('dashboard.card.service.actionType.reaction')}</Text>
+                          <Lock className="mr-2 h-4 w-4 text-gray-500" />
+                          <Text className="text-sm text-gray-500">
+                            {t('dashboard.card.service.actionType.reaction')}
+                          </Text>
                         </>
                       )}
                     </View>
@@ -107,21 +102,23 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
             </View>
           ) : (
             <View className="items-center py-12">
-              <View className="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full items-center justify-center mb-4">
-                <Settings className="h-10 w-10 text-muted-foreground" />
+              <View className="mb-4 h-20 w-20 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
+                <Settings className="text-muted-foreground h-10 w-10" />
               </View>
-              <Text className="text-xl font-semibold mb-2 text-center">
+              <Text className="mb-2 text-center text-xl font-semibold">
                 {t('dashboard.card.service.actionsUnavailable.noActions')}
               </Text>
-              <Text className="text-muted-foreground text-center px-4">
-                {t('dashboard.card.service.actionsUnavailable.moreInfo', { serviceName: serviceName })}
+              <Text className="text-muted-foreground px-4 text-center">
+                {t('dashboard.card.service.actionsUnavailable.moreInfo', {
+                  serviceName: serviceName,
+                })}
               </Text>
             </View>
           )}
         </ScrollView>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
-export default ServiceActionDialog
+export default ServiceActionDialog;

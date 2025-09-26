@@ -23,7 +23,9 @@ export const LoginHandler = () => {
         </Link>
       ) : (
         <View className="m-4 items-center">
-          <Button variant={'default'} onPress={handleLogout} className='w-full'>Se Déconnecter</Button>
+          <Button variant={'default'} onPress={handleLogout} className="w-full">
+            Se Déconnecter
+          </Button>
           <View className="h-2" />
           <Text className="items-center text-sm text-green-600">
             Connecté en tant que {user.name}

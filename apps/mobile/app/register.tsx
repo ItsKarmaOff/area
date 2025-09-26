@@ -87,11 +87,11 @@ export default function Register() {
       Alert.alert('Succès', 'Inscription réussie !');
       try {
         await refreshUser();
-      } catch { }
+      } catch {}
 
       try {
         router.navigate('/');
-      } catch { }
+      } catch {}
     } catch (err: any) {
       setError(err ?? { message: String(err) });
       Alert.alert('Erreur', err?.message || "Échec de l'inscription");
@@ -159,8 +159,9 @@ export default function Register() {
                     <Button
                       onPress={handleRegister}
                       disabled={isLoading}
-                      className={`w-full ${isLoading ? 'opacity-50' : ''}`}
-                    >{isLoading ? 'Inscription...' : "S'inscrire"}</Button>
+                      className={`w-full ${isLoading ? 'opacity-50' : ''}`}>
+                      {isLoading ? 'Inscription...' : "S'inscrire"}
+                    </Button>
                   </View>
                 </View>
               </View>

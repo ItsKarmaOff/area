@@ -23,9 +23,7 @@ export function ErrorBox({ error, onClear }: Props) {
   return (
     <View>
       <Alert variant="destructive" icon={CircleX}>
-        <AlertTitle>
-          Erreur réseau
-        </AlertTitle>
+        <AlertTitle>Erreur réseau</AlertTitle>
         <ScrollView style={{ maxHeight: 180 }}>
           {lines.map((l, i) => (
             <Text key={i} className="text-sm">
@@ -33,7 +31,11 @@ export function ErrorBox({ error, onClear }: Props) {
             </Text>
           ))}
         </ScrollView>
-        {onClear ? <Button onPress={onClear} className="mt-2" >Fermer</Button> : null}
+        {onClear ? (
+          <Button onPress={onClear} className="mt-2">
+            Fermer
+          </Button>
+        ) : null}
       </Alert>
     </View>
   );

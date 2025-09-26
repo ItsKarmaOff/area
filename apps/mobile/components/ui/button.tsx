@@ -100,8 +100,7 @@ function Button({ className, variant, size, children, ...props }: ButtonProps) {
       <Pressable
         className={cn(props.disabled && 'opacity-50', buttonVariants({ variant, size }), className)}
         role="button"
-        {...props}
-      >
+        {...props}>
         {typeof children === 'string' ? <Text>{children}</Text> : children}
       </Pressable>
     </TextClassContext.Provider>
