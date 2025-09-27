@@ -335,7 +335,7 @@ async function linkMicrosoftServiceMobile(req: Request, res: Response) {
     client_secret: process.env.VITE_MICROSOFT_CLIENT_SECRET_VALUE!,
     grant_type: "authorization_code",
     code,
-    redirect_uri, // ⚠️ important: même que celui utilisé dans l'étape 1
+    redirect_uri,
     scope: [
       "openid",
       "profile",

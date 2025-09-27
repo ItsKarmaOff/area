@@ -1,3 +1,4 @@
+import { IProviders } from '@repo/types';
 import { fetchJSON, Methods } from './fetch';
 
 export type ILogin = { email: string; password: string };
@@ -53,6 +54,23 @@ export async function registerUser(body: IRegister) {
     method: Methods.POST,
     path: '/register',
     body: requestBody,
+  });
+  return response;
+}
+
+export async function updateGoogleToken({
+  credential,
+}: {
+  credential: string;
+}) {
+  const response = await fetchJSON<IProviders>({
+    method: Methods.POST,
+    path: `/login/google`,
+    body: {
+      credential: credential,
+      name: "",
+    },
+    token: "",
   });
   return response;
 }
