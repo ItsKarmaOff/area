@@ -10,7 +10,6 @@ import { toast } from '@backpackapp-io/react-native-toast';
 import { saveToken } from '~/services/token';
 import { useAuth } from '~/context/auth';
 
-
 const SOCIAL_CONNECTION_STRATEGIES = [
   // {
   //   type: 'oauth_apple',
@@ -21,7 +20,7 @@ const SOCIAL_CONNECTION_STRATEGIES = [
     type: 'oauth_google',
     source: { uri: 'https://img.clerk.com/static/google.png?width=160' },
     useTint: false,
-  }
+  },
   // {
   //   type: 'oauth_github',
   //   source: { uri: 'https://img.clerk.com/static/github.png?width=160' },
@@ -35,7 +34,7 @@ export function SocialConnections() {
 
   const [request, response, promptAsync] = Google.useAuthRequest({
     clientId: process.env.EXPO_GOOGLE_CLIENT_ID,
-    androidClientId: "TODO"
+    androidClientId: 'TODO',
   });
 
   useEffect(() => {
@@ -47,22 +46,22 @@ export function SocialConnections() {
           return;
         }
         try {
-          await updateGoogleToken({ credential: idToken })
+          await updateGoogleToken({ credential: idToken });
           try {
             const tokenRes = await fetchSessionToken();
             const token = tokenRes?.token;
             if (token) await saveToken(token);
             try {
               await refreshUser();
-            } catch { }
+            } catch {}
           } catch (tokenErr) {
             console.warn('Failed to fetch session token:', tokenErr);
           }
-          toast.success("Connected with Google !");
+          toast.success('Connected with Google !');
         } catch (err) {
-          toast.error("Error when connecting with Google.");
+          toast.error('Error when connecting with Google.');
         }
-      };
+      }
     }
     handleGoogle();
   }, [response]);

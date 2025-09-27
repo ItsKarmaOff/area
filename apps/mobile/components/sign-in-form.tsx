@@ -1,12 +1,6 @@
 import { SocialConnections } from '@/components/social-connections';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
@@ -19,8 +13,6 @@ import { Pressable, type TextInput, View } from 'react-native';
 import { useAuth } from '~/context/auth';
 import { loginUser, fetchSessionToken } from '~/services/auth';
 import { saveToken } from '~/services/token';
-
-
 
 interface LoginData {
   email: string;
@@ -65,20 +57,20 @@ export function SignInForm() {
       // Alert.alert('Succès', 'Connexion réussie !');
       try {
         await refreshUser();
-      } catch { }
+      } catch {}
 
       try {
         router.navigate('/');
-      } catch { }
+      } catch {}
     } catch (err) {
       // setError(err as Error);
       try {
         toast.error('Échec de la connexion');
-      } catch { }
+      } catch {}
     } finally {
       setIsLoading(false);
     }
-  };
+  }
 
   return (
     <>

@@ -58,19 +58,15 @@ export async function registerUser(body: IRegister) {
   return response;
 }
 
-export async function updateGoogleToken({
-  credential,
-}: {
-  credential: string;
-}) {
+export async function updateGoogleToken({ credential }: { credential: string }) {
   const response = await fetchJSON<IProviders>({
     method: Methods.POST,
     path: `/login/google`,
     body: {
       credential: credential,
-      name: "",
+      name: '',
     },
-    token: "",
+    token: '',
   });
   return response;
 }
