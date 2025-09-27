@@ -309,3 +309,141 @@ export async function thirdServicesCallback(req: Request, res: Response) {
       .json("This provider is not yet supported on back-end.");
   }
 }
+
+
+// ---------------- MOBILE -----------------
+
+async function linkMicrosoftServiceMobile(req: Request, res: Response) {
+  const { code, state, redirect_uri } = req.body;
+  if (!code || !state) {
+    return res.status(400).json(errorF("code or state is missing."));
+  }
+
+  let payload;
+  try {
+    payload = jwt.verify(state, process.env.JWT_SECRET!);
+  } catch (err) {
+    return res.status(400).json({ error: "Invalid state" });
+  }
+
+  const user_id = (payload as any).userId;
+  if (!(await u_srvc.findUsersById(user_id))) {
+    return res.status(400).json("User in payload doesn't exist.");
+  }
+
+  const params = new URLSearchParams({
+    client_id: process.env.VITE_MICROSOFT_CLIENT_ID!,
+    client_secret: process.env.VITE_MICROSOFT_CLIENT_SECRET_VALUE!,
+    grant_type: "authorization_code",
+    code,
+    redirect_uri, // ⚠️ important: même que celui utilisé dans l'étape 1
+    scope: [
+      "openid",
+      "profile",
+      "email",
+      "offline_access",
+      "User.Read",
+      "Calendars.ReadWrite",
+    ].join(" "),
+  });
+
+  const response = await fetch(
+    `https://login.microsoftonline.com/common/oauth2/v2.0/token`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: params,
+    }
+  );
+  const tokens = await response.json();
+
+  if (tokens.error) {
+    console.error("Microsoft token error:", tokens);
+    return res.status(400).json(errorF(tokens.error_description));
+  }
+
+  await srvc.createService({
+    userId: user_id,
+    type: ServiceType.microsoft,
+    accessToken: tokens.access_token,
+    refreshToken: tokens.refresh_token,
+  });
+
+  return res.json({ success: true });
+}
+
+async function linkLinkedInServiceMobile(req: Request, res: Response) {
+  const { code, state, redirect_uri } = req.body;
+
+  if (!code || !state) {
+    return res.status(400).json(errorF("code or state is missing."));
+  }
+
+  let payload;
+  try {
+    payload = jwt.verify(state, process.env.JWT_SECRET!);
+  } catch (err) {
+    return res.status(400).json({ error: "Invalid state" });
+  }
+
+  const user_id = (payload as any).userId;
+  if (!(await u_srvc.findUsersById(user_id))) {
+    return res.status(400).json("User in payload doesn't exist.");
+  }
+
+  const tokenParams = new URLSearchParams({
+    grant_type: "authorization_code",
+    code,
+    client_id: process.env.VITE_LINKEDIN_CLIENT_ID!,
+    client_secret: process.env.VITE_LINKEDIN_CLIENT_SECRET!,
+    redirect_uri,
+  });
+
+  try {
+    const response = await fetch("https://www.linkedin.com/oauth/v2/accessToken", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: tokenParams,
+    });
+
+    const tokens = await response.json();
+
+    if (tokens.error) {
+      console.error("LinkedIn token error:", tokens);
+      return res.status(400).json(errorF(tokens.error_description));
+    }
+
+    await srvc.createService({
+      userId: user_id,
+      type: ServiceType.linkedin,
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token || null,
+    });
+
+    return res.json({ success: true });
+  } catch (error) {
+    console.error("LinkedIn OAuth error:", error);
+    return res.status(500).json(errorF("Failed to exchange code for tokens"));
+  }
+}
+
+
+export async function thirdServicesCallbackMobile(req: Request, res: Response) {
+  const { provider } = req.params;
+  if (!provider) {
+    return res.status(400).json(errorF("No provider provided."));
+  }
+
+  if (provider == "microsoft") {
+    return linkMicrosoftServiceMobile(req, res);
+  } else if (provider == "linkedin") {
+    return linkLinkedInServiceMobile(req, res); // même adaptation
+  } else {
+    return res
+      .status(500)
+      .json("This provider is not yet supported on back-end.");
+  }
+}
+

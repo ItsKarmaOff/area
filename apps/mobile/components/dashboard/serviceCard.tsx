@@ -1,5 +1,4 @@
 import { IAreaService, ServiceType } from '@repo/types';
-import { Button } from '~/components/ui/button';
 import { Card, CardContent } from '~/components/ui/card';
 import { Plus } from 'lucide-react-native';
 import { View, TouchableOpacity, Linking } from 'react-native';
@@ -10,6 +9,8 @@ import ServiceDeleteDialog from './serviceDeleteDialog';
 import { fetchJSON, Methods } from '~/services/fetch';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@backpackapp-io/react-native-toast';
+import { InAppBrowser } from 'react-native-inappbrowser-reborn';
+import { useEffect } from 'react';
 
 interface ServiceCardProps {
   data: IAreaService[] | undefined;
@@ -21,13 +22,44 @@ interface ServiceCardProps {
 function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps) {
   const { t } = useTranslation();
 
+  useEffect(() => {
+    function handleDeepLink(event: { url: string }) {
+      const url = new URL(event.url);
+      const pathParts = url.pathname.split("/");
+      const provider = pathParts[2];
+      const params = new URLSearchParams(url.search);
+      const code = params.get("code");
+      const state = params.get("state");
+
+      if (code && state && provider) {
+        fetchJSON({
+          method: Methods.POST,
+          path: `/services/${provider}/callback`,
+          body: {
+            code,
+            state,
+            redirect_uri: `mobile2://services/${provider}/callback`,
+          },
+        }).then(() => {
+          console.log(`${provider} connected !`);
+        }).catch((err) => {
+          toast.error("Connection error");
+        });
+      }
+    }
+    const sub = Linking.addEventListener("url", handleDeepLink);
+    Linking.getInitialURL().then((url) => {
+      if (url) handleDeepLink({ url });
+    });
+    return () => sub.remove();
+  }, []);
+
   return (
     <Card
-      className={`mx-2 mb-4 ${
-        isConnected
-          ? 'border-green-200 bg-green-50/50 dark:border-green-800 dark:bg-green-900/20'
-          : 'border-border hover:border-primary/50'
-      }`}>
+      className={`mx-2 mb-4 ${isConnected
+        ? 'border-green-200 bg-green-50/50 dark:border-green-800 dark:bg-green-900/20'
+        : 'border-border hover:border-primary/50'
+        }`}>
       <CardContent className="p-4">
         <ServiceCardHeader
           type={type as ServiceType}
@@ -53,7 +85,7 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
                     method: Methods.POST,
                     path: '/services/' + type + '/url',
                     body: {
-                      redirect_uri: 'http://localhost:8080/services/{provider}/callback'.replace(
+                      redirect_uri: 'mobile2://services/{provider}/callback'.replace(
                         '{provider}',
                         type
                       ),
