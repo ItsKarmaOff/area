@@ -310,7 +310,6 @@ export async function thirdServicesCallback(req: Request, res: Response) {
   }
 }
 
-
 // ---------------- MOBILE -----------------
 
 async function linkMicrosoftServiceMobile(req: Request, res: Response) {
@@ -400,13 +399,16 @@ async function linkLinkedInServiceMobile(req: Request, res: Response) {
   });
 
   try {
-    const response = await fetch("https://www.linkedin.com/oauth/v2/accessToken", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: tokenParams,
-    });
+    const response = await fetch(
+      "https://www.linkedin.com/oauth/v2/accessToken",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: tokenParams,
+      }
+    );
 
     const tokens = await response.json();
 
@@ -429,7 +431,6 @@ async function linkLinkedInServiceMobile(req: Request, res: Response) {
   }
 }
 
-
 export async function thirdServicesCallbackMobile(req: Request, res: Response) {
   const { provider } = req.params;
   if (!provider) {
@@ -446,4 +447,3 @@ export async function thirdServicesCallbackMobile(req: Request, res: Response) {
       .json("This provider is not yet supported on back-end.");
   }
 }
-

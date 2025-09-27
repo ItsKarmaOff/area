@@ -27,5 +27,4 @@ router.post(
 
 router.post("/:provider/callback", ctrl.thirdServicesCallbackMobile);
 
-
 export default router;

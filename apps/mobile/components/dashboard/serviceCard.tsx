@@ -25,11 +25,11 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
   useEffect(() => {
     function handleDeepLink(event: { url: string }) {
       const url = new URL(event.url);
-      const pathParts = url.pathname.split("/");
+      const pathParts = url.pathname.split('/');
       const provider = pathParts[2];
       const params = new URLSearchParams(url.search);
-      const code = params.get("code");
-      const state = params.get("state");
+      const code = params.get('code');
+      const state = params.get('state');
 
       if (code && state && provider) {
         fetchJSON({
@@ -40,14 +40,16 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
             state,
             redirect_uri: `mobile2://services/${provider}/callback`,
           },
-        }).then(() => {
-          console.log(`${provider} connected !`);
-        }).catch((err) => {
-          toast.error("Connection error");
-        });
+        })
+          .then(() => {
+            console.log(`${provider} connected !`);
+          })
+          .catch((err) => {
+            toast.error('Connection error');
+          });
       }
     }
-    const sub = Linking.addEventListener("url", handleDeepLink);
+    const sub = Linking.addEventListener('url', handleDeepLink);
     Linking.getInitialURL().then((url) => {
       if (url) handleDeepLink({ url });
     });
@@ -56,10 +58,11 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
 
   return (
     <Card
-      className={`mx-2 mb-4 ${isConnected
-        ? 'border-green-200 bg-green-50/50 dark:border-green-800 dark:bg-green-900/20'
-        : 'border-border hover:border-primary/50'
-        }`}>
+      className={`mx-2 mb-4 ${
+        isConnected
+          ? 'border-green-200 bg-green-50/50 dark:border-green-800 dark:bg-green-900/20'
+          : 'border-border hover:border-primary/50'
+      }`}>
       <CardContent className="p-4">
         <ServiceCardHeader
           type={type as ServiceType}
