@@ -9,6 +9,7 @@ import { IAreaService, IUser, ServiceType } from "@repo/types";
 import { User } from "../schemas/users.schema";
 import jwt from "jsonwebtoken";
 import { google } from "googleapis";
+import { OAuth2Client } from "google-auth-library";
 
 export async function listServices(req: Request, res: Response) {
   const services = await srvc.findAllServices();
@@ -146,10 +147,10 @@ async function consentToLinkedIn(req: AuthenticatedRequest, res: Response) {
   }
 }
 
-async function consentToGoogle(req: Request, res: Response) {
+async function consentToGoogle(req: AuthenticatedRequest, res: Response) {
   try {
+    const user = req.user;
     const redirect_uri = `http://localhost:${process.env.PORT}/services/google/callback`;
-
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
       return res.status(500).json(errorF("Server configuration error"));
@@ -161,11 +162,15 @@ async function consentToGoogle(req: Request, res: Response) {
       redirect_uri
     );
 
+    const state = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "10m",
+    });
+
     const scopes = ["https://www.googleapis.com/auth/gmail.send"];
 
     const url = oauth2Client.generateAuthUrl({
       access_type: "offline",
-
+      state,
       scope: scopes,
     });
     return res.json({ url });
@@ -258,7 +263,6 @@ export async function thirdServicesUrl(
     return consentToGithub(req, res);
   } else if (provider == "google") {
     return consentToGoogle(req, res);
-    return consentToLinkedIn(req, res);
   } else if (provider == "github") {
     return consentToGithub(req, res);
   } else if (provider == "discord") {
@@ -460,28 +464,16 @@ async function linkGoogleService(req: Request, res: Response) {
     return res.status(400).json("User in payload doesn't exist.");
   }
 
-  const params = new URLSearchParams({
-    client_id: process.env.VITE_GOOGLE_CLIENT_ID!,
-    client_secret: process.env.VITE_GOOGLE_SERVER_SECRET!,
-    code,
-    redirect_uri: `http://localhost:${process.env.PORT}/services/google/callback`,
-    state,
-  });
-  const response = await fetch(`https://accounts.google.com/o/oauth2/token`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: params,
-  });
+  const redirect_uri = `http://localhost:${process.env.PORT}/services/google/callback`;
 
-  console.log("link response", response);
-
-  const tokens = Object.fromEntries(new URLSearchParams(await response.text()));
-  console.log("Google tokens:", tokens);
-  if (tokens.error) {
-    console.error("Google token error:", tokens);
-    return res.status(400).json(errorF(tokens.error_description));
+  const oAuth2Client = new OAuth2Client(
+    process.env.VITE_GOOGLE_CLIENT_ID!,
+    process.env.VITE_GOOGLE_SERVER_SECRET!,
+    redirect_uri
+  );
+  let { tokens } = await oAuth2Client.getToken(code);
+  if (!tokens.access_token) {
+    return res.status(400).json("A token error occurred");
   }
   try {
     await srvc.createService({
