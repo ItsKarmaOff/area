@@ -113,9 +113,9 @@ async function consentToMicrosoft(req: AuthenticatedRequest, res: Response) {
   }
 }
 
-async function consentToLinkedIin(req: Request, res: Response) {
+async function consentToLinkedIn(req: AuthenticatedRequest, res: Response) {
   try {
-    const user: IUser = (req as any).user;
+    const user: IUser = req.user;
     const redirect_uri = `http://localhost:${process.env.PORT}/services/linkedin/callback`;
 
     if (!process.env.JWT_SECRET) {
@@ -145,9 +145,9 @@ async function consentToLinkedIin(req: Request, res: Response) {
   }
 }
 
-async function consentToGithub(req: Request, res: Response) {
+async function consentToGithub(req: AuthenticatedRequest, res: Response) {
   try {
-    const user: IUser = (req as any).user;
+    const user: IUser = req.user;
     const redirect_uri = `http://localhost:${process.env.PORT}/services/github/callback`;
 
     if (!process.env.JWT_SECRET) {
@@ -177,9 +177,9 @@ async function consentToGithub(req: Request, res: Response) {
   }
 }
 
-async function consentToDiscord(req: Request, res: Response) {
+async function consentToDiscord(req: AuthenticatedRequest, res: Response) {
   try {
-    const user: IUser = (req as any).user;
+    const user: IUser = req.user;
     const redirect_uri = `http://localhost:${process.env.PORT}/services/discord/callback`;
 
     if (!process.env.JWT_SECRET) {
@@ -221,7 +221,7 @@ export async function thirdServicesUrl(
   if (provider == "microsoft") {
     return consentToMicrosoft(req, res);
   } else if (provider == "linkedin") {
-    return consentToLinkedIin(req, res);
+    return consentToLinkedIn(req, res);
   } else if (provider == "github") {
     return consentToGithub(req, res);
   } else if (provider == "discord") {
@@ -307,7 +307,7 @@ async function linkLinkedInService(req: Request, res: Response) {
     return res.status(400).json({ error: "Invalid state" });
   }
 
-  const user_id = (payload as any).userId;
+  const user_id = (payload as jwt.JwtPayload).userId;
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json("User in payload doesn't exist.");
   }
@@ -339,7 +339,7 @@ async function linkLinkedInService(req: Request, res: Response) {
       return res.status(400).json(errorF(tokens.error_description));
     }
 
-    const srv = await srvc.createService({
+    await srvc.createService({
       userId: user_id,
       type: ServiceType.linkedin,
       accessToken: tokens.access_token,
@@ -494,7 +494,7 @@ async function linkMicrosoftServiceMobile(req: Request, res: Response) {
     return res.status(400).json({ error: "Invalid state" });
   }
 
-  const user_id = (payload as any).userId;
+  const user_id = (payload as jwt.JwtPayload).userId;
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json("User in payload doesn't exist.");
   }
@@ -554,7 +554,7 @@ async function linkLinkedInServiceMobile(req: Request, res: Response) {
     return res.status(400).json({ error: "Invalid state" });
   }
 
-  const user_id = (payload as any).userId;
+  const user_id = (payload as jwt.JwtPayload).userId;
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json("User in payload doesn't exist.");
   }
