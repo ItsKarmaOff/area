@@ -76,7 +76,7 @@ export function SignInForm() {
     <>
       <Stack.Screen options={{ title: 'Connexion' }} />
       <View className="gap-6">
-        <Card className="border-border/0 sm:border-border shadow-none sm:shadow-sm sm:shadow-black/5">
+        <Card className="border-border/0 shadow-none sm:border-border sm:shadow-sm sm:shadow-black/5">
           <CardHeader>
             <CardTitle className="text-center text-xl sm:text-left">Sign in to your app</CardTitle>
             <CardDescription className="text-center sm:text-left">
@@ -129,7 +129,7 @@ export function SignInForm() {
             </Text>
             <View className="flex-row items-center">
               <Separator className="flex-1" />
-              <Text className="text-muted-foreground px-4 text-sm">or</Text>
+              <Text className="px-4 text-sm text-muted-foreground">or</Text>
               <Separator className="flex-1" />
             </View>
             <SocialConnections />
