@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { View, Text } from 'react-native';
 
-import { Button } from '~/components/Button';
 import { ErrorBox } from '~/components/ErrorBox';
 import { fetchJSON, Methods } from '~/services/fetch';
+import { Button } from './ui/button';
 
 type PingStatus = 'idle' | 'loading' | 'ok' | 'error';
 type TargetState = { status: PingStatus; error?: any };
@@ -74,19 +74,15 @@ export const Ping = () => {
       <View className="m-4 flex-col items-center">
         <View className="flex-row">
           <View className="flex-1">
-            <Button
-              title={state.api.status === 'loading' ? 'Pinging...' : 'Ping API'}
-              onPress={handlePingApi}
-              disabled={state.api.status === 'loading'}
-            />
+            <Button onPress={handlePingApi} disabled={state.api.status === 'loading'}>
+              {state.api.status === 'loading' ? 'Pinging...' : 'Ping API'}
+            </Button>
           </View>
           <View className="w-2" />
           <View className="flex-1">
-            <Button
-              title={state.google.status === 'loading' ? 'Pinging...' : 'Ping Google'}
-              onPress={handlePingGoogle}
-              disabled={state.google.status === 'loading'}
-            />
+            <Button onPress={handlePingGoogle} disabled={state.google.status === 'loading'}>
+              {state.google.status === 'loading' ? 'Pinging...' : 'Ping Google'}
+            </Button>
           </View>
         </View>
 

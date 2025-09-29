@@ -25,4 +25,6 @@ router.post(
   withAuth(ctrl.thirdServicesUrl)
 );
 
+router.post("/:provider/callback", ctrl.thirdServicesCallbackMobile);
+
 export default router;

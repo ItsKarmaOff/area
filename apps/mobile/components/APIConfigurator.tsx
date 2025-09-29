@@ -1,7 +1,7 @@
 import { Text, TextInput, View, Alert } from 'react-native';
 
 import { setApi, getApi, getApiSync } from '~/services/config';
-import { Button } from './Button';
+import { Button } from './ui/button';
 import { useState, useEffect } from 'react';
 import { useAuth } from '~/context/auth';
 
@@ -45,11 +45,11 @@ export const APIConfigurator = () => {
         autoCapitalize="none"
       />
       <Button
-        title={isLoading ? 'Mise à jour...' : 'Set API'}
         onPress={handleSetApi}
         disabled={isLoading}
-        className={`w-full ${isLoading ? 'opacity-50' : ''}`}
-      />
+        className={`w-full ${isLoading ? 'opacity-50' : ''}`}>
+        {isLoading ? 'Mise à jour...' : 'Set API'}
+      </Button>
     </View>
   );
 };
