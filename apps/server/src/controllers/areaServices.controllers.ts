@@ -445,7 +445,6 @@ async function linkDiscordService(req: Request, res: Response) {
     );
 
     const tokens = await response.json();
-    console.log("Discord tokens:", tokens);
     if (tokens.error) {
       console.error("Discord token error:", tokens);
       return res.status(400).json(errorF(tokens.error_description));
