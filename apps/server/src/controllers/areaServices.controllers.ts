@@ -177,6 +177,39 @@ async function consentToGithub(req: Request, res: Response) {
   }
 }
 
+async function consentToDiscord(req: Request, res: Response) {
+  try {
+    const user: IUser = (req as any).user;
+    const redirect_uri = `http://localhost:${process.env.PORT}/services/discord/callback`;
+
+    if (!process.env.JWT_SECRET) {
+      console.error("JWT_SECRET is not defined in environment variables");
+      return res.status(500).json(errorF("Server configuration error"));
+    }
+
+    const state = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "10m",
+    });
+
+    const params = new URLSearchParams({
+      client_id: process.env.VITE_DISCORD_CLIENT_ID!,
+      redirect_uri: redirect_uri,
+      response_type: "code",
+      scope: "identify email",
+      state,
+      prompt: "consent",
+    });
+
+    const url = `https://discord.com/api/oauth2/authorize?${params.toString()}`;
+    return res.json({ url: url });
+  } catch (error) {
+    console.error("Error in consentToDiscord:", error);
+    return res
+      .status(500)
+      .json(errorF("Failed to generate Discord consent URL"));
+  }
+}
+
 export async function thirdServicesUrl(
   req: AuthenticatedRequest,
   res: Response
@@ -191,6 +224,8 @@ export async function thirdServicesUrl(
     return consentToLinkedIin(req, res);
   } else if (provider == "github") {
     return consentToGithub(req, res);
+  } else if (provider == "discord") {
+    return consentToDiscord(req, res);
   } else {
     return res
       .status(500)
@@ -354,7 +389,6 @@ async function linkGithubService(req: Request, res: Response) {
     );
 
     const tokens = Object.fromEntries(new URLSearchParams(await response.text()));
-    console.log("GitHub tokens:", tokens);
     if (tokens.error) {
       console.error("GitHub token error:", tokens);
       return res.status(400).json(errorF(tokens.error_description));
@@ -374,12 +408,68 @@ async function linkGithubService(req: Request, res: Response) {
     }
 }
 
+async function linkDiscordService(req: Request, res: Response) {
+    const code = req.query.code as string;
+    const state = req.query.state as string;
+    if (!code || !state) {
+      return res.status(400).json(errorF("code or state is missing."));
+    }
+    let payload;
+    try {
+      payload = jwt.verify(state, process.env.JWT_SECRET!);
+    } catch (err) {
+      return res.status(400).json({ error: "Invalid state" });
+    }
+    const user_id = (payload as jwt.JwtPayload).userId;
+    if (!(await u_srvc.findUsersById(user_id))) {
+      return res.status(400).json("User in payload doesn't exist.");
+    }
+
+    const params = new URLSearchParams({
+      client_id: process.env.VITE_DISCORD_CLIENT_ID!,
+      client_secret: process.env.VITE_DISCORD_CLIENT_SECRET!,
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: `http://localhost:${process.env.PORT}/services/discord/callback`,
+      scope: "identify email",
+    });
+    const response = await fetch(
+      `https://discord.com/api/oauth2/token`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: params,
+      }
+    );
+
+    const tokens = await response.json();
+    console.log("Discord tokens:", tokens);
+    if (tokens.error) {
+      console.error("Discord token error:", tokens);
+      return res.status(400).json(errorF(tokens.error_description));
+    }
+    try {
+        await srvc.createService({
+        userId: user_id,
+        type: ServiceType.discord,
+        accessToken: tokens.access_token,
+        refreshToken: tokens.refresh_token || null,
+        });
+
+        return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
+    } catch (error) {
+        console.error("Discord OAuth error:", error);
+        return res.status(500).json(errorF("Failed to exchange code for tokens"));
+    }
+}
+
 export async function thirdServicesCallback(req: Request, res: Response) {
   const { provider } = req.params;
   if (!provider) {
     return res.status(400).json(errorF("No provider provided."));
   }
-  console.log("Provider:", provider);
 
   if (provider == "microsoft") {
     return linkMicrosoftService(req, res);
@@ -387,6 +477,8 @@ export async function thirdServicesCallback(req: Request, res: Response) {
     return linkLinkedInService(req, res);
   } else if (provider == "github") {
     return linkGithubService(req, res);
+  } else if (provider == "discord") {
+    return linkDiscordService(req, res);
   } else {
     return res
       .status(500)
