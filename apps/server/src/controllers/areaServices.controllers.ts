@@ -117,7 +117,7 @@ async function consentToMicrosoft(req: AuthenticatedRequest, res: Response) {
 
 async function consentToLinkedIn(req: AuthenticatedRequest, res: Response) {
   try {
-    const user: IUser = (req as any).user;
+    const user: IUser = req.user;
     const redirect_uri = `http://localhost:${process.env.PORT}/services/linkedin/callback`;
 
     if (!process.env.JWT_SECRET) {
@@ -507,7 +507,7 @@ async function linkGoogleService(req: Request, res: Response) {
     process.env.VITE_GOOGLE_SERVER_SECRET!,
     redirect_uri
   );
-  let { tokens } = await oAuth2Client.getToken(code);
+  const { tokens } = await oAuth2Client.getToken(code);
   if (!tokens.access_token) {
     return res.status(400).json("A token error occurred");
   }

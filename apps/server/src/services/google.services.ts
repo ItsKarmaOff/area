@@ -3,7 +3,6 @@ import {
   AreaService,
   IAreaServiceDocument,
 } from "../schemas/areaServices.schema";
-import nodemailer from "nodemailer";
 
 export async function sendEmail(
   body: Partial<IAreaService>
