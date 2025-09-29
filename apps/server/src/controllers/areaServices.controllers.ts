@@ -116,9 +116,6 @@ async function consentToMicrosoft(req: AuthenticatedRequest, res: Response) {
     return res
       .status(500)
       .json(errorF("Failed to generate Microsoft consent URL"));
-    return res
-      .status(500)
-      .json(errorF("Failed to generate Microsoft consent URL"));
   }
 }
 
@@ -160,7 +157,10 @@ async function consentToLinkedIin(req: Request, res: Response) {
   }
 }
 
-export async function thirdServicesUrl(req: Request, res: Response) {
+export async function thirdServicesUrl(
+  req: AuthenticatedRequest,
+  res: Response
+) {
   const { provider } = req.params;
   if (!provider) {
     return res.status(400).json(errorF("No provider provided."));
@@ -191,8 +191,6 @@ async function linkMicrosoftService(req: Request, res: Response) {
     return res.status(400).json({ error: "Invalid state" });
   }
   const user_id = (payload as jwt.JwtPayload).userId;
-  if (!(await u_srvc.findUsersById(user_id))) {
-  const user_id = (payload as any).userId;
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json("User in payload doesn't exist.");
   }
