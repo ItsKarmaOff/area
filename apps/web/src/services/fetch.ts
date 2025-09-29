@@ -7,13 +7,26 @@ export enum Methods {
   DELETE = "DELETE",
 }
 
+class FetchError extends Error {
+  status: number;
+  data: unknown;
+
+  constructor(message: string, status: number, data: unknown) {
+    super(message);
+    this.status = status;
+    this.data = data;
+
+    Object.setPrototypeOf(this, FetchError.prototype);
+  }
+}
+
 type OptionMethods<T> =
   | { method: Methods.GET; path: string; token: string }
   | { method: Methods.DELETE; path: string; token: string }
   | {
       method: Methods.POST | Methods.PUT;
       path: string;
-      body: T;
+      body?: T;
       token: string;
       contentType?: string;
     };
@@ -24,9 +37,10 @@ export async function fetchJSON<T>(opts: OptionMethods<T>) {
     headers: {
       ...(opts.method !== Methods.GET &&
         opts.method !== Methods.DELETE && {
-          ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}),
           "Content-Type": opts.contentType ?? "application/json",
         }),
+      ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}),
+      mode: "cors",
     },
     ...(opts.method !== Methods.GET &&
       opts.method !== Methods.DELETE && {
@@ -38,16 +52,13 @@ export async function fetchJSON<T>(opts: OptionMethods<T>) {
   const result = await response.json();
 
   if (!response.ok) {
-    const errorMessage =
+    throw new FetchError(
       result.message ||
-      result.error ||
-      `HTTP ${response.status}: ${response.statusText}`;
-    const error = new Error(errorMessage);
-
-    (error as any).status = response.status;
-    (error as any).data = result;
-
-    throw error;
+        result.error ||
+        `HTTP ${response.status}: ${response.statusText}`,
+      response.status,
+      result
+    );
   }
 
   return result;

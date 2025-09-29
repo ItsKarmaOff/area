@@ -1,3 +1,4 @@
+import { IUser } from "@repo/types";
 import { NextFunction, Request, Response } from "express";
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
@@ -40,8 +41,8 @@ export function getUserFromCookies(
     return res.status(401).json({ error: "Not authenticated" });
   }
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!);
-    (req as any).user = decoded;
+    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as IUser;
+    req.user = decoded;
     next();
   } catch (err) {
     console.error("JWT verification failed:", err);

@@ -1,11 +1,5 @@
 import { actions } from "@repo/actions";
-
-type TMail = {
-  from: string;
-  to: string;
-  subject: string;
-  message: string;
-};
+import { TMail } from "@repo/types";
 
 export class GmailService {
   static async sendMail({

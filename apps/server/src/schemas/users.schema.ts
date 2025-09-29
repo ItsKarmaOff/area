@@ -1,5 +1,5 @@
-import { UserRole } from "@repo/types";
-import mongoose, { InferSchemaType, Types } from "mongoose";
+import { IUser, UserRole } from "@repo/types";
+import mongoose, { InferSchemaType, model, Types } from "mongoose";
 
 export const UserSchema = new mongoose.Schema({
   name: { type: String, required: true },
@@ -17,7 +17,7 @@ export const UserSchema = new mongoose.Schema({
   },
 });
 
-export const User = mongoose.model("User", UserSchema);
+export const User = model<IUser & Document>("User", UserSchema);
 
 export type IUserSchema = InferSchemaType<typeof UserSchema>;
 

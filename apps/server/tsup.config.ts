@@ -6,7 +6,7 @@ export default defineConfig({
   splitting: false,
   sourcemap: true,
   clean: true,
-  format: ["cjs"], // ou ['esm'] si tu veux vraiment ESM
+  format: ["esm"], // ou ['esm'] si tu veux vraiment ESM
   target: "node20",
   platform: "node",
   dts: false,

@@ -2,7 +2,6 @@ import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 import { launchRoutes } from "./routes/routes";
-import swaggerJsDoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
 import cors from "cors";
 import { readFileSync } from "fs";
@@ -17,36 +16,17 @@ const app: express.Express = express();
 
 const PORT = process.env.PORT;
 
-const URL = `http://localhost:${PORT}`;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-const swaggerOptions = {
-  definition: {
-    openapi: "3.0.0",
-    info: {
-      title: "AREA API",
-      version: "1.0.0",
-      description: "API documentation",
-    },
-    servers: [
-      {
-        url: URL,
-      },
-    ],
-  },
-  apis: ["./src/routes/*.ts"],
-};
+const swaggerPath = path.join(__dirname, "./swagger/doc.yaml");
+const swaggerDocument = parse(readFileSync(swaggerPath, "utf8"));
 
-// const __filename = fileURLToPath(import.meta.url);
-// const __dirname = path.dirname(__filename);
-
-// const swaggerPath = path.join(__dirname, "./swagger/doc.yaml");
-// const swaggerDocument = parse(readFileSync(swaggerPath, "utf8"));
-
-// app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 mongoose
   .connect(process.env.MONGO_URI ?? "")
-  .then((r) => {
+  .then(() => {
     console.log(`Server running on http://localhost:${PORT}`);
     app.listen(PORT);
   })
@@ -63,7 +43,7 @@ app.use(express.json());
 app.use(morgan("dev"));
 launchRoutes(app);
 
-app.all("/{*any}", (req, res, next) => {
+app.all("/{*any}", (_req, res) => {
   res.status(404).send({ status: "error", message: "Route not found" });
 });
 

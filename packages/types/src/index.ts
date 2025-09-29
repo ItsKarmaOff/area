@@ -1,6 +1,17 @@
 export { UserRole } from "./schemas/Users";
 export type { IUser, IOauthProvider } from "./schemas/Users";
 export { ServiceType, HttpMethod } from "./schemas/AreaServices";
+
 export type { IAreaService, IAction } from "./schemas/AreaServices";
-export type { ILogin, IRegister, IProviders } from "./auth/auth";
+export type { IFlow, IEdge, INodePosition, INodes } from "./schemas/Flows";
+export { FlowType } from "./schemas/Flows";
+export type { INodeCron, ICronConfig, INodeGoogle } from "./schemas/Triggers";
+export { IntervalType } from "./schemas/Triggers";
+export type {
+  ILogin,
+  IRegister,
+  IRegisterFormData,
+  IProviders,
+} from "./auth/auth";
 export type { IToken } from "./auth/token";
+export type { TMail } from "./components/Mailing";

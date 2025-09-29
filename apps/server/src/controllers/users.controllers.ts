@@ -42,7 +42,7 @@ export async function updateUsersByEmail(req: Request, res: Response) {
     if (body.password.length < 6)
       return res.status(400).json(errorF("Minimum password length 6"));
     const saltRounds = 10;
-    body.password = await new Promise<string>((resolve, reject) => {
+    body.password = await new Promise<string>((resolve) => {
       bcrypt.hash(body.password!, saltRounds, (err, hash) => {
         if (err) return res.status(500).json(errorF("Internal server error"));
         resolve(hash);

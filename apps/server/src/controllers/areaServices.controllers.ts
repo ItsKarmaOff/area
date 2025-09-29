@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import type { AuthenticatedRequest } from "../types/express";
 import * as srvc from "../services/areaServices.services";
 import * as u_srvc from "../services/users.services";
 import mongoose from "mongoose";
@@ -81,9 +82,9 @@ export async function deleteServiceById(req: Request, res: Response) {
 
 // EVERYTHING UNDER IS WHEN THE USER WANT TO CONNECT TO A THIRD SERVICE, WE SEND HIM THE ENDPOINT TO GO ON THE THIRD SERVICE
 
-async function consentToMicrosoft(req: Request, res: Response) {
+async function consentToMicrosoft(req: AuthenticatedRequest, res: Response) {
   try {
-    const user: IUser = (req as any).user;
+    const user = req.user;
     const { redirect_uri } = req.body;
 
     if (!redirect_uri) {
@@ -156,7 +157,10 @@ async function consentToLinkedIin(req: Request, res: Response) {
   }
 }
 
-export async function thirdServicesUrl(req: Request, res: Response) {
+export async function thirdServicesUrl(
+  req: AuthenticatedRequest,
+  res: Response
+) {
   const { provider } = req.params;
   if (!provider) {
     return res.status(400).json(errorF("No provider provided."));
@@ -186,7 +190,7 @@ async function linkMicrosoftService(req: Request, res: Response) {
   } catch (err) {
     return res.status(400).json({ error: "Invalid state" });
   }
-  const user_id = (payload as any).userId;
+  const user_id = (payload as jwt.JwtPayload).userId;
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json("User in payload doesn't exist.");
   }
@@ -221,7 +225,7 @@ async function linkMicrosoftService(req: Request, res: Response) {
     return res.status(400).json(errorF(tokens.error_description));
   }
 
-  const srv = await srvc.createService({
+  await srvc.createService({
     userId: user_id,
     type: ServiceType.microsoft,
     accessToken: tokens.access_token,

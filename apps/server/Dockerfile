@@ -30,4 +30,4 @@ COPY ./apps/server/dist/ ./apps/server/dist/
 WORKDIR /app/apps/server/dist
 
 EXPOSE 8080
-ENTRYPOINT ["node", "index.cjs"]
+ENTRYPOINT ["node", "index.js"]

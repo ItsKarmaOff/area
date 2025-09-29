@@ -1,7 +1,7 @@
 import { Router } from "express";
 import * as ctrl from "../controllers/areaServices.controllers";
 import * as auth_mdw from "../middlewares/auth.middlewares";
-import { auth } from "google-auth-library";
+import { withAuth } from "../utils/withAuth";
 
 const router: Router = Router();
 
@@ -22,7 +22,7 @@ router.get("/:provider/callback", ctrl.thirdServicesCallback);
 router.post(
   "/:provider/url",
   auth_mdw.getUserFromCookies,
-  ctrl.thirdServicesUrl
+  withAuth(ctrl.thirdServicesUrl)
 );
 
 router.post("/:provider/callback", ctrl.thirdServicesCallbackMobile);

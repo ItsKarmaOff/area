@@ -4,6 +4,7 @@ import Home from "@/pages/home";
 import Dashboard from "@/pages/user/dashboard/dashboard";
 import { Route, Routes } from "react-router-dom";
 import ProtectedRoutes from "./ProtectedRoutes";
+import Workflow from "@/pages/auth/workflow";
 
 function AppRoutes() {
   return (
@@ -15,6 +16,7 @@ function AppRoutes() {
 
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/workflow" element={<Workflow />} />
     </Routes>
   );
 }

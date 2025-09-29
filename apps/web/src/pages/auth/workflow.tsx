@@ -1,0 +1,303 @@
+import { NoNodes } from "@/components/NoNodes";
+import { SideBar } from "@/components/SideBar";
+import { Button } from "@/components/ui/button";
+import { ScheduleNode } from "@/components/workflow/Schedule";
+import { SendEmail } from "@/components/workflow/SendMail";
+import {
+  activateWorkflow,
+  createNewNode,
+  deleteEdge,
+  deleteNode,
+  getFlow,
+  updateFlowPosition,
+  upsertFlowEdge,
+} from "@/services/flows/flows";
+import { IEdge, IFlow, INodePosition, INodes } from "@repo/types";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  ReactFlow,
+  addEdge,
+  Controls,
+  Background,
+  useNodesState,
+  useEdgesState,
+  Connection,
+  Node,
+  Edge,
+  NodeTypes,
+  applyEdgeChanges,
+  applyNodeChanges,
+  NodeChange,
+  EdgeChange,
+} from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
+import { Plus } from "lucide-react";
+import { useState, useEffect, useCallback, MouseEvent } from "react";
+import toast from "react-hot-toast";
+import { useSearchParams } from "react-router-dom";
+
+type FlowNodeData = { label: string };
+type FlowNode = Node<FlowNodeData>;
+type FlowEdge = Edge;
+
+const initialNodes: FlowNode[] = [];
+const initialEdges: FlowEdge[] = [];
+
+const nodeTypes: NodeTypes = {
+  triggerSchedule: ScheduleNode,
+  sendGoogle: SendEmail,
+};
+
+function Workflow() {
+  const [nodes, setNodes] = useNodesState<FlowNode>(initialNodes);
+  const [edges, setEdges] = useEdgesState(initialEdges);
+  const [isSideBarOpen, setIsSideBarOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
+  const flowId = searchParams.get("id");
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsSideBarOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const { data: flow } = useQuery<IFlow>({
+    queryKey: ["flow"],
+    queryFn: async () => {
+      return await getFlow(flowId ?? "");
+    },
+  });
+
+  useEffect(() => {
+    if (!flow) return;
+    const mappedNodes: FlowNode[] = flow.nodes.map((node) => {
+      return {
+        id: String(node._id),
+        type: node.type,
+        data: { label: node.label, nodeId: node.nodeId },
+        position: node.position,
+      };
+    });
+    const mappedEdges: FlowEdge[] = flow.edges.map((edge) => {
+      return {
+        id: String(edge._id),
+        source: edge.source,
+        target: edge.target,
+      };
+    });
+    setNodes(mappedNodes);
+    setEdges(mappedEdges);
+  }, [flow, setNodes, setEdges]);
+
+  const mutationNewNode = useMutation({
+    mutationKey: ["addNode"],
+    mutationFn: (payload: Omit<INodes, "_id" | "nodeId">) =>
+      createNewNode(flowId ?? "", payload),
+    onSuccess: async () => {
+      toast.success("Node created");
+      await queryClient.invalidateQueries({ queryKey: ["flow"] });
+    },
+    onError: (err: unknown) => {
+      toast.error("Create failed");
+      console.error(err);
+    },
+  });
+
+  const mutationUpsertEdge = useMutation({
+    mutationKey: ["upsertEdge"],
+    mutationFn: (args: { sourceFlowId: string; edge: IEdge }) =>
+      upsertFlowEdge(args.sourceFlowId, args.edge),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["flow"] });
+    },
+    onError: (err: unknown) => {
+      toast.error("Edge update failed");
+      console.error(err);
+    },
+  });
+
+  const mutationUpdateFlowPosition = useMutation({
+    mutationKey: ["updateFlowPosition"],
+    mutationFn: (args: {
+      flowId: string;
+      body: { position: INodePosition; nodeId: string };
+    }) => updateFlowPosition(args.flowId, args.body),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["flow"] });
+    },
+    onError: (err: unknown) => {
+      toast.error("Edge update failed");
+      console.error(err);
+    },
+  });
+
+  const mutationDeleteNode = useMutation({
+    mutationKey: ["deleteNode"],
+    mutationFn: (body: { flowId: string; nodeId: string }) => deleteNode(body),
+    onSuccess: async () => {
+      toast.success("Node deleted");
+      await queryClient.invalidateQueries({ queryKey: ["flow"] });
+    },
+    onError: (err: unknown) => {
+      toast.error("Delete failed");
+      console.error(err);
+    },
+  });
+
+  const mutationDeleteEdge = useMutation({
+    mutationKey: ["deleteEdge"],
+    mutationFn: (body: { flowId: string; edgeId: string }) => deleteEdge(body),
+    onSuccess: async () => {
+      toast.success("Edge deleted");
+      await queryClient.invalidateQueries({ queryKey: ["flow"] });
+    },
+    onError: (err: unknown) => {
+      toast.error("Delete failed");
+      console.error(err);
+    },
+  });
+
+  const mutationActivateWorkflow = useMutation({
+    mutationKey: ["activateWorkflow"],
+    mutationFn: (id: string) => activateWorkflow(id),
+    onSuccess: async () => {
+      toast.success("Workflow executed");
+    },
+    onError: (err: unknown) => {
+      toast.error("Workflow failed");
+      console.error(err);
+    },
+  });
+
+  const onNodesDelete = useCallback(
+    (deleted: FlowNode[]) => {
+      if (!flowId) return;
+      const first = deleted[0];
+      if (first)
+        mutationDeleteNode.mutate({
+          flowId: flowId,
+          nodeId: first.id,
+        });
+    },
+    [mutationDeleteNode]
+  );
+
+  const onNodesChange = useCallback((changes: NodeChange<FlowNode>[]) => {
+    setNodes((nodesSnapshot) => applyNodeChanges(changes, nodesSnapshot));
+  }, []);
+
+  const onNodeDragStop = useCallback(
+    (_event: MouseEvent, node: FlowNode) => {
+      if (!flowId) return;
+      mutationUpdateFlowPosition.mutate({
+        flowId: flowId,
+        body: { position: node.position, nodeId: node.id },
+      });
+    },
+    [mutationUpdateFlowPosition]
+  );
+  const onEdgesChange = useCallback((changes: EdgeChange<Edge>[]) => {
+    changes.map((change) => {
+      if (change.type === "remove" && flowId) {
+        mutationDeleteEdge.mutate({ flowId: flowId, edgeId: change.id });
+      }
+    });
+    setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot));
+  }, []);
+
+  const onConnect = useCallback(
+    (params: Connection) => {
+      if (!flowId) return;
+      const id =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `e-${Date.now()}`;
+      setEdges((eds) => addEdge({ id, ...params }, eds));
+      if (params.source) {
+        mutationUpsertEdge.mutate({
+          sourceFlowId: flowId,
+          edge: {
+            _id: id as any,
+            source: String(params.source),
+            target: String(params.target),
+          },
+        });
+      }
+    },
+    [setEdges, mutationUpsertEdge]
+  );
+
+  function handleNewNodes(id: string) {
+    const newNode: Omit<INodes, "_id" | "nodeId"> = {
+      type: id,
+      label: id,
+      position: { x: 100, y: 0 },
+    };
+    mutationNewNode.mutate(newNode);
+    setIsSideBarOpen(false);
+  }
+
+  return (
+    <div className="w-screen h-screen relative">
+      <div className="absolute inset-0">
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={nodeTypes}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          onNodesDelete={onNodesDelete}
+          onConnect={onConnect}
+          onNodeDragStop={onNodeDragStop}
+          fitView
+        >
+          <Controls />
+          <Background />
+        </ReactFlow>
+      </div>
+
+      <div className="absolute inset-0 z-10 flex justify-end mt-12 mr-12 pointer-events-none">
+        <div
+          className="flex flex-col items-center z-10 pointer-events-auto"
+          onClick={() => setIsSideBarOpen((v) => !v)}
+        >
+          <div className="flex w-[45px] h-[45px] justify-center items-center cursor-pointer border border-black">
+            <Plus />
+          </div>
+        </div>
+      </div>
+
+      <div className="absolute inset-0 z-20 flex justify-center items-end mb-24 pointer-events-none">
+        <div
+          className="flex flex-col items-center z-10 pointer-events-auto"
+          onClick={() => {
+            if (!flowId) return;
+            mutationActivateWorkflow.mutate(flowId);
+          }}
+        >
+          <Button className="bg-orange-600 w-[150px] h-[40px]">
+            Execute Workflow
+          </Button>
+        </div>
+      </div>
+
+      {nodes.length === 0 && (
+        <NoNodes
+          isSideBarOpen={isSideBarOpen}
+          setIsSideBarOpen={setIsSideBarOpen}
+        />
+      )}
+
+      <SideBar
+        isOpen={isSideBarOpen}
+        onClose={() => setIsSideBarOpen(false)}
+        handleNewNodes={handleNewNodes}
+      />
+    </div>
+  );
+}
+
+export default Workflow;

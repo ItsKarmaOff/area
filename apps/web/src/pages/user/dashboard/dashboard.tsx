@@ -14,6 +14,7 @@ import { areaServices } from "@/services/areaService";
 import DashboardHeader from "./dashboardHeader";
 import ServiceCard from "./serviceCard";
 import { useTranslation } from "react-i18next";
+import FlowsPanel from "./FlowPanel";
 
 function Dashboard() {
   const { t } = useTranslation();
@@ -66,6 +67,7 @@ function Dashboard() {
               </div>
             </CardContent>
           </Card>
+          <FlowsPanel />
         </div>
       </div>
     </div>
