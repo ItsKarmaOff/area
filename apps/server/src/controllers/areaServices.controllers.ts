@@ -149,7 +149,7 @@ async function consentToLinkedIin(req: AuthenticatedRequest, res: Response) {
       state,
     });
 
-    const url = `https://www.linkedin.com/oauth/v2/authorization?${params.toString()}`;
+    const url = `https://www.google.com/oauth/v2/authorization?${params.toString()}`;
     return res.json({ url: url });
   } catch (error) {
     console.error("Error in consentToLinkedIin:", error);
@@ -369,14 +369,14 @@ async function linkGoogleService(req: Request, res: Response) {
   const tokenParams = new URLSearchParams({
     grant_type: "authorization_code",
     code,
-    client_id: process.env.VITE_LINKEDIN_CLIENT_ID!,
-    client_secret: process.env.VITE_LINKEDIN_CLIENT_SECRET!,
-    redirect_uri: `${process.env.WEB_URL}/services/linkedin/callback`,
+    client_id: process.env.VITE_GOOGLE_CLIENT_ID!,
+    client_secret: process.env.VITE_GOOGLE_SERVER_SECRET!,
+    redirect_uri: `${process.env.WEB_URL}/services/google/callback`,
   });
 
   try {
     const response = await fetch(
-      "https://www.linkedin.com/oauth/v2/accessToken",
+      "https://accounts.google.com/o/oauth2/v2/auth",
       {
         method: "POST",
         headers: {
@@ -389,7 +389,7 @@ async function linkGoogleService(req: Request, res: Response) {
     const tokens = await response.json();
 
     if (tokens.error) {
-      console.error("LinkedIn token error:", tokens);
+      console.error("Google token error:", tokens);
       return res.status(400).json(errorF(tokens.error_description));
     }
 
