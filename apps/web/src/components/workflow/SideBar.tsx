@@ -8,7 +8,7 @@ import {
   Database,
   Play,
 } from "lucide-react";
-import { Input } from "./ui/input";
+import { Input } from "../ui/input";
 import { cn } from "@/lib/utils";
 import { useMemo, useState } from "react";
 import { FlowType } from "@repo/types";

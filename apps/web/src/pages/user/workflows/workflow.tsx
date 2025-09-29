@@ -1,5 +1,5 @@
 import { NoNodes } from "@/components/NoNodes";
-import { SideBar } from "@/components/SideBar";
+import { SideBar } from "@/components/workflow/SideBar";
 import { Button } from "@/components/ui/button";
 import { ScheduleNode } from "@/components/workflow/Schedule";
 import { SendEmail } from "@/components/workflow/SendMail";
