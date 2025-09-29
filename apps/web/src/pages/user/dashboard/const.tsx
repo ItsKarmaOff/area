@@ -41,11 +41,10 @@ export const getServiceActions = (serviceType: ServiceType): IAction[] => {
 
 export function getOAuthUrl(type: string) {
   const redirectUri =
-    "http://localhost:8080/services/{provider}/callback".replace(
+    `${process.env.WEB_URL}/services/{provider}/callback`.replace(
       "{provider}",
       type
     );
-  console.log("Redirect URI:", redirectUri);
 
   switch (type) {
     case "google":

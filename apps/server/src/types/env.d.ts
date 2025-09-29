@@ -7,6 +7,7 @@ declare global {
       PORT: string;
       MONGO_URI: string;
       JWT_SECRET: string;
+      WEB_URL: string;
     }
   }
 }

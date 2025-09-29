@@ -58,7 +58,7 @@ function ServiceCard({
                     path: "/services/" + type + "/url",
                     body: {
                       redirect_uri:
-                        "http://localhost:8080/services/{provider}/callback".replace(
+                        `${process.env.WEB_URL}/services/{provider}/callback`.replace(
                           "{provider}",
                           type
                         ),
