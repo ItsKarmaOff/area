@@ -16,7 +16,10 @@ declare global {
       VITE_MICROSOFT_CLIENT_SECRET_ID: string;
       VITE_GOOGLE_CLIENT_ID: string;
       VITE_GOOGLE_SERVER_SECRET: string;
-      VITE_GOOGLE_REDIRECT_URI: string;
+      VITE_GITHUB_CLIENT_ID: string;
+      VITE_GITHUB_CLIENT_SECRET: string;
+      VITE_X_CLIENT_ID: string;
+      VITE_X_CLIENT_SECRET: string;
     }
   }
 }

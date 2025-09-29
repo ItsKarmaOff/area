@@ -28,7 +28,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import Gmail from "@/assets/gmail.svg";
-import Facebook from "@/assets/facebook.svg";
+import X from "@/assets/x.svg";
 import { ServiceType } from "@repo/types";
 import { areaServices } from "@/services/areaService";
 import toast from "react-hot-toast";
@@ -40,7 +40,7 @@ function Dashboard() {
 
   const ServiceLogo: Record<ServiceType, string> = {
     google: Gmail,
-    facebook: Facebook,
+    x: X,
     discord: "undefined",
     github: "undefined",
     gitlab: "undefined",

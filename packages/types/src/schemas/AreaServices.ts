@@ -2,7 +2,7 @@ import { Types } from "mongoose";
 
 export enum ServiceType {
   google = "google",
-  facebook = "facebook",
+  x = "x",
   discord = "discord",
   microsoft = "microsoft",
   linkedin = "linkedin",
