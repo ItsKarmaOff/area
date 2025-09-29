@@ -210,6 +210,38 @@ async function consentToDiscord(req: AuthenticatedRequest, res: Response) {
   }
 }
 
+async function consentToGitLab(req: AuthenticatedRequest, res: Response) {
+  try {
+    const user: IUser = req.user;
+    const redirect_uri = `http://localhost:${process.env.PORT}/services/gitlab/callback`;
+
+    if (!process.env.JWT_SECRET) {
+      console.error("JWT_SECRET is not defined in environment variables");
+      return res.status(500).json(errorF("Server configuration error"));
+    }
+
+    const state = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "10m",
+    });
+
+    const params = new URLSearchParams({
+      client_id: process.env.VITE_GITLAB_CLIENT_ID!,
+      redirect_uri: redirect_uri,
+      response_type: "code",
+      scope: "read_user",
+      state,
+    });
+
+    const url = `https://gitlab.com/oauth/authorize?${params.toString()}`;
+    return res.json({ url: url });
+  } catch (error) {
+    console.error("Error in consentToGitLab:", error);
+    return res
+      .status(500)
+      .json(errorF("Failed to generate GitLab consent URL"));
+  }
+}
+
 export async function thirdServicesUrl(
   req: AuthenticatedRequest,
   res: Response
@@ -226,6 +258,8 @@ export async function thirdServicesUrl(
     return consentToGithub(req, res);
   } else if (provider == "discord") {
     return consentToDiscord(req, res);
+  } else if (provider == "gitlab") {
+    return consentToGitLab(req, res);
   } else {
     return res
       .status(500)
@@ -458,6 +492,60 @@ async function linkDiscordService(req: Request, res: Response) {
   }
 }
 
+async function linkGitLabService(req: Request, res: Response) {
+    const code = req.query.code as string;
+    const state = req.query.state as string;
+    if (!code || !state) {
+      return res.status(400).json(errorF("code or state is missing."));
+    }
+    let payload;
+    try {
+      payload = jwt.verify(state, process.env.JWT_SECRET!);
+    } catch (err) {
+      return res.status(400).json({ error: "Invalid state" });
+    }
+    const user_id = (payload as jwt.JwtPayload).userId;
+    if (!(await u_srvc.findUsersById(user_id))) {
+      return res.status(400).json("User in payload doesn't exist.");
+    }
+  
+    const params = new URLSearchParams({
+      client_id: process.env.VITE_GITLAB_CLIENT_ID!,
+      client_secret: process.env.VITE_GITLAB_CLIENT_SECRET!,
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: `http://localhost:${process.env.PORT}/services/gitlab/callback`,
+      state,
+    });
+    const response = await fetch(`https://gitlab.com/oauth/token`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: params,
+    });
+    console.log("GitLab response status:", response.status);
+    const tokens = await response.json();
+    console.log("GitLab tokens response:", tokens);
+    if (tokens.error) {
+      console.error("GitLab token error:", tokens);
+      return res.status(400).json(errorF(tokens.error_description));
+    }
+    try {
+      await srvc.createService({
+        userId: user_id,
+        type: ServiceType.gitlab,
+        accessToken: tokens.access_token,
+        refreshToken: tokens.refresh_token || null,
+      });
+  
+      return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
+    } catch (error) {
+      console.error("GitLab OAuth error:", error);
+      return res.status(500).json(errorF("Failed to exchange code for tokens"));
+    }
+}
+
 export async function thirdServicesCallback(req: Request, res: Response) {
   const { provider } = req.params;
   if (!provider) {
@@ -472,6 +560,8 @@ export async function thirdServicesCallback(req: Request, res: Response) {
     return linkGithubService(req, res);
   } else if (provider == "discord") {
     return linkDiscordService(req, res);
+  } else if (provider == "gitlab") {
+    return linkGitLabService(req, res);
   } else {
     return res
       .status(500)
