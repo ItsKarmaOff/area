@@ -56,13 +56,6 @@ function ServiceCard({
                   const resp = await fetchJSON({
                     method: Methods.POST,
                     path: "/services/" + type + "/url",
-                    body: {
-                      redirect_uri:
-                        `${process.env.WEB_URL}/services/{provider}/callback`.replace(
-                          "{provider}",
-                          type
-                        ),
-                    },
                     token: "",
                   });
                   const { url } = resp;
