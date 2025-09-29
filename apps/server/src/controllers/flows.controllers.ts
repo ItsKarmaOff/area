@@ -12,10 +12,12 @@ import {
   INodePosition,
   INodes,
   IntervalType,
+  IUser,
 } from "@repo/types";
 import cron, { ScheduledTask } from "node-cron";
 import { Cron } from "../schemas/triggers.schema";
 import { AuthenticatedRequest } from "../types/express";
+import nodemailer from "nodemailer";
 
 export async function listFlows(_req: Request, res: Response) {
   const flows = await srvc.findAllFlows();
@@ -79,6 +81,7 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
 const tasks = new Map<string, ScheduledTask>();
 
 async function execTrigglerSchedule(
+  user: IUser,
   flow: IFlow,
   firstEntry: INodes,
   nextBySource: Map<string, string[]>
@@ -107,6 +110,24 @@ async function execTrigglerSchedule(
       const node = flow.nodes.find((node) => String(node._id) === curId);
       if (node?.type === FlowType.sendGoogle) {
         console.log("sendEmail");
+        const transporter = nodemailer.createTransport({
+          service: "gmail",
+          auth: {
+            type: "OAuth2",
+            user: user.email,
+            clientId: process.env.GOOGLE_CLIENT_ID,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+          },
+        });
+
+        var message = {
+          from: user.email,
+          to: "killianpluenet08@gmail.com",
+          subject: "Message title",
+          text: "Plaintext version of the message",
+          html: "Coucou!",
+        };
+        await transporter.sendMail(message);
       }
       const targets = nextBySource.get(curId) ?? [];
       queue.push(targets[0]);
@@ -139,7 +160,7 @@ export async function activateWorkflow(
       const firstEntry = flow.nodes.find((node) => String(node._id) === source);
       if (!firstEntry) return;
       if (firstEntry.type === FlowType.triggerSchedule) {
-        await execTrigglerSchedule(flow, firstEntry, nextBySource);
+        await execTrigglerSchedule(user, flow, firstEntry, nextBySource);
       }
     })
   );

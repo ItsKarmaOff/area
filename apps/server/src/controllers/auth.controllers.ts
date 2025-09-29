@@ -84,7 +84,6 @@ export async function loginGoogle(req: Request, res: Response) {
     role: "basic",
   };
   const user = await u_srvc.findUsersByEmail(UserBody.email);
-
   if (!user) {
     try {
       const newUser = await u_srvc.createUser(UserBody);
