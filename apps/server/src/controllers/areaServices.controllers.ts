@@ -169,6 +169,8 @@ export async function thirdServicesUrl(
     return consentToMicrosoft(req, res);
   } else if (provider == "linkedin") {
     return consentToLinkedIin(req, res);
+  } else if (provider == "google") {
+    return consentToLinkedIin(req, res);
   } else {
     return res
       .status(500)
