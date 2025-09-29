@@ -81,7 +81,7 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
             </View>
           ) : (
             <TouchableOpacity
-              className="bg-primary flex-row items-center justify-center rounded-lg px-4 py-3"
+              className="flex-row items-center justify-center rounded-lg bg-primary px-4 py-3"
               onPress={async () => {
                 try {
                   const resp: any = await fetchJSON({
@@ -103,8 +103,8 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
                   // console.error("Failed to connect service:", (error as Error).message);
                 }
               }}>
-              <Plus className="text-primary-foreground mr-2 h-5 w-5" />
-              <Text className="text-primary-foreground font-medium">
+              <Plus className="mr-2 h-5 w-5 text-primary-foreground" />
+              <Text className="font-medium text-primary-foreground">
                 {t('dashboard.card.service.connect')}
               </Text>
             </TouchableOpacity>

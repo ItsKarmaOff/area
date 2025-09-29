@@ -19,7 +19,7 @@ export function ServiceCardHeader({ isConnected, type, serviceName }: Props) {
           <ServiceIcon type={type} isConnected={isConnected} serviceName={serviceName} />
           <View>
             <Text className="font-semibold">{serviceName}</Text>
-            <Text className="text-muted-foreground text-sm">
+            <Text className="text-sm text-muted-foreground">
               {isConnected
                 ? t('dashboard.card.service.connected')
                 : t('dashboard.card.service.disconnected')}

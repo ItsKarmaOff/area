@@ -7,7 +7,7 @@ export function generateAccessToken(
   const JWT_SECRET = process.env.JWT_SECRET;
   if (!JWT_SECRET) return;
   return jwt.sign(content, JWT_SECRET, {
-    expiresIn: "45m",
+    expiresIn: "7d",
   });
 }
 
@@ -15,7 +15,7 @@ export function generateRefreshToken(content: string): string | undefined {
   const JWT_SECRET = process.env.JWT_SECRET;
   if (!JWT_SECRET) return;
   return jwt.sign(content, JWT_SECRET, {
-    expiresIn: "45m",
+    expiresIn: "7d",
   });
 }
 
