@@ -27,7 +27,7 @@ jobs:
     ###########################################################################
 
     ######################## BUILD ############################################
-    check_build:
+    check_buildTurbo:
         runs-on: self-hosted
         needs: check_commit
 
@@ -47,8 +47,37 @@ jobs:
             - name: Install dependencies
               run: pnpm install
 
-            - name: Build client
+            - name: Build
               run: pnpm run build
+
+    check_build:
+        runs-on: self-hosted
+        needs: check_commit # Turbo & Mobile is independent
+
+        #################### STEPS ############################################
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                node-version: 22.19.0
+
+            - name: Install dependencies
+              run: |
+                cd apps/mobile
+                npm install
+            - name: PreBuild
+              run: |
+                cd apps/mobile
+                npm run prebuild
+
+            - name: Build
+              run: |
+                cd apps/mobile
+                docker build -t mobile-build .
+
     ###########################################################################
 
     ######################## FORMAT ###########################################
