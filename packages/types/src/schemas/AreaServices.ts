@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import { FlowType } from "./Flows";
 
 export enum ServiceType {
   google = "google",
@@ -17,13 +18,21 @@ export enum HttpMethod {
   DELETE = "DELETE",
 }
 
+export enum ActionType {
+  action, // can't be triggered
+  reaction, // can be triggered
+  both,
+}
+
 export interface IAction {
   service: ServiceType;
-  name: string;
+  id: FlowType;
+  title: string;
   description: string;
+  icon: React.ComponentType<{size?: number; className?: string}>
   endpoint: string;
   method: HttpMethod;
-  canBeTriggered: boolean;
+  type: ActionType;
 }
 
 export interface IAreaService {
