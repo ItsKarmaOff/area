@@ -616,3 +616,54 @@ export async function thirdServicesCallbackMobile(req: Request, res: Response) {
       .json("This provider is not yet supported on back-end.");
   }
 }
+
+async function getMicrosoftUser(accessToken: string) {
+  const response = await fetch("https://graph.microsoft.com/v1.0/me", {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Token invalide ou expiré");
+  }
+  return response.json();
+}
+
+export async function thirdServiceInformations(req: Request, res: Response) {
+  const { provider } = req.params;
+  console.log(`Getting service information for provider: ${provider}`);
+
+  if (!provider) {
+    return res.status(400).json(errorF("No provider provided."));
+  }
+  if (!req.user) {
+    return res.status(400).json(errorF("No user found."));
+  }
+
+  const services = await srvc.findServicesByUserId(req.user._id.toString());
+  if (!services || services.length == 0) {
+    return res.status(401).json(errorF("No services linked to the user."));
+  }
+
+  if (provider == "microsoft") {
+    const microsoft_service = services.filter(
+      (ser) => ser.type == ServiceType.microsoft
+    );
+    if (microsoft_service.length == 0) {
+      return res
+        .status(401)
+        .json(errorF("No microsoft services linked to the user."));
+    }
+
+    try {
+      const userInfo = await getMicrosoftUser(microsoft_service[0].accessToken);
+      return res.status(200).json(userInfo);
+    } catch (error) {
+      console.error("Error fetching Microsoft user info:", error);
+      return res.status(500).json(errorF("Failed to fetch Microsoft user information"));
+    }
+  }
+
+  return res.status(400).json(errorF(`Provider ${provider} not supported`));
+}

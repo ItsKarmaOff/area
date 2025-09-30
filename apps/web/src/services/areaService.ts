@@ -19,4 +19,13 @@ export class areaServices {
     });
     return res;
   }
+
+  static async getServiceInformations(provider: string): Promise<any> {
+    const res = await fetchJSON<any>({
+      method: Methods.GET,
+      path: `/services/${provider}/info`,
+      token: "",
+    });
+    return res;
+  }
 }
