@@ -46,4 +46,5 @@ export interface IAreaService {
 
   connectedAt: Date;
   expiresIn: Date;
+  subscriptionIds: { key: string; value: string }[];
 }

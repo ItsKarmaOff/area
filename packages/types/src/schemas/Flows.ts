@@ -30,5 +30,5 @@ export interface IFlow {
 export enum FlowType {
   triggerSchedule = "triggerSchedule",
   sendGoogle = "sendGoogle",
-  newOutlookMail = "OUTLOOK Mail received"
+  newOutlookMail = "newOutlookMail"
 }
