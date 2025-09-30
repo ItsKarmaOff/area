@@ -1,4 +1,4 @@
-const API = "http://localhost:8080";
+const API = `${import.meta.env.VITE_SERVER_URL}:${import.meta.env.VITE_SERVER_PORT}`;
 
 export enum Methods {
   GET = "GET",

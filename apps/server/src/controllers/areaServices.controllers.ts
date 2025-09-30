@@ -85,7 +85,7 @@ export async function deleteServiceById(req: Request, res: Response) {
 async function consentToMicrosoft(req: AuthenticatedRequest, res: Response) {
   try {
     const user = req.user;
-    const redirect_uri = `http://localhost:${process.env.PORT}/services/microsoft/callback`;
+    const redirect_uri = `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/microsoft/callback`;
 
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
@@ -116,7 +116,7 @@ async function consentToMicrosoft(req: AuthenticatedRequest, res: Response) {
 async function consentToLinkedIn(req: AuthenticatedRequest, res: Response) {
   try {
     const user: IUser = req.user;
-    const redirect_uri = `http://localhost:${process.env.PORT}/services/linkedin/callback`;
+    const redirect_uri = `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/linkedin/callback`;
 
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
@@ -148,7 +148,7 @@ async function consentToLinkedIn(req: AuthenticatedRequest, res: Response) {
 async function consentToGithub(req: AuthenticatedRequest, res: Response) {
   try {
     const user: IUser = req.user;
-    const redirect_uri = `http://localhost:${process.env.PORT}/services/github/callback`;
+    const redirect_uri = `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/github/callback`;
 
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
@@ -180,7 +180,7 @@ async function consentToGithub(req: AuthenticatedRequest, res: Response) {
 async function consentToDiscord(req: AuthenticatedRequest, res: Response) {
   try {
     const user: IUser = req.user;
-    const redirect_uri = `http://localhost:${process.env.PORT}/services/discord/callback`;
+    const redirect_uri = `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/discord/callback`;
 
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
@@ -257,7 +257,7 @@ async function linkMicrosoftService(req: Request, res: Response) {
     client_secret: process.env.VITE_MICROSOFT_CLIENT_SECRET_VALUE!,
     grant_type: "authorization_code",
     code,
-    redirect_uri: `http://localhost:${process.env.PORT}/services/microsoft/callback`,
+    redirect_uri: `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/microsoft/callback`,
     scope: [
       "openid",
       "profile",
@@ -318,7 +318,7 @@ async function linkLinkedInService(req: Request, res: Response) {
     code,
     client_id: process.env.VITE_LINKEDIN_CLIENT_ID!,
     client_secret: process.env.VITE_LINKEDIN_CLIENT_SECRET!,
-    redirect_uri: `http://localhost:${process.env.PORT}/services/linkedin/callback`,
+    redirect_uri: `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/linkedin/callback`,
   });
 
   try {
@@ -376,7 +376,7 @@ async function linkGithubService(req: Request, res: Response) {
     client_id: process.env.VITE_GITHUB_CLIENT_ID!,
     client_secret: process.env.VITE_GITHUB_CLIENT_SECRET!,
     code,
-    redirect_uri: `http://localhost:${process.env.PORT}/services/github/callback`,
+    redirect_uri: `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/github/callback`,
     state,
   });
   const response = await fetch(`https://github.com/login/oauth/access_token`, {
@@ -430,7 +430,7 @@ async function linkDiscordService(req: Request, res: Response) {
     client_secret: process.env.VITE_DISCORD_CLIENT_SECRET!,
     grant_type: "authorization_code",
     code,
-    redirect_uri: `http://localhost:${process.env.PORT}/services/discord/callback`,
+    redirect_uri: `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/discord/callback`,
     scope: "identify email",
   });
   const response = await fetch(`https://discord.com/api/oauth2/token`, {
