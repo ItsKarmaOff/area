@@ -13,6 +13,7 @@ export const AreaServiceSchema = new mongoose.Schema({
   accessToken: { type: String, required: true },
   refreshToken: { type: String, default: null },
   connectedAt: { type: Date, default: Date.now },
+  expiresIn: {type: Date, required: true},
 });
 
 export const AreaService = mongoose.model("AreaService", AreaServiceSchema);

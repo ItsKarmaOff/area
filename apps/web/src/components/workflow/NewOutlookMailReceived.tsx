@@ -1,21 +1,39 @@
 import { useAuth } from "@/context/auth/auth";
 import { areaServices } from "@/services/areaService";
 import { useQuery } from "@tanstack/react-query";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogHeader, DialogDescription, DialogFooter, DialogClose } from "../ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogHeader, DialogDescription } from "../ui/dialog";
 import { Handle, Position } from "@xyflow/react";
 import { Button } from "../ui/button";
 import { ServiceType } from "@repo/types";
 import { useEffect, useState } from "react";
 import { fetchJSON, Methods } from "@/services/fetch";
 import toast from "react-hot-toast";
+import { microsoftServices } from "@/services/microsoft";
 
 function NewOutlookMailReceived() {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const { data } = useQuery({
     queryKey: ["services"],
-    queryFn: () => areaServices.getServicesByUserId(user?._id.toString() || ""),
+    queryFn: () => areaServices.getServicesByUserId(user!._id.toString()),
+    enabled: isAuthenticated,
   });
   const [msUser, setMsUser] = useState<any | null>(null);
+
+  useEffect(() => {
+    async function subscribe() {
+      if (!data) return;
+      const srv = data.find((serv) => serv.type === ServiceType.microsoft);
+      if (!srv) return;
+      console.log("Going to subscribe to outlook");
+      try {
+        await microsoftServices.subscribeToOutlook(String(srv._id));
+        toast.success("CEST OK LA SUBSCRIPTION");
+      } catch (err) {
+        toast.error("Failed to subscribe to outlook");
+      }
+    }
+    subscribe();
+  }, [data]);
 
   const handleDialogOpenChange = async (open: boolean) => {
     if (open && !msUser) {
@@ -33,7 +51,7 @@ function NewOutlookMailReceived() {
   return (
     <div>
       <Dialog onOpenChange={handleDialogOpenChange}>
-        <div className="border-1 border-black p-2">
+        <div className="border-1 border-blue-300 p-2 rounded-lg">
           <DialogTrigger>Outlook mail received</DialogTrigger>
           <Handle type="source" position={Position.Right} />
           <Handle type="target" position={Position.Bottom} />
@@ -90,7 +108,7 @@ function NewOutlookMailReceived() {
                         token: "",
                       });
                       const { url } = resp;
-                      window.open(url, "_blank");
+                      window.open(url);
                     } catch (error) {
                       toast.error(
                         "Failed to connect service:" + (error as Error).message

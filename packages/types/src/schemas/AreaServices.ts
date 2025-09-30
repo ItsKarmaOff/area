@@ -45,4 +45,5 @@ export interface IAreaService {
   refreshToken: string | null;
 
   connectedAt: Date;
+  expiresIn: Date;
 }
