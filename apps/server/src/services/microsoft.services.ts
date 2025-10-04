@@ -15,7 +15,8 @@ export async function refreshAccessToken(refreshToken: string) {
       "email",
       "offline_access",
       "User.Read",
-      "Calendars.ReadWrite",
+      "Mail.Read",
+      "Mail.ReadWrite",
     ].join(" "),
   };
 
@@ -44,7 +45,7 @@ export async function createSubscription(service: IAreaService | null) {
         },
         body: JSON.stringify({
           changeType: "created",
-          notificationUrl: `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/microsoft_api/webhook/outlook`,
+          notificationUrl: `${process.env.SERVER_PUBLIC_URL}services/microsoft_api/webhook/outlook`,
           resource: "me/mailFolders('Inbox')/messages",
           expirationDateTime: new Date(
             Date.now() + 60 * 60 * 1000 * 12
