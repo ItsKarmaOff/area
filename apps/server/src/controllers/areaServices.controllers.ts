@@ -8,7 +8,6 @@ import { AreaService } from "../schemas/areaServices.schema";
 import { IAreaService, IUser, ServiceType } from "@repo/types";
 import { User } from "../schemas/users.schema";
 import jwt from "jsonwebtoken";
-import { error } from "node:console";
 
 export async function listServices(req: Request, res: Response) {
   const services = await srvc.findAllServices();

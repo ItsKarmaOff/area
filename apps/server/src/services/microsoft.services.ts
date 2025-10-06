@@ -67,7 +67,7 @@ export async function createSubscription(service: IAreaService | null) {
       ],
     });
   } catch (err) {
-    // console.error("Error creating subscription:", err);
+    console.error("Error creating subscription:", err);
     throw err;
   }
 }
