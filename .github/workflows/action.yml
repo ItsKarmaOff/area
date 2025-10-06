@@ -73,14 +73,59 @@ jobs:
                 cd apps/mobile
                 npm run prebuild
 
+            - name: Create .env from GitHub Secret
+              run: |
+                echo "Creating apps/mobile/.env from secret"
+                mkdir -p apps/mobile
+                # Write the secret contents into the .env file (preserve newlines)
+                printf '%s' "$MOBILE_ENV" > apps/mobile/.env
+                # Make file readable only by owner
+                chmod 600 apps/mobile/.env
+              env:
+                MOBILE_ENV: ${{ secrets.MOBILE_ENV }}
+
             - name: Build Docker image
               run: |
                 cd apps/mobile
                 docker build -t mobile-build .
-            - name: Build app
+            - name: Run mobile build container (detached) and wait for APK
               run: |
+                set -euo pipefail
                 cd apps/mobile
-                docker run --rm --env-file .env mobile-build
+                mkdir -p out
+                # Run the image in detached mode and mount a host directory so the APK is written to the runner
+                docker run -d --env-file .env -v "$(pwd)/out:/out" --name mobile-run mobile-build
+
+                echo "Waiting for APK to appear in apps/mobile/out (max 30 minutes)..."
+                APK_FOUND=""
+                for i in $(seq 1 1800); do
+                  APK_PATH=$(ls out/*.apk 2>/dev/null || true)
+                  if [ -n "$APK_PATH" ]; then
+                    echo "Found APK: $APK_PATH"
+                    APK_FOUND=1
+                    break
+                  fi
+                  sleep 1
+                done
+
+                if [ -z "$APK_FOUND" ]; then
+                  echo "APK not found after timeout" >&2
+                  # Stop and remove the container for cleanup then fail
+                  docker stop mobile-run || true
+                  docker rm mobile-run || true
+                  exit 2
+                fi
+
+                # Stop and remove the container now that the artifact is available
+                docker stop mobile-run || true
+                docker rm mobile-run || true
+                ls -la out || true
+
+            - name: Upload APK artifact
+              uses: actions/upload-artifact@v4
+              with:
+                name: mobile-apk
+                path: apps/mobile/out/*.apk
 
     ###########################################################################
 
