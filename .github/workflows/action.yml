@@ -134,6 +134,10 @@ jobs:
 
             - name: Reformat code
               run: |
+                # Ensure local branch is force-synced with remote to avoid push conflicts
+                echo "Syncing local branch with origin/main (force)"
+                git fetch origin main
+                git reset --hard origin/main
                 pnpm run lint && pnpm run format
 
             - name: Configure Git
@@ -178,6 +182,10 @@ jobs:
             - name: Reformat code
               run: |
                 cd apps/mobile
+                # Ensure local branch is force-synced with remote to avoid push conflicts
+                echo "Syncing local branch with origin/main (force)"
+                git fetch origin main
+                git reset --hard origin/main
                 npm run format
 
             - name: Configure Git
