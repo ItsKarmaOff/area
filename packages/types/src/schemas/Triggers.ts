@@ -28,3 +28,11 @@ export interface INodeGoogle extends Partial<TMail> {
   flowId: Types.ObjectId;
   email: string;
 }
+
+export interface INodeDiscord {
+  _id: Types.ObjectId;
+  flowId: Types.ObjectId;
+  email: string;
+  channelId?: string;
+  message?: string;
+}
