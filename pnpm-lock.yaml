@@ -304,12 +304,15 @@ importers:
       '@repo/types':
         specifier: workspace:*
         version: link:../types
+      lucide-react:
+        specifier: ^0.544.0
+        version: 0.544.0(react@18.3.1)
       react:
         specifier: '*'
         version: 18.3.1
       react-native:
         specifier: '*'
-        version: 0.81.4(@babel/core@7.28.4)(react@18.3.1)
+        version: 0.81.4(@babel/core@7.28.4)(@types/react@19.1.13)(react@18.3.1)
       tsup:
         specifier: ^8.5.0
         version: 8.5.0(typescript@5.5.4)(yaml@2.8.1)
@@ -317,6 +320,9 @@ importers:
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
+      '@types/react':
+        specifier: ~19.1.10
+        version: 19.1.13
       typescript:
         specifier: 5.5.4
         version: 5.5.4
@@ -346,7 +352,7 @@ importers:
         version: 19.1.0(react@19.1.0)
       react-native:
         specifier: '*'
-        version: 0.81.4(@babel/core@7.28.4)(react@19.1.0)
+        version: 0.81.4(@babel/core@7.28.4)(@types/react@19.1.13)(react@19.1.0)
     devDependencies:
       '@repo/eslint-config':
         specifier: workspace:*
@@ -357,6 +363,9 @@ importers:
       '@types/mongoose':
         specifier: ^5.11.97
         version: 5.11.97
+      '@types/react':
+        specifier: ~19.1.10
+        version: 19.1.13
       eslint:
         specifier: ^8.57.0
         version: 8.57.1
@@ -2375,7 +2384,7 @@ packages:
     resolution: {integrity: sha512-9nRRHO1H+tcFqjb9gAM105Urtgcanbta2tuqCVY0NATHeFPDEAB7gPyiLxCHKMi1NbhP6TH0kxgSWXKZl1cyRg==}
     dev: false
 
-  /@react-native/virtualized-lists@0.81.4(react-native@0.81.4)(react@18.3.1):
+  /@react-native/virtualized-lists@0.81.4(@types/react@19.1.13)(react-native@0.81.4)(react@18.3.1):
     resolution: {integrity: sha512-hBM+rMyL6Wm1Q4f/WpqGsaCojKSNUBqAXLABNGoWm1vabZ7cSnARMxBvA/2vo3hLcoR4v7zDK8tkKm9+O0LjVA==}
     engines: {node: '>= 20.19.4'}
     peerDependencies:
@@ -2386,13 +2395,14 @@ packages:
       '@types/react':
         optional: true
     dependencies:
+      '@types/react': 19.1.13
       invariant: 2.2.4
       nullthrows: 1.1.1
       react: 18.3.1
-      react-native: 0.81.4(@babel/core@7.28.4)(react@18.3.1)
+      react-native: 0.81.4(@babel/core@7.28.4)(@types/react@19.1.13)(react@18.3.1)
     dev: false
 
-  /@react-native/virtualized-lists@0.81.4(react-native@0.81.4)(react@19.1.0):
+  /@react-native/virtualized-lists@0.81.4(@types/react@19.1.13)(react-native@0.81.4)(react@19.1.0):
     resolution: {integrity: sha512-hBM+rMyL6Wm1Q4f/WpqGsaCojKSNUBqAXLABNGoWm1vabZ7cSnARMxBvA/2vo3hLcoR4v7zDK8tkKm9+O0LjVA==}
     engines: {node: '>= 20.19.4'}
     peerDependencies:
@@ -2403,10 +2413,11 @@ packages:
       '@types/react':
         optional: true
     dependencies:
+      '@types/react': 19.1.13
       invariant: 2.2.4
       nullthrows: 1.1.1
       react: 19.1.0
-      react-native: 0.81.4(@babel/core@7.28.4)(react@19.1.0)
+      react-native: 0.81.4(@babel/core@7.28.4)(@types/react@19.1.13)(react@19.1.0)
     dev: false
 
   /@react-oauth/google@0.12.2(react-dom@18.3.1)(react@18.3.1):
@@ -6562,7 +6573,7 @@ packages:
       fsevents: 2.3.3
     dev: false
 
-  /react-native@0.81.4(@babel/core@7.28.4)(react@18.3.1):
+  /react-native@0.81.4(@babel/core@7.28.4)(@types/react@19.1.13)(react@18.3.1):
     resolution: {integrity: sha512-bt5bz3A/+Cv46KcjV0VQa+fo7MKxs17RCcpzjftINlen4ZDUl0I6Ut+brQ2FToa5oD0IB0xvQHfmsg2EDqsZdQ==}
     engines: {node: '>= 20.19.4'}
     hasBin: true
@@ -6580,7 +6591,8 @@ packages:
       '@react-native/gradle-plugin': 0.81.4
       '@react-native/js-polyfills': 0.81.4
       '@react-native/normalize-colors': 0.81.4
-      '@react-native/virtualized-lists': 0.81.4(react-native@0.81.4)(react@18.3.1)
+      '@react-native/virtualized-lists': 0.81.4(@types/react@19.1.13)(react-native@0.81.4)(react@18.3.1)
+      '@types/react': 19.1.13
       abort-controller: 3.0.0
       anser: 1.4.10
       ansi-regex: 5.0.1
@@ -6617,7 +6629,7 @@ packages:
       - utf-8-validate
     dev: false
 
-  /react-native@0.81.4(@babel/core@7.28.4)(react@19.1.0):
+  /react-native@0.81.4(@babel/core@7.28.4)(@types/react@19.1.13)(react@19.1.0):
     resolution: {integrity: sha512-bt5bz3A/+Cv46KcjV0VQa+fo7MKxs17RCcpzjftINlen4ZDUl0I6Ut+brQ2FToa5oD0IB0xvQHfmsg2EDqsZdQ==}
     engines: {node: '>= 20.19.4'}
     hasBin: true
@@ -6635,7 +6647,8 @@ packages:
       '@react-native/gradle-plugin': 0.81.4
       '@react-native/js-polyfills': 0.81.4
       '@react-native/normalize-colors': 0.81.4
-      '@react-native/virtualized-lists': 0.81.4(react-native@0.81.4)(react@19.1.0)
+      '@react-native/virtualized-lists': 0.81.4(@types/react@19.1.13)(react-native@0.81.4)(react@19.1.0)
+      '@types/react': 19.1.13
       abort-controller: 3.0.0
       anser: 1.4.10
       ansi-regex: 5.0.1
