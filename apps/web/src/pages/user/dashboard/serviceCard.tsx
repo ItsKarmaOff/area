@@ -59,7 +59,7 @@ function ServiceCard({
                     token: "",
                   });
                   const { url } = resp;
-                  window.open(url, "_blank");
+                  window.open(url, "_self");
                 } catch (error) {
                   toast.error(
                     "Failed to connect service:" + (error as Error).message
