@@ -230,6 +230,8 @@ async function consentToGitLab(req: AuthenticatedRequest, res: Response) {
       response_type: "code",
       scope: "read_user",
       state,
+      client_secret: process.env.VITE_GITLAB_CLIENT_SECRET!,
+      grant_type: "authorization_code",
     });
 
     const url = `https://gitlab.com/oauth/authorize?${params.toString()}`;
@@ -432,7 +434,7 @@ async function linkGithubService(req: Request, res: Response) {
       type: ServiceType.github,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
-      // expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
+      expiresIn: tokens.expires_in ? new Date(Date.now() + Number(tokens.expires_in) * 1000) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
     });
 
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
@@ -518,7 +520,7 @@ async function linkGitLabService(req: Request, res: Response) {
     client_secret: process.env.VITE_GITLAB_CLIENT_SECRET!,
     grant_type: "authorization_code",
     code,
-    redirect_uri: `http://localhost:${process.env.PORT}/services/gitlab/callback`,
+    redirect_uri: `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/gitlab/callback`,
     state,
   });
   const response = await fetch(`https://gitlab.com/oauth/token`, {
@@ -541,6 +543,7 @@ async function linkGitLabService(req: Request, res: Response) {
       type: ServiceType.gitlab,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
+      expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
     });
 
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
