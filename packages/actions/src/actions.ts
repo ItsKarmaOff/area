@@ -14,6 +14,7 @@ import {
   Clock,
   Database,
   Play,
+  MessageSquare
 } from "lucide-react";
 import React from "react";
 
@@ -43,4 +44,17 @@ export const microsoftActions: IAction[] = [
   },
 ];
 
-export const actions: IAction[] = [...googleActions, ...microsoftActions];
+export const discordActions: IAction[] = [
+  {
+    service: ServiceType.discord,
+    id: FlowType.newDiscordMessage,
+    title: "DISCORD - New message received",
+    description: "triggered when a new message is posted in a channel",
+    endpoint: `/discord/webhook`,
+    method: HttpMethod.POST,
+    icon: MessageSquare,
+    type: ActionType.action,
+  },
+];
+
+export const actions: IAction[] = [...googleActions, ...microsoftActions, ...discordActions];

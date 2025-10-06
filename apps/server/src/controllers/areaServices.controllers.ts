@@ -763,5 +763,39 @@ export async function thirdServiceInformations(req: Request, res: Response) {
     }
   }
 
+  if (provider == "discord") {
+    const discord_service = services.filter(
+      (ser) => ser.type == ServiceType.discord
+    );
+    if (discord_service.length == 0) {
+      return res
+        .status(401)
+        .json(errorF("No discord services linked to the user."));
+    }
+
+    try {
+      const userInfo = await getDiscordUser(discord_service[0].accessToken);
+      return res.status(200).json(userInfo);
+    } catch (error) {
+      console.error("Error fetching Discord user info:", error);
+      return res
+        .status(500)
+        .json(errorF("Failed to fetch Discord user information"));
+    }
+  }
+
   return res.status(400).json(errorF(`Provider ${provider} not supported`));
+}
+
+async function getDiscordUser(accessToken: string) {
+  const response = await fetch("https://discord.com/api/users/@me", {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Token invalide ou expiré");
+  }
+  return response.json();
 }
