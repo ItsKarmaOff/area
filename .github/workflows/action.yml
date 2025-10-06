@@ -50,7 +50,7 @@ jobs:
             - name: Build
               run: pnpm run build
 
-    check_build:
+    check_buildMobile:
         runs-on: self-hosted
         needs: check_commit # Turbo & Mobile is independent
 
@@ -85,7 +85,7 @@ jobs:
     format_code:
         runs-on: self-hosted
         if: github.ref == 'refs/heads/main'
-        needs: check_build
+        needs: check_buildTurbo
 
         #################### STEPS ############################################
         steps:
@@ -108,10 +108,14 @@ jobs:
             - name: Install mobile dependencies
               run: |
                 cd apps/mobile
-                pnpm install
+                npm install
 
             - name: Reformat code
-              run: pnpm run format
+              run: |
+                pnpm run format
+                cd apps/mobile
+                npm run format
+
             - name: Configure Git
               run: |
                 git config --global user.email "action@github.com"
