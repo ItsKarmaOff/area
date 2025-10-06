@@ -82,7 +82,7 @@ jobs:
     ###########################################################################
 
     ######################## FORMAT ###########################################
-    format_code:
+    lint_and_format_code:
         runs-on: self-hosted
         if: github.ref == 'refs/heads/main'
         needs: check_buildTurbo
@@ -112,7 +112,7 @@ jobs:
 
             - name: Reformat code
               run: |
-                pnpm run format
+                pnpm run lint && pnpm run format
                 cd apps/mobile
                 npm run format
 
