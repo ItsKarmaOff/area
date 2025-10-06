@@ -27,7 +27,7 @@ jobs:
     ###########################################################################
 
     ######################## BUILD ############################################
-    check_build:
+    check_buildTurbo:
         runs-on: self-hosted
         needs: check_commit
 
@@ -47,15 +47,45 @@ jobs:
             - name: Install dependencies
               run: pnpm install
 
-            - name: Build client
+            - name: Build
               run: pnpm run build
+
+    check_buildMobile:
+        runs-on: self-hosted
+        needs: check_commit # Turbo & Mobile is independent
+
+        #################### STEPS ############################################
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                node-version: 22.19.0
+
+            - name: Install dependencies
+              run: |
+                cd apps/mobile
+                npm install
+            - name: PreBuild
+              run: |
+                cd apps/mobile
+                npm run prebuild
+
+            - name: Build
+              run: |
+                cd apps/mobile
+                docker build -t mobile-build .
+                docker run --rm -v mobile-build
+
     ###########################################################################
 
     ######################## FORMAT ###########################################
     format_code:
         runs-on: self-hosted
         if: github.ref == 'refs/heads/main'
-        needs: check_build
+        needs: check_buildTurbo
 
         #################### STEPS ############################################
         steps:
@@ -78,10 +108,14 @@ jobs:
             - name: Install mobile dependencies
               run: |
                 cd apps/mobile
-                pnpm install
+                npm install
 
             - name: Reformat code
-              run: pnpm run format
+              run: |
+                pnpm run format
+                cd apps/mobile
+                npm run format
+
             - name: Configure Git
               run: |
                 git config --global user.email "action@github.com"
