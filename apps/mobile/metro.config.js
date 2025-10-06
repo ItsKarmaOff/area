@@ -7,15 +7,13 @@ const projectRoot = __dirname;
 
 const config = getDefaultConfig(projectRoot);
 
-config.resolver.nodeModulesPaths = [
-  path.resolve(projectRoot, 'node_modules')
-];
+config.resolver.nodeModulesPaths = [path.resolve(projectRoot, 'node_modules')];
 
 config.resolver.sourceExts = [...config.resolver.sourceExts, 'cjs'];
 
 // Configuration pour les alias de paths
 config.resolver.alias = {
-  '~': projectRoot
+  '~': projectRoot,
 };
 
 config.transformer = {
