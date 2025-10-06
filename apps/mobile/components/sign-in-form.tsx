@@ -9,7 +9,7 @@ import { toast } from '@backpackapp-io/react-native-toast';
 import { Link, Stack, useRouter } from 'expo-router';
 import * as React from 'react';
 import { useState } from 'react';
-import { Pressable, type TextInput, View } from 'react-native';
+import { type TextInput, View } from 'react-native';
 import { useAuth } from '~/context/auth';
 import { loginUser, fetchSessionToken } from '~/services/auth';
 import { saveToken } from '~/services/token';
@@ -62,8 +62,7 @@ export function SignInForm() {
       try {
         router.navigate('/');
       } catch {}
-    } catch (err) {
-      // setError(err as Error);
+    } catch {
       try {
         toast.error('Échec de la connexion');
       } catch {}

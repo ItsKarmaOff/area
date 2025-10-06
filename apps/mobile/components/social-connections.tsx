@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/button';
 import { useColorScheme } from 'nativewind';
 import { Image, Platform, View } from 'react-native';
 import * as Google from 'expo-auth-session/providers/google';
-import * as WebBrowser from 'expo-web-browser';
 import { useEffect } from 'react';
 import { fetchSessionToken, updateGoogleToken } from '~/services/auth';
 import { toast } from '@backpackapp-io/react-native-toast';
@@ -32,7 +31,7 @@ export function SocialConnections() {
   const { colorScheme } = useColorScheme();
   const { refreshUser } = useAuth();
 
-  const [request, response, promptAsync] = Google.useAuthRequest({
+  const [ , response, promptAsync] = Google.useAuthRequest({
     clientId: process.env.EXPO_GOOGLE_CLIENT_ID,
     androidClientId: 'TODO',
   });
@@ -58,13 +57,13 @@ export function SocialConnections() {
             console.warn('Failed to fetch session token:', tokenErr);
           }
           toast.success('Connected with Google !');
-        } catch (err) {
+        } catch {
           toast.error('Error when connecting with Google.');
         }
       }
     }
     handleGoogle();
-  }, [response]);
+  }, [refreshUser, response]);
   return (
     <View className="gap-2 sm:flex-row sm:gap-3">
       {SOCIAL_CONNECTION_STRATEGIES.map((strategy) => {

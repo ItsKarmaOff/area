@@ -1,5 +1,4 @@
 import { Button } from '~/components/ui/button';
-import { Card } from '~/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -12,7 +11,7 @@ import { ServiceType, IAction } from '@repo/types';
 import { Settings, Zap, Globe, Lock } from 'lucide-react-native';
 import { View, ScrollView } from 'react-native';
 import { Text } from '~/components/ui/text';
-import { ServiceLogo, getServiceActions, getMethodIcon } from './const';
+import { getServiceActions } from './const';
 import { useTranslation } from 'react-i18next';
 import ServiceIcon from './serviceIcon';
 
