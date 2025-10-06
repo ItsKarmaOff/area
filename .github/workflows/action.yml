@@ -73,14 +73,35 @@ jobs:
                 cd apps/mobile
                 npm run prebuild
 
+            - name: Create .env from GitHub Secret
+              run: |
+                echo "Creating apps/mobile/.env from secret"
+                mkdir -p apps/mobile
+                # Write the secret contents into the .env file (preserve newlines)
+                printf '%s' "$MOBILE_ENV" > apps/mobile/.env
+                # Make file readable only by owner
+                chmod 600 apps/mobile/.env
+              env:
+                MOBILE_ENV: ${{ secrets.MOBILE_ENV }}
+
             - name: Build Docker image
               run: |
                 cd apps/mobile
                 docker build -t mobile-build .
-            - name: Build app
+            - name: Run mobile build container (foreground, CI mode)
               run: |
+                set -euo pipefail
                 cd apps/mobile
-                docker run --rm mobile-build
+                mkdir -p out
+                # Run the container in foreground so logs stream to Actions; NO_SERVE=1 makes the container exit after copying the APK
+                docker run --rm --env-file .env -v "$(pwd)/out:/out" -e NO_SERVE=1 mobile-build
+
+            - name: Upload APK artifact
+              uses: actions/upload-artifact@v4
+              with:
+                name: mobile-apk
+                path: apps/mobile/out/*.apk
+                overwrite: true
 
     ###########################################################################
 
