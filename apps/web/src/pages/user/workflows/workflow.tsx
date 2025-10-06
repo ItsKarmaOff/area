@@ -47,7 +47,7 @@ const initialEdges: FlowEdge[] = [];
 const nodeTypes: NodeTypes = {
   triggerSchedule: ScheduleNode,
   sendGoogle: SendEmail,
-  newOutlookMail: NewOutlookMailReceived
+  newOutlookMail: NewOutlookMailReceived,
 };
 
 function Workflow() {

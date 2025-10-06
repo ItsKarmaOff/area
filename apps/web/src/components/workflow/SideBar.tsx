@@ -1,6 +1,4 @@
-import {
-  X,
-} from "lucide-react";
+import { X } from "lucide-react";
 import { Input } from "../ui/input";
 import { cn } from "@/lib/utils";
 import { useMemo, useState } from "react";
@@ -43,10 +41,10 @@ export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
     const lowered = q.trim().toLowerCase();
     const filtered = lowered.length
       ? actions.filter((it) => {
-        const hay =
-          `${it.title} ${it.description} ${it.service}`.toLowerCase();
-        return hay.includes(lowered);
-      })
+          const hay =
+            `${it.title} ${it.description} ${it.service}`.toLowerCase();
+          return hay.includes(lowered);
+        })
       : actions;
 
     const bySection = filtered.reduce<Record<string, IAction[]>>((acc, it) => {
@@ -63,7 +61,7 @@ export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
     setExpanded((s) => ({ ...s, [name]: !s[name] }));
 
   return (
-    <div  
+    <div
       className={cn(
         "fixed inset-0 z-50 transition-all duration-300",
         isOpen ? "visible" : "invisible"
@@ -118,7 +116,9 @@ export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
                   onClick={() => toggle(name)}
                   className="w-full flex items-center justify-between px-4 py-2 hover:bg-gray-50"
                 >
-                  <div className="text-sm font-semibold">{name.charAt(0).toUpperCase() + name.slice(1)}</div>
+                  <div className="text-sm font-semibold">
+                    {name.charAt(0).toUpperCase() + name.slice(1)}
+                  </div>
                   <div className="text-xs text-gray-500">{list.length}</div>
                 </button>
 

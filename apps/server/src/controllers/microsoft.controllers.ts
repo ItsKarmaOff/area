@@ -25,9 +25,7 @@ export async function subscribeToOutlook(req: Request, res: Response) {
         expiresIn: new Date(Date.now() + ress.expires_in * 1000),
       });
     } catch (err) {
-      return res
-        .status(500)
-        .send("Could not refresh tokens for microsoft.");
+      return res.status(500).send("Could not refresh tokens for microsoft.");
     }
   }
   try {
@@ -56,7 +54,6 @@ export async function unsubscribeFromOutlook(req: Request, res: Response) {
   return res.send("Unsubscribed from outlook");
 }
 
-
 export async function handleOutlookWebhook(req: Request, res: Response) {
   const validationToken = req.query.validationToken;
   if (validationToken) {
@@ -66,7 +63,7 @@ export async function handleOutlookWebhook(req: Request, res: Response) {
   }
   const notifications = req.body.value;
   if (notifications && Array.isArray(notifications)) {
-    notifications.forEach(notification => {
+    notifications.forEach((notification) => {
       console.log("Notification received:", notification);
     });
   } else {

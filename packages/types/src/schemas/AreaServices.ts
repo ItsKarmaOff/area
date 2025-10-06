@@ -30,7 +30,7 @@ export interface IAction {
   id: FlowType;
   title: string;
   description: string;
-  icon: React.ComponentType<{size?: number; className?: string}>
+  icon: React.ComponentType<{ size?: number; className?: string }>;
   endpoint: string;
   method: HttpMethod;
   type: ActionType;

@@ -1,7 +1,14 @@
 import { useAuth } from "@/context/auth/auth";
 import { areaServices } from "@/services/areaService";
 import { useQuery } from "@tanstack/react-query";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogHeader, DialogDescription } from "../ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+  DialogHeader,
+  DialogDescription,
+} from "../ui/dialog";
 import { Handle, Position } from "@xyflow/react";
 import { Button } from "../ui/button";
 import { ServiceType } from "@repo/types";
@@ -59,34 +66,44 @@ function NewOutlookMailReceived() {
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Outlook - mail received</DialogTitle>
-            <DialogDescription>Triggered when a mail is received on your outlook mail.</DialogDescription>
+            <DialogDescription>
+              Triggered when a mail is received on your outlook mail.
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             {data && data.some((s) => s.type == ServiceType.microsoft) ? (
               <div className="p-4 border rounded-lg bg-green-50 border-green-200">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                  <span className="text-sm font-medium text-green-700">Microsoft Account Connected</span>
+                  <span className="text-sm font-medium text-green-700">
+                    Microsoft Account Connected
+                  </span>
                 </div>
                 {msUser ? (
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
                       <span className="text-sm text-gray-600">Email:</span>
                       <span className="text-sm font-mono bg-white px-2 py-1 rounded border">
-                        {msUser.mail || msUser.userPrincipalName || 'Not available'}
+                        {msUser.mail ||
+                          msUser.userPrincipalName ||
+                          "Not available"}
                       </span>
                     </div>
                     {msUser.displayName && (
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-gray-600">Name:</span>
-                        <span className="text-sm font-medium">{msUser.displayName}</span>
+                        <span className="text-sm font-medium">
+                          {msUser.displayName}
+                        </span>
                       </div>
                     )}
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
                     <div className="animate-spin w-4 h-4 border-2 border-green-500 border-t-transparent rounded-full"></div>
-                    <span className="text-sm text-gray-600">Loading account information...</span>
+                    <span className="text-sm text-gray-600">
+                      Loading account information...
+                    </span>
                   </div>
                 )}
               </div>
@@ -94,13 +111,18 @@ function NewOutlookMailReceived() {
               <div className="p-4 border rounded-lg bg-amber-50 border-amber-200">
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
-                  <span className="text-sm font-medium text-amber-700">Microsoft Account Required</span>
+                  <span className="text-sm font-medium text-amber-700">
+                    Microsoft Account Required
+                  </span>
                 </div>
                 <p className="text-sm text-amber-600 mb-3">
-                  To use this trigger, you need to connect your Microsoft Outlook account first.
+                  To use this trigger, you need to connect your Microsoft
+                  Outlook account first.
                 </p>
-                <Button size="sm" className="bg-blue-600 hover:bg-blue-700" onClick={
-                  async () => {
+                <Button
+                  size="sm"
+                  className="bg-blue-600 hover:bg-blue-700"
+                  onClick={async () => {
                     try {
                       const resp = await fetchJSON({
                         method: Methods.POST,
@@ -114,16 +136,17 @@ function NewOutlookMailReceived() {
                         "Failed to connect service:" + (error as Error).message
                       );
                     }
-                  }
-                }
-                >Connect Microsoft Account</Button>
+                  }}
+                >
+                  Connect Microsoft Account
+                </Button>
               </div>
             )}
           </div>
         </DialogContent>
       </Dialog>
-    </div >
-  )
+    </div>
+  );
 }
 
-export default NewOutlookMailReceived
+export default NewOutlookMailReceived;

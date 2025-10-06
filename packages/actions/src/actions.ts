@@ -1,4 +1,10 @@
-import { FlowType, HttpMethod, IAction, ServiceType, ActionType } from "@repo/types";
+import {
+  FlowType,
+  HttpMethod,
+  IAction,
+  ServiceType,
+  ActionType,
+} from "@repo/types";
 import {
   MousePointer,
   X,
@@ -10,8 +16,6 @@ import {
   Play,
 } from "lucide-react";
 import React from "react";
-
-
 
 export const googleActions: IAction[] = [
   {
@@ -36,7 +40,7 @@ export const microsoftActions: IAction[] = [
     method: HttpMethod.POST,
     icon: Mail,
     type: ActionType.action,
-  }
-]
+  },
+];
 
 export const actions: IAction[] = [...googleActions, ...microsoftActions];

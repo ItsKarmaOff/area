@@ -31,7 +31,7 @@ export function SocialConnections() {
   const { colorScheme } = useColorScheme();
   const { refreshUser } = useAuth();
 
-  const [ , response, promptAsync] = Google.useAuthRequest({
+  const [, response, promptAsync] = Google.useAuthRequest({
     clientId: process.env.EXPO_GOOGLE_CLIENT_ID,
     androidClientId: 'TODO',
   });

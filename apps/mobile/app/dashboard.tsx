@@ -46,7 +46,7 @@ function Dashboard() {
   return (
     <>
       <Stack.Screen options={{ title: 'Dashboard' }} />
-      <View className="bg-background flex-1">
+      <View className="flex-1 bg-background">
         <ScrollView
           className="flex-1"
           showsVerticalScrollIndicator={false}
@@ -57,10 +57,10 @@ function Dashboard() {
           {/* Section Services */}
           <View className="mt-6 px-4">
             <View className="mb-4 flex-row items-center">
-              <Settings className="text-primary mr-3 h-6 w-6" />
+              <Settings className="mr-3 h-6 w-6 text-primary" />
               <Text className="text-2xl font-bold">{t('dashboard.card.title')}</Text>
             </View>
-            <Text className="text-muted-foreground mb-6 text-base">
+            <Text className="mb-6 text-base text-muted-foreground">
               {t('dashboard.card.description')}
             </Text>
 

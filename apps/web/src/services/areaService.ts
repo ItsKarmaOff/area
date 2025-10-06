@@ -20,7 +20,8 @@ export class areaServices {
     return res;
   }
 
-  static async getServiceInformations(provider: string): Promise<unknown> { // @TEMP -> Type IMicrosoftUser | IGoogleUser | ...
+  static async getServiceInformations(provider: string): Promise<unknown> {
+    // @TEMP -> Type IMicrosoftUser | IGoogleUser | ...
     const res = await fetchJSON<unknown>({
       method: Methods.GET,
       path: `/services/${provider}/info`,
