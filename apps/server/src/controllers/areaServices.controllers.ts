@@ -213,7 +213,7 @@ async function consentToDiscord(req: AuthenticatedRequest, res: Response) {
 async function consentToGitLab(req: AuthenticatedRequest, res: Response) {
   try {
     const user: IUser = req.user;
-    const redirect_uri = `http://localhost:${process.env.PORT}/services/gitlab/callback`;
+    const redirect_uri = `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/gitlab/callback`;
 
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
