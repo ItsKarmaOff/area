@@ -1,5 +1,5 @@
 import { View, Text } from 'react-native';
-import { ServiceType } from '@repo/types';
+import { ServiceType } from '~/types';
 import ServiceIcon from './serviceIcon';
 import { useTranslation } from 'react-i18next';
 

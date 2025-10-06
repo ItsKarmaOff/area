@@ -1,4 +1,4 @@
-import { IAreaService, ServiceType } from '@repo/types';
+import { IAreaService, ServiceType } from '~/types';
 import { Card, CardContent } from '~/components/ui/card';
 import { Plus } from 'lucide-react-native';
 import { View, TouchableOpacity, Linking } from 'react-native';

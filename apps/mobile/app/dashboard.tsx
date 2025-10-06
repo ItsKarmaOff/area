@@ -1,4 +1,4 @@
-import { ServiceType } from '@repo/types';
+import { ServiceType } from '~/types';
 import { useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { Settings } from 'lucide-react-native';

@@ -11,7 +11,7 @@ import {
 } from '~/components/ui/alert-dialog';
 import { Button } from '~/components/ui/button';
 import { areaServices } from '~/services/areaService';
-import { IAreaService, ServiceType } from '@repo/types';
+import { IAreaService, ServiceType } from '~/types';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react-native';
 import { View } from 'react-native';
