@@ -80,7 +80,7 @@ jobs:
             - name: Build app
               run: |
                 cd apps/mobile
-                docker run --rm mobile-build
+                docker run --rm --env-file .env mobile-build
 
     ###########################################################################
 
