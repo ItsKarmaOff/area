@@ -82,7 +82,7 @@ jobs:
     ###########################################################################
 
     ######################## FORMAT ###########################################
-    lint_and_format_code:
+    lint_and_formatTurbo:
         runs-on: self-hosted
         if: github.ref == 'refs/heads/main'
         needs: check_buildTurbo
@@ -104,15 +104,55 @@ jobs:
               with:
                 node-version: 22.19.0
             - name: Install dependencies
-              run: pnpm install
-            - name: Install mobile dependencies
+              run: |
+                pnpm install
+                cd apps/mobile && npm install
+
+            - name: Reformat code
+              run: |
+                pnpm run lint && pnpm run format
+
+            - name: Configure Git
+              run: |
+                git config --global user.email "action@github.com"
+                git config --global user.name "GitHub Actions"
+                git config --global --add safe.directory $(pwd)
+            - name: Commit and push
+              run: |
+                git add -u
+                git commit -m "STYLE: reformat the code" || echo "No changes to commit"
+                git push
+              env:
+                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    lint_and_formatMobile:
+        runs-on: self-hosted
+        if: github.ref == 'refs/heads/main'
+        needs: check_buildMobile # Turbo & Mobile is independent
+
+        #################### STEPS ############################################
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+              with:
+                fetch-depth: 0
+                token: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Set up pnpm
+              uses: pnpm/action-setup@v4
+              with:
+                version: 8.15.6
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                node-version: 22.19.0
+            - name: Install dependencies
               run: |
                 cd apps/mobile
                 npm install
 
             - name: Reformat code
               run: |
-                pnpm run lint && pnpm run format
                 cd apps/mobile
                 npm run format
 
@@ -128,6 +168,7 @@ jobs:
                 git push
               env:
                 GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
     ###########################################################################
 
 ###############################################################################
