@@ -73,11 +73,14 @@ jobs:
                 cd apps/mobile
                 npm run prebuild
 
-            - name: Build
+            - name: Build Docker image
               run: |
                 cd apps/mobile
                 docker build -t mobile-build .
-                docker run --rm -v mobile-build
+            - name: Build app
+              run: |
+                cd apps/mobile
+                docker run --rm mobile-build
 
     ###########################################################################
 
