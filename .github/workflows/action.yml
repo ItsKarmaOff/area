@@ -88,38 +88,13 @@ jobs:
               run: |
                 cd apps/mobile
                 docker build -t mobile-build .
-            - name: Run mobile build container (detached) and wait for APK
+            - name: Run mobile build container (foreground, CI mode)
               run: |
                 set -euo pipefail
                 cd apps/mobile
                 mkdir -p out
-                # Run the image in detached mode and mount a host directory so the APK is written to the runner
-                docker run -d --env-file .env -v "$(pwd)/out:/out" --name mobile-run mobile-build
-
-                echo "Waiting for APK to appear in apps/mobile/out (max 30 minutes)..."
-                APK_FOUND=""
-                for i in $(seq 1 1800); do
-                  APK_PATH=$(ls out/*.apk 2>/dev/null || true)
-                  if [ -n "$APK_PATH" ]; then
-                    echo "Found APK: $APK_PATH"
-                    APK_FOUND=1
-                    break
-                  fi
-                  sleep 1
-                done
-
-                if [ -z "$APK_FOUND" ]; then
-                  echo "APK not found after timeout" >&2
-                  # Stop and remove the container for cleanup then fail
-                  docker stop mobile-run || true
-                  docker rm mobile-run || true
-                  exit 2
-                fi
-
-                # Stop and remove the container now that the artifact is available
-                docker stop mobile-run || true
-                docker rm mobile-run || true
-                ls -la out || true
+                # Run the container in foreground so logs stream to Actions; NO_SERVE=1 makes the container exit after copying the APK
+                docker run --rm --env-file .env -v "$(pwd)/out:/out" -e NO_SERVE=1 mobile-build
 
             - name: Upload APK artifact
               uses: actions/upload-artifact@v4

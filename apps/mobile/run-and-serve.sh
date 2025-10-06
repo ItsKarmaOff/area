@@ -29,6 +29,12 @@ APK_BASENAME=$(basename "$APK_PATH")
 cp "$APK_PATH" "$OUT_DIR/client.apk"
 echo "Copied APK to $OUT_DIR/client.apk"
 
+# If NO_SERVE is set, exit after copying the APK (CI mode). Otherwise serve /out forever.
+if [ -n "${NO_SERVE:-}" ]; then
+  echo "NO_SERVE is set; exiting after copying APK (CI mode)"
+  exit 0
+fi
+
 echo "Serving /out on port 8082"
 cd "$OUT_DIR"
 python3 -m http.server 8082
