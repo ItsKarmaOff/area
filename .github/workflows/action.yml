@@ -101,6 +101,7 @@ jobs:
               with:
                 name: mobile-apk
                 path: apps/mobile/out/*.apk
+                overwrite: true
 
     ###########################################################################
 
