@@ -14,7 +14,7 @@ import {
   Clock,
   Database,
   Play,
-  MessageSquare
+  MessageSquare,
 } from "lucide-react";
 import React from "react";
 
@@ -57,4 +57,8 @@ export const discordActions: IAction[] = [
   },
 ];
 
-export const actions: IAction[] = [...googleActions, ...microsoftActions, ...discordActions];
+export const actions: IAction[] = [
+  ...googleActions,
+  ...microsoftActions,
+  ...discordActions,
+];
