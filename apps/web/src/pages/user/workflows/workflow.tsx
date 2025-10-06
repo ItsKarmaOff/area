@@ -36,6 +36,7 @@ import { useState, useEffect, useCallback, MouseEvent } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 import NewOutlookMailReceived from "@/components/workflow/NewOutlookMailReceived";
+import NewDiscordMessage from "@/components/workflow/NewDiscordMessage";
 
 type FlowNodeData = { label: string };
 type FlowNode = Node<FlowNodeData>;
@@ -48,6 +49,7 @@ const nodeTypes: NodeTypes = {
   triggerSchedule: ScheduleNode,
   sendGoogle: SendEmail,
   newOutlookMail: NewOutlookMailReceived,
+  newDiscordMessage: NewDiscordMessage,
 };
 
 function Workflow() {
