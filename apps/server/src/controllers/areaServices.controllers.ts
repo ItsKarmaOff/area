@@ -8,6 +8,7 @@ import { AreaService } from "../schemas/areaServices.schema";
 import { IAreaService, IUser, ServiceType } from "@repo/types";
 import { User } from "../schemas/users.schema";
 import jwt from "jsonwebtoken";
+import { error } from "node:console";
 
 export async function listServices(req: Request, res: Response) {
   const services = await srvc.findAllServices();
@@ -279,11 +280,11 @@ async function linkMicrosoftService(req: Request, res: Response) {
   try {
     payload = jwt.verify(state, process.env.JWT_SECRET!);
   } catch (err) {
-    return res.status(400).json({ error: "Invalid state" });
+    return res.status(400).json(errorF("Invalid state"));
   }
   const user_id = (payload as jwt.JwtPayload).userId;
   if (!(await u_srvc.findUsersById(user_id))) {
-    return res.status(400).json("User in payload doesn't exist.");
+    return res.status(400).json(errorF("User in payload doesn't exist."));
   }
 
   const params = new URLSearchParams({
@@ -338,12 +339,12 @@ async function linkLinkedInService(req: Request, res: Response) {
   try {
     payload = jwt.verify(state, process.env.JWT_SECRET!);
   } catch (err) {
-    return res.status(400).json({ error: "Invalid state" });
+    return res.status(400).json(errorF("Invalid state"));
   }
 
   const user_id = (payload as jwt.JwtPayload).userId;
   if (!(await u_srvc.findUsersById(user_id))) {
-    return res.status(400).json("User in payload doesn't exist.");
+    return res.status(400).json(errorF("User in payload doesn't exist."));
   }
 
   const tokenParams = new URLSearchParams({
@@ -397,11 +398,11 @@ async function linkGithubService(req: Request, res: Response) {
   try {
     payload = jwt.verify(state, process.env.JWT_SECRET!);
   } catch (err) {
-    return res.status(400).json({ error: "Invalid state" });
+    return res.status(400).json(errorF("Invalid state"));
   }
   const user_id = (payload as jwt.JwtPayload).userId;
   if (!(await u_srvc.findUsersById(user_id))) {
-    return res.status(400).json("User in payload doesn't exist.");
+    return res.status(400).json(errorF("User in payload doesn't exist."));
   }
 
   const params = new URLSearchParams({
@@ -449,11 +450,11 @@ async function linkDiscordService(req: Request, res: Response) {
   try {
     payload = jwt.verify(state, process.env.JWT_SECRET!);
   } catch (err) {
-    return res.status(400).json({ error: "Invalid state" });
+    return res.status(400).json(errorF("Invalid state"));
   }
   const user_id = (payload as jwt.JwtPayload).userId;
   if (!(await u_srvc.findUsersById(user_id))) {
-    return res.status(400).json("User in payload doesn't exist.");
+    return res.status(400).json(errorF("User in payload doesn't exist."));
   }
 
   const params = new URLSearchParams({
@@ -502,7 +503,7 @@ async function linkGitLabService(req: Request, res: Response) {
     try {
       payload = jwt.verify(state, process.env.JWT_SECRET!);
     } catch (err) {
-      return res.status(400).json({ error: "Invalid state" });
+      return res.status(400).json(errorF("Invalid state"));
     }
     const user_id = (payload as jwt.JwtPayload).userId;
     if (!(await u_srvc.findUsersById(user_id))) {
@@ -581,7 +582,7 @@ async function linkMicrosoftServiceMobile(req: Request, res: Response) {
   try {
     payload = jwt.verify(state, process.env.JWT_SECRET!);
   } catch (err) {
-    return res.status(400).json({ error: "Invalid state" });
+    return res.status(400).json(errorF("Invalid state"));
   }
 
   const user_id = (payload as jwt.JwtPayload).userId;
@@ -641,7 +642,7 @@ async function linkLinkedInServiceMobile(req: Request, res: Response) {
   try {
     payload = jwt.verify(state, process.env.JWT_SECRET!);
   } catch (err) {
-    return res.status(400).json({ error: "Invalid state" });
+    return res.status(400).json(errorF("Invalid state"));
   }
 
   const user_id = (payload as jwt.JwtPayload).userId;
