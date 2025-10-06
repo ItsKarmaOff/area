@@ -35,6 +35,7 @@ import { Plus } from "lucide-react";
 import { useState, useEffect, useCallback, MouseEvent } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
+import NewOutlookMailReceived from "@/components/workflow/NewOutlookMailReceived";
 
 type FlowNodeData = { label: string };
 type FlowNode = Node<FlowNodeData>;
@@ -46,6 +47,7 @@ const initialEdges: FlowEdge[] = [];
 const nodeTypes: NodeTypes = {
   triggerSchedule: ScheduleNode,
   sendGoogle: SendEmail,
+  newOutlookMail: NewOutlookMailReceived
 };
 
 function Workflow() {
