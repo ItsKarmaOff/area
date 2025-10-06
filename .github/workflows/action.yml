@@ -186,7 +186,7 @@ jobs:
                 echo "Syncing local branch with origin/main (force)"
                 git fetch origin main
                 git reset --hard origin/main
-                npm run format
+                npm run lint && npm run format
 
             - name: Configure Git
               run: |

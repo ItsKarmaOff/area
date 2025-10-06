@@ -3,12 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { Settings } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { FlatList, ScrollView, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import DashboardHeader from '~/components/dashboard/dashboardHeader';
 import ServiceCard from '~/components/dashboard/serviceCard';
 import { Text } from '~/components/ui/text';
 import { useAuth } from '~/context/auth';
 import { areaServices } from '~/services/areaService';
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { ScreenContent } from '~/components/ScreenContent';
+import { Container } from '~/components/Container';
 
 function Dashboard() {
   const { t } = useTranslation();
@@ -46,35 +49,39 @@ function Dashboard() {
   return (
     <>
       <Stack.Screen options={{ title: 'Dashboard' }} />
-      <View className="flex-1 bg-background">
-        <ScrollView
-          className="flex-1"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 20 }}>
-          {/* Header avec statistiques */}
-          <DashboardHeader data={data} />
-
-          {/* Section Services */}
-          <View className="mt-6 px-4">
-            <View className="mb-4 flex-row items-center">
-              <Settings className="mr-3 h-6 w-6 text-primary" />
-              <Text className="text-2xl font-bold">{t('dashboard.card.title')}</Text>
-            </View>
-            <Text className="mb-6 text-base text-muted-foreground">
-              {t('dashboard.card.description')}
-            </Text>
-
-            {/* Liste des services */}
-            <FlatList
-              data={services}
-              renderItem={renderServiceItem}
-              keyExtractor={(item) => item.id}
-              scrollEnabled={false}
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
+        <Container>
+          <ScreenContent title="Dashboard">
+            <KeyboardAwareScrollView
+              className="flex-1"
               showsVerticalScrollIndicator={false}
-            />
-          </View>
-        </ScrollView>
-      </View>
+              contentContainerStyle={{ paddingBottom: 20 }}>
+              {/* Header avec statistiques */}
+              <DashboardHeader data={data} />
+
+              {/* Section Services */}
+              <View className="mt-6 px-4">
+                <View className="mb-4 flex-row items-center">
+                  <Settings className="mr-3 h-6 w-6 text-primary" />
+                  <Text className="text-2xl font-bold">{t('dashboard.card.title')}</Text>
+                </View>
+                <Text className="mb-6 text-base text-muted-foreground">
+                  {t('dashboard.card.description')}
+                </Text>
+
+                {/* Liste des services */}
+                <FlatList
+                  data={services}
+                  renderItem={renderServiceItem}
+                  keyExtractor={(item) => item.id}
+                  scrollEnabled={false}
+                  showsVerticalScrollIndicator={false}
+                />
+              </View>
+            </KeyboardAwareScrollView>
+          </ScreenContent>
+        </Container>
+      </KeyboardAvoidingView>
     </>
   );
 }
