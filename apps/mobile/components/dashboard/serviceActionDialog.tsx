@@ -38,7 +38,7 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
             <Text className="text-lg font-semibold">{serviceName} Actions</Text>
           </DialogTitle>
           <DialogDescription>
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-muted-foreground text-sm">
               {t('dashboard.card.service.configureDescription', { serviceName: serviceName })}
             </Text>
           </DialogDescription>
@@ -53,25 +53,25 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
                   {/* Action Header */}
                   <View className="mb-3 flex-row items-center justify-between">
                     <View className="flex-1 flex-row items-center">
-                      <Zap className="mr-2 h-5 w-5 text-primary" />
+                      <Zap className="text-primary mr-2 h-5 w-5" />
                       <Text className="flex-1 text-base font-semibold" numberOfLines={2}>
                         {action.name
                           .replace(/_/g, ' ')
                           .replace(/\b\w/g, (l: string) => l.toUpperCase())}
                       </Text>
                     </View>
-                    <View className="rounded-full bg-primary/10 px-3 py-1">
-                      <Text className="font-mono text-xs text-primary">{action.method}</Text>
+                    <View className="bg-primary/10 rounded-full px-3 py-1">
+                      <Text className="text-primary font-mono text-xs">{action.method}</Text>
                     </View>
                   </View>
 
                   {/* Description */}
-                  <Text className="mb-3 text-sm text-muted-foreground">{action.description}</Text>
+                  <Text className="text-muted-foreground mb-3 text-sm">{action.description}</Text>
 
                   {/* Action Details */}
                   <View className="space-y-2">
                     <View className="flex-row items-center">
-                      <Globe className="mr-2 h-4 w-4 text-muted-foreground" />
+                      <Globe className="text-muted-foreground mr-2 h-4 w-4" />
                       <Text
                         className="flex-1 rounded bg-white px-2 py-1 font-mono text-xs dark:bg-gray-900"
                         numberOfLines={1}>
@@ -103,12 +103,12 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
           ) : (
             <View className="items-center py-12">
               <View className="mb-4 h-20 w-20 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
-                <Settings className="h-10 w-10 text-muted-foreground" />
+                <Settings className="text-muted-foreground h-10 w-10" />
               </View>
               <Text className="mb-2 text-center text-xl font-semibold">
                 {t('dashboard.card.service.actionsUnavailable.noActions')}
               </Text>
-              <Text className="px-4 text-center text-muted-foreground">
+              <Text className="text-muted-foreground px-4 text-center">
                 {t('dashboard.card.service.actionsUnavailable.moreInfo', {
                   serviceName: serviceName,
                 })}

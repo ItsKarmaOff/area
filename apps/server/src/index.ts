@@ -14,7 +14,7 @@ import cookieParser from "cookie-parser";
 dotenv.config();
 const app: express.Express = express();
 
-const PORT = process.env.PORT;
+const PORT = process.env.SERVER_PORT;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

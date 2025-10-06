@@ -1,5 +1,5 @@
 import { NoNodes } from "@/components/NoNodes";
-import { SideBar } from "@/components/SideBar";
+import { SideBar } from "@/components/workflow/SideBar";
 import { Button } from "@/components/ui/button";
 import { ScheduleNode } from "@/components/workflow/Schedule";
 import { SendEmail } from "@/components/workflow/SendMail";
@@ -35,6 +35,7 @@ import { Plus } from "lucide-react";
 import { useState, useEffect, useCallback, MouseEvent } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
+import NewOutlookMailReceived from "@/components/workflow/NewOutlookMailReceived";
 
 type FlowNodeData = { label: string };
 type FlowNode = Node<FlowNodeData>;
@@ -46,6 +47,7 @@ const initialEdges: FlowEdge[] = [];
 const nodeTypes: NodeTypes = {
   triggerSchedule: ScheduleNode,
   sendGoogle: SendEmail,
+  newOutlookMail: NewOutlookMailReceived
 };
 
 function Workflow() {

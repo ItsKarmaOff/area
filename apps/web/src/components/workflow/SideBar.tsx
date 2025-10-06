@@ -1,17 +1,11 @@
 import {
-  MousePointer,
   X,
-  Globe,
-  Webhook,
-  Mail,
-  Clock,
-  Database,
-  Play,
 } from "lucide-react";
-import { Input } from "./ui/input";
+import { Input } from "../ui/input";
 import { cn } from "@/lib/utils";
 import { useMemo, useState } from "react";
-import { FlowType } from "@repo/types";
+import { IAction } from "@repo/types";
+import { actions } from "@repo/actions";
 
 type Props = {
   isOpen: boolean;
@@ -19,25 +13,17 @@ type Props = {
   handleNewNodes: (id: string) => void;
 };
 
-type Item = {
-  id: string;
-  title: string;
-  description: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-  section: string;
-  tags?: string[];
-  type?: string;
-};
+// type Item = {
+//   id: string;
+//   title: string;
+//   description: string;
+//   icon: React.ComponentType<{ size?: number; className?: string }>;
+//   section: string;
+//   tags?: string[];
+//   type?: string;
+// };
 
-const ITEMS: Item[] = [
-  {
-    id: "trigger-manual",
-    title: "Trigger manually",
-    description: "Run by clicking a button. Useful to start quickly",
-    icon: MousePointer,
-    section: "Triggers",
-    tags: ["manual", "start", "run"],
-  },
+/* const ITEMS: Item[] = [
   {
     id: FlowType.triggerSchedule,
     title: "Schedule",
@@ -47,47 +33,7 @@ const ITEMS: Item[] = [
     tags: ["cron", "interval", "timer"],
     type: "schedule",
   },
-  {
-    id: "http-request",
-    title: "HTTP Request",
-    description: "Call any HTTP endpoint in your flow",
-    icon: Globe,
-    section: "Actions",
-    tags: ["rest", "fetch", "api"],
-  },
-  {
-    id: "webhook",
-    title: "Webhook",
-    description: "Receive inbound events via URL",
-    icon: Webhook,
-    section: "Triggers",
-    tags: ["incoming", "events", "callback"],
-  },
-  {
-    id: FlowType.sendGoogle,
-    title: "Send Google Email",
-    description: "Send messages using SMTP or a provider",
-    icon: Mail,
-    section: "Actions",
-    tags: ["smtp", "notification"],
-  },
-  {
-    id: "db-query",
-    title: "Database Query",
-    description: "Read and write data in your database",
-    icon: Database,
-    section: "Data",
-    tags: ["sql", "persistence"],
-  },
-  {
-    id: "execute",
-    title: "Execute Subflow",
-    description: "Call another flow as a reusable block",
-    icon: Play,
-    section: "Actions",
-    tags: ["compose", "reuse"],
-  },
-];
+]; */
 
 export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
   const [q, setQ] = useState("");
@@ -96,16 +42,16 @@ export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
   const sections = useMemo(() => {
     const lowered = q.trim().toLowerCase();
     const filtered = lowered.length
-      ? ITEMS.filter((it) => {
-          const hay =
-            `${it.title} ${it.description} ${it.section} ${it.tags?.join(" ")}`.toLowerCase();
-          return hay.includes(lowered);
-        })
-      : ITEMS;
+      ? actions.filter((it) => {
+        const hay =
+          `${it.title} ${it.description} ${it.service}`.toLowerCase();
+        return hay.includes(lowered);
+      })
+      : actions;
 
-    const bySection = filtered.reduce<Record<string, Item[]>>((acc, it) => {
-      acc[it.section] = acc[it.section] || [];
-      acc[it.section].push(it);
+    const bySection = filtered.reduce<Record<string, IAction[]>>((acc, it) => {
+      acc[it.service] = acc[it.service] || [];
+      acc[it.service].push(it);
       return acc;
     }, {});
 
@@ -117,7 +63,7 @@ export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
     setExpanded((s) => ({ ...s, [name]: !s[name] }));
 
   return (
-    <div
+    <div  
       className={cn(
         "fixed inset-0 z-50 transition-all duration-300",
         isOpen ? "visible" : "invisible"
@@ -172,7 +118,7 @@ export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
                   onClick={() => toggle(name)}
                   className="w-full flex items-center justify-between px-4 py-2 hover:bg-gray-50"
                 >
-                  <div className="text-sm font-semibold">{name}</div>
+                  <div className="text-sm font-semibold">{name.charAt(0).toUpperCase() + name.slice(1)}</div>
                   <div className="text-xs text-gray-500">{list.length}</div>
                 </button>
 
@@ -190,7 +136,7 @@ export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
                           <li key={it.id}>
                             <button
                               onClick={() => handleNewNodes(it.id)}
-                              className="w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-gray-50 active:bg-gray-100 cursor-pointer"
+                              className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 active:bg-gray-100 cursor-pointer"
                             >
                               <Icon
                                 size={20}

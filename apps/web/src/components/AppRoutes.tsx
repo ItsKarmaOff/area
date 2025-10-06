@@ -4,7 +4,7 @@ import Home from "@/pages/home";
 import Dashboard from "@/pages/user/dashboard/dashboard";
 import { Route, Routes } from "react-router-dom";
 import ProtectedRoutes from "./ProtectedRoutes";
-import Workflow from "@/pages/auth/workflow";
+import Workflow from "@/pages/user/workflows/workflow";
 
 function AppRoutes() {
   return (
