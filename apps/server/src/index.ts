@@ -10,6 +10,7 @@ import { parse } from "yaml";
 import path from "path";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
+import { setupDiscordBot } from "./services/discord.services";
 
 dotenv.config();
 const app: express.Express = express();
@@ -26,9 +27,16 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 mongoose
   .connect(process.env.MONGO_URI ?? "")
-  .then(() => {
+  .then(async () => {
     console.log(`Server running on http://localhost:${PORT}`);
     app.listen(PORT);
+
+    try {
+      await setupDiscordBot();
+      console.log("Discord bot initialized");
+    } catch (error) {
+      console.error("Failed to initialize Discord bot:", error);
+    }
   })
   .catch((error) => console.error(error));
 
