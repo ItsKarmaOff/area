@@ -12,4 +12,28 @@ r.get(
 
 r.post("/webhook", discord_ctrl.handleDiscordWebhook);
 
+r.post(
+  "/send-message",
+  auth_mdw.getUserFromCookies,
+  discord_ctrl.sendMessage
+);
+
+r.get(
+  "/channels",
+  auth_mdw.getUserFromCookies,
+  discord_ctrl.getChannels
+);
+
+r.get(
+  "/node/:id",
+  auth_mdw.getUserFromCookies,
+  discord_ctrl.getNodeDiscord
+);
+
+r.put(
+  "/node/:id",
+  auth_mdw.getUserFromCookies,
+  discord_ctrl.updateNodeDiscord
+);
+
 export default r;

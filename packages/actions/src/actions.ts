@@ -15,6 +15,7 @@ import {
   Database,
   Play,
   MessageSquare,
+  Send,
 } from "lucide-react";
 import React from "react";
 
@@ -54,6 +55,16 @@ export const discordActions: IAction[] = [
     method: HttpMethod.POST,
     icon: MessageSquare,
     type: ActionType.action,
+  },
+  {
+    service: ServiceType.discord,
+    id: FlowType.sendDiscordMessage,
+    title: "DISCORD - Send message",
+    description: "send a message to a Discord channel",
+    endpoint: `/discord/send-message`,
+    method: HttpMethod.POST,
+    icon: Send,
+    type: ActionType.reaction,
   },
 ];
 

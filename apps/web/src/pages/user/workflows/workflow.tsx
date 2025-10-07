@@ -37,6 +37,7 @@ import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 import NewOutlookMailReceived from "@/components/workflow/NewOutlookMailReceived";
 import NewDiscordMessage from "@/components/workflow/NewDiscordMessage";
+import { SendDiscordMessage } from "@/components/workflow/SendDiscordMessage";
 
 type FlowNodeData = { label: string };
 type FlowNode = Node<FlowNodeData>;
@@ -50,6 +51,7 @@ const nodeTypes: NodeTypes = {
   sendGoogle: SendEmail,
   newOutlookMail: NewOutlookMailReceived,
   newDiscordMessage: NewDiscordMessage,
+  sendDiscordMessage: SendDiscordMessage,
 };
 
 function Workflow() {
