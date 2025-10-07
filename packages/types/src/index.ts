@@ -11,6 +11,7 @@ export type {
   INodeGoogle,
   INodeDiscord,
   INodeGithub,
+  INodeGitlab,
 } from "./schemas/Triggers";
 export { IntervalType } from "./schemas/Triggers";
 export type {

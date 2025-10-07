@@ -34,4 +34,5 @@ export enum FlowType {
   newDiscordMessage = "newDiscordMessage",
   sendDiscordMessage = "sendDiscordMessage",
   newGithubPush = "newGithubPush",
+  newGitlabPush = "newGitlabPush",
 }
