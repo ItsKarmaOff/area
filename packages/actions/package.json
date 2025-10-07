@@ -20,11 +20,13 @@
   },
   "dependencies": {
     "@repo/types": "workspace:*",
-    "tsup": "^8.5.0"
+    "tsup": "^8.5.0",
+    "lucide-react": "^0.544.0"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
-    "typescript": "5.5.4"
+    "typescript": "5.5.4",
+    "@types/react": "~19.1.10"
   },
     "peerDependencies": {
     "react": "*",

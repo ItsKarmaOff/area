@@ -1,6 +1,6 @@
-import { IEdge, IFlow, INodePosition, INodes } from "@repo/types";
+import { FlowType, IEdge, IFlow, INodePosition, INodes } from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
-import { Cron, Google } from "../schemas/triggers.schema";
+import { Cron, Google, Discord } from "../schemas/triggers.schema";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
@@ -53,6 +53,8 @@ async function cleanupSpecializedData(
   const cleanupMap = {
     triggerSchedule: async () => await Cron.findOneAndDelete({ _id: nodeId }),
     sendGoogle: async () => await Google.findOneAndDelete({ _id: nodeId }),
+    sendDiscordMessage: async () =>
+      await Discord.findOneAndDelete({ _id: nodeId }),
   };
   const cleanupFn = cleanupMap[nodeType as keyof typeof cleanupMap];
   if (cleanupFn) {
@@ -159,8 +161,101 @@ export async function deleteFlow(
 ): Promise<IFlowSchema | null> {
   await Cron.deleteMany({ flowId: id });
   await Google.deleteMany({ flowId: id });
+  await Discord.deleteMany({ flowId: id });
 
   return Flow.findOneAndDelete({ _id: id, email });
+}
+
+export async function executeFlowFromTrigger(
+  triggerType: string,
+  triggerData?: any
+): Promise<void> {
+  try {
+    const flows = await Flow.find({
+      "nodes.type": triggerType,
+    });
+
+    console.log(`Found ${flows.length} flows with trigger ${triggerType}`);
+
+    for (const flow of flows) {
+      const triggerNode = flow.nodes.find((node) => node.type === triggerType);
+      if (!triggerNode) continue;
+
+      console.log(`Executing flow: ${flow.name} (${flow._id})`);
+
+      const nextBySource = new Map<string, string[]>();
+      for (const edge of flow.edges) {
+        if (!nextBySource.has(edge.source)) {
+          nextBySource.set(edge.source, []);
+        }
+        nextBySource.get(edge.source)!.push(edge.target);
+      }
+
+      const queue: string[] = [String(triggerNode._id)];
+      const visited = new Set<string>();
+
+      while (queue.length > 0) {
+        const currentId = queue.shift()!;
+        if (visited.has(currentId)) continue;
+        visited.add(currentId);
+
+        const node = flow.nodes.find((n) => String(n._id) === currentId);
+        if (!node) continue;
+
+        console.log(`Executing node: ${node.type} (${node._id})`);
+
+        await executeNodeAction(node, triggerData);
+
+        const targets = nextBySource.get(currentId) ?? [];
+        queue.push(...targets);
+      }
+
+      console.log(`Flow ${flow.name} executed successfully`);
+    }
+  } catch (error) {
+    console.error("Error executing flow from trigger:", error);
+  }
+}
+
+async function executeNodeAction(
+  node: INodes,
+  triggerData?: any
+): Promise<void> {
+  try {
+    switch (node.type) {
+      case FlowType.sendDiscordMessage: {
+        const discordNode = await Discord.findById(node.nodeId);
+        if (!discordNode || !discordNode.channelId || !discordNode.message) {
+          console.log("Discord node not configured, skipping");
+          return;
+        }
+
+        const { sendDiscordMessage } = await import("./discord.services");
+
+        await sendDiscordMessage(discordNode.channelId, discordNode.message);
+        console.log(`Discord message sent to channel ${discordNode.channelId}`);
+        break;
+      }
+
+      case FlowType.sendGoogle: {
+        // TODO: Implémenter l'envoi d'email
+        console.log("Send Google email - not implemented yet");
+        break;
+      }
+
+      case FlowType.triggerSchedule:
+      case FlowType.newDiscordMessage:
+      case FlowType.newOutlookMail: {
+        console.log(`Trigger node ${node.type}, skipping`);
+        break;
+      }
+
+      default:
+        console.log(`Unknown node type: ${node.type}`);
+    }
+  } catch (error) {
+    console.error(`Error executing node ${node.type}:`, error);
+  }
 }
 
 // export async function findFlowsByEdgeSourceAndTargetId(id: string): Promise<IFlow | null> {

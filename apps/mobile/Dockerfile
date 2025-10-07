@@ -52,7 +52,13 @@ RUN npm install -g @expo/ngrok@^4.1.0 || true
 WORKDIR /app
 COPY . /app
 
-RUN npm ci --no-audit --prefer-offline --silent || npm install --no-audit --prefer-offline --silent
+# Allow npm to run lifecycle scripts as root inside the container
+ENV npm_config_unsafe_perm=true
+
+RUN npm ci --no-audit --silent || npm install --no-audit --silent
+
+# Ensure native prebuilt binaries are fetched or rebuilt (e.g. lightningcss)
+RUN npm rebuild --update-binary || true
 
 ENV EAS_NO_VCS=1
 ENV EAS_PROJECT_ROOT=/app

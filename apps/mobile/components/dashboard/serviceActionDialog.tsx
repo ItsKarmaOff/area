@@ -1,5 +1,4 @@
 import { Button } from '~/components/ui/button';
-import { Card } from '~/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -8,11 +7,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '~/components/ui/dialog';
-import { ServiceType, IAction } from '@repo/types';
+import { ServiceType, IAction, ActionType } from '~/types';
 import { Settings, Zap, Globe, Lock } from 'lucide-react-native';
 import { View, ScrollView } from 'react-native';
 import { Text } from '~/components/ui/text';
-import { ServiceLogo, getServiceActions, getMethodIcon } from './const';
+import { getServiceActions } from './const';
 import { useTranslation } from 'react-i18next';
 import ServiceIcon from './serviceIcon';
 
@@ -48,14 +47,14 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
             <View className="space-y-3">
               {getServiceActions(type as ServiceType).map((action: IAction, index: number) => (
                 <View
-                  key={`${action.name}-${index}`}
+                  key={`${action.title}-${index}`}
                   className="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800">
                   {/* Action Header */}
                   <View className="mb-3 flex-row items-center justify-between">
                     <View className="flex-1 flex-row items-center">
                       <Zap className="mr-2 h-5 w-5 text-primary" />
                       <Text className="flex-1 text-base font-semibold" numberOfLines={2}>
-                        {action.name
+                        {action.title
                           .replace(/_/g, ' ')
                           .replace(/\b\w/g, (l: string) => l.toUpperCase())}
                       </Text>
@@ -80,7 +79,7 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
                     </View>
 
                     <View className="flex-row items-center">
-                      {action.canBeTriggered ? (
+                      {action.type === ActionType.both ? (
                         <>
                           <Zap className="mr-2 h-4 w-4 text-green-500" />
                           <Text className="text-sm text-green-600">

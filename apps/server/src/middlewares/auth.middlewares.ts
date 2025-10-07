@@ -2,6 +2,7 @@ import { IUser } from "@repo/types";
 import { NextFunction, Request, Response } from "express";
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
+import { errorF } from "../utils/send";
 
 const client = new OAuth2Client(process.env.VITE_OAUTH_CLIENTID);
 
@@ -14,7 +15,7 @@ export async function verifyGoogleToken(
 
   // console.log("middleware body:", req.body);
   if (!credential) {
-    return res.status(400).json({ error: "Missing Google credential" });
+    return res.status(400).json(errorF("No credential provided"));
   }
 
   const ticket = await client.verifyIdToken({
@@ -23,7 +24,7 @@ export async function verifyGoogleToken(
   });
   const payload = ticket.getPayload();
   if (!payload || !payload.email || !payload.name) {
-    return res.status(401).json({ error: "Invalid Google token" });
+    return res.status(401).json(errorF("Invalid Google token"));
   }
   req.body.email = payload.email;
   req.body.name = payload.name;
@@ -38,7 +39,7 @@ export function getUserFromCookies(
 ) {
   const token = req.cookies?.auth; // cookie auth is required bb
   if (!token) {
-    return res.status(401).json({ error: "Not authenticated" });
+    return res.status(401).json(errorF("Not authenticated"));
   }
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET!) as IUser;
@@ -46,6 +47,6 @@ export function getUserFromCookies(
     next();
   } catch (err) {
     console.error("JWT verification failed:", err);
-    return res.status(401).json({ error: "Invalid token" });
+    return res.status(401).json(errorF("Invalid token"));
   }
 }

@@ -8,7 +8,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { ServiceType, IAction } from "@repo/types";
+import { ServiceType, IAction, ActionType } from "@repo/types";
 import { Settings, Zap, Globe, Lock } from "lucide-react";
 import { ServiceLogo, getServiceActions, getMethodIcon } from "./const";
 import { useTranslation } from "react-i18next";
@@ -57,16 +57,12 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
             <div className="space-y-4">
               {getServiceActions(type as ServiceType).map(
                 (action: IAction, index: number) => (
-                  <Card key={`${action.name}-${index}`} className="p-4">
+                  <Card key={`${action.title}-${index}`} className="p-4">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
                           <Zap className="h-4 w-4 text-primary" />
-                          <h4 className="font-semibold">
-                            {action.name
-                              .replace(/_/g, " ")
-                              .replace(/\b\w/g, (l: string) => l.toUpperCase())}
-                          </h4>
+                          <h4 className="font-semibold">{action.title}</h4>
                           <div className="flex items-center gap-1">
                             {getMethodIcon(action.method)}
                             <span className="text-xs font-mono bg-muted px-2 py-1 rounded">
@@ -85,20 +81,31 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
                             </span>
                           </div>
                           <div className="flex items-center gap-2 text-xs">
-                            {action.canBeTriggered ? (
+                            {action.type == ActionType.reaction && (
                               <>
                                 <Zap className="h-3 w-3 text-green-500" />
                                 <span className="text-green-600">
-                                  {t("dashboard.card.service.actionType.both")}
-                                </span>
-                              </>
-                            ) : (
-                              <>
-                                <Lock className="h-3 w-3 text-gray-500" />
-                                <span className="text-gray-500">
                                   {t(
                                     "dashboard.card.service.actionType.reaction"
                                   )}
+                                </span>
+                              </>
+                            )}
+                            {action.type == ActionType.action && (
+                              <>
+                                <Zap className="h-3 w-3 text-blue-500" />
+                                <span className="text-blue-600">
+                                  {t(
+                                    "dashboard.card.service.actionType.action"
+                                  )}
+                                </span>
+                              </>
+                            )}
+                            {action.type == ActionType.both && (
+                              <>
+                                <Lock className="h-3 w-3 text-gray-500" />
+                                <span className="text-gray-500">
+                                  {t("dashboard.card.service.actionType.both")}
                                 </span>
                               </>
                             )}

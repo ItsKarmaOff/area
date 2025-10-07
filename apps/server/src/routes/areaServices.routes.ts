@@ -27,4 +27,10 @@ router.post(
 
 router.post("/:provider/callback", ctrl.thirdServicesCallbackMobile);
 
+router.get(
+  "/:provider/info",
+  auth_mdw.getUserFromCookies,
+  ctrl.thirdServiceInformations
+);
+
 export default router;

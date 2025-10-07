@@ -26,7 +26,7 @@ export async function usersByEmail(req: Request, res: Response) {
   await verifyEmail(email, res);
 
   const user = await srvc.findUsersByEmail(email);
-  if (user == null) return res.status(404).json({ error: "User not found" });
+  if (user == null) return res.status(404).json(errorF("User not found"));
   return user;
 }
 

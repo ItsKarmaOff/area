@@ -27,7 +27,7 @@ jobs:
     ###########################################################################
 
     ######################## BUILD ############################################
-    check_build:
+    check_buildTurbo:
         runs-on: self-hosted
         needs: check_commit
 
@@ -44,19 +44,71 @@ jobs:
               uses: actions/setup-node@v4
               with:
                 node-version: 22.19.0
-                cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
 
-            - name: Build client
+            - name: Build
               run: pnpm run build
+
+    check_buildMobile:
+        runs-on: self-hosted
+        needs: check_commit # Turbo & Mobile is independent
+
+        #################### STEPS ############################################
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                node-version: 22.19.0
+
+            - name: Install dependencies
+              run: |
+                cd apps/mobile
+                npm install
+            - name: PreBuild
+              run: |
+                cd apps/mobile
+                npm run prebuild
+
+            - name: Create .env from GitHub Secret
+              run: |
+                echo "Creating apps/mobile/.env from secret"
+                mkdir -p apps/mobile
+                # Write the secret contents into the .env file (preserve newlines)
+                printf '%s' "$MOBILE_ENV" > apps/mobile/.env
+                # Make file readable only by owner
+                chmod 600 apps/mobile/.env
+              env:
+                MOBILE_ENV: ${{ secrets.MOBILE_ENV }}
+
+            - name: Build Docker image
+              run: |
+                cd apps/mobile
+                docker build -t mobile-build .
+            - name: Run mobile build container (foreground, CI mode)
+              run: |
+                set -euo pipefail
+                cd apps/mobile
+                mkdir -p out
+                # Run the container in foreground so logs stream to Actions; NO_SERVE=1 makes the container exit after copying the APK
+                docker run --rm --env-file .env -v "$(pwd)/out:/out" -e NO_SERVE=1 mobile-build
+
+            - name: Upload APK artifact
+              uses: actions/upload-artifact@v4
+              with:
+                name: mobile-apk
+                path: apps/mobile/out/*.apk
+                overwrite: true
+
     ###########################################################################
 
     ######################## FORMAT ###########################################
-    format_code:
+    lint_and_formatTurbo:
         runs-on: self-hosted
-        if: github.ref == 'refs/heads/main'
-        needs: check_build
+        needs: check_buildTurbo
 
         #################### STEPS ############################################
         steps:
@@ -74,16 +126,19 @@ jobs:
               uses: actions/setup-node@v4
               with:
                 node-version: 22.19.0
-                cache: 'pnpm'
             - name: Install dependencies
-              run: pnpm install
-            - name: Install mobile dependencies
               run: |
-                cd apps/mobile
                 pnpm install
+                cd apps/mobile && npm install
 
             - name: Reformat code
-              run: pnpm run format
+              run: |
+                # Ensure local branch is force-synced with remote to avoid push conflicts
+                echo "Syncing local branch with origin/main (force)"
+                git fetch origin main
+                git reset --hard origin/main
+                pnpm run lint && pnpm run format
+
             - name: Configure Git
               run: |
                 git config --global user.email "action@github.com"
@@ -96,6 +151,54 @@ jobs:
                 git push
               env:
                 GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    lint_and_formatMobile:
+        runs-on: self-hosted
+        needs: check_buildMobile # Turbo & Mobile is independent
+
+        #################### STEPS ############################################
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+              with:
+                fetch-depth: 0
+                token: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Set up pnpm
+              uses: pnpm/action-setup@v4
+              with:
+                version: 8.15.6
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                node-version: 22.19.0
+            - name: Install dependencies
+              run: |
+                cd apps/mobile
+                npm install
+
+            - name: Reformat code
+              run: |
+                cd apps/mobile
+                # Ensure local branch is force-synced with remote to avoid push conflicts
+                echo "Syncing local branch with origin/main (force)"
+                git fetch origin main
+                git reset --hard origin/main
+                npm run lint && npm run format
+
+            - name: Configure Git
+              run: |
+                git config --global user.email "action@github.com"
+                git config --global user.name "GitHub Actions"
+                git config --global --add safe.directory $(pwd)
+            - name: Commit and push
+              run: |
+                git add -u
+                git commit -m "STYLE: reformat the code" || echo "No changes to commit"
+                git push
+              env:
+                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
     ###########################################################################
 
 ###############################################################################

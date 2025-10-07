@@ -144,11 +144,11 @@ export async function loginGoogle(req: Request, res: Response) {
 export async function getMe(req: AuthenticatedRequest, res: Response) {
   try {
     const user = await u_srvc.findUsersByEmail(req.user.email);
-    if (!user) return res.status(404).json({ error: "User not found" });
+    if (!user) return res.status(404).json(errorF("User not found"));
     // const { password, ...safeUser } = user;
     res.json({ user: user });
   } catch (err) {
-    res.status(500).json({ error: "Server error" });
+    res.status(500).json(errorF("Server error"));
   }
 }
 

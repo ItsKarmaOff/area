@@ -1,7 +1,7 @@
 import { View, Text, ScrollView } from 'react-native';
 import { Button } from '~/components/ui/button';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircleIcon, CircleX } from 'lucide-react-native';
+import { Alert, AlertTitle } from '@/components/ui/alert';
+import { CircleX } from 'lucide-react-native';
 
 type Props = {
   error: any;

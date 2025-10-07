@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { ServiceLogo } from './const';
-import { ServiceType } from '@repo/types';
+import { ServiceType } from '~/types';
 
 type Props = {
   type: ServiceType;

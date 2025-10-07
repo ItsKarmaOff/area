@@ -1,4 +1,4 @@
-import { IProviders } from '@repo/types';
+import { IProviders } from '~/types';
 import { fetchJSON, Methods } from './fetch';
 
 export type ILogin = { email: string; password: string };

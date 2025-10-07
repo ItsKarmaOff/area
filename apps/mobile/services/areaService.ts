@@ -1,4 +1,4 @@
-import { IAreaService } from '@repo/types';
+import { IAreaService } from '~/types';
 import { fetchJSON, Methods } from './fetch';
 
 export class areaServices {

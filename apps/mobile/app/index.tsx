@@ -9,9 +9,7 @@ import { APIConfigurator } from '~/components/APIConfigurator';
 import { EditScreenInfo } from '~/components/EditScreenInfo';
 import { LoginHandler } from '~/components/LoginHandler';
 import { Button } from '~/components/ui/button';
-import { Text } from '~/components/ui/text';
 import { useAuth } from '~/context/auth';
-import Dashboard from './dashboard';
 
 export default function Home() {
   const { user } = useAuth();

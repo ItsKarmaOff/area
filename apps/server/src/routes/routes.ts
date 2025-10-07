@@ -5,11 +5,15 @@ import authR from "./auth.routes";
 import flowR from "./flows.routes";
 import triggerR from "./triggers.routes";
 import aliveR from "./alive.routes";
+import microsoftServicesR from "./microsoft.routes";
+import discordServicesR from "./discord.routes";
 
 export function launchRoutes(app: express.Express) {
   app.use("/triggers", triggerR);
   app.use("/flows", flowR);
   app.use("/services", areaServicesR);
+  app.use("/services/microsoft_api", microsoftServicesR);
+  app.use("/services/discord_api", discordServicesR);
   app.use("/users", usersR);
   app.use("/", authR);
   app.use("/alive", aliveR);

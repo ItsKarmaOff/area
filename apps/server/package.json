@@ -10,7 +10,8 @@
     "postbuild": "node scripts/mv-doc.cjs",
     "start": "node dist/index.js",
     "test": "node --loader ts-node/esm --experimental-specifier-resolution=node src/tests/index.test.ts",
-    "lint": "eslint \"src/**/*.ts\""
+    "lint": "eslint \"src/**/*.ts\"",
+    "debug": "node --loader ts-node/esm --experimental-specifier-resolution=node run-debug.mjs"
   },
   "keywords": [],
   "author": "",
@@ -28,6 +29,7 @@
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "crypto": "^1.0.1",
+    "discord.js": "^14.22.1",
     "dotenv": "^17.2.2",
     "express": "^5.1.0",
     "express-validator": "^7.2.1",

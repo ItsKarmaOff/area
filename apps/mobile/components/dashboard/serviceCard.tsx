@@ -1,4 +1,4 @@
-import { IAreaService, ServiceType } from '@repo/types';
+import { IAreaService, ServiceType } from '~/types';
 import { Card, CardContent } from '~/components/ui/card';
 import { Plus } from 'lucide-react-native';
 import { View, TouchableOpacity, Linking } from 'react-native';
@@ -9,7 +9,6 @@ import ServiceDeleteDialog from './serviceDeleteDialog';
 import { fetchJSON, Methods } from '~/services/fetch';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@backpackapp-io/react-native-toast';
-import { InAppBrowser } from 'react-native-inappbrowser-reborn';
 import { useEffect } from 'react';
 
 interface ServiceCardProps {

@@ -1,4 +1,4 @@
-import { IAreaService, ServiceType } from '@repo/types';
+import { IAreaService, ServiceType } from '~/types';
 import { Activity } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';

@@ -90,7 +90,7 @@ export const Ping = () => {
           {state.api.status !== 'idle' ? (
             <Text
               className={`text-sm ${state.api.status === 'ok' ? 'text-green-600' : state.api.status === 'error' ? 'text-red-600' : 'text-gray-700'}`}>
-              API:{' '}
+              API:&nbsp;
               {state.api.status === 'loading'
                 ? 'Pinging...'
                 : state.api.status === 'ok'
@@ -102,7 +102,7 @@ export const Ping = () => {
           {state.google.status !== 'idle' ? (
             <Text
               className={`text-sm ${state.google.status === 'ok' ? 'text-green-600' : state.google.status === 'error' ? 'text-red-600' : 'text-gray-700'}`}>
-              Google:{' '}
+              Google:&nbsp;
               {state.google.status === 'loading'
                 ? 'Pinging...'
                 : state.google.status === 'ok'
