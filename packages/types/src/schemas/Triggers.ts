@@ -36,3 +36,10 @@ export interface INodeDiscord {
   channelId?: string;
   message?: string;
 }
+
+export interface INodeGithub {
+  _id: Types.ObjectId;
+  flowId: Types.ObjectId;
+  email: string;
+  repository?: string; // Format: "owner/repo"
+}
