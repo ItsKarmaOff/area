@@ -534,7 +534,10 @@ async function linkGithubService(req: Request, res: Response) {
       type: ServiceType.github,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
-      expiresIn: tokens.expires_in ? new Date(Date.now() + Number(tokens.expires_in) * 1000) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      expiresIn: new Date(
+        Date.now() +
+        (tokens.expires_in ? tokens.expires_in * 1000 : 3600 * 1000)
+      ),
     });
 
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
@@ -738,7 +741,7 @@ async function linkGitLabService(req: Request, res: Response) {
       type: ServiceType.gitlab,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
-      expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
+      expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
     });
 
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
