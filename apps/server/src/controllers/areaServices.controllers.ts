@@ -239,6 +239,7 @@ async function consentToX(req: AuthenticatedRequest, res: Response) {
       state,
       code_challenge: "challenge",
       code_challenge_method: "plain",
+      prompt: "consent",
     });
 
     const url = `https://x.com/i/oauth2/authorize?${params.toString()}`;
@@ -571,7 +572,7 @@ async function linkXService(req: Request, res: Response) {
 
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   } catch (error) {
-    console.error("GitHub OAuth error:", error);
+    console.error("X OAuth error:", error);
     return res.status(500).json(errorF("Failed to exchange code for tokens"));
   }
 }
