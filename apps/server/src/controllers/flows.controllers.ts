@@ -120,6 +120,7 @@ async function execTrigglerSchedule(
 
       const node = flow.nodes.find((node) => String(node._id) === curId);
       if (node?.type === FlowType.sendGoogle) {
+        //Send google mail here
       }
       const targets = nextBySource.get(curId) ?? [];
       queue.push(targets[0]);
