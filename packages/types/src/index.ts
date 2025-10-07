@@ -13,5 +13,5 @@ export type {
   IRegisterFormData,
   IProviders,
 } from "./auth/auth";
-export type { IToken } from "./auth/token";
+export type { IToken, IValidTokenResponse, IErrorTokenResponse, ITokenResponse } from "./auth/token";
 export type { TMail } from "./components/Mailing";
