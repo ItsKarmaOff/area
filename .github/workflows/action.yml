@@ -108,7 +108,6 @@ jobs:
     ######################## FORMAT ###########################################
     lint_and_formatTurbo:
         runs-on: self-hosted
-        if: github.ref == 'refs/heads/main'
         needs: check_buildTurbo
 
         #################### STEPS ############################################
@@ -155,7 +154,6 @@ jobs:
 
     lint_and_formatMobile:
         runs-on: self-hosted
-        if: github.ref == 'refs/heads/main'
         needs: check_buildMobile # Turbo & Mobile is independent
 
         #################### STEPS ############################################
