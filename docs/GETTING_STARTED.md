@@ -54,7 +54,7 @@ Commandes utiles
 - cd apps/mobile && npm install
 - cd apps/mobile && npm run dev
 - pnpm run format && pnpm run lint
-- cd apps/mobile && npm run format
+- cd apps/mobile && npm run lint && npm run format
 ```
 
 Dépannage rapide

@@ -5,17 +5,7 @@ import {
   ServiceType,
   ActionType,
 } from "@repo/types";
-import {
-  MousePointer,
-  X,
-  Globe,
-  Webhook,
-  Mail,
-  Clock,
-  Database,
-  Play,
-} from "lucide-react";
-import React from "react";
+import { Globe, Mail, MessageSquare, Send } from "lucide-react";
 
 export const googleActions: IAction[] = [
   {
@@ -43,4 +33,45 @@ export const microsoftActions: IAction[] = [
   },
 ];
 
-export const actions: IAction[] = [...googleActions, ...microsoftActions];
+export const discordActions: IAction[] = [
+  {
+    service: ServiceType.discord,
+    id: FlowType.newDiscordMessage,
+    title: "DISCORD - New message received",
+    description: "triggered when a new message is posted in a channel",
+    endpoint: `/discord/webhook`,
+    method: HttpMethod.POST,
+    icon: MessageSquare,
+    type: ActionType.action,
+  },
+  {
+    service: ServiceType.discord,
+    id: FlowType.sendDiscordMessage,
+    title: "DISCORD - Send message",
+    description: "send a message to a Discord channel",
+    endpoint: `/discord/send-message`,
+    method: HttpMethod.POST,
+    icon: Send,
+    type: ActionType.reaction,
+  },
+];
+
+export const githubActions: IAction[] = [
+  {
+    service: ServiceType.github,
+    id: FlowType.newGithubPush,
+    title: "GITHUB - New push event",
+    description: "triggered when a new push is made to a repository",
+    endpoint: `/github/events`,
+    method: HttpMethod.POST,
+    icon: Globe,
+    type: ActionType.action,
+  },
+];
+
+export const actions: IAction[] = [
+  ...googleActions,
+  ...microsoftActions,
+  ...discordActions,
+  ...githubActions,
+];

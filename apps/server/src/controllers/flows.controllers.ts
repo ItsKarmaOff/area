@@ -9,9 +9,11 @@ import {
   IFlow,
   INodeCron,
   INodeGoogle,
+  INodeDiscord,
   INodePosition,
   INodes,
   IntervalType,
+  IUser,
 } from "@repo/types";
 import cron, { ScheduledTask } from "node-cron";
 import { Cron } from "../schemas/triggers.schema";
@@ -53,7 +55,7 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
   const id = req.params.id;
   const user = req.user;
   const body: INodes = req.body;
-  let node: INodeCron | INodeGoogle | null = null;
+  let node: INodeCron | INodeGoogle | INodeDiscord | null = null;
 
   if (body.type === FlowType.triggerSchedule)
     node = await t_srvc.createNodeCron({
@@ -70,6 +72,17 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
       email: user.email,
       flowId: new mongoose.Types.ObjectId(id),
     });
+  if (body.type === FlowType.sendDiscordMessage)
+    node = await t_srvc.createNodeDiscord({
+      email: user.email,
+      flowId: new mongoose.Types.ObjectId(id),
+    });
+  if (body.type === FlowType.newGithubPush)
+    node = await t_srvc.createNodeGithub({
+      email: user.email,
+      flowId: new mongoose.Types.ObjectId(id),
+    });
+
   if (node) body.nodeId = node._id;
 
   const newFlow = await srvc.createNewNode(id, user.email, body);
@@ -79,6 +92,7 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
 const tasks = new Map<string, ScheduledTask>();
 
 async function execTrigglerSchedule(
+  user: IUser,
   flow: IFlow,
   firstEntry: INodes,
   nextBySource: Map<string, string[]>
@@ -106,7 +120,7 @@ async function execTrigglerSchedule(
 
       const node = flow.nodes.find((node) => String(node._id) === curId);
       if (node?.type === FlowType.sendGoogle) {
-        console.log("sendEmail");
+        //Send google mail here
       }
       const targets = nextBySource.get(curId) ?? [];
       queue.push(targets[0]);
@@ -139,7 +153,7 @@ export async function activateWorkflow(
       const firstEntry = flow.nodes.find((node) => String(node._id) === source);
       if (!firstEntry) return;
       if (firstEntry.type === FlowType.triggerSchedule) {
-        await execTrigglerSchedule(flow, firstEntry, nextBySource);
+        await execTrigglerSchedule(user, flow, firstEntry, nextBySource);
       }
     })
   );

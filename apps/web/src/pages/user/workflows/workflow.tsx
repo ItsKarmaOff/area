@@ -36,6 +36,10 @@ import { useState, useEffect, useCallback, MouseEvent } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 import NewOutlookMailReceived from "@/components/workflow/NewOutlookMailReceived";
+import NewDiscordMessage from "@/components/workflow/NewDiscordMessage";
+import { SendDiscordMessage } from "@/components/workflow/SendDiscordMessage";
+import NewGithubPush from "@/components/workflow/NewGithubPush";
+import { Types } from "mongoose";
 
 type FlowNodeData = { label: string };
 type FlowNode = Node<FlowNodeData>;
@@ -48,6 +52,9 @@ const nodeTypes: NodeTypes = {
   triggerSchedule: ScheduleNode,
   sendGoogle: SendEmail,
   newOutlookMail: NewOutlookMailReceived,
+  newDiscordMessage: NewDiscordMessage,
+  sendDiscordMessage: SendDiscordMessage,
+  newGithubPush: NewGithubPush,
 };
 
 function Workflow() {
@@ -222,7 +229,7 @@ function Workflow() {
         mutationUpsertEdge.mutate({
           sourceFlowId: flowId,
           edge: {
-            _id: id as any,
+            _id: id as unknown as Types.ObjectId,
             source: String(params.source),
             target: String(params.target),
           },

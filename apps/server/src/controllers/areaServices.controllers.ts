@@ -5,9 +5,11 @@ import * as u_srvc from "../services/users.services";
 import mongoose from "mongoose";
 import { errorF } from "../utils/send";
 import { AreaService } from "../schemas/areaServices.schema";
-import { IAreaService, IUser, ServiceType } from "@repo/types";
+import { IAreaService, IUser, ServiceType, ITokenResponse } from "@repo/types";
 import { User } from "../schemas/users.schema";
 import jwt from "jsonwebtoken";
+import { google } from "googleapis";
+import { OAuth2Client } from "google-auth-library";
 
 export async function listServices(req: Request, res: Response) {
   const services = await srvc.findAllServices();
@@ -145,6 +147,41 @@ async function consentToLinkedIn(req: AuthenticatedRequest, res: Response) {
   }
 }
 
+async function consentToGoogle(req: AuthenticatedRequest, res: Response) {
+  try {
+    const user = req.user;
+    const redirect_uri = `http://localhost:${process.env.PORT}/services/google/callback`;
+    if (!process.env.JWT_SECRET) {
+      console.error("JWT_SECRET is not defined in environment variables");
+      return res.status(500).json(errorF("Server configuration error"));
+    }
+
+    const oauth2Client = new google.auth.OAuth2(
+      process.env.VITE_GOOGLE_CLIENT_ID,
+      process.env.VITE_GOOGLE_SERVER_SECRET,
+      redirect_uri
+    );
+
+    const state = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "10m",
+    });
+
+    const scopes = ["https://www.googleapis.com/auth/gmail.send"];
+
+    const url = oauth2Client.generateAuthUrl({
+      access_type: "offline",
+      state,
+      scope: scopes,
+    });
+    return res.json({ url });
+  } catch (error) {
+    console.error("Error in consentToGoogle:", error);
+    return res
+      .status(500)
+      .json(errorF("Failed to generate Google consent URL"));
+  }
+}
+
 async function consentToGithub(req: AuthenticatedRequest, res: Response) {
   try {
     const user: IUser = req.user;
@@ -159,10 +196,27 @@ async function consentToGithub(req: AuthenticatedRequest, res: Response) {
       expiresIn: "10m",
     });
 
+    const scopes = [
+      "repo",
+      "admin:repo_hook",
+      "admin:org",
+      "admin:public_key",
+      "admin:gpg_key",
+      "admin:org_hook",
+      "gist",
+      "notifications",
+      "delete_repo",
+      "workflow",
+      "write:packages",
+      "read:packages",
+      "delete:packages",
+      "user",
+    ].join(" ");
+
     const params = new URLSearchParams({
       client_id: process.env.VITE_GITHUB_CLIENT_ID!,
       redirect_uri: redirect_uri,
-      scope: "read:user user:email",
+      scope: scopes,
       state,
       allow_signup: "true",
     });
@@ -174,6 +228,42 @@ async function consentToGithub(req: AuthenticatedRequest, res: Response) {
     return res
       .status(500)
       .json(errorF("Failed to generate GitHub consent URL"));
+  }
+}
+
+async function consentToX(req: AuthenticatedRequest, res: Response) {
+  try {
+    const user: IUser = req.user;
+    const redirect_uri = `http://localhost:${process.env.PORT}/services/x/callback`;
+
+    if (!process.env.JWT_SECRET || !process.env.VITE_X_CLIENT_ID) {
+      console.error(
+        "Missing JWT_SECRET or VITE_X_CLIENT_ID in environment variables"
+      );
+      return res.status(500).json(errorF("Server configuration error"));
+    }
+
+    const state = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "10m",
+    });
+
+    const params = new URLSearchParams({
+      response_type: "code",
+      client_id: process.env.VITE_X_CLIENT_ID,
+      redirect_uri: redirect_uri,
+      scope: "offline.access",
+      state,
+      code_challenge: "challenge",
+      code_challenge_method: "plain",
+      prompt: "consent",
+    });
+
+    const url = `https://x.com/i/oauth2/authorize?${params.toString()}`;
+
+    return res.json({ url });
+  } catch (error) {
+    console.error("Error in consentToX:", error);
+    return res.status(500).json(errorF("Failed to generate X consent URL"));
   }
 }
 
@@ -228,7 +318,7 @@ async function consentToGitLab(req: AuthenticatedRequest, res: Response) {
       client_id: process.env.VITE_GITLAB_CLIENT_ID!,
       redirect_uri: redirect_uri,
       response_type: "code",
-      scope: "read_user",
+      scope: "read_user profile email",
       state,
       client_secret: process.env.VITE_GITLAB_CLIENT_SECRET!,
       grant_type: "authorization_code",
@@ -258,6 +348,10 @@ export async function thirdServicesUrl(
     return consentToLinkedIn(req, res);
   } else if (provider == "github") {
     return consentToGithub(req, res);
+  } else if (provider == "google") {
+    return consentToGoogle(req, res);
+  } else if (provider == "x") {
+    return consentToX(req, res);
   } else if (provider == "discord") {
     return consentToDiscord(req, res);
   } else if (provider == "gitlab") {
@@ -312,8 +406,8 @@ async function linkMicrosoftService(req: Request, res: Response) {
       body: params,
     }
   );
-  const tokens = await response.json();
-  if (tokens.error) {
+  const tokens: ITokenResponse = await response.json();
+  if ("error" in tokens) {
     console.error("Microsoft token error:", tokens);
     return res.status(400).json(errorF(tokens.error_description));
   }
@@ -322,8 +416,8 @@ async function linkMicrosoftService(req: Request, res: Response) {
     userId: user_id,
     type: ServiceType.microsoft,
     accessToken: tokens.access_token,
-    refreshToken: tokens.refresh_token,
-    expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
+    refreshToken: tokens.refresh_token || null,
+    expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
   });
 
   return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
@@ -369,9 +463,9 @@ async function linkLinkedInService(req: Request, res: Response) {
       }
     );
 
-    const tokens = await response.json();
+    const tokens: ITokenResponse = await response.json();
 
-    if (tokens.error) {
+    if ("error" in tokens) {
       console.error("LinkedIn token error:", tokens);
       return res.status(400).json(errorF(tokens.error_description));
     }
@@ -381,7 +475,7 @@ async function linkLinkedInService(req: Request, res: Response) {
       type: ServiceType.linkedin,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
-      expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
+      expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
     });
 
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
@@ -423,11 +517,17 @@ async function linkGithubService(req: Request, res: Response) {
     body: params,
   });
 
-  const tokens = Object.fromEntries(new URLSearchParams(await response.text()));
-  if (tokens.error) {
+  const tokensData = Object.fromEntries(
+    new URLSearchParams(await response.text())
+  );
+
+  const tokens = tokensData as unknown as ITokenResponse;
+
+  if ("error" in tokens) {
     console.error("GitHub token error:", tokens);
     return res.status(400).json(errorF(tokens.error_description));
   }
+  console.log("GitHub tokens:", tokens);
   try {
     await srvc.createService({
       userId: user_id,
@@ -440,6 +540,99 @@ async function linkGithubService(req: Request, res: Response) {
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   } catch (error) {
     console.error("GitHub OAuth error:", error);
+    return res.status(500).json(errorF("Failed to exchange code for tokens"));
+  }
+}
+
+async function linkGoogleService(req: Request, res: Response) {
+  const code = req.query.code as string;
+  const state = req.query.state as string;
+  if (!code || !state) {
+    return res.status(400).json(errorF("code or state is missing."));
+  }
+  let payload;
+  try {
+    payload = jwt.verify(state, process.env.JWT_SECRET!);
+  } catch (err) {
+    return res.status(400).json({ error: "Invalid state" });
+  }
+  const user_id = (payload as jwt.JwtPayload).userId;
+  if (!(await u_srvc.findUsersById(user_id))) {
+    return res.status(400).json("User in payload doesn't exist.");
+  }
+
+  const redirect_uri = `http://localhost:${process.env.PORT}/services/google/callback`;
+
+  const oAuth2Client = new OAuth2Client(
+    process.env.VITE_GOOGLE_CLIENT_ID!,
+    process.env.VITE_GOOGLE_SERVER_SECRET!,
+    redirect_uri
+  );
+  const { tokens } = await oAuth2Client.getToken(code);
+  if (!tokens.access_token) {
+    return res.status(400).json("A token error occurred");
+  }
+  try {
+    await srvc.createService({
+      userId: user_id,
+      type: ServiceType.google,
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token || null,
+    });
+
+    return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
+  } catch (error) {
+    console.error("Google OAuth error:", error);
+    return res.status(500).json(errorF("Failed to exchange code for tokens"));
+  }
+}
+
+async function linkXService(req: Request, res: Response) {
+  const code = req.query.code as string;
+  const state = req.query.state as string;
+  if (!code || !state) {
+    return res.status(400).json(errorF("code or state is missing."));
+  }
+  let payload;
+  try {
+    payload = jwt.verify(state, process.env.JWT_SECRET!);
+  } catch (err) {
+    return res.status(400).json({ error: "Invalid state" });
+  }
+  const user_id = (payload as jwt.JwtPayload).userId;
+  if (!(await u_srvc.findUsersById(user_id))) {
+    return res.status(400).json("User in payload doesn't exist.");
+  }
+
+  const params = new URLSearchParams({
+    client_id: process.env.VITE_X_CLIENT_ID!,
+    client_secret: process.env.VITE_X_CLIENT_SECRET!,
+    code,
+    redirect_uri: `http://localhost:${process.env.PORT}/services/x/callback`,
+    state,
+    code_verifier: "challenge",
+    grant_type: "authorization_code",
+  });
+  const response = await fetch(`https://api.x.com/2/oauth2/token`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: params,
+  });
+
+  const tokens = await response.json();
+  try {
+    await srvc.createService({
+      userId: user_id,
+      type: ServiceType.x,
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token || null,
+    });
+
+    return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
+  } catch (error) {
+    console.error("X OAuth error:", error);
     return res.status(500).json(errorF("Failed to exchange code for tokens"));
   }
 }
@@ -477,18 +670,19 @@ async function linkDiscordService(req: Request, res: Response) {
     body: params,
   });
 
-  const tokens = await response.json();
-  if (tokens.error) {
+  const tokens: ITokenResponse = await response.json();
+  if ("error" in tokens) {
     console.error("Discord token error:", tokens);
     return res.status(400).json(errorF(tokens.error_description));
   }
+
   try {
     await srvc.createService({
       userId: user_id,
       type: ServiceType.discord,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
-      expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
+      expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
     });
 
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
@@ -530,13 +724,14 @@ async function linkGitLabService(req: Request, res: Response) {
     },
     body: params,
   });
-  console.log("GitLab response status:", response.status);
-  const tokens = await response.json();
-  console.log("GitLab tokens response:", tokens);
-  if (tokens.error) {
+
+  const tokens: ITokenResponse = await response.json();
+
+  if ("error" in tokens) {
     console.error("GitLab token error:", tokens);
     return res.status(400).json(errorF(tokens.error_description));
   }
+
   try {
     await srvc.createService({
       userId: user_id,
@@ -565,6 +760,10 @@ export async function thirdServicesCallback(req: Request, res: Response) {
     return linkLinkedInService(req, res);
   } else if (provider == "github") {
     return linkGithubService(req, res);
+  } else if (provider == "google") {
+    return linkGoogleService(req, res);
+  } else if (provider == "x") {
+    return linkXService(req, res);
   } else if (provider == "discord") {
     return linkDiscordService(req, res);
   } else if (provider == "gitlab") {
@@ -620,9 +819,9 @@ async function linkMicrosoftServiceMobile(req: Request, res: Response) {
       body: params,
     }
   );
-  const tokens = await response.json();
+  const tokens: ITokenResponse = await response.json();
 
-  if (tokens.error) {
+  if ("error" in tokens) {
     console.error("Microsoft token error:", tokens);
     return res.status(400).json(errorF(tokens.error_description));
   }
@@ -631,8 +830,8 @@ async function linkMicrosoftServiceMobile(req: Request, res: Response) {
     userId: user_id,
     type: ServiceType.microsoft,
     accessToken: tokens.access_token,
-    refreshToken: tokens.refresh_token,
-    expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
+    refreshToken: tokens.refresh_token || null,
+    expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
   });
 
   return res.json({ success: true });
@@ -677,9 +876,9 @@ async function linkLinkedInServiceMobile(req: Request, res: Response) {
       }
     );
 
-    const tokens = await response.json();
+    const tokens: ITokenResponse = await response.json();
 
-    if (tokens.error) {
+    if ("error" in tokens) {
       console.error("LinkedIn token error:", tokens);
       return res.status(400).json(errorF(tokens.error_description));
     }
@@ -689,7 +888,7 @@ async function linkLinkedInServiceMobile(req: Request, res: Response) {
       type: ServiceType.linkedin,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
-      expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
+      expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
     });
 
     return res.json({ success: true });
@@ -766,5 +965,39 @@ export async function thirdServiceInformations(req: Request, res: Response) {
     }
   }
 
+  if (provider == "discord") {
+    const discord_service = services.filter(
+      (ser) => ser.type == ServiceType.discord
+    );
+    if (discord_service.length == 0) {
+      return res
+        .status(401)
+        .json(errorF("No discord services linked to the user."));
+    }
+
+    try {
+      const userInfo = await getDiscordUser(discord_service[0].accessToken);
+      return res.status(200).json(userInfo);
+    } catch (error) {
+      console.error("Error fetching Discord user info:", error);
+      return res
+        .status(500)
+        .json(errorF("Failed to fetch Discord user information"));
+    }
+  }
+
   return res.status(400).json(errorF(`Provider ${provider} not supported`));
+}
+
+async function getDiscordUser(accessToken: string) {
+  const response = await fetch("https://discord.com/api/users/@me", {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Token invalide ou expiré");
+  }
+  return response.json();
 }

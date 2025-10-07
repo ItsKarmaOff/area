@@ -108,7 +108,6 @@ jobs:
     ######################## FORMAT ###########################################
     lint_and_formatTurbo:
         runs-on: self-hosted
-        if: github.ref == 'refs/heads/main'
         needs: check_buildTurbo
 
         #################### STEPS ############################################
@@ -135,9 +134,20 @@ jobs:
             - name: Reformat code
               run: |
                 # Ensure local branch is force-synced with remote to avoid push conflicts
-                echo "Syncing local branch with origin/main (force)"
-                git fetch origin main
-                git reset --hard origin/main
+                echo "Syncing local branch with remote branch (force)"
+                # Determine branch robustly: prefer GITHUB_HEAD_REF (PR), otherwise strip refs/heads/ from GITHUB_REF (push).
+                # If still empty, fallback to the remote's default branch (origin/HEAD).
+                BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}"
+                if [ -z "$BRANCH" ]; then
+                  echo "Branch not found in environment; detecting remote default branch"
+                  git fetch origin --no-tags --prune || true
+                  BRANCH=$(git remote show origin | awk -F': ' '/HEAD branch/ {print $2; exit}')
+                fi
+                echo "Detected branch: ${BRANCH:-<none>}"
+                # Ensure we have a local branch to avoid detached HEAD: create/update local branch and align to origin/<branch>
+                git fetch origin "$BRANCH" || git fetch --all
+                git checkout -B "$BRANCH"
+                git reset --hard "origin/$BRANCH" || git reset --hard origin/HEAD
                 pnpm run lint && pnpm run format
 
             - name: Configure Git
@@ -145,6 +155,7 @@ jobs:
                 git config --global user.email "action@github.com"
                 git config --global user.name "GitHub Actions"
                 git config --global --add safe.directory $(pwd)
+                git config --global push.autoSetupRemote true
             - name: Commit and push
               run: |
                 git add -u
@@ -155,7 +166,6 @@ jobs:
 
     lint_and_formatMobile:
         runs-on: self-hosted
-        if: github.ref == 'refs/heads/main'
         needs: check_buildMobile # Turbo & Mobile is independent
 
         #################### STEPS ############################################
@@ -183,16 +193,26 @@ jobs:
               run: |
                 cd apps/mobile
                 # Ensure local branch is force-synced with remote to avoid push conflicts
-                echo "Syncing local branch with origin/main (force)"
-                git fetch origin main
-                git reset --hard origin/main
-                npm run format
+                echo "Syncing local branch with remote branch (force)"
+                BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}"
+                if [ -z "$BRANCH" ]; then
+                  echo "Branch not found in environment; detecting remote default branch"
+                  git fetch origin --no-tags --prune || true
+                  BRANCH=$(git remote show origin | awk -F': ' '/HEAD branch/ {print $2; exit}')
+                fi
+                echo "Detected branch: ${BRANCH:-<none>}"
+                # Ensure we have a local branch to avoid detached HEAD: create/update local branch and align to origin/<branch>
+                git fetch origin "$BRANCH" || git fetch --all
+                git checkout -B "$BRANCH"
+                git reset --hard "origin/$BRANCH" || git reset --hard origin/HEAD
+                npm run lint && npm run format
 
             - name: Configure Git
               run: |
                 git config --global user.email "action@github.com"
                 git config --global user.name "GitHub Actions"
                 git config --global --add safe.directory $(pwd)
+                git config --global push.autoSetupRemote true
             - name: Commit and push
               run: |
                 git add -u
