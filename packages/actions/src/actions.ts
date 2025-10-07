@@ -62,7 +62,7 @@ export const githubActions: IAction[] = [
     id: FlowType.newGithubPush,
     title: "GITHUB - New push event",
     description: "triggered when a new push is made to a repository",
-    endpoint: `TODO`,
+    endpoint: `/github/events`,
     method: HttpMethod.POST,
     icon: Globe,
     type: ActionType.action,
