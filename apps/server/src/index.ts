@@ -11,6 +11,7 @@ import path from "path";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import { setupDiscordBot } from "./services/discord.services";
+import { startGithubPolling } from "./services/github.services";
 
 dotenv.config();
 const app: express.Express = express();
@@ -36,6 +37,13 @@ mongoose
       console.log("Discord bot initialized");
     } catch (error) {
       console.error("Failed to initialize Discord bot:", error);
+    }
+
+    try {
+      startGithubPolling();
+      console.log("GitHub polling service started");
+    } catch (error) {
+      console.error("Failed to start GitHub polling:", error);
     }
   })
   .catch((error) => console.error(error));
