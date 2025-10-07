@@ -536,7 +536,7 @@ async function linkGithubService(req: Request, res: Response) {
       refreshToken: tokens.refresh_token || null,
       expiresIn: new Date(
         Date.now() +
-        (tokens.expires_in ? tokens.expires_in * 1000 : 3600 * 1000)
+          (tokens.expires_in ? tokens.expires_in * 1000 : 3600 * 1000)
       ),
     });
 

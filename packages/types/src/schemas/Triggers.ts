@@ -50,4 +50,3 @@ export interface INodeGitlab {
   email: string;
   repository?: string;
 }
-
