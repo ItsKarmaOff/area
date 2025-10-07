@@ -5,19 +5,7 @@ import {
   ServiceType,
   ActionType,
 } from "@repo/types";
-import {
-  MousePointer,
-  X,
-  Globe,
-  Webhook,
-  Mail,
-  Clock,
-  Database,
-  Play,
-  MessageSquare,
-  Send,
-} from "lucide-react";
-import React from "react";
+import { Globe, Mail, MessageSquare, Send } from "lucide-react";
 
 export const googleActions: IAction[] = [
   {
@@ -68,8 +56,22 @@ export const discordActions: IAction[] = [
   },
 ];
 
+export const githubActions: IAction[] = [
+  {
+    service: ServiceType.github,
+    id: FlowType.newGithubPush,
+    title: "GITHUB - New push event",
+    description: "triggered when a new push is made to a repository",
+    endpoint: `TODO`,
+    method: HttpMethod.POST,
+    icon: Globe,
+    type: ActionType.action,
+  },
+];
+
 export const actions: IAction[] = [
   ...googleActions,
   ...microsoftActions,
   ...discordActions,
+  ...githubActions,
 ];
