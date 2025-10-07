@@ -43,3 +43,10 @@ export interface INodeGithub {
   email: string;
   repository?: string; // Format: "owner/repo"
 }
+
+export interface INodeGitlab {
+  _id: Types.ObjectId;
+  flowId: Types.ObjectId;
+  email: string;
+  repository?: string;
+}

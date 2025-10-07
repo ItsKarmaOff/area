@@ -4,6 +4,7 @@ import {
   IntervalType,
   INodeDiscord,
   INodeGithub,
+  INodeGitlab,
 } from "@repo/types";
 import mongoose, { InferSchemaType, model, Types } from "mongoose";
 
@@ -54,3 +55,12 @@ export const GithubSchema = new mongoose.Schema({
 
 export const Github = model<INodeGithub & Document>("Github", GithubSchema);
 export type IGithubSchema = InferSchemaType<typeof GithubSchema>;
+
+export const GitlabSchema = new mongoose.Schema({
+  email: { type: String, required: true },
+  flowId: { type: Types.ObjectId, required: true },
+  repository: { type: String, required: false },
+});
+
+export const Gitlab = model<INodeGitlab & Document>("Gitlab", GitlabSchema);
+export type IGitlabSchema = InferSchemaType<typeof GitlabSchema>;
