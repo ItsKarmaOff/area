@@ -55,7 +55,7 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
   const id = req.params.id;
   const user = req.user;
   const body: INodes = req.body;
-  let node: INodeCron | INodeGoogle | INodeDiscord | null = null; // ← Ajouter INodeDiscord
+  let node: INodeCron | INodeGoogle | INodeDiscord | null = null;
 
   if (body.type === FlowType.triggerSchedule)
     node = await t_srvc.createNodeCron({
@@ -74,6 +74,11 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
     });
   if (body.type === FlowType.sendDiscordMessage)
     node = await t_srvc.createNodeDiscord({
+      email: user.email,
+      flowId: new mongoose.Types.ObjectId(id),
+    });
+  if (body.type === FlowType.newGithubPush)
+    node = await t_srvc.createNodeGithub({
       email: user.email,
       flowId: new mongoose.Types.ObjectId(id),
     });

@@ -5,7 +5,7 @@ import * as u_srvc from "../services/users.services";
 import mongoose from "mongoose";
 import { errorF } from "../utils/send";
 import { AreaService } from "../schemas/areaServices.schema";
-import { IAreaService, IUser, ServiceType } from "@repo/types";
+import { IAreaService, IUser, ServiceType, ITokenResponse } from "@repo/types";
 import { User } from "../schemas/users.schema";
 import jwt from "jsonwebtoken";
 import { google } from "googleapis";
@@ -196,11 +196,28 @@ async function consentToGithub(req: AuthenticatedRequest, res: Response) {
       expiresIn: "10m",
     });
 
+    const scopes = [
+      "repo",
+      "admin:repo_hook",
+      "admin:org",
+      "admin:public_key",
+      "admin:gpg_key",
+      "admin:org_hook",
+      "gist",
+      "notifications",
+      "delete_repo",
+      "workflow",
+      "write:packages",
+      "read:packages",
+      "delete:packages",
+      "user",
+    ].join(" ");
+
     const params = new URLSearchParams({
       client_id: process.env.VITE_GITHUB_CLIENT_ID!,
       client_secret: process.env.VITE_GITHUB_CLIENT_SECRET!,
       redirect_uri: redirect_uri,
-      scope: "read:user user:email",
+      scope: scopes,
       state,
       allow_signup: "true",
     });
@@ -287,7 +304,7 @@ async function consentToDiscord(req: AuthenticatedRequest, res: Response) {
 async function consentToGitLab(req: AuthenticatedRequest, res: Response) {
   try {
     const user: IUser = req.user;
-    const redirect_uri = `http://localhost:${process.env.PORT}/services/gitlab/callback`;
+    const redirect_uri = `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/gitlab/callback`;
 
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
@@ -302,7 +319,7 @@ async function consentToGitLab(req: AuthenticatedRequest, res: Response) {
       client_id: process.env.VITE_GITLAB_CLIENT_ID!,
       redirect_uri: redirect_uri,
       response_type: "code",
-      scope: "read_user",
+      scope: "read_user profile email",
       state,
     });
 
@@ -388,8 +405,8 @@ async function linkMicrosoftService(req: Request, res: Response) {
       body: params,
     }
   );
-  const tokens = await response.json();
-  if (tokens.error) {
+  const tokens: ITokenResponse = await response.json();
+  if ("error" in tokens) {
     console.error("Microsoft token error:", tokens);
     return res.status(400).json(errorF(tokens.error_description));
   }
@@ -398,7 +415,7 @@ async function linkMicrosoftService(req: Request, res: Response) {
     userId: user_id,
     type: ServiceType.microsoft,
     accessToken: tokens.access_token,
-    refreshToken: tokens.refresh_token,
+    refreshToken: tokens.refresh_token || null,
     expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
   });
 
@@ -445,9 +462,9 @@ async function linkLinkedInService(req: Request, res: Response) {
       }
     );
 
-    const tokens = await response.json();
+    const tokens: ITokenResponse = await response.json();
 
-    if (tokens.error) {
+    if ("error" in tokens) {
       console.error("LinkedIn token error:", tokens);
       return res.status(400).json(errorF(tokens.error_description));
     }
@@ -499,19 +516,27 @@ async function linkGithubService(req: Request, res: Response) {
     body: params,
   });
 
-  const tokens = Object.fromEntries(new URLSearchParams(await response.text()));
-  console.log("GitHub tokens:", tokens);
-  if (tokens.error) {
+  const tokensData = Object.fromEntries(
+    new URLSearchParams(await response.text())
+  );
+
+  const tokens = tokensData as unknown as ITokenResponse;
+
+  if ("error" in tokens) {
     console.error("GitHub token error:", tokens);
     return res.status(400).json(errorF(tokens.error_description));
   }
+  console.log("GitHub tokens:", tokens);
   try {
     await srvc.createService({
       userId: user_id,
       type: ServiceType.github,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
-      // expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
+      expiresIn: new Date(
+        Date.now() +
+          (tokens.expires_in ? tokens.expires_in * 1000 : 3600 * 1000)
+      ), // GitHub tokens usually don't expire, but just in case
     });
 
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
@@ -647,11 +672,12 @@ async function linkDiscordService(req: Request, res: Response) {
     body: params,
   });
 
-  const tokens = await response.json();
-  if (tokens.error) {
+  const tokens: ITokenResponse = await response.json();
+  if ("error" in tokens) {
     console.error("Discord token error:", tokens);
     return res.status(400).json(errorF(tokens.error_description));
   }
+
   try {
     await srvc.createService({
       userId: user_id,
@@ -690,7 +716,7 @@ async function linkGitLabService(req: Request, res: Response) {
     client_secret: process.env.VITE_GITLAB_CLIENT_SECRET!,
     grant_type: "authorization_code",
     code,
-    redirect_uri: `http://localhost:${process.env.PORT}/services/gitlab/callback`,
+    redirect_uri: `${process.env.SERVER_URL}:${process.env.PORT}/services/gitlab/callback`,
     state,
   });
   const response = await fetch(`https://gitlab.com/oauth/token`, {
@@ -700,13 +726,14 @@ async function linkGitLabService(req: Request, res: Response) {
     },
     body: params,
   });
-  console.log("GitLab response status:", response.status);
-  const tokens = await response.json();
-  console.log("GitLab tokens response:", tokens);
-  if (tokens.error) {
+
+  const tokens: ITokenResponse = await response.json();
+
+  if ("error" in tokens) {
     console.error("GitLab token error:", tokens);
     return res.status(400).json(errorF(tokens.error_description));
   }
+
   try {
     await srvc.createService({
       userId: user_id,
@@ -793,9 +820,9 @@ async function linkMicrosoftServiceMobile(req: Request, res: Response) {
       body: params,
     }
   );
-  const tokens = await response.json();
+  const tokens: ITokenResponse = await response.json();
 
-  if (tokens.error) {
+  if ("error" in tokens) {
     console.error("Microsoft token error:", tokens);
     return res.status(400).json(errorF(tokens.error_description));
   }
@@ -804,7 +831,7 @@ async function linkMicrosoftServiceMobile(req: Request, res: Response) {
     userId: user_id,
     type: ServiceType.microsoft,
     accessToken: tokens.access_token,
-    refreshToken: tokens.refresh_token,
+    refreshToken: tokens.refresh_token || null,
     expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
   });
 
@@ -850,9 +877,9 @@ async function linkLinkedInServiceMobile(req: Request, res: Response) {
       }
     );
 
-    const tokens = await response.json();
+    const tokens: ITokenResponse = await response.json();
 
-    if (tokens.error) {
+    if ("error" in tokens) {
       console.error("LinkedIn token error:", tokens);
       return res.status(400).json(errorF(tokens.error_description));
     }

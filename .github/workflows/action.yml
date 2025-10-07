@@ -134,9 +134,12 @@ jobs:
             - name: Reformat code
               run: |
                 # Ensure local branch is force-synced with remote to avoid push conflicts
-                echo "Syncing local branch with origin/main (force)"
-                git fetch origin main
-                git reset --hard origin/main
+                echo "Syncing local branch with remote branch (force)"
+                # Determine branch: for pull_request workflows GITHUB_HEAD_REF is set, for push GITHUB_REF_NAME is set
+                BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+                echo "Detected branch: $BRANCH"
+                git fetch origin "$BRANCH" || git fetch --all
+                git reset --hard "origin/$BRANCH" || git reset --hard origin/HEAD
                 pnpm run lint && pnpm run format
 
             - name: Configure Git
@@ -181,9 +184,11 @@ jobs:
               run: |
                 cd apps/mobile
                 # Ensure local branch is force-synced with remote to avoid push conflicts
-                echo "Syncing local branch with origin/main (force)"
-                git fetch origin main
-                git reset --hard origin/main
+                echo "Syncing local branch with remote branch (force)"
+                BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+                echo "Detected branch: $BRANCH"
+                git fetch origin "$BRANCH" || git fetch --all
+                git reset --hard "origin/$BRANCH" || git reset --hard origin/HEAD
                 npm run lint && npm run format
 
             - name: Configure Git

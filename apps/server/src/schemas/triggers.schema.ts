@@ -1,4 +1,10 @@
-import { INodeCron, INodeGoogle, IntervalType, INodeDiscord } from "@repo/types";
+import {
+  INodeCron,
+  INodeGoogle,
+  IntervalType,
+  INodeDiscord,
+  INodeGithub,
+} from "@repo/types";
 import mongoose, { InferSchemaType, model, Types } from "mongoose";
 
 export const CronSchema = new mongoose.Schema({
@@ -39,3 +45,12 @@ export const DiscordSchema = new mongoose.Schema({
 
 export const Discord = model<INodeDiscord & Document>("Discord", DiscordSchema);
 export type IDiscordSchema = InferSchemaType<typeof DiscordSchema>;
+
+export const GithubSchema = new mongoose.Schema({
+  email: { type: String, required: true },
+  flowId: { type: Types.ObjectId, required: true },
+  repository: { type: String, required: false }, // Format: "owner/repo"
+});
+
+export const Github = model<INodeGithub & Document>("Github", GithubSchema);
+export type IGithubSchema = InferSchemaType<typeof GithubSchema>;
