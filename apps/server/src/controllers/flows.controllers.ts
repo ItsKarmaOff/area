@@ -13,6 +13,7 @@ import {
   INodePosition,
   INodes,
   IntervalType,
+  IUser,
 } from "@repo/types";
 import cron, { ScheduledTask } from "node-cron";
 import { Cron } from "../schemas/triggers.schema";
@@ -91,6 +92,7 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
 const tasks = new Map<string, ScheduledTask>();
 
 async function execTrigglerSchedule(
+  user: IUser,
   flow: IFlow,
   firstEntry: INodes,
   nextBySource: Map<string, string[]>
@@ -118,7 +120,7 @@ async function execTrigglerSchedule(
 
       const node = flow.nodes.find((node) => String(node._id) === curId);
       if (node?.type === FlowType.sendGoogle) {
-        console.log("sendEmail");
+        //Send google mail here
       }
       const targets = nextBySource.get(curId) ?? [];
       queue.push(targets[0]);
@@ -151,7 +153,7 @@ export async function activateWorkflow(
       const firstEntry = flow.nodes.find((node) => String(node._id) === source);
       if (!firstEntry) return;
       if (firstEntry.type === FlowType.triggerSchedule) {
-        await execTrigglerSchedule(flow, firstEntry, nextBySource);
+        await execTrigglerSchedule(user, flow, firstEntry, nextBySource);
       }
     })
   );

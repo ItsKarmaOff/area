@@ -69,7 +69,8 @@ async function pollGithubEvents() {
 
       // Récupérer la configuration du nœud GitHub
       const githubConfig = await Github.findById(githubNode.nodeId);
-      const repository = githubConfig?.repository || "ChrisG-L/test"; // Défaut si pas configuré
+      const repository = githubConfig?.repository || null; // Défaut si pas configuré
+      if (!repository) continue;
 
       const email = flow.email;
 

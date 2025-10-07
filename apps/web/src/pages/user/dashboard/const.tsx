@@ -1,5 +1,5 @@
 import Google from "@/assets/google.svg";
-import Facebook from "@/assets/facebook.svg";
+import X from "@/assets/x.svg";
 import Discord from "@/assets/discord.svg";
 import Microsoft from "@/assets/microsoft.svg";
 import Linkedin from "@/assets/linkedin.svg";
@@ -12,7 +12,7 @@ import { actions } from "@repo/actions";
 
 export const ServiceLogo: Record<ServiceType, string> = {
   google: Google,
-  facebook: Facebook,
+  x: X,
   discord: Discord,
   microsoft: Microsoft,
   linkedin: Linkedin,
