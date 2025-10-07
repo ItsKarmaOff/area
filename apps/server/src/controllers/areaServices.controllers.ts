@@ -215,7 +215,6 @@ async function consentToGithub(req: AuthenticatedRequest, res: Response) {
 
     const params = new URLSearchParams({
       client_id: process.env.VITE_GITHUB_CLIENT_ID!,
-      client_secret: process.env.VITE_GITHUB_CLIENT_SECRET!,
       redirect_uri: redirect_uri,
       scope: scopes,
       state,
@@ -416,7 +415,7 @@ async function linkMicrosoftService(req: Request, res: Response) {
     type: ServiceType.microsoft,
     accessToken: tokens.access_token,
     refreshToken: tokens.refresh_token || null,
-    expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
+    expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
   });
 
   return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
@@ -474,7 +473,7 @@ async function linkLinkedInService(req: Request, res: Response) {
       type: ServiceType.linkedin,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
-      expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
+      expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
     });
 
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
@@ -684,7 +683,7 @@ async function linkDiscordService(req: Request, res: Response) {
       type: ServiceType.discord,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
-      expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
+      expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
     });
 
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
@@ -832,7 +831,7 @@ async function linkMicrosoftServiceMobile(req: Request, res: Response) {
     type: ServiceType.microsoft,
     accessToken: tokens.access_token,
     refreshToken: tokens.refresh_token || null,
-    expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
+    expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
   });
 
   return res.json({ success: true });
@@ -889,7 +888,7 @@ async function linkLinkedInServiceMobile(req: Request, res: Response) {
       type: ServiceType.linkedin,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
-      expiresIn: new Date(Date.now() + tokens.expires_in * 1000),
+      expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
     });
 
     return res.json({ success: true });
