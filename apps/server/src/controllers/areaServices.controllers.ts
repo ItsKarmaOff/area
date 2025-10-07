@@ -534,7 +534,9 @@ async function linkGithubService(req: Request, res: Response) {
       type: ServiceType.github,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
-      expiresIn: tokens.expires_in ? new Date(Date.now() + Number(tokens.expires_in) * 1000) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      expiresIn: tokens.expires_in
+        ? new Date(Date.now() + Number(tokens.expires_in) * 1000)
+        : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
     });
 
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
