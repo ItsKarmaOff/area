@@ -155,6 +155,7 @@ jobs:
                 git config --global user.email "action@github.com"
                 git config --global user.name "GitHub Actions"
                 git config --global --add safe.directory $(pwd)
+                git config --global push.autoSetupRemote true
             - name: Commit and push
               run: |
                 git add -u
@@ -211,6 +212,7 @@ jobs:
                 git config --global user.email "action@github.com"
                 git config --global user.name "GitHub Actions"
                 git config --global --add safe.directory $(pwd)
+                git config --global push.autoSetupRemote true
             - name: Commit and push
               run: |
                 git add -u
