@@ -135,10 +135,18 @@ jobs:
               run: |
                 # Ensure local branch is force-synced with remote to avoid push conflicts
                 echo "Syncing local branch with remote branch (force)"
-                # Determine branch: for pull_request workflows GITHUB_HEAD_REF is set, for push GITHUB_REF_NAME is set
-                BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
-                echo "Detected branch: $BRANCH"
+                # Determine branch robustly: prefer GITHUB_HEAD_REF (PR), otherwise strip refs/heads/ from GITHUB_REF (push).
+                # If still empty, fallback to the remote's default branch (origin/HEAD).
+                BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}"
+                if [ -z "$BRANCH" ]; then
+                  echo "Branch not found in environment; detecting remote default branch"
+                  git fetch origin --no-tags --prune || true
+                  BRANCH=$(git remote show origin | awk -F': ' '/HEAD branch/ {print $2; exit}')
+                fi
+                echo "Detected branch: ${BRANCH:-<none>}"
+                # Ensure we have a local branch to avoid detached HEAD: create/update local branch and align to origin/<branch>
                 git fetch origin "$BRANCH" || git fetch --all
+                git checkout -B "$BRANCH"
                 git reset --hard "origin/$BRANCH" || git reset --hard origin/HEAD
                 pnpm run lint && pnpm run format
 
@@ -185,9 +193,16 @@ jobs:
                 cd apps/mobile
                 # Ensure local branch is force-synced with remote to avoid push conflicts
                 echo "Syncing local branch with remote branch (force)"
-                BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
-                echo "Detected branch: $BRANCH"
+                BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}"
+                if [ -z "$BRANCH" ]; then
+                  echo "Branch not found in environment; detecting remote default branch"
+                  git fetch origin --no-tags --prune || true
+                  BRANCH=$(git remote show origin | awk -F': ' '/HEAD branch/ {print $2; exit}')
+                fi
+                echo "Detected branch: ${BRANCH:-<none>}"
+                # Ensure we have a local branch to avoid detached HEAD: create/update local branch and align to origin/<branch>
                 git fetch origin "$BRANCH" || git fetch --all
+                git checkout -B "$BRANCH"
                 git reset --hard "origin/$BRANCH" || git reset --hard origin/HEAD
                 npm run lint && npm run format
 
