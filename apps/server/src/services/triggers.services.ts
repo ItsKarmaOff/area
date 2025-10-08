@@ -1,5 +1,17 @@
-import { ICronConfig, INodeCron, INodeGoogle, INodeDiscord } from "@repo/types";
-import { Cron, Google, Discord, Github } from "../schemas/triggers.schema";
+import {
+  ICronConfig,
+  INodeCron,
+  INodeGoogle,
+  INodeDiscord,
+  INodeGitlab,
+} from "@repo/types";
+import {
+  Cron,
+  Google,
+  Discord,
+  Github,
+  Gitlab,
+} from "../schemas/triggers.schema";
 import { INodeGithub } from "@repo/types";
 
 export async function findNodeCronById(
@@ -59,3 +71,16 @@ export async function createNodeGithub(
     return null;
   }
 }
+
+export async function createNodeGitlab(
+  body: Omit<INodeGitlab, "_id">
+): Promise<INodeGitlab | null> {
+  try {
+    const result = await Gitlab.create(body);
+    return result.toObject();
+  } catch (error) {
+    console.error("Error creating Gitlab node:", error);
+    return null;
+  }
+}
+
