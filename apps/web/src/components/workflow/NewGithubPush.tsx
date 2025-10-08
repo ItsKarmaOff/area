@@ -45,7 +45,7 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
         token: "",
       });
     },
-    enabled: !!nodeDataProp.nodeId && isOpen,
+    enabled: !!nodeDataProp.nodeId,
   });
 
   useEffect(() => {
