@@ -20,7 +20,7 @@ function NewDiscordMessage() {
   const { user, isAuthenticated } = useAuth();
   const [discordInfo, setDiscordInfo] = useState<{ username: string } | null>(
     null
-  ); // @TEMP -> Type IMicrosoftUser | IGoogleUser | ...
+  ); // @TEMP -> Type IMicrosoftInfo | IDiscordInfo | ...
 
   const { data } = useQuery({
     queryKey: ["services"],
@@ -34,7 +34,7 @@ function NewDiscordMessage() {
         console.log("Fetching Discord info...");
         const res = await areaServices.getServiceInformations("discord");
         console.log("Discord info received:", res);
-        setDiscordInfo(res as { username: string }); // @TEMP -> Type IMicrosoftUser | IGoogleUser | ...
+        setDiscordInfo(res as { username: string }); // @TEMP -> Type IMicrosoftInfo | IDiscordInfo | ...
       } catch (error) {
         console.error("Error fetching Discord info:", error);
       }
@@ -88,7 +88,7 @@ function NewDiscordMessage() {
                       <span className="text-sm text-gray-600">Username:</span>
                       <span className="text-sm font-mono bg-white px-2 py-1 rounded border">
                         {discordInfo.username || "Not available"}{" "}
-                        {/* @TEMP -> Type IMicrosoftUser | IGoogleUser | ... */}
+                        {/* @TEMP -> Type IMicrosoftInfo | IDiscordInfo | ... */}
                       </span>
                     </div>
                   </div>

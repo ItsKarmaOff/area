@@ -169,7 +169,7 @@ export async function deleteFlow(
 export async function executeFlowFromTrigger(
   triggerType: string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  triggerData?: any // @TEMP -> @Karma
+  triggerData?: any // @TEMP -> Type IMicrosoftInfo | IDiscordInfo |
 ): Promise<void> {
   try {
     const flows = await Flow.find({
@@ -221,7 +221,7 @@ export async function executeFlowFromTrigger(
 async function executeNodeAction(
   node: INodes,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
-  triggerData?: any // @TEMP -> @Karma
+  triggerData?: any // @TEMP -> Type IMicrosoftInfo | IDiscordInfo |
 ): Promise<void> {
   try {
     switch (node.type) {

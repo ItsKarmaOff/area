@@ -28,7 +28,7 @@ function NewOutlookMailReceived() {
     mail: string;
     userPrincipalName: string;
     displayName: string;
-  } | null>(null); // @TEMP -> Type IMicrosoftUser | IGoogleUser | ...
+  } | null>(null); // @TEMP -> Type IMicrosoftInfo | IDiscordInfo | ...
 
   useEffect(() => {
     async function subscribe() {
@@ -58,7 +58,7 @@ function NewOutlookMailReceived() {
             userPrincipalName: string;
             displayName: string;
           }
-        ); // @TEMP -> Type IMicrosoftUser | IGoogleUser | ...
+        ); // @TEMP -> Type IMicrosoftInfo | IDiscordInfo | ...
       } catch (error) {
         console.error("Error fetching Microsoft info:", error);
       }

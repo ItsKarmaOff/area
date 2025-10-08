@@ -21,7 +21,7 @@ export class areaServices {
   }
 
   static async getServiceInformations(provider: string): Promise<unknown> {
-    // @TEMP -> Type IMicrosoftUser | IGoogleUser | ...
+    // @TEMP -> Type IMicrosoftInfo | IDiscordInfo | ...
     const res = await fetchJSON<unknown>({
       method: Methods.GET,
       path: `/services/${provider}/info`,
