@@ -9,7 +9,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { ServiceType, IAction, ActionType } from "@repo/types";
-import { Settings, Zap, Globe, Lock } from "lucide-react";
+import { Settings, Zap, Lock } from "lucide-react";
 import { ServiceLogo, getServiceActions, getMethodIcon } from "./const";
 import { useTranslation } from "react-i18next";
 

@@ -5,8 +5,8 @@ import { withAuth } from "../utils/withAuth";
 
 const r: Router = Router();
 
-r.put("/node/:nodeId", github_ctrl.updateGithubNode);
-r.get("/node/:nodeId", github_ctrl.getGithubNode);
+r.put("/newPush/node/:nodeId", github_ctrl.updateGithubPushNode);
+r.get("/newPush/node/:nodeId", github_ctrl.getGithubPushNode);
 
 r.post("/forks", mdw.getUserFromCookies, withAuth(github_ctrl.createFork));
 

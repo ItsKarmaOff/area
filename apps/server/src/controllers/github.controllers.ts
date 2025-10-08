@@ -7,7 +7,7 @@ import { User } from "../schemas/users.schema";
 import { ServiceType } from "@repo/types";
 import type { AuthenticatedRequest } from "../types/express";
 
-export async function updateGithubNode(req: Request, res: Response) {
+export async function updateGithubPushNode(req: Request, res: Response) {
   try {
     const { nodeId } = req.params;
     const { repository } = req.body;
@@ -109,7 +109,7 @@ export async function updateGithubNode(req: Request, res: Response) {
   }
 }
 
-export async function getGithubNode(req: Request, res: Response) {
+export async function getGithubPushNode(req: Request, res: Response) {
   try {
     const { nodeId } = req.params;
 
