@@ -5,7 +5,6 @@ import { GithubPush, GithubFork } from "../schemas/triggers.schema";
 import { AreaService } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
 import { ServiceType } from "@repo/types";
-import type { AuthenticatedRequest } from "../types/express";
 
 export async function updateGithubPushNode(req: Request, res: Response) {
   try {
@@ -129,35 +128,22 @@ export async function getGithubPushNode(req: Request, res: Response) {
   }
 }
 
-export async function createFork(req: AuthenticatedRequest, res: Response) {
+// ============ Fork Execution Logic (shared) ============
+
+export async function executeForkCreation(params: {
+  owner: string;
+  repo: string;
+  accessToken: string;
+  organization?: string;
+  name?: string;
+  default_branch_only?: boolean;
+}): Promise<{ success: boolean; data?: unknown; error?: string }> {
+  const { owner, repo, accessToken, organization, name, default_branch_only } =
+    params;
+
+  const targetName = name || `${repo}-fork`;
+
   try {
-    const { owner, repo, organization, name, default_branch_only } = req.body;
-
-    if (!owner || !repo) {
-      return res.status(400).json(errorF("Missing owner or repo in body"));
-    }
-
-    const targetName = name || `${repo}-fork`;
-
-    const user = await User.findOne({ email: req.user?.email });
-    if (!user) return res.status(404).json(errorF("User not found"));
-
-    const githubService = await AreaService.findOne({
-      userId: user._id,
-      type: ServiceType.github,
-    });
-    if (!githubService || !githubService.accessToken) {
-      return res
-        .status(401)
-        .json(
-          errorF(
-            "GitHub account not connected. Please connect your GitHub account in settings."
-          )
-        );
-    }
-
-    const accessToken = githubService.accessToken;
-
     const userResp = await axios.get(`https://api.github.com/user`, {
       headers: {
         Accept: "application/vnd.github+json",
@@ -170,14 +156,18 @@ export async function createFork(req: AuthenticatedRequest, res: Response) {
       userResp.data && userResp.data.login ? String(userResp.data.login) : null;
     const ownerTarget = organization ? organization : currentLogin;
 
+    if (!ownerTarget) {
+      return {
+        success: false,
+        error: "Unable to determine target owner",
+      };
+    }
+
     if (ownerTarget.toLowerCase() === owner.toLowerCase()) {
-      return res
-        .status(400)
-        .json(
-          errorF(
-            "Cannot fork a repository into the same account or organization"
-          )
-        );
+      return {
+        success: false,
+        error: "Cannot fork a repository into the same account or organization",
+      };
     }
 
     try {
@@ -196,9 +186,10 @@ export async function createFork(req: AuthenticatedRequest, res: Response) {
       console.log("Target repo exists:", targetCheck.data.full_name);
       const isFork = !!targetCheck.data.fork;
       if (!isFork) {
-        return res
-          .status(400)
-          .json(errorF("Target repository already exists and is not a fork"));
+        return {
+          success: false,
+          error: "Target repository already exists and is not a fork",
+        };
       }
 
       // if fork:true, check parent.full_name
@@ -208,36 +199,31 @@ export async function createFork(req: AuthenticatedRequest, res: Response) {
           : null;
       const sourceFull = `${owner}/${repo}`;
       if (parentFull && parentFull.toLowerCase() !== sourceFull.toLowerCase()) {
-        return res
-          .status(400)
-          .json(
-            errorF(
-              "Target repository exists but is a fork of a different repository"
-            )
-          );
+        return {
+          success: false,
+          error:
+            "Target repository exists but is a fork of a different repository",
+        };
       }
 
       // Otherwise it's a fork of the same repo -> Sync @TEMP
-      return res.status(200).json({
+      return {
         success: true,
-        message:
-          "Target fork already exists and is forked from the same source. Will sync (not implemented).",
-      });
+        data: targetCheck.data,
+      };
     } catch (e: unknown) {
       if (axios.isAxiosError(e) && e.response && e.response.status === 404) {
         // OK -> proceed to create fork
       } else if (axios.isAxiosError(e) && e.response) {
-        return res
-          .status(e.response.status)
-          .json(
-            errorF(
-              `Unable to check target repository: ${e.response.statusText}`
-            )
-          );
+        return {
+          success: false,
+          error: `Unable to check target repository: ${e.response.statusText}`,
+        };
       } else {
-        return res
-          .status(400)
-          .json(errorF("Unable to check target repository"));
+        return {
+          success: false,
+          error: "Unable to check target repository",
+        };
       }
     }
 
@@ -261,18 +247,22 @@ export async function createFork(req: AuthenticatedRequest, res: Response) {
         }
       );
 
-      return res.status(201).json({ success: true, data: forkResp.data });
+      return { success: true, data: forkResp.data };
     } catch (e: unknown) {
       if (axios.isAxiosError(e) && e.response) {
-        return res
-          .status(e.response.status)
-          .json(errorF(`Fork creation failed: ${e.response.statusText}`));
+        return {
+          success: false,
+          error: `Fork creation failed: ${e.response.statusText}`,
+        };
       }
-      return res.status(500).json(errorF("Failed to create fork"));
+      return { success: false, error: "Failed to create fork" };
     }
   } catch (error) {
-    console.error("Error creating fork:", error);
-    return res.status(500).json(errorF("Failed to create fork"));
+    console.error("Error in executeForkCreation:", error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Unknown error",
+    };
   }
 }
 

@@ -7,6 +7,9 @@ import {
   GithubPush,
   GithubFork,
 } from "../schemas/triggers.schema";
+import { User } from "../schemas/users.schema";
+import { AreaService } from "../schemas/areaServices.schema";
+import { ServiceType } from "@repo/types";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
@@ -282,12 +285,6 @@ async function executeNodeAction(
           return;
         }
 
-        // Import and call createFork controller logic
-        const { AreaService } = await import("../schemas/areaServices.schema");
-        const { User } = await import("../schemas/users.schema");
-        const { ServiceType } = await import("@repo/types");
-        const axios = (await import("axios")).default;
-
         // Get user and access token
         const user = await User.findOne({ email: forkNode.email });
         if (!user) {
@@ -305,30 +302,24 @@ async function executeNodeAction(
           return;
         }
 
-        const accessToken = githubService.accessToken;
+        // Execute fork creation using shared function
+        const { executeForkCreation } = await import(
+          "../controllers/github.controllers"
+        );
 
-        // Execute fork creation
-        try {
-          const body: Record<string, unknown> = {};
-          if (forkNode.organization) body.organization = forkNode.organization;
-          if (forkNode.name) body.name = forkNode.name;
-          if (forkNode.default_branch_only) body.default_branch_only = true;
+        const result = await executeForkCreation({
+          owner,
+          repo,
+          accessToken: githubService.accessToken,
+          organization: forkNode.organization,
+          name: forkNode.name,
+          default_branch_only: forkNode.default_branch_only,
+        });
 
-          const forkResp = await axios.post(
-            `https://api.github.com/repos/${owner}/${repo}/forks`,
-            body,
-            {
-              headers: {
-                Accept: "application/vnd.github+json",
-                "X-GitHub-Api-Version": "2022-11-28",
-                Authorization: `Bearer ${accessToken}`,
-              },
-            }
-          );
-
-          console.log(`GitHub fork created: ${forkResp.data.full_name}`);
-        } catch (error) {
-          console.error("Error creating GitHub fork:", error);
+        if (result.success) {
+          console.log(`GitHub fork created successfully`);
+        } else {
+          console.error(`GitHub fork creation failed: ${result.error}`);
         }
         break;
       }
