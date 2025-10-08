@@ -69,9 +69,23 @@ export const githubActions: IAction[] = [
   },
 ];
 
+export const gitlabActions: IAction[] = [
+  {
+    service: ServiceType.gitlab,
+    id: FlowType.newGitlabPush,
+    title: "GITLAB - New push event",
+    description: "triggered when a new push is made to a repository",
+    endpoint: `TODO`,
+    method: HttpMethod.POST,
+    icon: Globe,
+    type: ActionType.action,
+  },
+];
+
 export const actions: IAction[] = [
   ...googleActions,
   ...microsoftActions,
   ...discordActions,
   ...githubActions,
+  ...gitlabActions,
 ];
