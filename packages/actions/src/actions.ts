@@ -62,6 +62,16 @@ export const githubActions: IAction[] = [
     icon: Globe,
     type: ActionType.action,
   },
+  {
+    service: ServiceType.github,
+    id: FlowType.createGithubFork,
+    title: "GITHUB - Create fork",
+    description:
+      "create a fork of a repository into your account or organization",
+    method: HttpMethod.POST,
+    icon: Globe,
+    type: ActionType.reaction,
+  },
 ];
 
 export const actions: IAction[] = [

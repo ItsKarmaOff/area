@@ -39,6 +39,7 @@ import NewOutlookMailReceived from "@/components/workflow/NewOutlookMailReceived
 import NewDiscordMessage from "@/components/workflow/NewDiscordMessage";
 import { SendDiscordMessage } from "@/components/workflow/SendDiscordMessage";
 import NewGithubPush from "@/components/workflow/NewGithubPush";
+import CreateGithubFork from "@/components/workflow/CreateGithubFork";
 import { Types } from "mongoose";
 
 type FlowNodeData = { label: string };
@@ -55,6 +56,7 @@ const nodeTypes: NodeTypes = {
   newDiscordMessage: NewDiscordMessage,
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,
+  createGithubFork: CreateGithubFork,
 };
 
 function Workflow() {
