@@ -47,6 +47,13 @@ export interface INodeNewGithubPush extends INodeGithub {
   repository?: string; // Format: "owner/repo"
 }
 
+export interface INodeGithubFork extends INodeGithub {
+  repository?: string; // Format: "owner/repo" - source repository to fork
+  organization?: string; // Optional target organization
+  name?: string; // Optional fork repository name
+  default_branch_only?: boolean;
+}
+
 export interface INodeGitlab {
   _id: Types.ObjectId;
   flowId: Types.ObjectId;

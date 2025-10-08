@@ -12,6 +12,7 @@ export type {
   INodeDiscord,
   INodeGithub,
   INodeNewGithubPush,
+  INodeGithubFork,
   INodeGitlab,
 } from "./schemas/Triggers";
 export { IntervalType } from "./schemas/Triggers";

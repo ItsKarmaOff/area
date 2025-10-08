@@ -1,6 +1,6 @@
 import { ICronConfig, INodeCron, INodeGoogle, INodeDiscord } from "@repo/types";
-import { Cron, Google, Discord, GithubPush } from "../schemas/triggers.schema";
-import { INodeNewGithubPush } from "@repo/types";
+import { Cron, Google, Discord, GithubPush, GithubFork } from "../schemas/triggers.schema";
+import { INodeNewGithubPush, INodeGithubFork } from "@repo/types";
 
 export async function findNodeCronById(
   id: string,
@@ -56,6 +56,18 @@ export async function createNodeGithubPush(
     return result.toObject();
   } catch (error) {
     console.error("Error creating Github node:", error);
+    return null;
+  }
+}
+
+export async function createNodeGithubFork(
+  body: Omit<INodeGithubFork, "_id">
+): Promise<INodeGithubFork | null> {
+  try {
+    const result = await GithubFork.create(body);
+    return result.toObject();
+  } catch (error) {
+    console.error("Error creating GithubFork node:", error);
     return null;
   }
 }
