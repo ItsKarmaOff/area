@@ -3,7 +3,7 @@ import {
   INodeGoogle,
   IntervalType,
   INodeDiscord,
-  INodeGithub,
+  INodeNewGithubPush,
   INodeGitlab,
 } from "@repo/types";
 import mongoose, { InferSchemaType, model, Types } from "mongoose";
@@ -53,7 +53,7 @@ export const GithubSchema = new mongoose.Schema({
   repository: { type: String, required: false }, // Format: "owner/repo"
 });
 
-export const Github = model<INodeGithub & Document>("Github", GithubSchema);
+export const Github = model<INodeNewGithubPush & Document>("Github", GithubSchema);
 export type IGithubSchema = InferSchemaType<typeof GithubSchema>;
 
 export const GitlabSchema = new mongoose.Schema({

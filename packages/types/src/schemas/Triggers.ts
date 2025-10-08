@@ -41,6 +41,9 @@ export interface INodeGithub {
   _id: Types.ObjectId;
   flowId: Types.ObjectId;
   email: string;
+}
+
+export interface INodeNewGithubPush extends INodeGithub {
   repository?: string; // Format: "owner/repo"
 }
 
