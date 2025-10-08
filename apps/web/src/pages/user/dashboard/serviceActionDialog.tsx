@@ -75,12 +75,6 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
                         </p>
                         <div className="space-y-2">
                           <div className="flex items-center gap-2 text-xs">
-                            <Globe className="h-3 w-3" />
-                            <span className="font-mono bg-muted/50 px-2 py-1 rounded text-[10px] break-all">
-                              {action.endpoint}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 text-xs">
                             {action.type == ActionType.reaction && (
                               <>
                                 <Zap className="h-3 w-3 text-green-500" />
