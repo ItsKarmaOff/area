@@ -175,7 +175,7 @@ export default function CreateGithubFork({
                   <Label htmlFor="organization">
                     Target Organization (optional)
                   </Label>
-                  <input
+                  <Input
                     id="organization"
                     value={organization}
                     onChange={(e) => setOrganization(e.target.value)}
@@ -186,7 +186,7 @@ export default function CreateGithubFork({
 
                 <div className="grid gap-2">
                   <Label htmlFor="name">Target Repo Name (optional)</Label>
-                  <input
+                  <Input
                     id="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
