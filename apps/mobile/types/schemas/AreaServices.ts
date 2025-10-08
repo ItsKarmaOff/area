@@ -4,7 +4,7 @@ import React from 'react';
 
 export enum ServiceType {
   google = 'google',
-  facebook = 'facebook',
+  x = 'x',
   discord = 'discord',
   microsoft = 'microsoft',
   linkedin = 'linkedin',

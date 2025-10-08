@@ -46,7 +46,7 @@ export async function updateGithubNode(req: Request, res: Response) {
       return res.status(400).json(errorF("Repository is required"));
     }
 
-    // Récupérer le nœud GitHub pour obtenir l'email de l'utilisateur
+    // Récupérer le noeud GitHub pour obtenir l'email de l'utilisateur
     const githubNode = await Github.findById(nodeId);
     if (!githubNode) {
       return res.status(404).json(errorF("GitHub node not found"));

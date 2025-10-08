@@ -67,7 +67,7 @@ async function pollGithubEvents() {
       );
       if (!githubNode) continue;
 
-      // Récupérer la configuration du nœud GitHub
+      // Récupérer la configuration du noeud GitHub
       const githubConfig = await Github.findById(githubNode.nodeId);
       const repository = githubConfig?.repository || null; // Défaut si pas configuré
       if (!repository) continue;
