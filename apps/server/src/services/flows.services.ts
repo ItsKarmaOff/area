@@ -11,6 +11,10 @@ import { User } from "../schemas/users.schema";
 import { AreaService } from "../schemas/areaServices.schema";
 import { ServiceType } from "@repo/types";
 
+import { sendDiscordMessage } from "./discord.services";
+import { executeForkCreation } from "../controllers/github.controllers";
+
+
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
 }
@@ -258,8 +262,6 @@ async function executeNodeAction(
           return;
         }
 
-        const { sendDiscordMessage } = await import("./discord.services");
-
         await sendDiscordMessage(discordNode.channelId, discordNode.message);
         console.log(`Discord message sent to channel ${discordNode.channelId}`);
         break;
@@ -301,11 +303,6 @@ async function executeNodeAction(
           console.log("GitHub account not connected for user, skipping fork");
           return;
         }
-
-        // Execute fork creation using shared function
-        const { executeForkCreation } = await import(
-          "../controllers/github.controllers"
-        );
 
         const result = await executeForkCreation({
           owner,
