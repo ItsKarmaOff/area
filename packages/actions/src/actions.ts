@@ -7,6 +7,8 @@ import {
 } from "@repo/types";
 import { Globe, Mail, MessageSquare, Send, Clock } from "lucide-react";
 
+export const POLL_INTERVAL = 30000; // 30 seconds
+
 export const triggerActions: IAction[] = [
   {
     service: ServiceType.area,

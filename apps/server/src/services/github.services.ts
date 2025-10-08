@@ -24,7 +24,6 @@ interface GithubActivity {
   };
 }
 
-const POLL_INTERVAL = 30000; // 30 seconds
 const lastActivityIdByUserAndRepo = new Map<string, number>();
 
 // Fonction helper pour générer une clé unique par utilisateur et repository
@@ -38,23 +37,24 @@ export function startGithubPolling() {
   // Première exécution immédiate
   pollGithubEvents();
 
-  // Puis toutes les minutes
+  // Puis tout les polls intervals
   setInterval(pollGithubEvents, POLL_INTERVAL);
 }
 
 async function pollGithubEvents() {
   try {
-    // Récupérer tous les flows qui utilisent l'action newGithubPush
+    // Récupérer tous les flows qui utilisent l'action newGithubPush ET qui sont actifs
     const flowsWithGithubPush = await Flow.find({
       "nodes.type": FlowType.newGithubPush,
+      isActive: true,
     });
 
     if (flowsWithGithubPush.length === 0) {
-      return; // Pas de flows avec GitHub, pas besoin de poller
+      return; // Pas de flows actifs avec GitHub, pas besoin de poller
     }
 
     console.log(
-      `Found ${flowsWithGithubPush.length} flow(s) with GitHub trigger`
+      `Found ${flowsWithGithubPush.length} active flow(s) with GitHub trigger`
     );
 
     // Map pour grouper les repos par utilisateur

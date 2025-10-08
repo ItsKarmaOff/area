@@ -46,6 +46,18 @@ export async function createNewNode(id: string, email: string, body: INodes) {
   );
 }
 
+export async function toggleFlowActive(
+  id: string,
+  email: string,
+  isActive: boolean
+): Promise<IFlow | null> {
+  return Flow.findOneAndUpdate(
+    { _id: id, email },
+    { $set: { isActive } },
+    { new: true }
+  );
+}
+
 async function cleanupSpecializedData(
   nodeType: string,
   nodeId: string

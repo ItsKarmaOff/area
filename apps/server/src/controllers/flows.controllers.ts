@@ -13,11 +13,8 @@ import {
   INodePosition,
   INodes,
   IntervalType,
-  IUser,
   INodeNewGithubPush,
 } from "@repo/types";
-import cron, { ScheduledTask } from "node-cron";
-import { Cron } from "../schemas/triggers.schema";
 import { AuthenticatedRequest } from "../types/express";
 
 export async function listFlows(_req: Request, res: Response) {
@@ -95,77 +92,6 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
   res.status(201).send(newFlow);
 }
 
-const tasks = new Map<string, ScheduledTask>();
-
-async function execTrigglerSchedule(
-  user: IUser,
-  flow: IFlow,
-  firstEntry: INodes,
-  nextBySource: Map<string, string[]>
-) {
-  const taskId = `flow-${firstEntry._id}`;
-  if (tasks.has(taskId)) {
-    tasks.get(taskId)?.stop();
-    tasks.delete(taskId);
-  }
-  const cronDoc = await Cron.findOne({ _id: firstEntry.nodeId });
-  const cronValue =
-    cronDoc && cronDoc.cronConfig?.cronExpression
-      ? cronDoc.cronConfig?.cronExpression
-      : "* * * * *";
-  const task = cron.schedule(cronValue, async () => {
-    const queue: string[] = [String(firstEntry?._id)];
-    const visited = new Set<string>();
-
-    while (queue.length) {
-      const curId = queue.shift()!;
-      if (visited.has(curId)) continue;
-      if (!curId) break;
-
-      visited.add(curId);
-
-      const node = flow.nodes.find((node) => String(node._id) === curId);
-      if (node?.type === FlowType.sendGoogle) {
-        //Send google mail here
-      }
-      const targets = nextBySource.get(curId) ?? [];
-      queue.push(targets[0]);
-    }
-  });
-  tasks.set(taskId, task);
-}
-
-export async function activateWorkflow(
-  req: AuthenticatedRequest,
-  res: Response
-) {
-  const id = req.params.id;
-  const user = req.user;
-
-  const flow = await srvc.findFlowsById(id, user.email);
-  if (!flow) return res.status(404).json(errorF("Flow not found"));
-
-  const allTargets = new Set(flow.edges.map((e) => e.target));
-  const n_sources = flow.nodes
-    .map((n) => n._id.toString())
-    .filter((id) => !allTargets.has(id));
-  const nextBySource = new Map<string, string[]>();
-  for (const e of flow.edges) {
-    if (!nextBySource.has(e.source)) nextBySource.set(e.source, []);
-    nextBySource.get(e.source)!.push(e.target);
-  }
-  await Promise.all(
-    n_sources.map(async (source) => {
-      const firstEntry = flow.nodes.find((node) => String(node._id) === source);
-      if (!firstEntry) return;
-      if (firstEntry.type === FlowType.triggerSchedule) {
-        await execTrigglerSchedule(user, flow, firstEntry, nextBySource);
-      }
-    })
-  );
-  return res.status(200).json({ message: "Workflow activated" });
-}
-
 export async function updateFlowEdgeUpsert(
   req: AuthenticatedRequest,
   res: Response
@@ -228,4 +154,34 @@ export async function deleteNode(req: AuthenticatedRequest, res: Response) {
   const nodeId = req.params.nodeId;
   await srvc.deleteNode(flowId, user.email, nodeId);
   res.status(200).send({ status: "ok", message: "flow deleted" });
+}
+
+export async function toggleFlowActive(
+  req: AuthenticatedRequest,
+  res: Response
+) {
+  const user = req.user;
+  const id = req.params.id;
+
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json(errorF("Format ID error"));
+  }
+
+  const flow = await srvc.findFlowsById(id, user.email);
+  if (!flow) {
+    return res.status(404).json(errorF("Flow not found"));
+  }
+
+  const newIsActive = !flow.isActive;
+  const updated = await srvc.toggleFlowActive(id, user.email, newIsActive);
+
+  if (!updated) {
+    return res.status(409).json(errorF("Failed to update flow"));
+  }
+
+  res.json({
+    success: true,
+    isActive: newIsActive,
+    message: `Flow ${newIsActive ? "activated" : "deactivated"}`,
+  });
 }

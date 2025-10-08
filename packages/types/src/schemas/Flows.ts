@@ -25,6 +25,7 @@ export interface IFlow {
   nodes: INodes[];
   email: string;
   name: string;
+  isActive: boolean;
 }
 
 export enum FlowType {

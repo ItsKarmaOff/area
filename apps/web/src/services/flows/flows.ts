@@ -100,3 +100,12 @@ export async function deleteEdge(body: { flowId: string; edgeId: string }) {
   });
   return response;
 }
+
+export async function toggleFlowActive(flowId: string) {
+  const response = await fetchJSON({
+    method: Methods.PUT,
+    path: `/flows/${flowId}/toggle`,
+    token: "",
+  });
+  return response;
+}
