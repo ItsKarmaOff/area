@@ -14,7 +14,6 @@ import { ServiceType } from "@repo/types";
 import { sendDiscordMessage } from "./discord.services";
 import { executeForkCreation } from "../controllers/github.controllers";
 
-
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
 }
