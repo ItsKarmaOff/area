@@ -47,14 +47,14 @@ export const DiscordSchema = new mongoose.Schema({
 export const Discord = model<INodeDiscord & Document>("Discord", DiscordSchema);
 export type IDiscordSchema = InferSchemaType<typeof DiscordSchema>;
 
-export const GithubSchema = new mongoose.Schema({
+export const GithubPushSchema = new mongoose.Schema({
   email: { type: String, required: true },
   flowId: { type: Types.ObjectId, required: true },
   repository: { type: String, required: false }, // Format: "owner/repo"
 });
 
-export const Github = model<INodeNewGithubPush & Document>("Github", GithubSchema);
-export type IGithubSchema = InferSchemaType<typeof GithubSchema>;
+export const GithubPush = model<INodeNewGithubPush & Document>("GithubPush", GithubPushSchema);
+export type IGithubPushSchema = InferSchemaType<typeof GithubPushSchema>;
 
 export const GitlabSchema = new mongoose.Schema({
   email: { type: String, required: true },

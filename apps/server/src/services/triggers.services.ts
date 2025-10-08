@@ -1,5 +1,5 @@
 import { ICronConfig, INodeCron, INodeGoogle, INodeDiscord } from "@repo/types";
-import { Cron, Google, Discord, Github } from "../schemas/triggers.schema";
+import { Cron, Google, Discord, GithubPush } from "../schemas/triggers.schema";
 import { INodeNewGithubPush } from "@repo/types";
 
 export async function findNodeCronById(
@@ -48,11 +48,11 @@ export async function createNodeDiscord(
   }
 }
 
-export async function createNodeGithub(
+export async function createNodeGithubPush(
   body: Omit<INodeNewGithubPush, "_id">
 ): Promise<INodeNewGithubPush | null> {
   try {
-    const result = await Github.create(body);
+    const result = await GithubPush.create(body);
     return result.toObject();
   } catch (error) {
     console.error("Error creating Github node:", error);

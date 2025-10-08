@@ -4,7 +4,7 @@ import { FlowType, ServiceType } from "@repo/types";
 import { AreaService } from "../schemas/areaServices.schema";
 import { Flow } from "../schemas/flows.schema";
 import { User } from "../schemas/users.schema";
-import { Github } from "../schemas/triggers.schema";
+import { GithubPush } from "../schemas/triggers.schema";
 
 interface GithubActivity {
   id: number;
@@ -68,7 +68,7 @@ async function pollGithubEvents() {
       if (!githubNode) continue;
 
       // Récupérer la configuration du noeud GitHub
-      const githubConfig = await Github.findById(githubNode.nodeId);
+      const githubConfig = await GithubPush.findById(githubNode.nodeId);
       const repository = githubConfig?.repository || null; // Défaut si pas configuré
       if (!repository) continue;
 

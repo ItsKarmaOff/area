@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { errorF } from "../utils/send";
 import axios from "axios";
-import { Github } from "../schemas/triggers.schema";
+import { GithubPush } from "../schemas/triggers.schema";
 import { AreaService } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
 import { ServiceType } from "@repo/types";
@@ -17,7 +17,7 @@ export async function updateGithubNode(req: Request, res: Response) {
     }
 
     // Récupérer le noeud GitHub pour obtenir l'email de l'utilisateur
-    const githubNode = await Github.findById(nodeId);
+    const githubNode = await GithubPush.findById(nodeId);
     if (!githubNode) {
       return res.status(404).json(errorF("GitHub node not found"));
     }
@@ -93,7 +93,7 @@ export async function updateGithubNode(req: Request, res: Response) {
     }
 
     // Mise à jour du repository après validation réussie
-    const updatedNode = await Github.findByIdAndUpdate(
+    const updatedNode = await GithubPush.findByIdAndUpdate(
       nodeId,
       { repository: repository || undefined },
       { new: true }
@@ -113,7 +113,7 @@ export async function getGithubNode(req: Request, res: Response) {
   try {
     const { nodeId } = req.params;
 
-    const githubNode = await Github.findById(nodeId);
+    const githubNode = await GithubPush.findById(nodeId);
 
     if (!githubNode) {
       return res.status(404).json(errorF("GitHub node not found"));
