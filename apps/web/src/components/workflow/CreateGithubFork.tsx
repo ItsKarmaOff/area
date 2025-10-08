@@ -194,10 +194,6 @@ export default function CreateGithubFork({
                     placeholder="target repo name (default: repo-fork)"
                   />
                 </div>
-
-                <div className="grid gap-2">
-                  {/* default branch only option removed — we always fork only the default branch */}
-                </div>
               </div>
             ) : (
               <div className="p-4 border rounded-lg bg-yellow-50 border-yellow-200">
