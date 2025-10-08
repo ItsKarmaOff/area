@@ -38,7 +38,7 @@ export function startGithubPolling() {
   // Première exécution immédiate
   pollGithubEvents();
 
-  // Puis tout les polls intervals
+  // Puis tous les polls intervals
   setInterval(pollGithubEvents, POLL_INTERVAL);
 }
 

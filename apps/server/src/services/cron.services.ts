@@ -14,7 +14,7 @@ export function startCronPolling() {
   // Première exécution immédiate
   pollCronJobs();
 
-  // Puis tout les polls intervals pour détecter les changements de config
+  // Puis tous les polls intervals pour détecter les changements de config
   setInterval(pollCronJobs, POLL_INTERVAL);
 }
 
