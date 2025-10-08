@@ -23,7 +23,9 @@ interface CreateGithubForkProps {
   };
 }
 
-export default function CreateGithubFork({ data: nodeDataProp }: CreateGithubForkProps) {
+export default function CreateGithubFork({
+  data: nodeDataProp,
+}: CreateGithubForkProps) {
   const { user, isAuthenticated } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [repository, setRepository] = useState("");
@@ -95,7 +97,8 @@ export default function CreateGithubFork({ data: nodeDataProp }: CreateGithubFor
     } catch (error: unknown) {
       if (error && typeof error === "object" && "message" in error) {
         toast.error(
-          (error as { message: string }).message || "Failed to save configuration"
+          (error as { message: string }).message ||
+            "Failed to save configuration"
         );
       } else {
         toast.error("Failed to save configuration");
@@ -117,7 +120,10 @@ export default function CreateGithubFork({ data: nodeDataProp }: CreateGithubFor
             <div className="text-xs text-gray-500 mt-1">
               <div className="truncate">From: {repository}</div>
               <div className="truncate">
-                To: {organization ? `${organization}/${name || repository.split('/')[1]}` : `@me/${name || repository.split('/')[1]}`}
+                To:{" "}
+                {organization
+                  ? `${organization}/${name || repository.split("/")[1]}`
+                  : `@me/${name || repository.split("/")[1]}`}
               </div>
             </div>
           )}

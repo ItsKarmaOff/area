@@ -53,7 +53,8 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
   const id = req.params.id;
   const user = req.user;
   const body: INodes = req.body;
-  let node: INodeCron | INodeGoogle | INodeDiscord | INodeNewGithubPush | null = null;
+  let node: INodeCron | INodeGoogle | INodeDiscord | INodeNewGithubPush | null =
+    null;
 
   if (body.type === FlowType.triggerSchedule)
     node = await t_srvc.createNodeCron({

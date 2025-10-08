@@ -54,7 +54,10 @@ export const GithubPushSchema = new mongoose.Schema({
   repository: { type: String, required: false }, // Format: "owner/repo"
 });
 
-export const GithubPush = model<INodeNewGithubPush & Document>("GithubPush", GithubPushSchema);
+export const GithubPush = model<INodeNewGithubPush & Document>(
+  "GithubPush",
+  GithubPushSchema
+);
 export type IGithubPushSchema = InferSchemaType<typeof GithubPushSchema>;
 
 export const GithubForkSchema = new mongoose.Schema({
@@ -66,7 +69,10 @@ export const GithubForkSchema = new mongoose.Schema({
   default_branch_only: { type: Boolean, required: false, default: true },
 });
 
-export const GithubFork = model<INodeGithubFork & Document>("GithubFork", GithubForkSchema);
+export const GithubFork = model<INodeGithubFork & Document>(
+  "GithubFork",
+  GithubForkSchema
+);
 export type IGithubForkSchema = InferSchemaType<typeof GithubForkSchema>;
 
 export const GitlabSchema = new mongoose.Schema({

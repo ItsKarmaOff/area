@@ -1,6 +1,12 @@
 import { FlowType, IEdge, IFlow, INodePosition, INodes } from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
-import { Cron, Google, Discord, GithubPush, GithubFork } from "../schemas/triggers.schema";
+import {
+  Cron,
+  Google,
+  Discord,
+  GithubPush,
+  GithubFork,
+} from "../schemas/triggers.schema";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
@@ -67,8 +73,10 @@ async function cleanupSpecializedData(
     sendGoogle: async () => await Google.findOneAndDelete({ _id: nodeId }),
     sendDiscordMessage: async () =>
       await Discord.findOneAndDelete({ _id: nodeId }),
-    newGithubPush: async () => await GithubPush.findOneAndDelete({ _id: nodeId }),
-    createGithubFork: async () => await GithubFork.findOneAndDelete({ _id: nodeId }),
+    newGithubPush: async () =>
+      await GithubPush.findOneAndDelete({ _id: nodeId }),
+    createGithubFork: async () =>
+      await GithubFork.findOneAndDelete({ _id: nodeId }),
   };
   const cleanupFn = cleanupMap[nodeType as keyof typeof cleanupMap];
   if (cleanupFn) {

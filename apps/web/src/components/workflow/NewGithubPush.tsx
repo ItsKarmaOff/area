@@ -71,7 +71,7 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
     try {
       await fetchJSON({
         method: Methods.PUT,
-          path: `/services/github_api/newPush/node/${nodeDataProp.nodeId}`,
+        path: `/services/github_api/newPush/node/${nodeDataProp.nodeId}`,
         token: "",
         body: { repository },
       });

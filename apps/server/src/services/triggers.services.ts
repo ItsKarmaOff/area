@@ -1,5 +1,11 @@
 import { ICronConfig, INodeCron, INodeGoogle, INodeDiscord } from "@repo/types";
-import { Cron, Google, Discord, GithubPush, GithubFork } from "../schemas/triggers.schema";
+import {
+  Cron,
+  Google,
+  Discord,
+  GithubPush,
+  GithubFork,
+} from "../schemas/triggers.schema";
 import { INodeNewGithubPush, INodeGithubFork } from "@repo/types";
 
 export async function findNodeCronById(

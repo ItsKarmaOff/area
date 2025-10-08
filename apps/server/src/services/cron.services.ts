@@ -33,7 +33,9 @@ async function pollCronJobs() {
       return;
     }
 
-    console.log(`Found ${flowsWithCron.length} active flow(s) with Cron trigger`);
+    console.log(
+      `Found ${flowsWithCron.length} active flow(s) with Cron trigger`
+    );
 
     const activeNodeIds = new Set<string>();
 
@@ -49,7 +51,7 @@ async function pollCronJobs() {
 
       // Récupérer la configuration du noeud Cron
       const cronConfig = await Cron.findById(cronNode.nodeId);
-      
+
       if (!cronConfig || !cronConfig.cronConfig?.cronExpression) {
         console.warn(`Cron node ${nodeIdStr} has no valid configuration`);
         continue;
@@ -67,8 +69,10 @@ async function pollCronJobs() {
       // Créer une nouvelle tâche cron
       try {
         const task = cron.schedule(cronExpression, async () => {
-          console.log(`Cron trigger fired for node ${nodeIdStr} (${cronExpression})`);
-          
+          console.log(
+            `Cron trigger fired for node ${nodeIdStr} (${cronExpression})`
+          );
+
           await executeFlowFromTrigger(FlowType.triggerSchedule, {
             nodeId: nodeIdStr,
             flowId: String(flow._id),

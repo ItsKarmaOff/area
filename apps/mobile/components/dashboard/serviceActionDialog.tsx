@@ -69,7 +69,6 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
 
                   {/* Action Details */}
                   <View className="space-y-2">
-
                     <View className="flex-row items-center">
                       {action.type === ActionType.both ? (
                         <>

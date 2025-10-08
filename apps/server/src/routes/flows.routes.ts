@@ -11,11 +11,7 @@ r.get("/:id", mdw.getUserFromCookies, withAuth(ctrl.flowsById));
 r.post("/", mdw.getUserFromCookies, withAuth(ctrl.createFlow));
 r.post("/:id", mdw.getUserFromCookies, withAuth(ctrl.createNewNode));
 
-r.put(
-  "/:id/toggle",
-  mdw.getUserFromCookies,
-  withAuth(ctrl.toggleFlowActive)
-);
+r.put("/:id/toggle", mdw.getUserFromCookies, withAuth(ctrl.toggleFlowActive));
 
 r.put(
   "/:id/edges/:edgeId",

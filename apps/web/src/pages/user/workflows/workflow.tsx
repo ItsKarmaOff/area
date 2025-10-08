@@ -176,7 +176,9 @@ function Workflow() {
     mutationFn: (id: string) => toggleFlowActive(id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["flow"] });
-      toast.success(flow?.isActive ? "Workflow deactivated" : "Workflow activated");
+      toast.success(
+        flow?.isActive ? "Workflow deactivated" : "Workflow activated"
+      );
     },
     onError: (err: unknown) => {
       toast.error("Failed to toggle workflow status");

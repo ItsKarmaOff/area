@@ -342,7 +342,9 @@ export async function updateGithubForkNode(req: Request, res: Response) {
     if (repository) {
       const repoPattern = /^[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+$/;
       if (!repoPattern.test(repository)) {
-        return res.status(400).json(errorF("Invalid repository format. Use: owner/repo"));
+        return res
+          .status(400)
+          .json(errorF("Invalid repository format. Use: owner/repo"));
       }
     }
 
@@ -351,9 +353,13 @@ export async function updateGithubForkNode(req: Request, res: Response) {
       nodeId,
       {
         repository: repository !== undefined ? repository : forkNode.repository,
-        organization: organization !== undefined ? organization : forkNode.organization,
+        organization:
+          organization !== undefined ? organization : forkNode.organization,
         name: name !== undefined ? name : forkNode.name,
-        default_branch_only: default_branch_only !== undefined ? default_branch_only : forkNode.default_branch_only,
+        default_branch_only:
+          default_branch_only !== undefined
+            ? default_branch_only
+            : forkNode.default_branch_only,
       },
       { new: true }
     );
