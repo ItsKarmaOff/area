@@ -7,37 +7,6 @@ import { User } from "../schemas/users.schema";
 import { ServiceType } from "@repo/types";
 import type { AuthenticatedRequest } from "../types/express";
 
-interface GithubActivityResponse {
-  activity_type: string;
-  [key: string]: unknown;
-}
-
-export async function createGithubNode(req: Request, res: Response) {
-  try {
-    const { flowId, email, repository } = req.body;
-
-    if (!flowId || !email) {
-      return res.status(400).json(errorF("Missing flowId or email"));
-    }
-
-    const githubNode = new Github({
-      flowId,
-      email,
-      repository: repository || undefined,
-    });
-
-    await githubNode.save();
-
-    return res.status(201).json({
-      success: true,
-      node: githubNode,
-    });
-  } catch (error) {
-    console.error("Error creating GitHub node:", error);
-    return res.status(500).json(errorF("Failed to create GitHub node"));
-  }
-}
-
 export async function updateGithubNode(req: Request, res: Response) {
   try {
     const { nodeId } = req.params;
@@ -157,47 +126,6 @@ export async function getGithubNode(req: Request, res: Response) {
   } catch (error) {
     console.error("Error fetching GitHub node:", error);
     return res.status(500).json(errorF("Failed to fetch GitHub node"));
-  }
-}
-
-export async function getGithubEvents(req: Request, res: Response) {
-  try {
-    // Récupérer le repository depuis les query params (ex: ?repo=facebook/react)
-    const repository = (req.query.repo as string) || null;
-    if (repository === null) {
-      return res
-        .status(400)
-        .json(errorF("Missing 'repo' query parameter (format: owner/repo)"));
-    }
-
-    const response = await axios.get<GithubActivityResponse[]>(
-      `https://api.github.com/repos/${repository}/activity`,
-      {
-        headers: {
-          Accept: "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28",
-        },
-      }
-    );
-
-    const pushActivities = response.data.filter(
-      (activity: GithubActivityResponse) => activity.activity_type === "push"
-    );
-
-    console.log(
-      `Found ${pushActivities.length} push activities on ${repository}`
-    );
-
-    return res.status(200).json({
-      success: true,
-      repository: repository,
-      totalActivities: response.data.length,
-      pushActivities: pushActivities.length,
-      activities: pushActivities,
-    });
-  } catch (error) {
-    console.error("Error fetching GitHub activities:", error);
-    return res.status(500).json(errorF("Failed to fetch GitHub activities"));
   }
 }
 

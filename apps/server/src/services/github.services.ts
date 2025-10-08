@@ -24,7 +24,7 @@ interface GithubActivity {
   };
 }
 
-const POLL_INTERVAL = 60000; // 1 minute
+const POLL_INTERVAL = 30000; // 30 seconds
 const lastActivityIdByUserAndRepo = new Map<string, number>();
 
 // Fonction helper pour générer une clé unique par utilisateur et repository

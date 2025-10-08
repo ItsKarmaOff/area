@@ -5,8 +5,6 @@ import { withAuth } from "../utils/withAuth";
 
 const r: Router = Router();
 
-r.get("/events", github_ctrl.getGithubEvents);
-r.post("/node", github_ctrl.createGithubNode);
 r.put("/node/:nodeId", github_ctrl.updateGithubNode);
 r.get("/node/:nodeId", github_ctrl.getGithubNode);
 
