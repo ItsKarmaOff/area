@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@radix-ui/react-label";
 import { Button } from "../ui/button";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { fetchJSON, Methods } from "@/services/fetch";
 import toast from "react-hot-toast";
 import { useQuery } from "@tanstack/react-query";
@@ -17,7 +17,13 @@ import { useAuth } from "@/context/auth/auth";
 import { areaServices } from "@/services/areaService";
 import { Input } from "../ui/input";
 
-export default function CreateGithubFork() {
+interface CreateGithubForkProps {
+  data: {
+    nodeId?: string;
+  };
+}
+
+export default function CreateGithubFork({ data: nodeDataProp }: CreateGithubForkProps) {
   const { user, isAuthenticated } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [repository, setRepository] = useState("");
@@ -30,6 +36,27 @@ export default function CreateGithubFork() {
     queryFn: () => areaServices.getServicesByUserId(user!._id.toString()),
     enabled: isAuthenticated,
   });
+
+  // Preload node config on mount
+  const { data: nodeData } = useQuery({
+    queryKey: ["githubForkNode", nodeDataProp.nodeId],
+    queryFn: async () => {
+      return await fetchJSON({
+        method: Methods.GET,
+        path: `/services/github_api/fork/node/${nodeDataProp.nodeId}`,
+        token: "",
+      });
+    },
+    enabled: !!nodeDataProp.nodeId,
+  });
+
+  useEffect(() => {
+    if (nodeData) {
+      setRepository(nodeData.repository || "");
+      setOrganization(nodeData.organization || "");
+      setName(nodeData.name || "");
+    }
+  }, [nodeData]);
 
   const services = servicesData as unknown as Array<Record<string, unknown>>;
   const hasGithub = services?.some(
@@ -50,34 +77,28 @@ export default function CreateGithubFork() {
 
     setIsSaving(true);
     try {
-      // Note: CreateGithubFork must not persist to node endpoints (newPush node is managed by the trigger UI)
-
-      const [ownerPart, repoPart] = repository.split("/");
-      const body: Record<string, unknown> = {
-        owner: ownerPart,
-        repo: repoPart,
-      };
-      if (organization) body.organization = organization;
-      if (name) body.name = name;
-      // Always fork only the default branch
-      body.default_branch_only = true;
-
+      // Save configuration to the node (will be executed when flow is triggered)
       await fetchJSON({
-        method: Methods.POST,
-        path: "/services/github_api/forks",
+        method: Methods.PUT,
+        path: `/services/github_api/fork/node/${nodeDataProp.nodeId}`,
         token: "",
-        body,
+        body: {
+          repository,
+          organization: organization || undefined,
+          name: name || undefined,
+          default_branch_only: true,
+        },
       });
 
-      toast.success("Fork request submitted");
+      toast.success("Fork configuration saved!");
       setIsOpen(false);
     } catch (error: unknown) {
       if (error && typeof error === "object" && "message" in error) {
         toast.error(
-          (error as { message: string }).message || "Failed to create fork"
+          (error as { message: string }).message || "Failed to save configuration"
         );
       } else {
-        toast.error("Failed to create fork");
+        toast.error("Failed to save configuration");
       }
       console.error(error);
     } finally {
@@ -92,6 +113,14 @@ export default function CreateGithubFork() {
           <DialogTrigger className="text-sm font-medium">
             Create GitHub Fork
           </DialogTrigger>
+          {repository && (
+            <div className="text-xs text-gray-500 mt-1">
+              <div className="truncate">From: {repository}</div>
+              <div className="truncate">
+                To: {organization ? `${organization}/${name || repository.split('/')[1]}` : `@me/${name || repository.split('/')[1]}`}
+              </div>
+            </div>
+          )}
           <Handle
             type="target"
             position={Position.Left}

@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { errorF } from "../utils/send";
 import axios from "axios";
-import { GithubPush } from "../schemas/triggers.schema";
+import { GithubPush, GithubFork } from "../schemas/triggers.schema";
 import { AreaService } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
 import { ServiceType } from "@repo/types";
@@ -273,5 +273,97 @@ export async function createFork(req: AuthenticatedRequest, res: Response) {
   } catch (error) {
     console.error("Error creating fork:", error);
     return res.status(500).json(errorF("Failed to create fork"));
+  }
+}
+
+// ============ GithubFork Node Controllers ============
+
+export async function createGithubForkNode(req: Request, res: Response) {
+  try {
+    const { email, flowId } = req.body;
+
+    if (!email || !flowId) {
+      return res.status(400).json(errorF("Missing email or flowId"));
+    }
+
+    const newNode = await GithubFork.create({
+      email,
+      flowId,
+      repository: undefined,
+      organization: undefined,
+      name: undefined,
+      default_branch_only: true,
+    });
+
+    return res.status(201).json({
+      success: true,
+      nodeId: newNode._id,
+    });
+  } catch (error) {
+    console.error("Error creating GithubFork node:", error);
+    return res.status(500).json(errorF("Failed to create GithubFork node"));
+  }
+}
+
+export async function getGithubForkNode(req: Request, res: Response) {
+  try {
+    const { nodeId } = req.params;
+
+    const forkNode = await GithubFork.findById(nodeId);
+
+    if (!forkNode) {
+      return res.status(404).json(errorF("GithubFork node not found"));
+    }
+
+    return res.status(200).json({
+      success: true,
+      repository: forkNode.repository,
+      organization: forkNode.organization,
+      name: forkNode.name,
+      default_branch_only: forkNode.default_branch_only,
+    });
+  } catch (error) {
+    console.error("Error fetching GithubFork node:", error);
+    return res.status(500).json(errorF("Failed to fetch GithubFork node"));
+  }
+}
+
+export async function updateGithubForkNode(req: Request, res: Response) {
+  try {
+    const { nodeId } = req.params;
+    const { repository, organization, name, default_branch_only } = req.body;
+
+    const forkNode = await GithubFork.findById(nodeId);
+    if (!forkNode) {
+      return res.status(404).json(errorF("GithubFork node not found"));
+    }
+
+    // Validate repository format if provided
+    if (repository) {
+      const repoPattern = /^[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+$/;
+      if (!repoPattern.test(repository)) {
+        return res.status(400).json(errorF("Invalid repository format. Use: owner/repo"));
+      }
+    }
+
+    // Update fields
+    const updatedNode = await GithubFork.findByIdAndUpdate(
+      nodeId,
+      {
+        repository: repository !== undefined ? repository : forkNode.repository,
+        organization: organization !== undefined ? organization : forkNode.organization,
+        name: name !== undefined ? name : forkNode.name,
+        default_branch_only: default_branch_only !== undefined ? default_branch_only : forkNode.default_branch_only,
+      },
+      { new: true }
+    );
+
+    return res.status(200).json({
+      success: true,
+      node: updatedNode,
+    });
+  } catch (error) {
+    console.error("Error updating GithubFork node:", error);
+    return res.status(500).json(errorF("Failed to update GithubFork node"));
   }
 }

@@ -1,6 +1,6 @@
 import { FlowType, IEdge, IFlow, INodePosition, INodes } from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
-import { Cron, Google, Discord, GithubPush } from "../schemas/triggers.schema";
+import { Cron, Google, Discord, GithubPush, GithubFork } from "../schemas/triggers.schema";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
@@ -55,6 +55,8 @@ async function cleanupSpecializedData(
     sendGoogle: async () => await Google.findOneAndDelete({ _id: nodeId }),
     sendDiscordMessage: async () =>
       await Discord.findOneAndDelete({ _id: nodeId }),
+    newGithubPush: async () => await GithubPush.findOneAndDelete({ _id: nodeId }),
+    createGithubFork: async () => await GithubFork.findOneAndDelete({ _id: nodeId }),
   };
   const cleanupFn = cleanupMap[nodeType as keyof typeof cleanupMap];
   if (cleanupFn) {
@@ -243,6 +245,71 @@ async function executeNodeAction(
       case FlowType.sendGoogle: {
         // TODO: Implémenter l'envoi d'email
         console.log("Send Google email - not implemented yet");
+        break;
+      }
+
+      case FlowType.createGithubFork: {
+        const forkNode = await GithubFork.findById(node.nodeId);
+        if (!forkNode || !forkNode.repository) {
+          console.log("GithubFork node not configured, skipping");
+          return;
+        }
+
+        // Split repository into owner/repo
+        const [owner, repo] = forkNode.repository.split("/");
+        if (!owner || !repo) {
+          console.log("Invalid repository format in GithubFork node, skipping");
+          return;
+        }
+
+        // Import and call createFork controller logic
+        const { AreaService } = await import("../schemas/areaServices.schema");
+        const { User } = await import("../schemas/users.schema");
+        const { ServiceType } = await import("@repo/types");
+        const axios = (await import("axios")).default;
+
+        // Get user and access token
+        const user = await User.findOne({ email: forkNode.email });
+        if (!user) {
+          console.log("User not found for GithubFork action");
+          return;
+        }
+
+        const githubService = await AreaService.findOne({
+          userId: user._id,
+          type: ServiceType.github,
+        });
+
+        if (!githubService || !githubService.accessToken) {
+          console.log("GitHub account not connected for user, skipping fork");
+          return;
+        }
+
+        const accessToken = githubService.accessToken;
+
+        // Execute fork creation
+        try {
+          const body: Record<string, unknown> = {};
+          if (forkNode.organization) body.organization = forkNode.organization;
+          if (forkNode.name) body.name = forkNode.name;
+          if (forkNode.default_branch_only) body.default_branch_only = true;
+
+          const forkResp = await axios.post(
+            `https://api.github.com/repos/${owner}/${repo}/forks`,
+            body,
+            {
+              headers: {
+                Accept: "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                Authorization: `Bearer ${accessToken}`,
+              },
+            }
+          );
+
+          console.log(`GitHub fork created: ${forkResp.data.full_name}`);
+        } catch (error) {
+          console.error("Error creating GitHub fork:", error);
+        }
         break;
       }
 
