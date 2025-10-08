@@ -27,9 +27,9 @@ export function LoginForm({
 }: React.ComponentProps<"div"> & {
   loginData: ILogin;
   setLoginData: Dispatch<SetStateAction<ILogin>>;
-  mutation: UseMutationResult<any, Error, ILogin, unknown>;
+  mutation: UseMutationResult<unknown, Error, ILogin, unknown>;
   mutationGoogle: UseMutationResult<
-    any,
+    unknown,
     Error,
     {
       credential: string;

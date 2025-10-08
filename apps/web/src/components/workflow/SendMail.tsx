@@ -9,7 +9,10 @@ import {
 import { Label } from "@radix-ui/react-label";
 import { Input } from "../ui/input";
 
-export function SendEmail({}: any) {
+// eslint-disable-next-line no-empty-pattern
+export function SendEmail({}: React.ComponentProps<"div"> & {
+  data: { nodeId: string };
+}) {
   return (
     <>
       <Dialog>

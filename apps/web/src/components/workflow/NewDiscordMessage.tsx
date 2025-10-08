@@ -18,7 +18,9 @@ import toast from "react-hot-toast";
 
 function NewDiscordMessage() {
   const { user, isAuthenticated } = useAuth();
-  const [discordInfo, setDiscordInfo] = useState<any | null>(null);
+  const [discordInfo, setDiscordInfo] = useState<{ username: string } | null>(
+    null
+  ); // @TEMP -> Type IMicrosoftUser | IGoogleUser | ...
 
   const { data } = useQuery({
     queryKey: ["services"],
@@ -32,7 +34,7 @@ function NewDiscordMessage() {
         console.log("Fetching Discord info...");
         const res = await areaServices.getServiceInformations("discord");
         console.log("Discord info received:", res);
-        setDiscordInfo(res);
+        setDiscordInfo(res as { username: string }); // @TEMP -> Type IMicrosoftUser | IGoogleUser | ...
       } catch (error) {
         console.error("Error fetching Discord info:", error);
       }
@@ -85,7 +87,8 @@ function NewDiscordMessage() {
                     <div className="flex items-center gap-2">
                       <span className="text-sm text-gray-600">Username:</span>
                       <span className="text-sm font-mono bg-white px-2 py-1 rounded border">
-                        {discordInfo.username || "Not available"}
+                        {discordInfo.username || "Not available"}{" "}
+                        {/* @TEMP -> Type IMicrosoftUser | IGoogleUser | ... */}
                       </span>
                     </div>
                   </div>

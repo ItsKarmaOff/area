@@ -27,7 +27,9 @@ interface Channel {
   type: string;
 }
 
-export function SendDiscordMessage({ ...props }: any) {
+export function SendDiscordMessage({
+  ...props
+}: React.ComponentProps<"div"> & { data: { nodeId: string } }) {
   const [isOpen, setIsOpen] = useState(false);
   const [channelId, setChannelId] = useState("");
   const [message, setMessage] = useState("");

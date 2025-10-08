@@ -16,7 +16,7 @@ export function RegisterForm({
 }: React.ComponentProps<"div"> & {
   registerData: IRegisterFormData;
   setRegisterData: Dispatch<SetStateAction<IRegisterFormData>>;
-  mutation: UseMutationResult<any, Error, IRegisterFormData, unknown>;
+  mutation: UseMutationResult<unknown, Error, IRegisterFormData, unknown>;
 }) {
   const [confirmPasswordError, setConfirmPasswordError] = useState<string>();
 

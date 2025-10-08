@@ -25,7 +25,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { getNodeCron, updateNodeCronValue } from "@/services/triggers/cron";
 import { ICronConfig, IntervalType } from "@repo/types";
 
-export function ScheduleNode({ ...props }: any) {
+export function ScheduleNode({
+  ...props
+}: React.ComponentProps<"div"> & { data: { nodeId: string } }) {
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
 
   const { data: nodeCron } = useQuery({

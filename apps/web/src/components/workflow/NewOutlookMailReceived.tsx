@@ -24,7 +24,11 @@ function NewOutlookMailReceived() {
     queryFn: () => areaServices.getServicesByUserId(user!._id.toString()),
     enabled: isAuthenticated,
   });
-  const [msUser, setMsUser] = useState<any | null>(null);
+  const [msUser, setMsUser] = useState<{
+    mail: string;
+    userPrincipalName: string;
+    displayName: string;
+  } | null>(null); // @TEMP -> Type IMicrosoftUser | IGoogleUser | ...
 
   useEffect(() => {
     async function subscribe() {
@@ -48,7 +52,13 @@ function NewOutlookMailReceived() {
         console.log("Fetching Microsoft user info...");
         const res = await areaServices.getServiceInformations("microsoft");
         console.log("Microsoft user info received:", res);
-        setMsUser(res);
+        setMsUser(
+          res as {
+            mail: string;
+            userPrincipalName: string;
+            displayName: string;
+          }
+        ); // @TEMP -> Type IMicrosoftUser | IGoogleUser | ...
       } catch (error) {
         console.error("Error fetching Microsoft info:", error);
       }

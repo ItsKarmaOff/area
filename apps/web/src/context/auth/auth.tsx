@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   });
 
   async function logout() {
-    await fetchJSON<any>({
+    await fetchJSON<unknown>({
       method: Methods.POST,
       path: "/logout",
       token: "",
