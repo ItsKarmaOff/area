@@ -5,6 +5,7 @@ import { Github } from "../schemas/triggers.schema";
 import { AreaService } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
 import { ServiceType } from "@repo/types";
+import type { AuthenticatedRequest } from "../types/express";
 
 interface GithubActivityResponse {
   activity_type: string;
@@ -197,5 +198,224 @@ export async function getGithubEvents(req: Request, res: Response) {
   } catch (error) {
     console.error("Error fetching GitHub activities:", error);
     return res.status(500).json(errorF("Failed to fetch GitHub activities"));
+  }
+}
+
+export async function createFork(req: AuthenticatedRequest, res: Response) {
+  try {
+    const { owner, repo, organization, name, default_branch_only } = req.body;
+
+    if (!owner || !repo) {
+      return res.status(400).json(errorF("Missing owner or repo in body"));
+    }
+
+    const targetName = name || `${repo}-fork`;
+
+    const user = await User.findOne({ email: req.user?.email });
+    if (!user) return res.status(404).json(errorF("User not found"));
+
+    const githubService = await AreaService.findOne({
+      userId: user._id,
+      type: ServiceType.github,
+    });
+    if (!githubService || !githubService.accessToken) {
+      return res
+        .status(401)
+        .json(
+          errorF(
+            "GitHub account not connected. Please connect your GitHub account in settings."
+          )
+        );
+    }
+
+    const accessToken = githubService.accessToken;
+
+    const userResp = await axios.get(`https://api.github.com/user`, {
+      headers: {
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    const currentLogin =
+      userResp.data && userResp.data.login ? String(userResp.data.login) : null;
+
+    // If owner === currentLogin -> cannot fork into same account
+    if (currentLogin && owner.toLowerCase() === currentLogin.toLowerCase()) {
+      return res
+        .status(400)
+        .json(errorF("Cannot fork a repository into the owner's own account"));
+    }
+
+    // If organization provided and organization equals owner -> cannot fork into same account/org
+    if (organization && organization.toLowerCase() === owner.toLowerCase()) {
+      return res
+        .status(400)
+        .json(
+          errorF("Cannot fork a repository into the same owner/organization")
+        );
+    }
+
+    // Check if target repo exists already
+    if (organization) {
+      try {
+        const targetCheck = await axios.get(
+          `https://api.github.com/repos/${organization}/${targetName}`,
+          {
+            headers: {
+              Accept: "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+              Authorization: `Bearer ${accessToken}`,
+            },
+          }
+        );
+
+        // If exists, inspect fork flag
+        const isFork = !!targetCheck.data.fork;
+        if (!isFork) {
+          return res
+            .status(400)
+            .json(errorF("Target repository already exists and is not a fork"));
+        }
+
+        // if fork:true, check parent.full_name
+        const parentFull =
+          targetCheck.data.parent && targetCheck.data.parent.full_name
+            ? String(targetCheck.data.parent.full_name)
+            : null;
+        const sourceFull = `${owner}/${repo}`;
+        if (
+          parentFull &&
+          parentFull.toLowerCase() !== sourceFull.toLowerCase()
+        ) {
+          return res
+            .status(400)
+            .json(
+              errorF(
+                "Target repository exists but is a fork of a different repository"
+              )
+            );
+        }
+
+        // Otherwise it's a fork of the same repo -> Sync @TEMP
+        return res
+          .status(200)
+          .json({
+            success: true,
+            message:
+              "Target fork already exists and is forked from the same source. Will sync (not implemented).",
+          });
+      } catch (e: unknown) {
+        if (axios.isAxiosError(e) && e.response && e.response.status === 404) {
+          // OK -> proceed to create fork
+        } else if (axios.isAxiosError(e) && e.response) {
+          return res
+            .status(e.response.status)
+            .json(
+              errorF(
+                `Unable to check target repository: ${e.response.statusText}`
+              )
+            );
+        } else {
+          return res
+            .status(400)
+            .json(errorF("Unable to check target repository"));
+        }
+      }
+    } else {
+      // No organization => target will be under user's own account. Check if user would be owner (we already checked owner != currentLogin)
+      try {
+        const targetCheck = await axios.get(
+          `https://api.github.com/repos/${currentLogin}/${targetName}`,
+          {
+            headers: {
+              Accept: "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+              Authorization: `Bearer ${accessToken}`,
+            },
+          }
+        );
+        const isFork = !!targetCheck.data.fork;
+        if (!isFork) {
+          return res
+            .status(400)
+            .json(errorF("Target repository already exists and is not a fork"));
+        }
+        const parentFull =
+          targetCheck.data.parent && targetCheck.data.parent.full_name
+            ? String(targetCheck.data.parent.full_name)
+            : null;
+        const sourceFull = `${owner}/${repo}`;
+        if (
+          parentFull &&
+          parentFull.toLowerCase() !== sourceFull.toLowerCase()
+        ) {
+          return res
+            .status(400)
+            .json(
+              errorF(
+                "Target repository exists but is a fork of a different repository"
+              )
+            );
+        }
+        return res
+          .status(200)
+          .json({
+            success: true,
+            message:
+              "Target fork already exists and is forked from the same source. Will sync (not implemented).",
+          });
+      } catch (e: unknown) {
+        if (axios.isAxiosError(e) && e.response && e.response.status === 404) {
+          // OK -> proceed
+        } else if (axios.isAxiosError(e) && e.response) {
+          return res
+            .status(e.response.status)
+            .json(
+              errorF(
+                `Unable to check target repository: ${e.response.statusText}`
+              )
+            );
+        } else {
+          return res
+            .status(400)
+            .json(errorF("Unable to check target repository"));
+        }
+      }
+    }
+
+    // All checks passed -> create fork
+    try {
+      const body: Record<string, unknown> = {};
+      if (organization) body.organization = organization;
+      if (name) body.name = name;
+      if (typeof default_branch_only !== "undefined")
+        body.default_branch_only = !!default_branch_only;
+
+      const forkResp = await axios.post(
+        `https://api.github.com/repos/${owner}/${repo}/forks`,
+        body,
+        {
+          headers: {
+            Accept: "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+
+      return res.status(201).json({ success: true, data: forkResp.data });
+    } catch (e: unknown) {
+      if (axios.isAxiosError(e) && e.response) {
+        return res
+          .status(e.response.status)
+          .json(errorF(`Fork creation failed: ${e.response.statusText}`));
+      }
+      return res.status(500).json(errorF("Failed to create fork"));
+    }
+  } catch (error) {
+    console.error("Error creating fork:", error);
+    return res.status(500).json(errorF("Failed to create fork"));
   }
 }
