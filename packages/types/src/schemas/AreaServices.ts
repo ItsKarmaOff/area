@@ -3,6 +3,7 @@ import { FlowType } from "./Flows";
 import React from "react";
 
 export enum ServiceType {
+  area = "area",
   google = "google",
   x = "x",
   discord = "discord",

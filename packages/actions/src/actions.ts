@@ -5,7 +5,19 @@ import {
   ServiceType,
   ActionType,
 } from "@repo/types";
-import { Globe, Mail, MessageSquare, Send } from "lucide-react";
+import { Globe, Mail, MessageSquare, Send, Clock } from "lucide-react";
+
+export const triggerActions: IAction[] = [
+  {
+    service: ServiceType.area,
+    id: FlowType.triggerSchedule,
+    title: "SCHEDULE - Trigger at interval",
+    description: "run at a specific time or interval (cron)",
+    method: HttpMethod.POST,
+    icon: Clock,
+    type: ActionType.action,
+  },
+];
 
 export const googleActions: IAction[] = [
   {
@@ -75,6 +87,7 @@ export const githubActions: IAction[] = [
 ];
 
 export const actions: IAction[] = [
+  ...triggerActions,
   ...googleActions,
   ...microsoftActions,
   ...discordActions,
