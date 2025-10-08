@@ -1,6 +1,6 @@
 import { FlowType, IEdge, IFlow, INodePosition, INodes } from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
-import { Cron, Google, Discord } from "../schemas/triggers.schema";
+import { Cron, Google, Discord, GithubPush } from "../schemas/triggers.schema";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
@@ -162,6 +162,7 @@ export async function deleteFlow(
   await Cron.deleteMany({ flowId: id });
   await Google.deleteMany({ flowId: id });
   await Discord.deleteMany({ flowId: id });
+  await GithubPush.deleteMany({ flowId: id });
 
   return Flow.findOneAndDelete({ _id: id, email });
 }
