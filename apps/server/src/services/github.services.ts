@@ -5,6 +5,7 @@ import { AreaService } from "../schemas/areaServices.schema";
 import { Flow } from "../schemas/flows.schema";
 import { User } from "../schemas/users.schema";
 import { GithubPush } from "../schemas/triggers.schema";
+import { POLL_INTERVAL } from "@repo/actions";
 
 interface GithubActivity {
   id: number;
