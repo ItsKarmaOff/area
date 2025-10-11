@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import { Types } from 'mongoose';
 
 export interface IEdge {
   _id: Types.ObjectId;
@@ -28,11 +28,11 @@ export interface IFlow {
 }
 
 export enum FlowType {
-  triggerSchedule = "triggerSchedule",
-  sendGoogle = "sendGoogle",
-  newOutlookMail = "newOutlookMail",
-  newDiscordMessage = "newDiscordMessage",
-  sendDiscordMessage = "sendDiscordMessage",
-  newGithubPush = "newGithubPush",
-  newGitlabPush = "newGitlabPush",
+  triggerSchedule = 'triggerSchedule',
+  sendGoogle = 'sendGoogle',
+  newOutlookMail = 'newOutlookMail',
+  newDiscordMessage = 'newDiscordMessage',
+  sendDiscordMessage = 'sendDiscordMessage',
+  newGithubPush = 'newGithubPush',
+  newGitlabPush = 'newGitlabPush',
 }

@@ -1,6 +1,4 @@
-import {
-  DialogDescription,
-} from '@/components/ui/dialog';
+import { DialogDescription } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
@@ -20,7 +18,6 @@ interface Channel {
 export function SendDiscordMessage({
   ...props
 }: React.ComponentProps<'div'> & { data: { nodeId: string } }) {
-
   const [channelId, setChannelId] = useState('');
   const [message, setMessage] = useState('');
 
@@ -85,52 +82,49 @@ export function SendDiscordMessage({
     <View>
       <DialogDescription>Configure the channel and message to send</DialogDescription>
 
-          <View className="grid gap-4 py-4">
-            {/* Sélection du channel */}
-            <View className="grid gap-2">
-              <Label htmlFor="channel">Discord Channel</Label>
-              {isLoading ? (
-                <Text className="text-sm text-gray-500">Loading channels...</Text>
-              ) : (
-                <Select
-                  value={{
-                    value: channelId,
-                    label: channelsData?.find((c: Channel) => c.id === channelId)?.name || '',
-                  }}
-                  onValueChange={(option) => setChannelId(option?.value || '')}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a channel" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {channelsData?.map((channel: Channel) => (
-                      <SelectItem key={channel.id} value={channel.id} label={channel.name}>
-                        {channel.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </View>
+      <View className="grid gap-4 py-4">
+        {/* Sélection du channel */}
+        <View className="grid gap-2">
+          <Label htmlFor="channel">Discord Channel</Label>
+          {isLoading ? (
+            <Text className="text-sm text-gray-500">Loading channels...</Text>
+          ) : (
+            <Select
+              value={{
+                value: channelId,
+                label: channelsData?.find((c: Channel) => c.id === channelId)?.name || '',
+              }}
+              onValueChange={(option) => setChannelId(option?.value || '')}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select a channel" />
+              </SelectTrigger>
+              <SelectContent>
+                {channelsData?.map((channel: Channel) => (
+                  <SelectItem key={channel.id} value={channel.id} label={channel.name}>
+                    {channel.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </View>
 
-            {/* Message */}
-            <View className="grid gap-2">
-              <Label htmlFor="message">Message</Label>
-              <Input
-                value={message}
-                onChangeText={setMessage}
-                className="min-h-[100px] w-full rounded border p-2"
-                placeholder="Enter your message here..."
-                multiline
-                textAlignVertical="top"
-              />
-            </View>
-          </View>
+        {/* Message */}
+        <View className="grid gap-2">
+          <Label htmlFor="message">Message</Label>
+          <Input
+            value={message}
+            onChangeText={setMessage}
+            className="min-h-[100px] w-full rounded border p-2"
+            placeholder="Enter your message here..."
+            multiline
+            textAlignVertical="top"
+          />
+        </View>
+      </View>
 
       <View className="flex justify-end gap-2">
-        <Button
-          onPress={handleSave}
-          disabled={saveMutation.isPending}
-          className="bg-purple-600">
+        <Button onPress={handleSave} disabled={saveMutation.isPending} className="bg-purple-600">
           {saveMutation.isPending ? 'Saving...' : 'Save'}
         </Button>
       </View>

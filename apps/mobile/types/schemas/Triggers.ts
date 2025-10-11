@@ -1,13 +1,13 @@
-import { Types } from "mongoose";
-import { TMail } from "../components/Mailing";
+import { Types } from 'mongoose';
+import { TMail } from '../components/Mailing';
 
 export enum IntervalType {
-  seconds = "seconds",
-  minutes = "minutes",
-  hours = "hours",
-  days = "days",
-  weeks = "weeks",
-  months = "months",
+  seconds = 'seconds',
+  minutes = 'minutes',
+  hours = 'hours',
+  days = 'days',
+  weeks = 'weeks',
+  months = 'months',
 }
 
 export interface ICronConfig {
