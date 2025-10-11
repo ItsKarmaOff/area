@@ -24,6 +24,7 @@ import { Clock, Calendar, Timer } from 'lucide-react-native';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getNodeCron, updateNodeCronValue } from '@/services/triggers/cron';
 import { ICronConfig, IntervalType } from '@/types';
+import { View, Text } from 'react-native';
 
 export function ScheduleNode({
   ...props
@@ -122,20 +123,20 @@ export function ScheduleNode({
   return (
     <>
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <div className="rounded-lg border border-gray-300 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
-          <div className="mb-2 flex items-center gap-2">
+        <View className="rounded-lg border border-gray-300 bg-white p-4 shadow-sm transition-shadow">
+          <View className="mb-2 flex items-center gap-2">
             <Clock className="h-4 w-4 text-blue-600" />
-            <DialogTrigger className="text-sm font-medium text-gray-700 hover:text-blue-600">
+            <DialogTrigger className="text-sm font-medium text-gray-700">
               Schedule Task
             </DialogTrigger>
-          </div>
+          </View>
           {cronExpression && (
-            <div className="rounded bg-gray-50 px-2 py-1 font-mono text-xs text-gray-500">
+            <Text className="rounded bg-gray-50 px-2 py-1 font-mono text-xs text-gray-500">
               Every {intervalValue} {intervalType}
-            </div>
+            </Text>
           )}
           <Handle type="source" position={Position.Right} className="h-3 w-3 bg-blue-500" />
-        </div>
+        </View>
 
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
@@ -146,8 +147,8 @@ export function ScheduleNode({
             <DialogDescription>Configure when this task should run automatically</DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-6 py-4">
-            <div className="grid gap-3">
+          <View className="grid gap-6 py-4">
+            <View className="grid gap-3">
               <Label htmlFor="interval-type" className="text-sm font-medium">
                 Time Interval
               </Label>
@@ -180,14 +181,14 @@ export function ScheduleNode({
                   </SelectItem>
                 </SelectContent>
               </Select>
-            </div>
+            </View>
 
             {/* Interval Value Input */}
-            <div className="grid gap-3">
+            <View className="grid gap-3">
               <Label htmlFor="interval-value" className="text-sm font-medium">
                 Every {intervalValue} {intervalType}
               </Label>
-              <div className="relative">
+              <View className="relative">
                 <Input
                   id="interval-value"
                   keyboardType="numeric"
@@ -196,30 +197,30 @@ export function ScheduleNode({
                   className="text-center text-lg font-semibold"
                   placeholder="Enter number"
                 />
-                <div className="absolute inset-y-0 right-3 flex items-center text-sm text-gray-500">
-                  {intervalType}
-                </div>
-              </div>
-            </div>
+                <View className="absolute inset-y-0 right-3 flex items-center text-sm text-gray-500">
+                  <Text>{intervalType}</Text>
+                </View>
+              </View>
+            </View>
 
             {/* Cron Expression Preview */}
-            <div className="grid gap-3">
+            <View className="grid gap-3">
               <Label className="text-sm font-medium">Cron Expression</Label>
-              <div className="rounded-lg border bg-gray-50 p-3">
-                <code className="font-mono text-sm text-gray-800">{cronExpression}</code>
-                <p className="mt-1 text-xs text-gray-500">
+              <View className="rounded-lg border bg-gray-50 p-3">
+                <Text className="font-mono text-sm text-gray-800">{cronExpression}</Text>
+                <Text className="mt-1 text-xs text-gray-500">
                   This task will run every {intervalValue} {intervalType}
-                </p>
-              </div>
-            </div>
-          </div>
+                </Text>
+              </View>
+            </View>
+          </View>
 
           <DialogFooter className="gap-2">
             <DialogClose asChild>
               <Button variant="outline">Cancel</Button>
             </DialogClose>
 
-            <Button onPress={handleSubmit} className="bg-blue-600 hover:bg-blue-700">
+            <Button onPress={handleSubmit} className="bg-blue-600">
               <Calendar className="mr-2 h-4 w-4" />
               Create Schedule
             </Button>

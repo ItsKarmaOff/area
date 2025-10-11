@@ -14,9 +14,10 @@ import { Button } from '@/components/ui/button';
 import { ServiceType } from '@/types';
 import { useState, useEffect } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
-import toast from 'react-hot-toast';
+import { toast } from '@backpackapp-io/react-native-toast';
 import { Label } from '@/components/ui/label';
 import { Input } from '../ui/input';
+import { View, Text } from 'react-native';
 
 interface NewGithubPushProps {
   data: {
@@ -110,15 +111,15 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
   };
 
   return (
-    <div>
+    <View>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <div className="rounded-lg border border-gray-700 bg-gray-800 p-3 transition-shadow hover:shadow-md">
+        <View className="rounded-lg border border-gray-700 bg-gray-800 p-3 transition-shadow">
           <DialogTrigger className="text-sm text-white">New GitHub Push</DialogTrigger>
           {repository && (
-            <div className="mt-1 truncate text-xs text-gray-400">Repository: {repository}</div>
+            <Text className="mt-1 truncate text-xs text-gray-400">Repository: {repository}</Text>
           )}
           <Handle type="source" position={Position.Right} className="h-3 w-3 bg-gray-700" />
-        </div>
+        </View>
 
         <DialogContent className="max-w-2xl">
           <DialogHeader>
@@ -128,18 +129,18 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
+          <View className="space-y-4">
             {servicesData && servicesData.some((s) => s.type === ServiceType.github) ? (
-              <div className="rounded-lg border border-green-200 bg-green-50 p-4">
-                <div className="mb-3 flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-green-500"></div>
-                  <span className="text-sm font-medium text-green-700">
+              <View className="rounded-lg border border-green-200 bg-green-50 p-4">
+                <View className="mb-3 flex items-center gap-2">
+                  <View className="h-2 w-2 rounded-full bg-green-500"></View>
+                  <Text className="text-sm font-medium text-green-700">
                     GitHub Account Connected
-                  </span>
-                </div>
+                  </Text>
+                </View>
 
-                <div className="grid gap-4 py-4">
-                  <div className="grid gap-2">
+                <View className="grid gap-4 py-4">
+                  <View className="grid gap-2">
                     <Label htmlFor="repository" className="text-sm font-medium">
                       Repository
                     </Label>
@@ -150,49 +151,50 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
                       placeholder="owner/repository (e.g., facebook/react)"
                       className="w-full"
                     />
-                    <p className="text-xs text-gray-500">
+                    <Text className="text-xs text-gray-500">
                       Enter the repository in the format: owner/repo
-                    </p>
-                  </div>
-                </div>
+                    </Text>
+                  </View>
+                </View>
 
-                <div className="mt-4 flex justify-end gap-2">
+                <View className="mt-4 flex justify-end gap-2">
                   <Button variant="outline" onPress={() => setIsOpen(false)} disabled={isSaving}>
                     Cancel
                   </Button>
                   <Button
                     onPress={handleSave}
                     disabled={isSaving}
-                    className="bg-gray-800 text-white hover:bg-gray-900 disabled:opacity-50">
+                    className="bg-gray-800 text-white disabled:opacity-50">
                     {isSaving ? 'Validating...' : 'Save'}
                   </Button>
-                </div>
-              </div>
+                </View>
+              </View>
             ) : (
-              <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4">
-                <div className="mb-3 flex items-center gap-2">
-                  <div className="h-2 w-2 animate-pulse rounded-full bg-yellow-500"></div>
-                  <span className="text-sm font-medium text-yellow-700">
+              <View className="rounded-lg border border-yellow-200 bg-yellow-50 p-4">
+                <View className="mb-3 flex items-center gap-2">
+                  <View className="h-2 w-2 animate-pulse rounded-full bg-yellow-500"></View>
+                  <Text className="text-sm font-medium text-yellow-700">
                     GitHub Account Not Connected
-                  </span>
-                </div>
-                <p className="mb-4 text-sm text-gray-600">
+                  </Text>
+                </View>
+                <Text className="mb-4 text-sm text-gray-600">
                   Please connect your GitHub account to use this trigger.
-                </p>
+                </Text>
                 <Button
                   variant="outline"
                   onPress={() => {
-                    window.location.href = '/user/settings';
+                    // TODO
+                    console.log('Navigate to settings');
                   }}
                   className="w-full">
                   Go to Settings
                 </Button>
-              </div>
+              </View>
             )}
-          </div>
+          </View>
         </DialogContent>
       </Dialog>
-    </div>
+    </View>
   );
 }
 

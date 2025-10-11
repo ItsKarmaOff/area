@@ -14,8 +14,9 @@ import { Button } from '../ui/button';
 import { ServiceType } from '~/types';
 import { useEffect, useState } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
-import toast from 'react-hot-toast';
+import { toast } from '@backpackapp-io/react-native-toast';
 import { microsoftServices } from '@/services/microsoft';
+import { View, Text, Linking } from 'react-native';
 
 interface MicrosoftResponse {
   url: string;
@@ -70,13 +71,13 @@ function NewOutlookMailReceived() {
   };
 
   return (
-    <div>
+    <View>
       <Dialog onOpenChange={handleDialogOpenChange}>
-        <div className="border-1 rounded-lg border-blue-300 p-2">
+        <View className="border-1 rounded-lg border-blue-300 p-2">
           <DialogTrigger>Outlook mail received</DialogTrigger>
           <Handle type="source" position={Position.Right} />
           <Handle type="target" position={Position.Bottom} />
-        </div>
+        </View>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Outlook - mail received</DialogTitle>
@@ -84,51 +85,51 @@ function NewOutlookMailReceived() {
               Triggered when a mail is received on your outlook mail.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
+          <View className="space-y-4">
             {data && data.some((s) => s.type == ServiceType.microsoft) ? (
-              <div className="rounded-lg border border-green-200 bg-green-50 p-4">
-                <div className="mb-3 flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-green-500"></div>
-                  <span className="text-sm font-medium text-green-700">
+              <View className="rounded-lg border border-green-200 bg-green-50 p-4">
+                <View className="mb-3 flex items-center gap-2">
+                  <View className="h-2 w-2 rounded-full bg-green-500"></View>
+                  <Text className="text-sm font-medium text-green-700">
                     Microsoft Account Connected
-                  </span>
-                </div>
+                  </Text>
+                </View>
                 {msUser ? (
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-gray-600">Email:</span>
-                      <span className="rounded border bg-white px-2 py-1 font-mono text-sm">
+                  <View className="space-y-2">
+                    <View className="flex items-center gap-2">
+                      <Text className="text-sm text-gray-600">Email:</Text>
+                      <Text className="rounded border bg-white px-2 py-1 font-mono text-sm">
                         {msUser.mail || msUser.userPrincipalName || 'Not available'}
-                      </span>
-                    </div>
+                      </Text>
+                    </View>
                     {msUser.displayName && (
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-gray-600">Name:</span>
-                        <span className="text-sm font-medium">{msUser.displayName}</span>
-                      </div>
+                      <View className="flex items-center gap-2">
+                        <Text className="text-sm text-gray-600">Name:</Text>
+                        <Text className="text-sm font-medium">{msUser.displayName}</Text>
+                      </View>
                     )}
-                  </div>
+                  </View>
                 ) : (
-                  <div className="flex items-center gap-2">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-green-500 border-t-transparent"></div>
-                    <span className="text-sm text-gray-600">Loading account information...</span>
-                  </div>
+                  <View className="flex items-center gap-2">
+                    <View className="h-4 w-4 animate-spin rounded-full border-2 border-green-500 border-t-transparent"></View>
+                    <Text className="text-sm text-gray-600">Loading account information...</Text>
+                  </View>
                 )}
-              </div>
+              </View>
             ) : (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-                <div className="mb-2 flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-amber-500"></div>
-                  <span className="text-sm font-medium text-amber-700">
+              <View className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+                <View className="mb-2 flex items-center gap-2">
+                  <View className="h-2 w-2 rounded-full bg-amber-500"></View>
+                  <Text className="text-sm font-medium text-amber-700">
                     Microsoft Account Required
-                  </span>
-                </div>
-                <p className="mb-3 text-sm text-amber-600">
+                  </Text>
+                </View>
+                <Text className="mb-3 text-sm text-amber-600">
                   To use this trigger, you need to connect your Microsoft Outlook account first.
-                </p>
+                </Text>
                 <Button
                   size="sm"
-                  className="bg-blue-600 hover:bg-blue-700"
+                  className="bg-blue-600"
                   onPress={async () => {
                     try {
                       const resp = (await fetchJSON({
@@ -137,19 +138,20 @@ function NewOutlookMailReceived() {
                         token: '',
                       })) as MicrosoftResponse;
                       const { url } = resp;
-                      window.open(url);
+                      // TODO
+                      Linking.openURL(url);
                     } catch (error) {
                       toast.error('Failed to connect service:' + (error as Error).message);
                     }
                   }}>
                   Connect Microsoft Account
                 </Button>
-              </div>
+              </View>
             )}
-          </div>
+          </View>
         </DialogContent>
       </Dialog>
-    </div>
+    </View>
   );
 }
 

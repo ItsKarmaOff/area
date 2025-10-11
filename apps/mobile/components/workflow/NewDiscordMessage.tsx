@@ -14,7 +14,8 @@ import { Button } from '../ui/button';
 import { ServiceType } from '@/types';
 import { useState } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
-import toast from 'react-hot-toast';
+import { toast } from '@backpackapp-io/react-native-toast';
+import { View, Text, Linking } from 'react-native';
 
 interface DiscordUrlResponse {
   url: string;
@@ -61,13 +62,13 @@ function NewDiscordMessage() {
   };
 
   return (
-    <div>
+    <View>
       <Dialog onOpenChange={handleDialogOpenChange}>
-        <div className="border-1 rounded-lg border-purple-300 p-2">
+        <View className="border-1 rounded-lg border-purple-300 p-2">
           <DialogTrigger>Discord message received</DialogTrigger>
           <Handle type="source" position={Position.Right} />
           <Handle type="target" position={Position.Bottom} />
-        </div>
+        </View>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Discord - Message received</DialogTitle>
@@ -75,52 +76,52 @@ function NewDiscordMessage() {
               Triggered when a message is posted in a Discord channel.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
+          <View className="space-y-4">
             {data && data.some((s) => s.type === ServiceType.discord) ? (
-              <div className="rounded-lg border border-green-200 bg-green-50 p-4">
-                <div className="mb-3 flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-green-500"></div>
-                  <span className="text-sm font-medium text-green-700">
+              <View className="rounded-lg border border-green-200 bg-green-50 p-4">
+                <View className="mb-3 flex items-center gap-2">
+                  <View className="h-2 w-2 rounded-full bg-green-500"></View>
+                  <Text className="text-sm font-medium text-green-700">
                     Discord Account Connected
-                  </span>
-                </div>
+                  </Text>
+                </View>
                 {discordInfo ? (
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-gray-600">Username:</span>
-                      <span className="rounded border bg-white px-2 py-1 font-mono text-sm">
+                  <View className="space-y-2">
+                    <View className="flex items-center gap-2">
+                      <Text className="text-sm text-gray-600">Username:</Text>
+                      <Text className="rounded border bg-white px-2 py-1 font-mono text-sm">
                         {discordInfo.username || 'Not available'}{' '}
                         {/* @TEMP -> Type IMicrosoftInfo | IDiscordInfo | ... */}
-                      </span>
-                    </div>
-                  </div>
+                      </Text>
+                    </View>
+                  </View>
                 ) : (
-                  <div className="flex items-center gap-2">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-green-500 border-t-transparent"></div>
-                    <span className="text-sm text-gray-600">Loading account information...</span>
-                  </div>
+                  <View className="flex items-center gap-2">
+                    <View className="h-4 w-4 animate-spin rounded-full border-2 border-green-500 border-t-transparent"></View>
+                    <Text className="text-sm text-gray-600">Loading account information...</Text>
+                  </View>
                 )}
                 <Button
                   size="sm"
-                  className="mt-3 bg-purple-600 hover:bg-purple-700"
+                  className="mt-3 bg-purple-600"
                   onPress={handleSubscribe}>
                   Subscribe to Events
                 </Button>
-              </div>
+              </View>
             ) : (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-                <div className="mb-2 flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-amber-500"></div>
-                  <span className="text-sm font-medium text-amber-700">
+              <View className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+                <View className="mb-2 flex items-center gap-2">
+                  <View className="h-2 w-2 rounded-full bg-amber-500"></View>
+                  <Text className="text-sm font-medium text-amber-700">
                     Discord Account Required
-                  </span>
-                </div>
-                <p className="mb-3 text-sm text-amber-600">
+                  </Text>
+                </View>
+                <Text className="mb-3 text-sm text-amber-600">
                   To use this trigger, you need to connect your Discord account first.
-                </p>
+                </Text>
                 <Button
                   size="sm"
-                  className="bg-purple-600 hover:bg-purple-700"
+                  className="bg-purple-600"
                   onPress={async () => {
                     try {
                       const resp = (await fetchJSON({
@@ -129,19 +130,19 @@ function NewDiscordMessage() {
                         token: '',
                       })) as DiscordUrlResponse;
                       const { url } = resp;
-                      window.open(url);
+                      Linking.openURL(url);
                     } catch (error) {
                       toast.error('Failed to connect service: ' + (error as Error).message);
                     }
                   }}>
                   Connect Discord Account
                 </Button>
-              </div>
+              </View>
             )}
-          </div>
+          </View>
         </DialogContent>
       </Dialog>
-    </div>
+    </View>
   );
 }
 

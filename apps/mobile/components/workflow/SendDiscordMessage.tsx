@@ -15,6 +15,7 @@ import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Input } from '../ui/input';
+import { View, Text } from 'react-native';
 
 interface Channel {
   id: string;
@@ -90,15 +91,15 @@ export function SendDiscordMessage({
   return (
     <>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <div className="rounded-lg border border-purple-300 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+        <View className="rounded-lg border border-purple-300 bg-white p-4 shadow-sm transition-shadow">
           <DialogTrigger className="text-sm font-medium">Send Discord Message</DialogTrigger>
           {channelId && (
-            <div className="mt-1 truncate text-xs text-gray-500">
+            <Text className="mt-1 truncate text-xs text-gray-500">
               Channel: {channelsData?.find((c: Channel) => c.id === channelId)?.name || channelId}
-            </div>
+            </Text>
           )}
           <Handle type="target" position={Position.Left} className="h-3 w-3 bg-purple-500" />
-        </div>
+        </View>
 
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
@@ -106,12 +107,12 @@ export function SendDiscordMessage({
             <DialogDescription>Configure the channel and message to send</DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-4 py-4">
+          <View className="grid gap-4 py-4">
             {/* Sélection du channel */}
-            <div className="grid gap-2">
+            <View className="grid gap-2">
               <Label htmlFor="channel">Discord Channel</Label>
               {isLoading ? (
-                <div className="text-sm text-gray-500">Loading channels...</div>
+                <Text className="text-sm text-gray-500">Loading channels...</Text>
               ) : (
                 <Select
                   value={{
@@ -131,10 +132,10 @@ export function SendDiscordMessage({
                   </SelectContent>
                 </Select>
               )}
-            </div>
+            </View>
 
             {/* Message */}
-            <div className="grid gap-2">
+            <View className="grid gap-2">
               <Label htmlFor="message">Message</Label>
               <Input
                 value={message}
@@ -144,10 +145,10 @@ export function SendDiscordMessage({
                 multiline
                 textAlignVertical="top"
               />
-            </div>
-          </div>
+            </View>
+          </View>
 
-          <div className="flex justify-end gap-2">
+          <View className="flex justify-end gap-2">
             <Button variant="outline" onPress={() => setIsOpen(false)}>
               Cancel
             </Button>
@@ -157,7 +158,7 @@ export function SendDiscordMessage({
               className="bg-purple-600">
               {saveMutation.isPending ? 'Saving...' : 'Save'}
             </Button>
-          </div>
+          </View>
         </DialogContent>
       </Dialog>
     </>
