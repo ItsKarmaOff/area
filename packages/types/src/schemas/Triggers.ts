@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
 import { TMail } from "../components/Mailing";
+import { FlowType } from "./Flows";
 
 export enum IntervalType {
   seconds = "seconds",
@@ -48,6 +49,8 @@ export interface INodeGitlab {
   _id: Types.ObjectId;
   flowId: Types.ObjectId;
   email: string;
+  flowType?: FlowType;
+
   repository?: string;
   issueTitle?: string;
   issueDescription?: string;

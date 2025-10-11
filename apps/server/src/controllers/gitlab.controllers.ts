@@ -4,15 +4,17 @@ import axios from "axios";
 import { Gitlab } from "../schemas/triggers.schema";
 import { AreaService } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
-import { ServiceType } from "@repo/types";
+import { FlowType, ServiceType  } from "@repo/types";
 import {
   createGitlabIssue,
   processGitlabWebhook,
 } from "../services/gitlab.services";
 
+/* Controller for GitLab nodes */
+
 export async function createGitlabNode(req: Request, res: Response) {
   try {
-    const { flowId, email, repository, issueTitle, issueDescription } =
+    const { flowId, email, flowType, repository, issueTitle, issueDescription } =
       req.body;
 
     if (!flowId || !email) {
@@ -22,6 +24,7 @@ export async function createGitlabNode(req: Request, res: Response) {
     const gitlabNode = new Gitlab({
       flowId,
       email,
+      flowType: flowType || undefined,
       repository: repository || undefined,
       issueTitle: issueTitle || undefined,
       issueDescription: issueDescription || undefined,
@@ -117,38 +120,40 @@ export async function updateGitlabNode(req: Request, res: Response) {
           );
       }
 
-      try {
-        const hooksRes = await axios.get(
-          `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}/hooks`,
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          }
-        );
-        const webhookUrl = `${process.env.SERVER_PUBLIC_URL}/services/gitlab_api/webhook`;
-        const alreadyExists = hooksRes.data.some(
-          (h: { url: string }) => h.url === webhookUrl
-        );
-        if (!alreadyExists) {
-          await axios.post(
+      if (gitlabNode.flowType !== undefined && [FlowType.newGitlabPush, FlowType.newGitlabIssue].includes(gitlabNode.flowType)) {
+        try {
+          const hooksRes = await axios.get(
             `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}/hooks`,
-            {
-              url: webhookUrl,
-              push_events: true,
-              enable_ssl_verification: true,
-            },
             {
               headers: {
                 Authorization: `Bearer ${accessToken}`,
               },
             }
           );
-        } else {
-          console.log("Webhook GitLab already exists, skipping creation.");
+          const webhookUrl = `${process.env.SERVER_PUBLIC_URL}/services/gitlab_api/webhook`;
+          const alreadyExists = hooksRes.data.some(
+            (h: { url: string }) => h.url === webhookUrl
+          );
+          if (!alreadyExists) {
+            await axios.post(
+              `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}/hooks`,
+              {
+                url: webhookUrl,
+                push_events: true,
+                enable_ssl_verification: true,
+              },
+              {
+                headers: {
+                  Authorization: `Bearer ${accessToken}`,
+                },
+              }
+            );
+          } else {
+            console.log("Webhook GitLab already exists, skipping creation.");
+          }
+        } catch (webhookError) {
+          console.error("Error creating GitLab webhook:", webhookError);
         }
-      } catch (webhookError) {
-        console.error("Error creating GitLab webhook:", webhookError);
       }
     }
 
@@ -188,6 +193,47 @@ export async function getGitlabNode(req: Request, res: Response) {
   } catch (error) {
     console.error("Error fetching GitLab node:", error);
     return res.status(500).json(errorF("Failed to fetch GitLab node"));
+  }
+}
+
+/* GitLab utils functions */
+
+export async function getGitlabRepositories(req: Request, res: Response) {
+  try {
+    const userId = req.user?._id || req.query.userId;
+    if (!userId) {
+      return res.status(401).json({ error: "User not authenticated" });
+    }
+
+    const gitlabService = await AreaService.findOne({
+      userId,
+      type: ServiceType.gitlab,
+    });
+    if (!gitlabService || !gitlabService.accessToken) {
+      return res
+        .status(401)
+        .json(
+          errorF(
+            "GitLab account not connected. Please connect your GitLab account in settings."
+          )
+        );
+    }
+
+    const accessToken = gitlabService.accessToken;
+
+    const response = await axios.get(
+      "https://gitlab.com/api/v4/projects?membership=true",
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
+
+    return res.status(200).json({ success: true, repositories: response.data });
+  } catch (error) {
+    console.error("Error fetching GitLab repositories:", error);
+    return res.status(500).json(errorF("Failed to fetch repositories"));
   }
 }
 
@@ -249,52 +295,17 @@ export async function getGitlabCommits(req: Request, res: Response) {
   }
 }
 
+/* GitLab webhooks and reactions */
+
 export async function handleGitlabWebhook(req: Request, res: Response) {
   try {
-    const result = await processGitlabWebhook(req.body);
+    const { type } = req.params;
+    const result = await processGitlabWebhook(type, req.body);
+
     return res.status(200).json({ success: true, result });
   } catch (error) {
     console.error("Error handling GitLab webhook:", error);
     return res.status(500).json(errorF("Failed to process GitLab webhook"));
-  }
-}
-
-export async function getGitlabRepositories(req: Request, res: Response) {
-  try {
-    const userId = req.user?._id || req.query.userId;
-    if (!userId) {
-      return res.status(401).json({ error: "User not authenticated" });
-    }
-
-    const gitlabService = await AreaService.findOne({
-      userId,
-      type: ServiceType.gitlab,
-    });
-    if (!gitlabService || !gitlabService.accessToken) {
-      return res
-        .status(401)
-        .json(
-          errorF(
-            "GitLab account not connected. Please connect your GitLab account in settings."
-          )
-        );
-    }
-
-    const accessToken = gitlabService.accessToken;
-
-    const response = await axios.get(
-      "https://gitlab.com/api/v4/projects?membership=true",
-      {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      }
-    );
-
-    return res.status(200).json({ success: true, repositories: response.data });
-  } catch (error) {
-    console.error("Error fetching GitLab repositories:", error);
-    return res.status(500).json(errorF("Failed to fetch repositories"));
   }
 }
 

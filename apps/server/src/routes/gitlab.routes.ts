@@ -8,7 +8,7 @@ r.post("/node", gitlab_ctrl.createGitlabNode);
 r.put("/node/:nodeId", gitlab_ctrl.updateGitlabNode);
 r.get("/node/:nodeId", gitlab_ctrl.getGitlabNode);
 r.get("/node/:nodeId/commits", gitlab_ctrl.getGitlabCommits);
-r.post("/webhook", gitlab_ctrl.handleGitlabWebhook);
+r.post("/webhook/:type", gitlab_ctrl.handleGitlabWebhook);
 r.get("/repositories", getUserFromCookies, gitlab_ctrl.getGitlabRepositories);
 r.post("/node/:nodeId/create-issue", gitlab_ctrl.createIssue);
 

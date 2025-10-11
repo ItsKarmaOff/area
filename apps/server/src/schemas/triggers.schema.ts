@@ -59,6 +59,7 @@ export type IGithubSchema = InferSchemaType<typeof GithubSchema>;
 export const GitlabSchema = new mongoose.Schema({
   email: { type: String, required: true },
   flowId: { type: Types.ObjectId, required: true },
+  flowType: { type: String, required: false },
   repository: { type: String, required: false },
   issueTitle: { type: String, required: false },
   issueDescription: { type: String, required: false },

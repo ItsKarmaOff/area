@@ -4,6 +4,10 @@ import { User } from "../schemas/users.schema";
 import { ServiceType } from "@repo/types";
 import axios from "axios";
 
+
+
+/* GitLab Webhook */
+
 export interface GitlabCommit {
   id: string;
   message: string;
@@ -12,30 +16,65 @@ export interface GitlabCommit {
   url: string;
 }
 
+export interface GitlabIssue {
+  id: number;
+  title: string;
+  description: string;
+  state: string;
+  action: string;
+  created_at: Date;
+  updated_at: Date;
+}
+
 export interface GitlabWebhookPayload {
   object_kind: string;
-  commits: GitlabCommit[];
-  repository?: { name?: string };
+  project: { name: string };
+  commits?: GitlabCommit[];
+  object_attributes?: GitlabIssue;
   [key: string]: unknown;
 }
 
-export async function processGitlabWebhook(payload: GitlabWebhookPayload) {
-  if (payload.object_kind !== "push" || !payload.commits) {
-    return { message: "Not a push event or no commits found." };
+export enum ValidObjectKinds {
+  "push",
+  "issue",
+}
+
+export async function processGitlabWebhook(type: string, payload: GitlabWebhookPayload) {
+  if (!Object.values(ValidObjectKinds).includes(type)) {
+    throw new Error(`Unsupported GitLab event type: ${type}`);
   }
 
-  const commitsInfo = payload.commits.map((commit: GitlabCommit) => ({
-    id: commit.id,
-    message: commit.message,
-    author: commit.author,
-    timestamp: commit.timestamp,
-    url: commit.url,
-  }));
   await executeFlowFromTrigger("newGitlabPush", payload);
+  console.log("New GitLab event detected:", type);
 
-  console.log("New GitLab commit:", commitsInfo);
-  return { repository: payload.repository?.name, commits: commitsInfo };
+  if (type === "push") {
+    if (!payload.commits) {
+      throw new Error("No commits found in push event payload");
+    }
+
+    const commitsInfo = payload.commits.map((commit: GitlabCommit) => ({
+      id: commit.id,
+      message: commit.message,
+      author: commit.author,
+      timestamp: commit.timestamp,
+      url: commit.url,
+    }));
+
+    return { repository: payload.project.name, commits: commitsInfo };
+  } else if (type === "issue") {
+    if (!payload.object_attributes) {
+      throw new Error("No issue data found in issue event payload");
+    }
+
+    return { repository: payload.project.name, issue: payload.object_attributes };
+  } else {
+    return { repository: payload.project };
+  }
 }
+
+
+
+/* GitLab reactions */
 
 export async function createGitlabIssue(
   email: string,
