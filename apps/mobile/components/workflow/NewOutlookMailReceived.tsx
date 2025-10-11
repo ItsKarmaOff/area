@@ -1,6 +1,6 @@
-import { useAuth } from "~/context/auth";
-import { areaServices } from "@/services/areaService";
-import { useQuery } from "@tanstack/react-query";
+import { useAuth } from '~/context/auth';
+import { areaServices } from '@/services/areaService';
+import { useQuery } from '@tanstack/react-query';
 import {
   Dialog,
   DialogContent,
@@ -8,14 +8,14 @@ import {
   DialogTrigger,
   DialogHeader,
   DialogDescription,
-} from "../ui/dialog";
-import { Handle, Position } from "@xyflow/react";
-import { Button } from "../ui/button";
-import { ServiceType } from "~/types";
-import { useEffect, useState } from "react";
-import { fetchJSON, Methods } from "@/services/fetch";
-import toast from "react-hot-toast";
-import { microsoftServices } from "@/services/microsoft";
+} from '../ui/dialog';
+import { Handle, Position } from '@xyflow/react';
+import { Button } from '../ui/button';
+import { ServiceType } from '~/types';
+import { useEffect, useState } from 'react';
+import { fetchJSON, Methods } from '@/services/fetch';
+import toast from 'react-hot-toast';
+import { microsoftServices } from '@/services/microsoft';
 
 interface MicrosoftResponse {
   url: string;
@@ -24,7 +24,7 @@ interface MicrosoftResponse {
 function NewOutlookMailReceived() {
   const { user, isAuthenticated } = useAuth();
   const { data } = useQuery({
-    queryKey: ["services"],
+    queryKey: ['services'],
     queryFn: () => areaServices.getServicesByUserId(user!._id.toString()),
     enabled: isAuthenticated,
   });
@@ -39,12 +39,12 @@ function NewOutlookMailReceived() {
       if (!data) return;
       const srv = data.find((serv) => serv.type === ServiceType.microsoft);
       if (!srv) return;
-      console.log("Going to subscribe to outlook");
+      console.log('Going to subscribe to outlook');
       try {
         await microsoftServices.subscribeToOutlook(String(srv._id));
-        toast.success("CEST OK LA SUBSCRIPTION");
+        toast.success('CEST OK LA SUBSCRIPTION');
       } catch (err) {
-        toast.error("Failed to subscribe to outlook");
+        toast.error('Failed to subscribe to outlook');
       }
     }
     subscribe();
@@ -53,9 +53,9 @@ function NewOutlookMailReceived() {
   const handleDialogOpenChange = async (open: boolean) => {
     if (open && !msUser) {
       try {
-        console.log("Fetching Microsoft user info...");
-        const res = await areaServices.getServiceInformations("microsoft");
-        console.log("Microsoft user info received:", res);
+        console.log('Fetching Microsoft user info...');
+        const res = await areaServices.getServiceInformations('microsoft');
+        console.log('Microsoft user info received:', res);
         setMsUser(
           res as {
             mail: string;
@@ -64,7 +64,7 @@ function NewOutlookMailReceived() {
           }
         ); // @TEMP -> Type IMicrosoftInfo | IDiscordInfo | ...
       } catch (error) {
-        console.error("Error fetching Microsoft info:", error);
+        console.error('Error fetching Microsoft info:', error);
       }
     }
   };
@@ -72,7 +72,7 @@ function NewOutlookMailReceived() {
   return (
     <div>
       <Dialog onOpenChange={handleDialogOpenChange}>
-        <div className="border-1 border-blue-300 p-2 rounded-lg">
+        <div className="border-1 rounded-lg border-blue-300 p-2">
           <DialogTrigger>Outlook mail received</DialogTrigger>
           <Handle type="source" position={Position.Right} />
           <Handle type="target" position={Position.Bottom} />
@@ -86,9 +86,9 @@ function NewOutlookMailReceived() {
           </DialogHeader>
           <div className="space-y-4">
             {data && data.some((s) => s.type == ServiceType.microsoft) ? (
-              <div className="p-4 border rounded-lg bg-green-50 border-green-200">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+              <div className="rounded-lg border border-green-200 bg-green-50 p-4">
+                <div className="mb-3 flex items-center gap-2">
+                  <div className="h-2 w-2 rounded-full bg-green-500"></div>
                   <span className="text-sm font-medium text-green-700">
                     Microsoft Account Connected
                   </span>
@@ -97,61 +97,51 @@ function NewOutlookMailReceived() {
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
                       <span className="text-sm text-gray-600">Email:</span>
-                      <span className="text-sm font-mono bg-white px-2 py-1 rounded border">
-                        {msUser.mail ||
-                          msUser.userPrincipalName ||
-                          "Not available"}
+                      <span className="rounded border bg-white px-2 py-1 font-mono text-sm">
+                        {msUser.mail || msUser.userPrincipalName || 'Not available'}
                       </span>
                     </div>
                     {msUser.displayName && (
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-gray-600">Name:</span>
-                        <span className="text-sm font-medium">
-                          {msUser.displayName}
-                        </span>
+                        <span className="text-sm font-medium">{msUser.displayName}</span>
                       </div>
                     )}
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
-                    <div className="animate-spin w-4 h-4 border-2 border-green-500 border-t-transparent rounded-full"></div>
-                    <span className="text-sm text-gray-600">
-                      Loading account information...
-                    </span>
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-green-500 border-t-transparent"></div>
+                    <span className="text-sm text-gray-600">Loading account information...</span>
                   </div>
                 )}
               </div>
             ) : (
-              <div className="p-4 border rounded-lg bg-amber-50 border-amber-200">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+                <div className="mb-2 flex items-center gap-2">
+                  <div className="h-2 w-2 rounded-full bg-amber-500"></div>
                   <span className="text-sm font-medium text-amber-700">
                     Microsoft Account Required
                   </span>
                 </div>
-                <p className="text-sm text-amber-600 mb-3">
-                  To use this trigger, you need to connect your Microsoft
-                  Outlook account first.
+                <p className="mb-3 text-sm text-amber-600">
+                  To use this trigger, you need to connect your Microsoft Outlook account first.
                 </p>
                 <Button
                   size="sm"
                   className="bg-blue-600 hover:bg-blue-700"
                   onPress={async () => {
                     try {
-                      const resp = await fetchJSON({
+                      const resp = (await fetchJSON({
                         method: Methods.POST,
-                        path: "/services/" + "microsoft" + "/url",
-                        token: "",
-                      }) as MicrosoftResponse;
+                        path: '/services/' + 'microsoft' + '/url',
+                        token: '',
+                      })) as MicrosoftResponse;
                       const { url } = resp;
                       window.open(url);
                     } catch (error) {
-                      toast.error(
-                        "Failed to connect service:" + (error as Error).message
-                      );
+                      toast.error('Failed to connect service:' + (error as Error).message);
                     }
-                  }}
-                >
+                  }}>
                   Connect Microsoft Account
                 </Button>
               </div>
