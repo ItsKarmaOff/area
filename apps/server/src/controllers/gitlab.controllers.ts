@@ -5,6 +5,7 @@ import { Gitlab } from "../schemas/triggers.schema";
 import { AreaService } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
 import { ServiceType } from "@repo/types";
+import { processGitlabWebhook } from "../services/gitlab.services";
 
 interface GitlabActivityResponse {
   activity_type: string;
@@ -72,8 +73,11 @@ export async function updateGitlabNode(req: Request, res: Response) {
     }
 
     const accessToken = gitlabService.accessToken;
-
     try {
+      console.log(
+        `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}`
+      );
+      console.log(`Bearer ${accessToken}`);
       await axios.get(
         `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}`,
         {
@@ -137,6 +141,7 @@ export async function updateGitlabNode(req: Request, res: Response) {
 
 export async function getGitlabNode(req: Request, res: Response) {
   try {
+    console.log("ici");
     const { nodeId } = req.params;
     const gitlabNode = await Gitlab.findById(nodeId);
 
@@ -212,5 +217,16 @@ export async function getGitlabCommits(req: Request, res: Response) {
       error.response?.data || error.message
     );
     return res.status(500).json({ error: "Failed to fetch GitLab commits" });
+  }
+}
+
+export async function handleGitlabWebhook(req: Request, res: Response) {
+  try {
+    // Délègue le traitement au service
+    const result = await processGitlabWebhook(req.body);
+    return res.status(200).json({ success: true, result });
+  } catch (error) {
+    console.error("Error handling GitLab webhook:", error);
+    return res.status(500).json(errorF("Failed to process GitLab webhook"));
   }
 }
