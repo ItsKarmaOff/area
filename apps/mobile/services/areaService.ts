@@ -1,12 +1,12 @@
-import { IAreaService } from '~/types';
-import { fetchJSON, Methods } from './fetch';
+import { IAreaService } from "@/types";
+import { fetchJSON, Methods } from "./fetch";
 
 export class areaServices {
   static async getServicesByUserId(id: string): Promise<IAreaService[]> {
     const res = await fetchJSON<IAreaService[]>({
       method: Methods.GET,
       path: `/services/${id}/user`,
-      token: '',
+      token: "",
     });
     return res;
   }
@@ -15,7 +15,17 @@ export class areaServices {
     const res = await fetchJSON<IAreaService[]>({
       method: Methods.DELETE,
       path: `/services/${id}`,
-      token: '',
+      token: "",
+    });
+    return res;
+  }
+
+  static async getServiceInformations(provider: string): Promise<unknown> {
+    // @TEMP -> Type IMicrosoftInfo | IDiscordInfo | ...
+    const res = await fetchJSON<unknown>({
+      method: Methods.GET,
+      path: `/services/${provider}/info`,
+      token: "",
     });
     return res;
   }

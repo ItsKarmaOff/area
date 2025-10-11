@@ -20,7 +20,6 @@ export default function Layout() {
   return (
     <SafeAreaProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        {/* <ThemeProvider forceLightMode={false}> */}
         <KeyboardProvider>
           <QueryClientProvider client={queryClient}>
             <AuthProvider>
@@ -32,7 +31,6 @@ export default function Layout() {
             </AuthProvider>
           </QueryClientProvider>
         </KeyboardProvider>
-        {/* </ThemeProvider> */}
       </GestureHandlerRootView>
     </SafeAreaProvider>
   );

@@ -15,7 +15,7 @@ export default function FlowCard({ name, nodesCount, edgesCount, onPress, onDele
   return (
     <View className="group relative">
       <TouchableOpacity
-        // onPress={onPress}
+        onPress={onPress}
         className="rounded-lg border border-gray-200 bg-white shadow-sm transition-all duration-200 hover:border-primary/30 hover:shadow-md">
         <View className="p-5">
           <View className="flex-row items-center justify-between">
