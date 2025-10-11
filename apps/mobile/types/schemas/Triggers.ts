@@ -1,13 +1,13 @@
-import { Types } from 'mongoose';
-import { TMail } from '../components/Mailing';
+import { Types } from "mongoose";
+import { TMail } from "../components/Mailing";
 
 export enum IntervalType {
-  seconds = 'seconds',
-  minutes = 'minutes',
-  hours = 'hours',
-  days = 'days',
-  weeks = 'weeks',
-  months = 'months',
+  seconds = "seconds",
+  minutes = "minutes",
+  hours = "hours",
+  days = "days",
+  weeks = "weeks",
+  months = "months",
 }
 
 export interface ICronConfig {
@@ -27,4 +27,26 @@ export interface INodeGoogle extends Partial<TMail> {
   _id: Types.ObjectId;
   flowId: Types.ObjectId;
   email: string;
+}
+
+export interface INodeDiscord {
+  _id: Types.ObjectId;
+  flowId: Types.ObjectId;
+  email: string;
+  channelId?: string;
+  message?: string;
+}
+
+export interface INodeGithub {
+  _id: Types.ObjectId;
+  flowId: Types.ObjectId;
+  email: string;
+  repository?: string; // Format: "owner/repo"
+}
+
+export interface INodeGitlab {
+  _id: Types.ObjectId;
+  flowId: Types.ObjectId;
+  email: string;
+  repository?: string;
 }

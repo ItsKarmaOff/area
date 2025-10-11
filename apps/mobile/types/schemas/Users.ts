@@ -1,9 +1,9 @@
-import { Types } from 'mongoose';
+import { Types } from "mongoose";
 
 export enum UserRole {
-  basic = 'basic',
-  admin = 'admin',
-  premium = 'premium',
+  basic = "basic",
+  admin = "admin",
+  premium = "premium",
 }
 
 export interface IOauthProvider {

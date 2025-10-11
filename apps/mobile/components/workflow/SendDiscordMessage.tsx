@@ -1,11 +1,5 @@
-import { Handle, Position } from '@xyflow/react';
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -26,7 +20,7 @@ interface Channel {
 export function SendDiscordMessage({
   ...props
 }: React.ComponentProps<'div'> & { data: { nodeId: string } }) {
-  const [isOpen, setIsOpen] = useState(false);
+
   const [channelId, setChannelId] = useState('');
   const [message, setMessage] = useState('');
 
@@ -40,7 +34,7 @@ export function SendDiscordMessage({
       });
       return response.channels;
     },
-    enabled: isOpen,
+    enabled: true,
   });
 
   const { data: nodeData } = useQuery({
@@ -52,7 +46,7 @@ export function SendDiscordMessage({
         token: '',
       })) as any;
     },
-    enabled: !!props.data.nodeId && isOpen,
+    enabled: !!props.data.nodeId,
   });
 
   useEffect(() => {
@@ -73,7 +67,6 @@ export function SendDiscordMessage({
     },
     onSuccess: () => {
       toast.success('Configuration saved!');
-      setIsOpen(false);
     },
     onError: (error: Error) => {
       toast.error('Failed to save: ' + error.message);
@@ -89,23 +82,8 @@ export function SendDiscordMessage({
   };
 
   return (
-    <>
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <View className="rounded-lg border border-purple-300 bg-white p-4 shadow-sm transition-shadow">
-          <DialogTrigger className="text-sm font-medium">Send Discord Message</DialogTrigger>
-          {channelId && (
-            <Text className="mt-1 truncate text-xs text-gray-500">
-              Channel: {channelsData?.find((c: Channel) => c.id === channelId)?.name || channelId}
-            </Text>
-          )}
-          <Handle type="target" position={Position.Left} className="h-3 w-3 bg-purple-500" />
-        </View>
-
-        <DialogContent className="sm:max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle>Send Discord Message</DialogTitle>
-            <DialogDescription>Configure the channel and message to send</DialogDescription>
-          </DialogHeader>
+    <View>
+      <DialogDescription>Configure the channel and message to send</DialogDescription>
 
           <View className="grid gap-4 py-4">
             {/* Sélection du channel */}
@@ -148,19 +126,14 @@ export function SendDiscordMessage({
             </View>
           </View>
 
-          <View className="flex justify-end gap-2">
-            <Button variant="outline" onPress={() => setIsOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              onPress={handleSave}
-              disabled={saveMutation.isPending}
-              className="bg-purple-600">
-              {saveMutation.isPending ? 'Saving...' : 'Save'}
-            </Button>
-          </View>
-        </DialogContent>
-      </Dialog>
-    </>
+      <View className="flex justify-end gap-2">
+        <Button
+          onPress={handleSave}
+          disabled={saveMutation.isPending}
+          className="bg-purple-600">
+          {saveMutation.isPending ? 'Saving...' : 'Save'}
+        </Button>
+      </View>
+    </View>
   );
 }

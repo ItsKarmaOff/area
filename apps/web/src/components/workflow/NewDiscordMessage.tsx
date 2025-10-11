@@ -31,12 +31,10 @@ function NewDiscordMessage() {
   const handleDialogOpenChange = async (open: boolean) => {
     if (open && !discordInfo) {
       try {
-        console.log("Fetching Discord info...");
         const res = await areaServices.getServiceInformations("discord");
-        console.log("Discord info received:", res);
         setDiscordInfo(res as { username: string }); // @TEMP -> Type IMicrosoftInfo | IDiscordInfo | ...
       } catch (error) {
-        console.error("Error fetching Discord info:", error);
+        toast.error("Failed to fetch Discord info");
       }
     }
   };
