@@ -1,4 +1,4 @@
-import { fetchJSON, Methods } from "./fetch";
+import { fetchJSON, Methods } from './fetch';
 
 export class microsoftServices {
   static async subscribeToOutlook(serviceId: string) {
@@ -6,7 +6,7 @@ export class microsoftServices {
       // @TEMP -> Type ISubscribeToOutlookResponse
       path: `/services/microsoft_api/${serviceId}/subscribe_to_outlook`,
       method: Methods.GET,
-      token: "",
+      token: '',
     });
     return res;
   }
