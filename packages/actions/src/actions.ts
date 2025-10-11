@@ -1,9 +1,9 @@
 import {
+  ActionType,
   FlowType,
   HttpMethod,
   IAction,
   ServiceType,
-  ActionType,
 } from "@repo/types";
 import { Globe, Mail, MessageSquare, Send } from "lucide-react";
 
@@ -79,6 +79,16 @@ export const gitlabActions: IAction[] = [
     method: HttpMethod.POST,
     icon: Globe,
     type: ActionType.action,
+  },
+  {
+    service: ServiceType.gitlab,
+    id: FlowType.createGitlabIssue,
+    title: "GITLAB - Create Issue",
+    description: "Create an issue on a GitLab repository",
+    endpoint: `/gitlab/new-issue`,
+    method: HttpMethod.POST,
+    icon: Globe,
+    type: ActionType.reaction,
   },
 ];
 
