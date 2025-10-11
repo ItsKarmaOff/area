@@ -318,7 +318,7 @@ async function consentToGitLab(req: AuthenticatedRequest, res: Response) {
       client_id: process.env.VITE_GITLAB_CLIENT_ID!,
       redirect_uri: redirect_uri,
       response_type: "code",
-      scope: "read_user profile email",
+      scope: "api read_user profile email",
       state,
       client_secret: process.env.VITE_GITLAB_CLIENT_SECRET!,
       grant_type: "authorization_code",
