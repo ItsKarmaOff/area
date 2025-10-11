@@ -9,8 +9,7 @@ import { useNavigation } from '@react-navigation/native';
 import FlowCard from './FlowCard';
 import { IFlow } from '@/types';
 
-import { useRouter } from "expo-router";
-
+import { useRouter } from 'expo-router';
 
 export default function FlowsPanel() {
   const { t } = useTranslation();
@@ -59,7 +58,7 @@ export default function FlowsPanel() {
     createFlowMutation.mutate(name);
   };
 
-  const goToFlow = (id: string) => (router.push(`/workflow/${id}`));
+  const goToFlow = (id: string) => router.push(`/workflow/${id}`);
 
   return (
     <View className="rounded-lg border-none bg-white shadow-lg">

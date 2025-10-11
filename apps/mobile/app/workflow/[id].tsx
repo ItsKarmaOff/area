@@ -1,8 +1,16 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Stack, useLocalSearchParams } from "expo-router"
-import { KeyboardAvoidingView, View } from "react-native"
-import { Text } from "react-native"
-import { activateWorkflow, createNewNode, deleteEdge, deleteNode, getFlow, updateFlowPosition, upsertFlowEdge } from "~/services/flows/flows";
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { KeyboardAvoidingView, View } from 'react-native';
+import { Text } from 'react-native';
+import {
+  activateWorkflow,
+  createNewNode,
+  deleteEdge,
+  deleteNode,
+  getFlow,
+  updateFlowPosition,
+  upsertFlowEdge,
+} from '~/services/flows/flows';
 import {
   addEdge,
   useNodesState,
@@ -15,18 +23,18 @@ import {
   applyNodeChanges,
   NodeChange,
   EdgeChange,
-} from "@xyflow/react";
+} from '@xyflow/react';
 
-import NewOutlookMailReceived from "@/components/workflow/NewOutlookMailReceived";
-import NewDiscordMessage from "@/components/workflow/NewDiscordMessage";
-import { SendDiscordMessage } from "@/components/workflow/SendDiscordMessage";
-import NewGithubPush from "@/components/workflow/NewGithubPush";
-import { ScheduleNode } from "@/components/workflow/Schedule";
-import { SendEmail } from "@/components/workflow/SendMail";
-import { useCallback, useEffect, useState } from "react";
-import { IEdge, IFlow, INodePosition, INodes } from "~/types/schemas/Flows";
-import { toast } from "@backpackapp-io/react-native-toast";
-import { Types } from "mongoose";
+import NewOutlookMailReceived from '@/components/workflow/NewOutlookMailReceived';
+import NewDiscordMessage from '@/components/workflow/NewDiscordMessage';
+import { SendDiscordMessage } from '@/components/workflow/SendDiscordMessage';
+import NewGithubPush from '@/components/workflow/NewGithubPush';
+import { ScheduleNode } from '@/components/workflow/Schedule';
+import { SendEmail } from '@/components/workflow/SendMail';
+import { useCallback, useEffect, useState } from 'react';
+import { IEdge, IFlow, INodePosition, INodes } from '~/types/schemas/Flows';
+import { toast } from '@backpackapp-io/react-native-toast';
+import { Types } from 'mongoose';
 
 type FlowNodeData = { label: string };
 type FlowNode = Node<FlowNodeData>;
@@ -53,19 +61,18 @@ function Workflow() {
   const queryClient = useQueryClient();
   const flowId = id as string | undefined;
 
-
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsSideBarOpen(false);
+      if (e.key === 'Escape') setIsSideBarOpen(false);
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   const { data: flow } = useQuery<IFlow>({
-    queryKey: ["flow"],
+    queryKey: ['flow'],
     queryFn: async () => {
-      return await getFlow(flowId ?? "");
+      return await getFlow(flowId ?? '');
     },
   });
 
@@ -91,81 +98,78 @@ function Workflow() {
   }, [flow, setNodes, setEdges]);
 
   const mutationNewNode = useMutation({
-    mutationKey: ["addNode"],
-    mutationFn: (payload: Omit<INodes, "_id" | "nodeId">) =>
-      createNewNode(flowId ?? "", payload),
+    mutationKey: ['addNode'],
+    mutationFn: (payload: Omit<INodes, '_id' | 'nodeId'>) => createNewNode(flowId ?? '', payload),
     onSuccess: async () => {
-      toast.success("Node created");
-      await queryClient.invalidateQueries({ queryKey: ["flow"] });
+      toast.success('Node created');
+      await queryClient.invalidateQueries({ queryKey: ['flow'] });
     },
     onError: (err: unknown) => {
-      toast.error("Create failed");
+      toast.error('Create failed');
       console.error(err);
     },
   });
 
   const mutationUpsertEdge = useMutation({
-    mutationKey: ["upsertEdge"],
+    mutationKey: ['upsertEdge'],
     mutationFn: (args: { sourceFlowId: string; edge: IEdge }) =>
       upsertFlowEdge(args.sourceFlowId, args.edge),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["flow"] });
+      await queryClient.invalidateQueries({ queryKey: ['flow'] });
     },
     onError: (err: unknown) => {
-      toast.error("Edge update failed");
+      toast.error('Edge update failed');
       console.error(err);
     },
   });
 
   const mutationUpdateFlowPosition = useMutation({
-    mutationKey: ["updateFlowPosition"],
-    mutationFn: (args: {
-      flowId: string;
-      body: { position: INodePosition; nodeId: string };
-    }) => updateFlowPosition(args.flowId, args.body),
+    mutationKey: ['updateFlowPosition'],
+    mutationFn: (args: { flowId: string; body: { position: INodePosition; nodeId: string } }) =>
+      updateFlowPosition(args.flowId, args.body),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["flow"] });
+      await queryClient.invalidateQueries({ queryKey: ['flow'] });
     },
     onError: (err: unknown) => {
-      toast.error("Edge update failed");
+      toast.error('Edge update failed');
       console.error(err);
     },
   });
 
   const mutationDeleteNode = useMutation({
-    mutationKey: ["deleteNode"],
+    mutationKey: ['deleteNode'],
     mutationFn: (body: { flowId: string; nodeId: string }) => deleteNode(body),
     onSuccess: async () => {
-      toast.success("Node deleted");
-      await queryClient.invalidateQueries({ queryKey: ["flow"] });
+      toast.success('Node deleted');
+      await queryClient.invalidateQueries({ queryKey: ['flow'] });
     },
     onError: (err: unknown) => {
-      toast.error("Delete failed");
+      toast.error('Delete failed');
       console.error(err);
     },
   });
 
   const mutationDeleteEdge = useMutation({
-    mutationKey: ["deleteEdge"],
+    mutationKey: ['deleteEdge'],
     mutationFn: (body: { flowId: string; edgeId: string }) => deleteEdge(body),
     onSuccess: async () => {
-      toast.success("Edge deleted");
-      await queryClient.invalidateQueries({ queryKey: ["flow"] });
+      toast.success('Edge deleted');
+      await queryClient.invalidateQueries({ queryKey: ['flow'] });
     },
     onError: (err: unknown) => {
-      toast.error("Delete failed");
+      toast.error('Delete failed');
       console.error(err);
     },
   });
 
   const mutationActivateWorkflow = useMutation({
-    mutationKey: ["activateWorkflow"],
+    mutationKey: ['activateWorkflow'],
     mutationFn: (id: string) => activateWorkflow(id),
     onSuccess: async () => {
-      toast.success("Workflow executed");
+      toast.success('Workflow executed');
     },
     onError: (err: unknown) => {
-      toast.error("Workflow failed");
+      toast.error('Workflow failed');
       console.error(err);
     },
   });
@@ -199,7 +203,7 @@ function Workflow() {
   );
   const onEdgesChange = useCallback((changes: EdgeChange<Edge>[]) => {
     changes.map((change) => {
-      if (change.type === "remove" && flowId) {
+      if (change.type === 'remove' && flowId) {
         mutationDeleteEdge.mutate({ flowId: flowId, edgeId: change.id });
       }
     });
@@ -210,7 +214,7 @@ function Workflow() {
     (params: Connection) => {
       if (!flowId) return;
       const id =
-        typeof crypto !== "undefined" && "randomUUID" in crypto
+        typeof crypto !== 'undefined' && 'randomUUID' in crypto
           ? crypto.randomUUID()
           : `e-${Date.now()}`;
       setEdges((eds) => addEdge({ id, ...params }, eds));
@@ -229,7 +233,7 @@ function Workflow() {
   );
 
   function handleNewNodes(id: string) {
-    const newNode: Omit<INodes, "_id" | "nodeId"> = {
+    const newNode: Omit<INodes, '_id' | 'nodeId'> = {
       type: id,
       label: id,
       position: { x: 100, y: 0 },
@@ -237,7 +241,6 @@ function Workflow() {
     mutationNewNode.mutate(newNode);
     setIsSideBarOpen(false);
   }
-
 
   return (
     <>
@@ -248,8 +251,7 @@ function Workflow() {
         </View>
       </KeyboardAvoidingView>
     </>
-  )
+  );
 }
 
-export default Workflow
-
+export default Workflow;

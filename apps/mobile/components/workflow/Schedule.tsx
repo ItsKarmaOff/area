@@ -1,4 +1,4 @@
-import { Handle, Position } from "@xyflow/react";
+import { Handle, Position } from '@xyflow/react';
 import {
   Dialog,
   DialogContent,
@@ -8,40 +8,38 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogClose,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { useEffect, useState } from "react";
-import { Clock, Calendar, Timer } from "lucide-react-native";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { getNodeCron, updateNodeCronValue } from "@/services/triggers/cron";
-import { ICronConfig, IntervalType } from "@/types";
+} from '@/components/ui/select';
+import { useEffect, useState } from 'react';
+import { Clock, Calendar, Timer } from 'lucide-react-native';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { getNodeCron, updateNodeCronValue } from '@/services/triggers/cron';
+import { ICronConfig, IntervalType } from '@/types';
 
 export function ScheduleNode({
   ...props
-}: React.ComponentProps<"div"> & { data: { nodeId: string } }) {
+}: React.ComponentProps<'div'> & { data: { nodeId: string } }) {
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
 
   const { data: nodeCron } = useQuery({
-    queryKey: ["nodeCron"],
+    queryKey: ['nodeCron'],
     queryFn: async () => {
       return await getNodeCron(props.data.nodeId);
     },
   });
 
-  const [intervalType, setIntervalType] = useState<IntervalType>(
-    IntervalType.minutes
-  );
+  const [intervalType, setIntervalType] = useState<IntervalType>(IntervalType.minutes);
   const [intervalValue, setIntervalValue] = useState<number>(5);
-  const [cronExpression, setCronExpression] = useState<string>("*/5 * * * *");
+  const [cronExpression, setCronExpression] = useState<string>('*/5 * * * *');
 
   useEffect(() => {
     if (!nodeCron || !nodeCron.cronConfig) return;
@@ -50,25 +48,22 @@ export function ScheduleNode({
     setIntervalType(nodeCron.cronConfig.interval);
   }, [nodeCron]);
 
-  const generateCronExpression = (
-    value: number,
-    interval: IntervalType
-  ): string => {
+  const generateCronExpression = (value: number, interval: IntervalType): string => {
     switch (interval) {
-      case "seconds":
+      case 'seconds':
         return `*/${value} * * * * *`;
-      case "minutes":
+      case 'minutes':
         return `*/${value} * * * *`;
-      case "hours":
+      case 'hours':
         return `0 */${value} * * *`;
-      case "days":
+      case 'days':
         return `0 0 */${value} * *`;
-      case "weeks":
-        return `0 0 * * ${value === 1 ? "0" : `*/${value * 7}`}`;
-      case "months":
+      case 'weeks':
+        return `0 0 * * ${value === 1 ? '0' : `*/${value * 7}`}`;
+      case 'months':
         return `0 0 1 */${value} *`;
       default:
-        return "*/5 * * * *";
+        return '*/5 * * * *';
     }
   };
 
@@ -87,17 +82,17 @@ export function ScheduleNode({
 
   const getInputConstraints = (interval: IntervalType) => {
     switch (interval) {
-      case "seconds":
+      case 'seconds':
         return { min: 1, max: 59, step: 1 };
-      case "minutes":
+      case 'minutes':
         return { min: 1, max: 59, step: 1 };
-      case "hours":
+      case 'hours':
         return { min: 1, max: 23, step: 1 };
-      case "days":
+      case 'days':
         return { min: 1, max: 30, step: 1 };
-      case "weeks":
+      case 'weeks':
         return { min: 1, max: 52, step: 1 };
-      case "months":
+      case 'months':
         return { min: 1, max: 12, step: 1 };
       default:
         return { min: 1, max: 59, step: 1 };
@@ -107,11 +102,9 @@ export function ScheduleNode({
   const constraints = getInputConstraints(intervalType);
 
   const mutationUpdateCronValue = useMutation({
-    mutationKey: ["updateCron"],
-    mutationFn: async (updateCronValue: {
-      cronId: string;
-      body: ICronConfig;
-    }) => await updateNodeCronValue(updateCronValue),
+    mutationKey: ['updateCron'],
+    mutationFn: async (updateCronValue: { cronId: string; body: ICronConfig }) =>
+      await updateNodeCronValue(updateCronValue),
   });
 
   const handleSubmit = () => {
@@ -129,34 +122,28 @@ export function ScheduleNode({
   return (
     <>
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center gap-2 mb-2">
-            <Clock className="w-4 h-4 text-blue-600" />
+        <div className="rounded-lg border border-gray-300 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+          <div className="mb-2 flex items-center gap-2">
+            <Clock className="h-4 w-4 text-blue-600" />
             <DialogTrigger className="text-sm font-medium text-gray-700 hover:text-blue-600">
               Schedule Task
             </DialogTrigger>
           </div>
           {cronExpression && (
-            <div className="text-xs text-gray-500 font-mono bg-gray-50 px-2 py-1 rounded">
+            <div className="rounded bg-gray-50 px-2 py-1 font-mono text-xs text-gray-500">
               Every {intervalValue} {intervalType}
             </div>
           )}
-          <Handle
-            type="source"
-            position={Position.Right}
-            className="w-3 h-3 bg-blue-500"
-          />
+          <Handle type="source" position={Position.Right} className="h-3 w-3 bg-blue-500" />
         </div>
 
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Timer className="w-5 h-5 text-blue-600" />
+              <Timer className="h-5 w-5 text-blue-600" />
               Create a Schedule
             </DialogTitle>
-            <DialogDescription>
-              Configure when this task should run automatically
-            </DialogDescription>
+            <DialogDescription>Configure when this task should run automatically</DialogDescription>
           </DialogHeader>
 
           <div className="grid gap-6 py-4">
@@ -168,18 +155,29 @@ export function ScheduleNode({
                 value={{ value: intervalType, label: intervalType }}
                 onValueChange={(option) =>
                   option && handleIntervalChange(option.value as IntervalType)
-                }
-              >
+                }>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select interval type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="seconds" label={"Seconds"}>Seconds</SelectItem>
-                  <SelectItem value="minutes" label={"Minutes"}>Minutes</SelectItem>
-                  <SelectItem value="hours" label={"Hours"}>Hours</SelectItem>
-                  <SelectItem value="days" label={"Days"}>Days</SelectItem>
-                  <SelectItem value="weeks" label={"Weeks"}>Weeks</SelectItem>
-                  <SelectItem value="months" label={"Months"}>Months</SelectItem>
+                  <SelectItem value="seconds" label={'Seconds'}>
+                    Seconds
+                  </SelectItem>
+                  <SelectItem value="minutes" label={'Minutes'}>
+                    Minutes
+                  </SelectItem>
+                  <SelectItem value="hours" label={'Hours'}>
+                    Hours
+                  </SelectItem>
+                  <SelectItem value="days" label={'Days'}>
+                    Days
+                  </SelectItem>
+                  <SelectItem value="weeks" label={'Weeks'}>
+                    Weeks
+                  </SelectItem>
+                  <SelectItem value="months" label={'Months'}>
+                    Months
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -207,11 +205,9 @@ export function ScheduleNode({
             {/* Cron Expression Preview */}
             <div className="grid gap-3">
               <Label className="text-sm font-medium">Cron Expression</Label>
-              <div className="p-3 bg-gray-50 rounded-lg border">
-                <code className="text-sm font-mono text-gray-800">
-                  {cronExpression}
-                </code>
-                <p className="text-xs text-gray-500 mt-1">
+              <div className="rounded-lg border bg-gray-50 p-3">
+                <code className="font-mono text-sm text-gray-800">{cronExpression}</code>
+                <p className="mt-1 text-xs text-gray-500">
                   This task will run every {intervalValue} {intervalType}
                 </p>
               </div>
@@ -223,11 +219,8 @@ export function ScheduleNode({
               <Button variant="outline">Cancel</Button>
             </DialogClose>
 
-            <Button
-              onPress={handleSubmit}
-              className="bg-blue-600 hover:bg-blue-700"
-            >
-              <Calendar className="w-4 h-4 mr-2" />
+            <Button onPress={handleSubmit} className="bg-blue-600 hover:bg-blue-700">
+              <Calendar className="mr-2 h-4 w-4" />
               Create Schedule
             </Button>
           </DialogFooter>
