@@ -1,41 +1,73 @@
 {
-  "button": {
-    "french": "Switch language to French",
-    "english": "Switch language to English"
-  },
-  "getStarted": "Open up the code for this screen:",
-  "changeCode": "Change any of the text, save the file, and your app will automatically update.",
-
-  "hello": "Hello from the app!",
-  "dashboard": {
-    "header": "Dashboard",
-    "welcome": "Welcome to the dashboard {{name}}! Manage your services here.",
-    "connectedServices": "connected services",
-    "card": {
-      "title": "Your services",
-      "description": "Connect and manage your third-party services.",
-      "service": {
-        "configure": "Configure",
-        "connect": "Connect",
-        "configureDescription": "Available actions for your {{serviceName}} service. These are the operations you can perform with this service.",
-        "connected": "Connected",
-        "disconnected": "Not connected",
-        "actionType": {
-          "action": "Action",
-          "reaction": "Reaction",
-          "both": "Action and Reaction"
-        },
-        "actionsUnavailable": {
-          "noActions": "No actions available",
-          "moreInfo": "There are currently no actions defined for {{serviceName}}."
-        },
-        "delete": {
-          "title": "Delete {{serviceName}} service?",
-          "description": "All data, actions, and reactions associated with the {{serviceName}} service will be lost.",
-          "cancel": "Cancel",
-          "confirm": "Confirm"
+    "button": {
+        "french": "Switch language to French",
+        "english": "Switch language to English"
+    },
+    "getStarted": "Open up the code for this screen:",
+    "changeCode": "Change any of the text, save the file, and your app will automatically update.",
+    "hello": "Hello from the app!",
+    "dashboard": {
+        "header": "Dashboard",
+        "welcome": "Welcome to the dashboard {{name}}! Manage your services here.",
+        "connectedServices": "connected services",
+        "card": {
+            "title": "Your services",
+            "description": "Connect and manage your third-party services.",
+            "service": {
+                "configure": "Configure",
+                "connect": "Connect",
+                "configureDescription": "Available actions for your {{serviceName}} service. These are the operations you can perform with this service.",
+                "connected": "Connected",
+                "disconnected": "Not connected",
+                "actionType": {
+                    "action": "Action",
+                    "reaction": "Reaction",
+                    "both": "Action and Reaction"
+                },
+                "actionsUnavailable": {
+                    "noActions": "No actions available",
+                    "moreInfo": "There are currently no actions defined for {{serviceName}}."
+                },
+                "delete": {
+                    "title": "Delete {{serviceName}} service?",
+                    "description": "All data, actions, and reactions associated with the {{serviceName}} service will be lost.",
+                    "cancel": "Cancel",
+                    "confirm": "Confirm"
+                }
+            }
         }
-      }
+    },
+    "flows": {
+        "card": {
+            "title": "Create a workflow",
+            "description": "Create and manage your flows"
+        },
+        "button": {
+            "new": "New Flow"
+        },
+        "dialog": {
+            "title": "Create a new flow",
+            "subtitle": "Pick a name for your flow",
+            "label": "Flow name",
+            "placeholder": "ex: Send mail every 10 seconds"
+        },
+        "empty": {
+            "title": "No flows yet",
+            "subtitle": "Create your first automation by clicking “New Flow”."
+        },
+        "toast": {
+            "created": "Flow created",
+            "createError": "Failed to create flow",
+            "deleted": "Flow deleted",
+            "deleteError": "Failed to delete flow",
+            "noName": "Please enter a flow name"
+        }
+    },
+    "common": {
+        "cancel": "Cancel",
+        "create": "Create",
+        "creating": "Creating...",
+        "loading": "Loading...",
+        "error": "Something went wrong."
     }
-  }
 }
