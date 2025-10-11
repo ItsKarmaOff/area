@@ -1,6 +1,6 @@
-import { useAuth } from "~/context/auth";
-import { areaServices } from "@/services/areaService";
-import { useQuery } from "@tanstack/react-query";
+import { useAuth } from '~/context/auth';
+import { areaServices } from '@/services/areaService';
+import { useQuery } from '@tanstack/react-query';
 import {
   Dialog,
   DialogContent,
@@ -8,15 +8,15 @@ import {
   DialogTrigger,
   DialogHeader,
   DialogDescription,
-} from "../ui/dialog";
-import { Handle, Position } from "@xyflow/react";
-import { Button } from "@/components/ui/button";
-import { ServiceType } from "@/types";
-import { useState, useEffect } from "react";
-import { fetchJSON, Methods } from "@/services/fetch";
-import toast from "react-hot-toast";
-import { Label } from "@/components/ui/label";
-import { Input } from "../ui/input";
+} from '../ui/dialog';
+import { Handle, Position } from '@xyflow/react';
+import { Button } from '@/components/ui/button';
+import { ServiceType } from '@/types';
+import { useState, useEffect } from 'react';
+import { fetchJSON, Methods } from '@/services/fetch';
+import toast from 'react-hot-toast';
+import { Label } from '@/components/ui/label';
+import { Input } from '../ui/input';
 
 interface NewGithubPushProps {
   data: {
@@ -27,22 +27,22 @@ interface NewGithubPushProps {
 function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
   const { user, isAuthenticated } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
-  const [repository, setRepository] = useState("");
+  const [repository, setRepository] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   const { data: servicesData } = useQuery({
-    queryKey: ["services"],
+    queryKey: ['services'],
     queryFn: () => areaServices.getServicesByUserId(user!._id.toString()),
     enabled: isAuthenticated,
   });
 
   const { data: nodeData } = useQuery({
-    queryKey: ["githubNode", nodeDataProp.nodeId],
+    queryKey: ['githubNode', nodeDataProp.nodeId],
     queryFn: async () => {
       return await fetchJSON({
         method: Methods.GET,
         path: `/services/github_api/node/${nodeDataProp.nodeId}`,
-        token: "",
+        token: '',
       });
     },
     enabled: !!nodeDataProp.nodeId && isOpen,
@@ -50,20 +50,20 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
 
   useEffect(() => {
     if (nodeData) {
-      setRepository((nodeData as any).repository || "");
+      setRepository((nodeData as any).repository || '');
     }
   }, [nodeData]);
 
   const handleSave = async () => {
     if (!repository) {
-      toast.error("Please enter a repository (format: owner/repo)");
+      toast.error('Please enter a repository (format: owner/repo)');
       return;
     }
 
     // Validation du format owner/repo
     const repoPattern = /^[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+$/;
     if (!repoPattern.test(repository)) {
-      toast.error("Invalid repository format. Use: owner/repo");
+      toast.error('Invalid repository format. Use: owner/repo');
       return;
     }
 
@@ -72,44 +72,36 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
       await fetchJSON({
         method: Methods.PUT,
         path: `/services/github_api/node/${nodeDataProp.nodeId}`,
-        token: "",
+        token: '',
         body: { repository },
       });
-      toast.success("Repository validated and saved!");
+      toast.success('Repository validated and saved!');
       setIsOpen(false);
     } catch (error: unknown) {
       // Gestion des erreurs de validation
-      if (error && typeof error === "object" && "message" in error) {
+      if (error && typeof error === 'object' && 'message' in error) {
         const errorMessage = (error as { message: string }).message;
 
-        if (
-          errorMessage.includes("not found") ||
-          errorMessage.includes("404")
-        ) {
+        if (errorMessage.includes('not found') || errorMessage.includes('404')) {
           toast.error(`Repository '${repository}' not found or not accessible`);
-        } else if (
-          errorMessage.includes("forbidden") ||
-          errorMessage.includes("403")
-        ) {
+        } else if (errorMessage.includes('forbidden') || errorMessage.includes('403')) {
           toast.error(`Access forbidden to repository '${repository}'`);
         } else if (
-          errorMessage.includes("not connected") ||
-          errorMessage.includes("Please connect")
+          errorMessage.includes('not connected') ||
+          errorMessage.includes('Please connect')
         ) {
-          toast.error(
-            "GitHub account not connected. Please connect in settings."
-          );
+          toast.error('GitHub account not connected. Please connect in settings.');
         } else if (
-          errorMessage.includes("invalid") ||
-          errorMessage.includes("expired") ||
-          errorMessage.includes("401")
+          errorMessage.includes('invalid') ||
+          errorMessage.includes('expired') ||
+          errorMessage.includes('401')
         ) {
-          toast.error("GitHub token expired. Please reconnect your account.");
+          toast.error('GitHub token expired. Please reconnect your account.');
         } else {
-          toast.error(errorMessage || "Failed to save configuration");
+          toast.error(errorMessage || 'Failed to save configuration');
         }
       } else {
-        toast.error("Failed to save configuration");
+        toast.error('Failed to save configuration');
       }
       console.error(error);
     } finally {
@@ -120,20 +112,12 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
   return (
     <div>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <div className="border border-gray-700 bg-gray-800 p-3 rounded-lg hover:shadow-md transition-shadow">
-          <DialogTrigger className="text-white text-sm">
-            New GitHub Push
-          </DialogTrigger>
+        <div className="rounded-lg border border-gray-700 bg-gray-800 p-3 transition-shadow hover:shadow-md">
+          <DialogTrigger className="text-sm text-white">New GitHub Push</DialogTrigger>
           {repository && (
-            <div className="text-xs text-gray-400 mt-1 truncate">
-              Repository: {repository}
-            </div>
+            <div className="mt-1 truncate text-xs text-gray-400">Repository: {repository}</div>
           )}
-          <Handle
-            type="source"
-            position={Position.Right}
-            className="w-3 h-3 bg-gray-700"
-          />
+          <Handle type="source" position={Position.Right} className="h-3 w-3 bg-gray-700" />
         </div>
 
         <DialogContent className="max-w-2xl">
@@ -145,11 +129,10 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
           </DialogHeader>
 
           <div className="space-y-4">
-            {servicesData &&
-            servicesData.some((s) => s.type === ServiceType.github) ? (
-              <div className="p-4 border rounded-lg bg-green-50 border-green-200">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+            {servicesData && servicesData.some((s) => s.type === ServiceType.github) ? (
+              <div className="rounded-lg border border-green-200 bg-green-50 p-4">
+                <div className="mb-3 flex items-center gap-2">
+                  <div className="h-2 w-2 rounded-full bg-green-500"></div>
                   <span className="text-sm font-medium text-green-700">
                     GitHub Account Connected
                   </span>
@@ -173,41 +156,35 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 mt-4">
-                  <Button
-                    variant="outline"
-                    onPress={() => setIsOpen(false)}
-                    disabled={isSaving}
-                  >
+                <div className="mt-4 flex justify-end gap-2">
+                  <Button variant="outline" onPress={() => setIsOpen(false)} disabled={isSaving}>
                     Cancel
                   </Button>
                   <Button
                     onPress={handleSave}
                     disabled={isSaving}
-                    className="bg-gray-800 hover:bg-gray-900 text-white disabled:opacity-50"
-                  >
-                    {isSaving ? "Validating..." : "Save"}
+                    className="bg-gray-800 text-white hover:bg-gray-900 disabled:opacity-50">
+                    {isSaving ? 'Validating...' : 'Save'}
                   </Button>
                 </div>
               </div>
             ) : (
-              <div className="p-4 border rounded-lg bg-yellow-50 border-yellow-200">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></div>
+              <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4">
+                <div className="mb-3 flex items-center gap-2">
+                  <div className="h-2 w-2 animate-pulse rounded-full bg-yellow-500"></div>
                   <span className="text-sm font-medium text-yellow-700">
                     GitHub Account Not Connected
                   </span>
                 </div>
-                <p className="text-sm text-gray-600 mb-4">
+                <p className="mb-4 text-sm text-gray-600">
                   Please connect your GitHub account to use this trigger.
                 </p>
                 <Button
                   variant="outline"
                   onPress={() => {
-                    window.location.href = "/user/settings";
+                    window.location.href = '/user/settings';
                   }}
-                  className="w-full"
-                >
+                  className="w-full">
                   Go to Settings
                 </Button>
               </div>
