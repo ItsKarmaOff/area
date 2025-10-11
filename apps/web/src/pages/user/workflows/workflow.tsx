@@ -41,6 +41,7 @@ import { SendDiscordMessage } from "@/components/workflow/SendDiscordMessage";
 import NewGithubPush from "@/components/workflow/NewGithubPush";
 import NewGitlabPush from "@/components/workflow/NewGitlabPush";
 import { Types } from "mongoose";
+import createGitlabIssue from "@/components/workflow/CreateGitlabIssue";
 
 type FlowNodeData = { label: string };
 type FlowNode = Node<FlowNodeData>;
@@ -57,6 +58,7 @@ const nodeTypes: NodeTypes = {
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,
   newGitlabPush: NewGitlabPush,
+  createGitlabIssue: createGitlabIssue,
 };
 
 function Workflow() {

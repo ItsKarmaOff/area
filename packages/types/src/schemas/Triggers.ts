@@ -49,4 +49,6 @@ export interface INodeGitlab {
   flowId: Types.ObjectId;
   email: string;
   repository?: string;
+  issueTitle?: string;
+  issueDescription?: string;
 }

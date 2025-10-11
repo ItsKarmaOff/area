@@ -71,10 +71,10 @@ function NewGitlabPush({ data: nodeDataProp }: NewGitlabPushProps) {
   const isGitlabConnected = !!gitlabService;
 
   useEffect(() => {
-    if (!isGitlabConnected)
-      return;
+    if (!isGitlabConnected) return;
     setIsLoadingRepos(true);
-    gitlabServices.getRepositories()
+    gitlabServices
+      .getRepositories()
       .then((repos) => setRepos(Array.isArray(repos) ? repos : []))
       .catch(() => setRepos([]))
       .finally(() => setIsLoadingRepos(false));
@@ -186,7 +186,9 @@ function NewGitlabPush({ data: nodeDataProp }: NewGitlabPushProps) {
                       value={repository}
                       onValueChange={setRepository}
                       disabled={
-                        isLoadingRepos || !isGitlabConnected || repos.length === 0
+                        isLoadingRepos ||
+                        !isGitlabConnected ||
+                        repos.length === 0
                       }
                     >
                       <SelectTrigger className="w-full">
@@ -195,8 +197,8 @@ function NewGitlabPush({ data: nodeDataProp }: NewGitlabPushProps) {
                             isLoadingRepos
                               ? "Loading repositories..."
                               : repos.length === 0
-                              ? "No repositories found"
-                              : "Select a repository"
+                                ? "No repositories found"
+                                : "Select a repository"
                           }
                         />
                       </SelectTrigger>

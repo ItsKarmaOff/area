@@ -1,4 +1,8 @@
 import { executeFlowFromTrigger } from "./flows.services";
+import { AreaService } from "../schemas/areaServices.schema";
+import { User } from "../schemas/users.schema";
+import { ServiceType } from "@repo/types";
+import axios from "axios";
 
 export async function processGitlabWebhook(payload: any) {
   if (payload.object_kind !== "push" || !payload.commits) {
@@ -16,4 +20,45 @@ export async function processGitlabWebhook(payload: any) {
 
   console.log("New GitLab commit:", commitsInfo);
   return { repository: payload.repository?.name, commits: commitsInfo };
+}
+
+export async function createGitlabIssue(
+  email: string,
+  repository: string,
+  title: string,
+  description: string | undefined
+) {
+  try {
+    const user = await User.findOne({ email: email });
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const gitlabService = await AreaService.findOne({
+      userId: user._id,
+      type: ServiceType.gitlab,
+    });
+
+    if (!gitlabService || !gitlabService.accessToken) {
+      throw new Error("No GitLab service found for user");
+    }
+
+    const accessToken = gitlabService.accessToken;
+    await axios.post(
+      `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}/issues`,
+      {
+        title,
+        description: description || "",
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
+    console.log("GitLab issue created!"); //, res.data);
+  } catch (error) {
+    console.error("Error creating GitLab issue:", error);
+    throw new Error("Failed to create GitLab issue");
+  }
 }

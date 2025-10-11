@@ -10,4 +10,3 @@ export class gitlabServices {
     return res.repositories || [];
   }
 }
-

@@ -5,11 +5,15 @@ import { Gitlab } from "../schemas/triggers.schema";
 import { AreaService } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
 import { ServiceType } from "@repo/types";
-import { processGitlabWebhook } from "../services/gitlab.services";
+import {
+  createGitlabIssue,
+  processGitlabWebhook,
+} from "../services/gitlab.services";
 
 export async function createGitlabNode(req: Request, res: Response) {
   try {
-    const { flowId, email, repository } = req.body;
+    const { flowId, email, repository, issueTitle, issueDescription } =
+      req.body;
 
     if (!flowId || !email) {
       return res.status(400).json(errorF("Missing flowId or email"));
@@ -19,6 +23,8 @@ export async function createGitlabNode(req: Request, res: Response) {
       flowId,
       email,
       repository: repository || undefined,
+      issueTitle: issueTitle || undefined,
+      issueDescription: issueDescription || undefined,
     });
 
     await gitlabNode.save();
@@ -36,119 +42,123 @@ export async function createGitlabNode(req: Request, res: Response) {
 export async function updateGitlabNode(req: Request, res: Response) {
   try {
     const { nodeId } = req.params;
-    const { repository } = req.body;
+    const { repository, issueTitle, issueDescription } = req.body;
 
-    if (!repository) {
-      return res.status(400).json(errorF("Repository is required"));
-    }
-
-    const gitlabNode = await Gitlab.findById(nodeId);
-    if (!gitlabNode) {
-      return res.status(404).json(errorF("GitLab node not found"));
-    }
-
-    const user = await User.findOne({ email: gitlabNode.email });
-    if (!user) {
-      return res.status(404).json(errorF("User not found"));
-    }
-
-    const gitlabService = await AreaService.findOne({
-      userId: user._id,
-      type: ServiceType.gitlab,
-    });
-
-    if (!gitlabService || !gitlabService.accessToken) {
-      return res
-        .status(401)
-        .json(
-          errorF(
-            "GitLab account not connected. Please connect your GitLab account in settings."
-          )
-        );
-    }
-
-    const accessToken = gitlabService.accessToken;
-    try {
-      await axios.get(
-        `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}`,
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-          timeout: 5000, // 5 secondes max
-        }
-      );
-    } catch (validationError: unknown) {
-      if (axios.isAxiosError(validationError) && validationError.response) {
-        const status = validationError.response.status;
-        if (status === 404) {
-          return res
-            .status(404)
-            .json(
-              errorF(`Repository '${repository}' not found or not accessible`)
-            );
-        } else if (status === 403) {
-          return res
-            .status(403)
-            .json(errorF(`Access forbidden to repository '${repository}'`));
-        } else if (status === 401) {
-          return res
-            .status(401)
-            .json(
-              errorF(
-                "GitLab token is invalid or expired. Please reconnect your GitLab account."
-              )
-            );
-        }
+    if (repository) {
+      const gitlabNode = await Gitlab.findById(nodeId);
+      if (!gitlabNode) {
+        return res.status(404).json(errorF("GitLab node not found"));
       }
-      const errorMessage =
-        validationError instanceof Error
-          ? validationError.message
-          : "Unknown error";
-      return res
-        .status(400)
-        .json(
-          errorF(
-            `Unable to validate repository '${repository}': ${errorMessage}`
-          )
-        );
-    }
 
-    try {
-      const hooksRes = await axios.get(
-        `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}/hooks`,
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
-      const webhookUrl = `${process.env.SERVER_PUBLIC_URL}/services/gitlab_api/webhook`;
-      const alreadyExists = hooksRes.data.some((h: any) => h.url === webhookUrl);
-      if (!alreadyExists) {
-        await axios.post(
-          `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}/hooks`,
+      const user = await User.findOne({ email: gitlabNode.email });
+      if (!user) {
+        return res.status(404).json(errorF("User not found"));
+      }
+
+      const gitlabService = await AreaService.findOne({
+        userId: user._id,
+        type: ServiceType.gitlab,
+      });
+
+      if (!gitlabService || !gitlabService.accessToken) {
+        return res
+          .status(401)
+          .json(
+            errorF(
+              "GitLab account not connected. Please connect your GitLab account in settings."
+            )
+          );
+      }
+
+      const accessToken = gitlabService.accessToken;
+      try {
+        await axios.get(
+          `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}`,
           {
-            url: webhookUrl,
-            push_events: true,
-            enable_ssl_verification: true,
-          },
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+            },
+            timeout: 5000, // 5 secondes max
+          }
+        );
+      } catch (validationError: unknown) {
+        if (axios.isAxiosError(validationError) && validationError.response) {
+          const status = validationError.response.status;
+          if (status === 404) {
+            return res
+              .status(404)
+              .json(
+                errorF(`Repository '${repository}' not found or not accessible`)
+              );
+          } else if (status === 403) {
+            return res
+              .status(403)
+              .json(errorF(`Access forbidden to repository '${repository}'`));
+          } else if (status === 401) {
+            return res
+              .status(401)
+              .json(
+                errorF(
+                  "GitLab token is invalid or expired. Please reconnect your GitLab account."
+                )
+              );
+          }
+        }
+        const errorMessage =
+          validationError instanceof Error
+            ? validationError.message
+            : "Unknown error";
+        return res
+          .status(400)
+          .json(
+            errorF(
+              `Unable to validate repository '${repository}': ${errorMessage}`
+            )
+          );
+      }
+
+      try {
+        const hooksRes = await axios.get(
+          `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}/hooks`,
           {
             headers: {
               Authorization: `Bearer ${accessToken}`,
             },
           }
         );
-      } else {
-        console.log("Webhook GitLab already exists, skipping creation.");
+        const webhookUrl = `${process.env.SERVER_PUBLIC_URL}/services/gitlab_api/webhook`;
+        const alreadyExists = hooksRes.data.some(
+          (h: any) => h.url === webhookUrl
+        );
+        if (!alreadyExists) {
+          await axios.post(
+            `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}/hooks`,
+            {
+              url: webhookUrl,
+              push_events: true,
+              enable_ssl_verification: true,
+            },
+            {
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+              },
+            }
+          );
+        } else {
+          console.log("Webhook GitLab already exists, skipping creation.");
+        }
+      } catch (webhookError) {
+        console.error("Error creating GitLab webhook:", webhookError);
       }
-    } catch (webhookError) {
-      console.error("Error creating GitLab webhook:", webhookError);
     }
 
     const updatedNode = await Gitlab.findByIdAndUpdate(
       nodeId,
-      { repository: repository || undefined },
+      {
+        repository: repository || undefined,
+        issueTitle: issueTitle || undefined,
+        issueDescription: issueDescription || undefined,
+      },
       { new: true }
     );
 
@@ -275,16 +285,51 @@ export async function getGitlabRepositories(req: Request, res: Response) {
 
     const accessToken = gitlabService.accessToken;
 
-    const response = await axios.get("https://gitlab.com/api/v4/projects?membership=true", {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
+    const response = await axios.get(
+      "https://gitlab.com/api/v4/projects?membership=true",
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
 
     return res.status(200).json({ success: true, repositories: response.data });
-
   } catch (error) {
     console.error("Error fetching GitLab repositories:", error);
     return res.status(500).json(errorF("Failed to fetch repositories"));
+  }
+}
+
+export async function createIssue(req: Request, res: Response) {
+  try {
+    const { nodeId } = req.params;
+    const gitlabNode = await Gitlab.findById(nodeId);
+    if (!gitlabNode) {
+      return res.status(404).json(errorF("GitLab node not found"));
+    }
+
+    if (!gitlabNode.repository || !gitlabNode.email) {
+      return res
+        .status(400)
+        .json(errorF("Node is missing repository or email"));
+    }
+
+    if (!req.body.title) {
+      return res.status(400).json(errorF("Issue title is required"));
+    }
+
+    await createGitlabIssue(
+      gitlabNode.repository,
+      gitlabNode.email,
+      req.body.title,
+      req.body.description
+    );
+    return res
+      .status(200)
+      .json({ success: true, message: "Issue created successfully" });
+  } catch (error) {
+    console.error("Error creating GitLab issue:", error);
+    return res.status(500).json(errorF("Failed to create GitLab issue"));
   }
 }

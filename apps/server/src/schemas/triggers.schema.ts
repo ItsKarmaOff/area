@@ -60,6 +60,8 @@ export const GitlabSchema = new mongoose.Schema({
   email: { type: String, required: true },
   flowId: { type: Types.ObjectId, required: true },
   repository: { type: String, required: false },
+  issueTitle: { type: String, required: false },
+  issueDescription: { type: String, required: false },
 });
 
 export const Gitlab = model<INodeGitlab & Document>("Gitlab", GitlabSchema);
