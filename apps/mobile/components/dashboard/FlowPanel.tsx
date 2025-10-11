@@ -1,13 +1,13 @@
-import { Key, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { View, Text, TouchableOpacity, TextInput, Modal, ScrollView } from "react-native";
-import { Plus, Settings, Zap } from "lucide-react-native";
-import { toast } from "@backpackapp-io/react-native-toast";
-import { useTranslation } from "react-i18next";
-import { getFlows, createFlow, deleteFlow } from "@/services/flows/flows";
-import { useNavigation } from "@react-navigation/native";
-import FlowCard from "./FlowCard";
-import { IFlow } from "@/types";
+import { Key, useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { View, Text, TouchableOpacity, TextInput, Modal, ScrollView } from 'react-native';
+import { Plus, Settings, Zap } from 'lucide-react-native';
+import { toast } from '@backpackapp-io/react-native-toast';
+import { useTranslation } from 'react-i18next';
+import { getFlows, createFlow, deleteFlow } from '@/services/flows/flows';
+import { useNavigation } from '@react-navigation/native';
+import FlowCard from './FlowCard';
+import { IFlow } from '@/types';
 
 export default function FlowsPanel() {
   const { t } = useTranslation();
@@ -19,39 +19,37 @@ export default function FlowsPanel() {
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["flows"],
+    queryKey: ['flows'],
     queryFn: getFlows,
   });
 
   const [openCreate, setOpenCreate] = useState(false);
-  const [flowName, setFlowName] = useState("");
+  const [flowName, setFlowName] = useState('');
 
   const createFlowMutation = useMutation({
     mutationFn: (name: string) => createFlow(name),
     onSuccess: async () => {
       setOpenCreate(false);
-      setFlowName("");
-      await queryClient.invalidateQueries({ queryKey: ["flows"] });
-      toast.success(t("flows.toast.created") || "Flow created");
+      setFlowName('');
+      await queryClient.invalidateQueries({ queryKey: ['flows'] });
+      toast.success(t('flows.toast.created') || 'Flow created');
     },
-    onError: () =>
-      toast.error(t("flows.toast.createError") || "Failed to create flow"),
+    onError: () => toast.error(t('flows.toast.createError') || 'Failed to create flow'),
   });
 
   const deleteFlowMutation = useMutation({
     mutationFn: (id: string) => deleteFlow(id),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["flows"] });
-      toast.success(t("flows.toast.deleted") || "Flow deleted");
+      await queryClient.invalidateQueries({ queryKey: ['flows'] });
+      toast.success(t('flows.toast.deleted') || 'Flow deleted');
     },
-    onError: () =>
-      toast.error(t("flows.toast.deleteError") || "Failed to delete flow"),
+    onError: () => toast.error(t('flows.toast.deleteError') || 'Failed to delete flow'),
   });
 
   const handleCreateFlow = () => {
     const name = flowName.trim();
     if (!name) {
-      toast.error(t("flows.toast.noName") || "Please enter a flow name");
+      toast.error(t('flows.toast.noName') || 'Please enter a flow name');
       return;
     }
     createFlowMutation.mutate(name);
@@ -60,56 +58,52 @@ export default function FlowsPanel() {
   const goToFlow = (id: string) => navigation.navigate('Workflow' as never);
 
   return (
-    <View className="border-none shadow-lg bg-white rounded-lg">
-      <View className="pb-6 p-6">
+    <View className="rounded-lg border-none bg-white shadow-lg">
+      <View className="p-6 pb-6">
         <View className="flex-row items-center justify-between">
           <View>
-            <View className="text-2xl flex-row items-center gap-2">
+            <View className="flex-row items-center gap-2 text-2xl">
               <Settings className="h-6 w-6" />
               <Text className="text-2xl font-semibold">
-                {t("flows.card.title") || "Create a workflow"}
+                {t('flows.card.title') || 'Create a workflow'}
               </Text>
             </View>
-            <Text className="text-base mt-2 text-gray-600">
-              {t("flows.card.description") || "Create and manage your flows"}
+            <Text className="mt-2 text-base text-gray-600">
+              {t('flows.card.description') || 'Create and manage your flows'}
             </Text>
             <TouchableOpacity
               onPress={() => setOpenCreate(true)}
-              className="flex-row items-center rounded-md bg-primary px-4 py-2"
-            >
-              <Plus className="h-4" color={"white"} />
-              <Text className="text-white font-medium ml-2">
-                {t("flows.button.new") || "New Flow"}
+              className="flex-row items-center rounded-md bg-primary px-4 py-2">
+              <Plus className="h-4" color={'white'} />
+              <Text className="ml-2 font-medium text-white">
+                {t('flows.button.new') || 'New Flow'}
               </Text>
             </TouchableOpacity>
           </View>
-
 
           <Modal
             visible={openCreate}
             transparent
             animationType="fade"
-            onRequestClose={() => setOpenCreate(false)}
-          >
-            <View className="flex-1 bg-black/50 justify-center items-center p-4">
-              <View className="bg-white rounded-lg p-6 w-full max-w-md">
-                <Text className="text-lg font-semibold mb-2">
-                  {t("flows.dialog.title") || "Create a new flow"}
+            onRequestClose={() => setOpenCreate(false)}>
+            <View className="flex-1 items-center justify-center bg-black/50 p-4">
+              <View className="w-full max-w-md rounded-lg bg-white p-6">
+                <Text className="mb-2 text-lg font-semibold">
+                  {t('flows.dialog.title') || 'Create a new flow'}
                 </Text>
-                <Text className="text-gray-600 mb-4">
-                  {t("flows.dialog.subtitle") || "Pick a name for your flow"}
+                <Text className="mb-4 text-gray-600">
+                  {t('flows.dialog.subtitle') || 'Pick a name for your flow'}
                 </Text>
 
                 <View className="space-y-4">
                   <View className="gap-2">
                     <Text className="text-sm font-medium">
-                      {t("flows.dialog.label") || "Flow name"}
+                      {t('flows.dialog.label') || 'Flow name'}
                     </Text>
                     <TextInput
-                      className="border border-gray-300 rounded-md px-3 py-2"
+                      className="rounded-md border border-gray-300 px-3 py-2"
                       placeholder={
-                        t("flows.dialog.placeholder") ||
-                        "ex: Send mail every 10 seconds"
+                        t('flows.dialog.placeholder') || 'ex: Send mail every 10 seconds'
                       }
                       value={flowName}
                       onChangeText={setFlowName}
@@ -120,21 +114,17 @@ export default function FlowsPanel() {
                     <TouchableOpacity
                       onPress={() => setOpenCreate(false)}
                       disabled={createFlowMutation.isPending}
-                      className="border border-gray-300 rounded-md px-4 py-2"
-                    >
-                      <Text className="text-gray-700">
-                        {t("common.cancel") || "Cancel"}
-                      </Text>
+                      className="rounded-md border border-gray-300 px-4 py-2">
+                      <Text className="text-gray-700">{t('common.cancel') || 'Cancel'}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={handleCreateFlow}
                       disabled={createFlowMutation.isPending}
-                      className="bg-primary rounded-md px-4 py-2"
-                    >
+                      className="rounded-md bg-primary px-4 py-2">
                       <Text className="text-white">
                         {createFlowMutation.isPending
-                          ? t("common.creating") || "Creating..."
-                          : t("common.create") || "Create"}
+                          ? t('common.creating') || 'Creating...'
+                          : t('common.create') || 'Create'}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -147,30 +137,25 @@ export default function FlowsPanel() {
 
       <ScrollView className="p-6">
         {isLoading && (
-          <View className="text-center py-12">
-            <Text className="text-gray-500">
-              {t("common.loading") || "Loading..."}
-            </Text>
+          <View className="py-12 text-center">
+            <Text className="text-gray-500">{t('common.loading') || 'Loading...'}</Text>
           </View>
         )}
         {isError && (
-          <View className="text-center py-12">
-            <Text className="text-red-500">
-              {t("common.error") || "Something went wrong."}
-            </Text>
+          <View className="py-12 text-center">
+            <Text className="text-red-500">{t('common.error') || 'Something went wrong.'}</Text>
           </View>
         )}
         {(!flows || flows.length === 0) && !isLoading && !isError && (
-          <View className="text-center py-16">
-            <View className="w-16 h-16 rounded-full bg-gray-100 mx-auto mb-4 flex items-center justify-center">
-              <Zap className="w-8 h-8 text-gray-400" />
+          <View className="py-16 text-center">
+            <View className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
+              <Zap className="h-8 w-8 text-gray-400" />
             </View>
-            <Text className="text-lg font-semibold mb-1">
-              {t("flows.empty.title") || "No flows yet"}
+            <Text className="mb-1 text-lg font-semibold">
+              {t('flows.empty.title') || 'No flows yet'}
             </Text>
-            <Text className="text-sm text-gray-500 mb-4">
-              {t("flows.empty.subtitle") ||
-                "Create your first automation by clicking \"New Flow\"."}
+            <Text className="mb-4 text-sm text-gray-500">
+              {t('flows.empty.subtitle') || 'Create your first automation by clicking "New Flow".'}
             </Text>
           </View>
         )}

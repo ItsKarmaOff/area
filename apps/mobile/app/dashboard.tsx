@@ -61,7 +61,7 @@ function Dashboard() {
               <DashboardHeader data={data} />
 
               {/* Section Services */}
-              <View className="border-none shadow-lg bg-white rounded-lg">
+              <View className="rounded-lg border-none bg-white shadow-lg">
                 <View className="mb-4 flex-row items-center">
                   <Settings className="mr-3 h-6 w-6 text-primary" />
                   <Text className="text-2xl font-bold">{t('dashboard.card.title')}</Text>
