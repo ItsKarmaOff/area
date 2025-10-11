@@ -230,3 +230,40 @@ export async function handleGitlabWebhook(req: Request, res: Response) {
     return res.status(500).json(errorF("Failed to process GitLab webhook"));
   }
 }
+
+export async function getGitlabRepositories(req: Request, res: Response) {
+  try {
+    const userId = req.user?._id || req.query.userId;
+    if (!userId) {
+      return res.status(401).json({ error: "User not authenticated" });
+    }
+
+    const gitlabService = await AreaService.findOne({
+      userId,
+      type: ServiceType.gitlab,
+    });
+    if (!gitlabService || !gitlabService.accessToken) {
+      return res
+        .status(401)
+        .json(
+          errorF(
+            "GitLab account not connected. Please connect your GitLab account in settings."
+          )
+        );
+    }
+
+    const accessToken = gitlabService.accessToken;
+
+    const response = await axios.get("https://gitlab.com/api/v4/projects?membership=true", {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    return res.status(200).json({ success: true, repositories: response.data });
+
+  } catch (error) {
+    console.error("Error fetching GitLab repositories:", error);
+    return res.status(500).json(errorF("Failed to fetch repositories"));
+  }
+}

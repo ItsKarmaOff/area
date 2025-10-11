@@ -1,5 +1,6 @@
 import { useAuth } from "@/context/auth/auth";
 import { areaServices } from "@/services/areaService";
+import { gitlabServices } from "@/services/gitlab";
 import { useQuery } from "@tanstack/react-query";
 import {
   Dialog,
@@ -16,7 +17,13 @@ import { useState, useEffect } from "react";
 import { fetchJSON, Methods } from "@/services/fetch";
 import toast from "react-hot-toast";
 import { Label } from "@radix-ui/react-label";
-import { Input } from "../ui/input";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "../ui/select";
 
 interface NewGitlabPushProps {
   data: {
@@ -29,6 +36,10 @@ function NewGitlabPush({ data: nodeDataProp }: NewGitlabPushProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [repository, setRepository] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [repos, setRepos] = useState<
+    { id: number; name: string; path_with_namespace: string }[]
+  >([]);
+  const [isLoadingRepos, setIsLoadingRepos] = useState(false);
 
   const { data: servicesData } = useQuery({
     queryKey: ["services"],
@@ -53,6 +64,21 @@ function NewGitlabPush({ data: nodeDataProp }: NewGitlabPushProps) {
       setRepository(nodeData.repository || "");
     }
   }, [nodeData]);
+
+  const gitlabService = servicesData?.find?.(
+    (s) => s.type === ServiceType.gitlab && !!s.accessToken
+  );
+  const isGitlabConnected = !!gitlabService;
+
+  useEffect(() => {
+    if (!isGitlabConnected)
+      return;
+    setIsLoadingRepos(true);
+    gitlabServices.getRepositories()
+      .then((repos) => setRepos(Array.isArray(repos) ? repos : []))
+      .catch(() => setRepos([]))
+      .finally(() => setIsLoadingRepos(false));
+  }, [isGitlabConnected, gitlabService]);
 
   const handleSave = async () => {
     if (!repository) {
@@ -142,8 +168,7 @@ function NewGitlabPush({ data: nodeDataProp }: NewGitlabPushProps) {
           </DialogHeader>
 
           <div className="space-y-4">
-            {servicesData &&
-            servicesData.some((s) => s.type === ServiceType.gitlab) ? (
+            {isGitlabConnected ? (
               <div className="p-4 border rounded-lg bg-green-50 border-green-200">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>
@@ -157,15 +182,37 @@ function NewGitlabPush({ data: nodeDataProp }: NewGitlabPushProps) {
                     <Label htmlFor="repository" className="text-sm font-medium">
                       Repository
                     </Label>
-                    <Input
-                      id="repository"
+                    <Select
                       value={repository}
-                      onChange={(e) => setRepository(e.target.value)}
-                      placeholder="owner/repository (e.g., facebook/react)"
-                      className="w-full"
-                    />
+                      onValueChange={setRepository}
+                      disabled={
+                        isLoadingRepos || !isGitlabConnected || repos.length === 0
+                      }
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue
+                          placeholder={
+                            isLoadingRepos
+                              ? "Loading repositories..."
+                              : repos.length === 0
+                              ? "No repositories found"
+                              : "Select a repository"
+                          }
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {repos.map((repo) => (
+                          <SelectItem
+                            key={repo.id}
+                            value={repo.path_with_namespace}
+                          >
+                            {repo.path_with_namespace}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <p className="text-xs text-gray-500">
-                      Enter the repository in the format: owner/repo
+                      Select the repository to trigger on push events.
                     </p>
                   </div>
                 </div>
@@ -180,7 +227,7 @@ function NewGitlabPush({ data: nodeDataProp }: NewGitlabPushProps) {
                   </Button>
                   <Button
                     onClick={handleSave}
-                    disabled={isSaving}
+                    disabled={isSaving || !repository}
                     className="bg-gray-800 hover:bg-gray-900 text-white disabled:opacity-50"
                   >
                     {isSaving ? "Validating..." : "Save"}
@@ -201,11 +248,11 @@ function NewGitlabPush({ data: nodeDataProp }: NewGitlabPushProps) {
                 <Button
                   variant="outline"
                   onClick={() => {
-                    window.location.href = "/user/settings";
+                    window.location.href = "/user/dashboard";
                   }}
                   className="w-full"
                 >
-                  Go to Settings
+                  Go to Dashboard
                 </Button>
               </div>
             )}
