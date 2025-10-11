@@ -1,8 +1,8 @@
-import { IEdge, IFlow, INodePosition, INodes } from '@repo/types';
+import { IEdge, IFlow, INodePosition, INodes } from '@/types';
 import { fetchJSON, Methods } from '../fetch';
 
 export async function getFlows(): Promise<IFlow[]> {
-  const response = await fetchJSON({
+  const response = await fetchJSON<IFlow[]>({
     method: Methods.GET,
     path: `/flows`,
     token: '',
@@ -11,7 +11,7 @@ export async function getFlows(): Promise<IFlow[]> {
 }
 
 export async function getFlow(flowId: string): Promise<IFlow> {
-  const response = await fetchJSON({
+  const response = await fetchJSON<IFlow>({
     method: Methods.GET,
     path: `/flows/${flowId}`,
     token: '',

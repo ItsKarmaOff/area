@@ -45,7 +45,7 @@ function NewOutlookMailReceived() {
         await microsoftServices.subscribeToOutlook(String(srv._id));
         toast.success('CEST OK LA SUBSCRIPTION');
       } catch (err) {
-        toast.error('Failed to subscribe to outlook');
+        toast.error('Failed to subscribe to outlook: ' + (err as Error).message);
       }
     }
     subscribe();
@@ -86,7 +86,7 @@ function NewOutlookMailReceived() {
             </DialogDescription>
           </DialogHeader>
           <View className="space-y-4">
-            {data && data.some((s) => s.type == ServiceType.microsoft) ? (
+            {data && data.some((s) => s.type === ServiceType.microsoft) ? (
               <View className="rounded-lg border border-green-200 bg-green-50 p-4">
                 <View className="mb-3 flex items-center gap-2">
                   <View className="h-2 w-2 rounded-full bg-green-500"></View>

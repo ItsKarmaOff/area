@@ -53,7 +53,7 @@ function NewDiscordMessage() {
       });
       toast.success('Subscribed to Discord events!');
     } catch (err) {
-      toast.error('Failed to subscribe to Discord events');
+      toast.error('Failed to subscribe to Discord events: ' + (err as Error).message);
     }
   };
 

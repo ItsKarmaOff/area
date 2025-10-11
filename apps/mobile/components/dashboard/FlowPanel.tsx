@@ -5,7 +5,6 @@ import { Plus, Settings, Zap } from 'lucide-react-native';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { useTranslation } from 'react-i18next';
 import { getFlows, createFlow, deleteFlow } from '@/services/flows/flows';
-import { useNavigation } from '@react-navigation/native';
 import FlowCard from './FlowCard';
 import { IFlow } from '@/types';
 
@@ -13,7 +12,6 @@ import { useRouter } from 'expo-router';
 
 export default function FlowsPanel() {
   const { t } = useTranslation();
-  const navigation = useNavigation();
   const queryClient = useQueryClient();
   const router = useRouter();
 

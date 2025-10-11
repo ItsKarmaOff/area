@@ -1,6 +1,4 @@
-import { X } from 'lucide-react-native';
 import { Input } from '../ui/input';
-import { cn } from '@/lib/utils';
 import React, { useMemo, useState } from 'react';
 import { IAction } from '@/types';
 import { actions } from '~/actions/actions';
