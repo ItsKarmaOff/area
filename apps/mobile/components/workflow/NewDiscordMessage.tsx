@@ -101,10 +101,7 @@ function NewDiscordMessage() {
                     <Text className="text-sm text-gray-600">Loading account information...</Text>
                   </View>
                 )}
-                <Button
-                  size="sm"
-                  className="mt-3 bg-purple-600"
-                  onPress={handleSubscribe}>
+                <Button size="sm" className="mt-3 bg-purple-600" onPress={handleSubscribe}>
                   Subscribe to Events
                 </Button>
               </View>
