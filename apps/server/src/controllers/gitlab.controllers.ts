@@ -128,7 +128,7 @@ export async function updateGitlabNode(req: Request, res: Response) {
         );
         const webhookUrl = `${process.env.SERVER_PUBLIC_URL}/services/gitlab_api/webhook`;
         const alreadyExists = hooksRes.data.some(
-          (h: any) => h.url === webhookUrl
+          (h: { url: string }) => h.url === webhookUrl
         );
         if (!alreadyExists) {
           await axios.post(
@@ -243,11 +243,8 @@ export async function getGitlabCommits(req: Request, res: Response) {
       totalCommits: response.data.length,
       commits: response.data,
     });
-  } catch (error: any) {
-    console.error(
-      "Error fetching GitLab commits:",
-      error.response?.data || error.message
-    );
+  } catch (error) {
+    console.error("Error fetching GitLab commits:", error);
     return res.status(500).json({ error: "Failed to fetch GitLab commits" });
   }
 }

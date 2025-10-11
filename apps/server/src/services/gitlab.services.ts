@@ -4,12 +4,27 @@ import { User } from "../schemas/users.schema";
 import { ServiceType } from "@repo/types";
 import axios from "axios";
 
-export async function processGitlabWebhook(payload: any) {
+export interface GitlabCommit {
+  id: string;
+  message: string;
+  author: { name: string; email?: string };
+  timestamp: string;
+  url: string;
+}
+
+export interface GitlabWebhookPayload {
+  object_kind: string;
+  commits: GitlabCommit[];
+  repository?: { name?: string };
+  [key: string]: unknown;
+}
+
+export async function processGitlabWebhook(payload: GitlabWebhookPayload) {
   if (payload.object_kind !== "push" || !payload.commits) {
     return { message: "Not a push event or no commits found." };
   }
 
-  const commitsInfo = payload.commits.map((commit: any) => ({
+  const commitsInfo = payload.commits.map((commit: GitlabCommit) => ({
     id: commit.id,
     message: commit.message,
     author: commit.author,
