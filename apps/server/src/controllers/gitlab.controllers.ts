@@ -7,11 +7,6 @@ import { User } from "../schemas/users.schema";
 import { ServiceType } from "@repo/types";
 import { processGitlabWebhook } from "../services/gitlab.services";
 
-interface GitlabActivityResponse {
-  activity_type: string;
-  [key: string]: unknown;
-}
-
 export async function createGitlabNode(req: Request, res: Response) {
   try {
     const { flowId, email, repository } = req.body;
@@ -74,10 +69,6 @@ export async function updateGitlabNode(req: Request, res: Response) {
 
     const accessToken = gitlabService.accessToken;
     try {
-      console.log(
-        `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}`
-      );
-      console.log(`Bearer ${accessToken}`);
       await axios.get(
         `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}`,
         {
@@ -123,6 +114,38 @@ export async function updateGitlabNode(req: Request, res: Response) {
         );
     }
 
+    try {
+      const hooksRes = await axios.get(
+        `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}/hooks`,
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+      const webhookUrl = `${process.env.SERVER_PUBLIC_URL}/services/gitlab_api/webhook`;
+      const alreadyExists = hooksRes.data.some((h: any) => h.url === webhookUrl);
+      if (!alreadyExists) {
+        await axios.post(
+          `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}/hooks`,
+          {
+            url: webhookUrl,
+            push_events: true,
+            enable_ssl_verification: true,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+            },
+          }
+        );
+      } else {
+        console.log("Webhook GitLab already exists, skipping creation.");
+      }
+    } catch (webhookError) {
+      console.error("Error creating GitLab webhook:", webhookError);
+    }
+
     const updatedNode = await Gitlab.findByIdAndUpdate(
       nodeId,
       { repository: repository || undefined },
@@ -141,7 +164,6 @@ export async function updateGitlabNode(req: Request, res: Response) {
 
 export async function getGitlabNode(req: Request, res: Response) {
   try {
-    console.log("ici");
     const { nodeId } = req.params;
     const gitlabNode = await Gitlab.findById(nodeId);
 
@@ -222,7 +244,6 @@ export async function getGitlabCommits(req: Request, res: Response) {
 
 export async function handleGitlabWebhook(req: Request, res: Response) {
   try {
-    // Délègue le traitement au service
     const result = await processGitlabWebhook(req.body);
     return res.status(200).json({ success: true, result });
   } catch (error) {
