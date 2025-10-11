@@ -31,4 +31,8 @@ export enum FlowType {
   triggerSchedule = 'triggerSchedule',
   sendGoogle = 'sendGoogle',
   newOutlookMail = 'newOutlookMail',
+  newDiscordMessage = 'newDiscordMessage',
+  sendDiscordMessage = 'sendDiscordMessage',
+  newGithubPush = 'newGithubPush',
+  newGitlabPush = 'newGitlabPush',
 }

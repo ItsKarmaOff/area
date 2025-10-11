@@ -18,7 +18,12 @@ type BaseOpts = {
 type OptionMethods<T> =
   | ({ method: Methods.GET } & BaseOpts)
   | ({ method: Methods.DELETE } & BaseOpts)
-  | ({ method: Methods.POST | Methods.PUT; body: T; contentType?: string } & BaseOpts);
+  | ({
+      method: Methods.POST | Methods.PUT;
+      path: string;
+      body?: T;
+      contentType?: string;
+    } & BaseOpts);
 
 export async function fetchJSON<T>(opts: OptionMethods<T>) {
   const API = await getApi();
