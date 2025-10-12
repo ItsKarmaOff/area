@@ -598,8 +598,7 @@ function Workflow() {
               <Button
                 className="bg-orange-400"
                 onPress={() => mutationActivateWorkflow.mutate(flowId ?? '')}
-                disabled={mutationActivateWorkflow.isLoading}
-              >
+                disabled={mutationActivateWorkflow.isLoading}>
                 {mutationActivateWorkflow.isLoading ? 'Activating...' : 'Activate Workflow'}
               </Button>
             </View>
