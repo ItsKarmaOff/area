@@ -210,12 +210,16 @@ export async function executeFlowFromTrigger(
     console.log(`Found ${flows.length} flows with trigger ${triggerType}`);
 
     for (const flow of flows) {
-      const triggerNodes = flow.nodes.filter((node) => node.type === triggerType);
+      const triggerNodes = flow.nodes.filter(
+        (node) => node.type === triggerType
+      );
       if (triggerNodes.length === 0) continue;
 
       console.log(triggerNodes);
       for (const triggerNode of triggerNodes) {
-        console.log(`Executing flow: ${flow.name} (${flow._id}) with trigger ${triggerNode._id}`);
+        console.log(
+          `Executing flow: ${flow.name} (${flow._id}) with trigger ${triggerNode._id}`
+        );
 
         // TODO: les gars y'a un problème, on check pas la data, genre si j'ai un commit sur un repo
         // et bien ça va quand même activer les flows qui attendent un commit sur un autre repo
@@ -247,10 +251,11 @@ export async function executeFlowFromTrigger(
           queue.push(...targets);
         }
 
-        console.log(`Flow ${flow.name} executed successfully for trigger ${triggerNode._id}`);
+        console.log(
+          `Flow ${flow.name} executed successfully for trigger ${triggerNode._id}`
+        );
       }
     }
-
   } catch (error) {
     console.error("Error executing flow from trigger:", error);
   }
