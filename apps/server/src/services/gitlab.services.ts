@@ -1,0 +1,115 @@
+import { executeFlowFromTrigger } from "./flows.services";
+import { AreaService } from "../schemas/areaServices.schema";
+import { User } from "../schemas/users.schema";
+import { ServiceType, GitlabWebhookType } from "@repo/types";
+import axios from "axios";
+
+/* GitLab Webhook */
+
+export interface GitlabCommit {
+  id: string;
+  message: string;
+  author: { name: string; email?: string };
+  timestamp: string;
+  url: string;
+}
+
+export interface GitlabIssue {
+  id: number;
+  title: string;
+  description: string;
+  state: string;
+  action: string;
+  created_at: Date;
+  updated_at: Date;
+}
+
+export interface GitlabWebhookPayload {
+  object_kind: string;
+  project: { name: string };
+  commits?: GitlabCommit[];
+  object_attributes?: GitlabIssue;
+  [key: string]: unknown;
+}
+
+export async function processGitlabWebhook(
+  type: string,
+  payload: GitlabWebhookPayload
+) {
+  if (!Object.values(GitlabWebhookType).includes(type)) {
+    throw new Error(`Unsupported GitLab event type: ${type}`);
+  }
+
+  await executeFlowFromTrigger("newGitlabPush", payload);
+  console.log("New GitLab event detected:", type);
+
+  if (type === "push") {
+    if (!payload.commits) {
+      throw new Error("No commits found in push event payload");
+    }
+
+    const commitsInfo = payload.commits.map((commit: GitlabCommit) => ({
+      id: commit.id,
+      message: commit.message,
+      author: commit.author,
+      timestamp: commit.timestamp,
+      url: commit.url,
+    }));
+
+    return { repository: payload.project.name, commits: commitsInfo };
+  } else if (type === "issue") {
+    if (!payload.object_attributes) {
+      throw new Error("No issue data found in issue event payload");
+    }
+
+    return {
+      repository: payload.project.name,
+      issue: payload.object_attributes,
+    };
+  } else {
+    return { repository: payload.project };
+  }
+}
+
+/* GitLab reactions */
+
+export async function createGitlabIssue(
+  email: string,
+  repository: string,
+  title: string,
+  description: string | undefined
+) {
+  try {
+    const user = await User.findOne({ email: email });
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const gitlabService = await AreaService.findOne({
+      userId: user._id,
+      type: ServiceType.gitlab,
+    });
+
+    if (!gitlabService || !gitlabService.accessToken) {
+      throw new Error("No GitLab service found for user");
+    }
+
+    const accessToken = gitlabService.accessToken;
+    await axios.post(
+      `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}/issues`,
+      {
+        title,
+        description: description || "",
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
+    console.log("GitLab issue created!"); //, res.data);
+  } catch (error) {
+    console.error("Error creating GitLab issue:", error);
+    throw new Error("Failed to create GitLab issue");
+  }
+}

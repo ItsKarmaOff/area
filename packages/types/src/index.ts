@@ -13,7 +13,7 @@ export type {
   INodeGithub,
   INodeGitlab,
 } from "./schemas/Triggers";
-export { IntervalType } from "./schemas/Triggers";
+export { IntervalType, GitlabWebhookType } from "./schemas/Triggers";
 export type {
   ILogin,
   IRegister,

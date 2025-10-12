@@ -44,9 +44,18 @@ export interface INodeGithub {
   repository?: string; // Format: "owner/repo"
 }
 
+export enum GitlabWebhookType {
+  "push",
+  "issue",
+}
+
 export interface INodeGitlab {
   _id: Types.ObjectId;
   flowId: Types.ObjectId;
   email: string;
+
+  webhookType?: GitlabWebhookType;
   repository?: string;
+  issueTitle?: string;
+  issueDescription?: string;
 }

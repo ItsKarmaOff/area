@@ -8,6 +8,7 @@ import aliveR from "./alive.routes";
 import microsoftServicesR from "./microsoft.routes";
 import discordServicesR from "./discord.routes";
 import githubServicesR from "./github.routes";
+import gitlabServicesR from "./gitlab.routes";
 
 export function launchRoutes(app: express.Express) {
   app.use("/triggers", triggerR);
@@ -16,6 +17,7 @@ export function launchRoutes(app: express.Express) {
   app.use("/services/microsoft_api", microsoftServicesR);
   app.use("/services/discord_api", discordServicesR);
   app.use("/services/github_api", githubServicesR);
+  app.use("/services/gitlab_api", gitlabServicesR);
   app.use("/users", usersR);
   app.use("/", authR);
   app.use("/alive", aliveR);
