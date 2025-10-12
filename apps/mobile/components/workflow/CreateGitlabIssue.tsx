@@ -84,9 +84,7 @@ export function CreateGitlabIssue({ data }: { data: { nodeId: string } }) {
 
   return (
     <View>
-      <DialogDescription>
-        Create an issue on a GitLab repository
-      </DialogDescription>
+      <DialogDescription>Create an issue on a GitLab repository</DialogDescription>
       <View className="grid gap-4 py-4">
         {/* Sélection du repo */}
         <View className="grid gap-2">
