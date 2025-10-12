@@ -52,15 +52,13 @@ export function LoginForm({
       <Card>
         <CardHeader className="text-center">
           <CardTitle className="text-xl">Welcome back</CardTitle>
-          <CardDescription>
-            Login with your Google account
-          </CardDescription>
+          <CardDescription>Login with your Google account</CardDescription>
         </CardHeader>
         <CardContent>
           <form>
             <div className="grid gap-6">
               <div className="flex flex-col gap-4">
-                { /*
+                {/*
                 <Button variant="outline" className="w-full">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                     <path
@@ -70,7 +68,7 @@ export function LoginForm({
                   </svg>
                   Login with Apple
                 </Button>
-                */ }
+                */}
                 <div className="w-full flex justify-center">
                   <GoogleLogin onSuccess={responseMessage} />
                 </div>
