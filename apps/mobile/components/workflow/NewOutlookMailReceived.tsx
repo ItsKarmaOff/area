@@ -9,7 +9,6 @@ import {
   DialogHeader,
   DialogDescription,
 } from '../ui/dialog';
-import { Handle, Position } from '@xyflow/react';
 import { Button } from '../ui/button';
 import { ServiceType } from '~/types';
 import { useEffect, useState } from 'react';
@@ -74,9 +73,14 @@ function NewOutlookMailReceived() {
     <View>
       <Dialog onOpenChange={handleDialogOpenChange}>
         <View className="border-1 rounded-lg border-blue-300 p-2">
-          <DialogTrigger>Outlook mail received</DialogTrigger>
-          <Handle type="source" position={Position.Right} />
-          <Handle type="target" position={Position.Bottom} />
+          <DialogTrigger asChild>
+            <Button className="bg-transparent p-0" onPress={() => {}}>
+              <Text>Outlook mail received</Text>
+            </Button>
+          </DialogTrigger>
+          {/* Remplacement des Handle web par des vues stylisées natives */}
+          <View className="h-3 w-3 bg-blue-400 rounded-full self-end mt-2" />
+          <View className="h-3 w-3 bg-blue-400 rounded-full self-end mt-2" />
         </View>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
