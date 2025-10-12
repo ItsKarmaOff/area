@@ -12,6 +12,7 @@ import { areaServices } from '~/services/areaService';
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { ScreenContent } from '~/components/ScreenContent';
 import { Container } from '~/components/Container';
+import FlowPanel from '~/components/dashboard/FlowPanel';
 
 function Dashboard() {
   const { t } = useTranslation();
@@ -60,7 +61,7 @@ function Dashboard() {
               <DashboardHeader data={data} />
 
               {/* Section Services */}
-              <View className="mt-6 px-4">
+              <View className="rounded-lg border-none bg-white shadow-lg">
                 <View className="mb-4 flex-row items-center">
                   <Settings className="mr-3 h-6 w-6 text-primary" />
                   <Text className="text-2xl font-bold">{t('dashboard.card.title')}</Text>
@@ -68,7 +69,6 @@ function Dashboard() {
                 <Text className="mb-6 text-base text-muted-foreground">
                   {t('dashboard.card.description')}
                 </Text>
-
                 {/* Liste des services */}
                 <FlatList
                   data={services}
@@ -78,6 +78,7 @@ function Dashboard() {
                   showsVerticalScrollIndicator={false}
                 />
               </View>
+              <FlowPanel />
             </KeyboardAwareScrollView>
           </ScreenContent>
         </Container>

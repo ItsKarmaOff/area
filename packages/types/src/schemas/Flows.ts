@@ -29,12 +29,20 @@ export interface IFlow {
 }
 
 export enum FlowType {
+  /* Trigger Nodes */
   triggerSchedule = "triggerSchedule",
+  /* Google Nodes */
   sendGoogle = "sendGoogle",
+  /* Microsoft Nodes */
   newOutlookMail = "newOutlookMail",
+  /* Discord Nodes */
   newDiscordMessage = "newDiscordMessage",
   sendDiscordMessage = "sendDiscordMessage",
+  /* GitHub Nodes */
   newGithubPush = "newGithubPush",
-  newGitlabPush = "newGitlabPush",
   createGithubFork = "createGithubFork",
+  /* GitLab Nodes */
+  newGitlabPush = "newGitlabPush",
+  newGitlabIssue = "newGitlabIssue",
+  createGitlabIssue = "createGitlabIssue",
 }

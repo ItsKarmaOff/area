@@ -1,0 +1,634 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { KeyboardAvoidingView, View, TouchableOpacity, Text } from 'react-native';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '~/components/ui/dialog';
+import {
+  activateWorkflow,
+  createNewNode,
+  deleteEdge,
+  deleteNode,
+  getFlow,
+  updateFlowPosition,
+  upsertFlowEdge,
+} from '~/services/flows/flows';
+import {
+  addEdge,
+  useNodesState,
+  useEdgesState,
+  Connection,
+  Node,
+  Edge,
+  NodeTypes,
+  applyEdgeChanges,
+  applyNodeChanges,
+  NodeChange,
+  EdgeChange,
+} from '@xyflow/react';
+
+import NewOutlookMailReceived from '@/components/workflow/NewOutlookMailReceived';
+import NewDiscordMessage from '@/components/workflow/NewDiscordMessage';
+import { SendDiscordMessage } from '@/components/workflow/SendDiscordMessage';
+import NewGithubPush from '@/components/workflow/NewGithubPush';
+import { ScheduleNode } from '@/components/workflow/Schedule';
+import { SendGoogleEmail } from '@/components/workflow/SendGoogleEmail';
+import React, { useCallback, useEffect, useState } from 'react';
+import { IEdge, IFlow, INodePosition, INodes } from '~/types/schemas/Flows';
+import { toast } from '@backpackapp-io/react-native-toast';
+import { Types } from 'mongoose';
+import { Button } from '~/components/ui/button';
+import { Container } from '~/components/Container';
+import { ScreenContent } from '~/components/ScreenContent';
+import { FlatList } from 'react-native-gesture-handler';
+import { Card, CardContent } from '~/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '~/components/ui/select';
+import { actions } from '~/actions/actions';
+import { FlowType } from '~/types';
+import { SideBar } from '@/components/workflow/SideBar';
+import { X } from 'lucide-react-native';
+import { CreateGitlabIssue } from '~/components/workflow/CreateGitlabIssue';
+import { GitlabAction } from '~/components/workflow/GitlabAction';
+
+type FlowNodeData = { label: string; nodeId?: string };
+type FlowNode = Node<FlowNodeData>;
+type FlowEdge = Edge;
+
+const initialNodes: FlowNode[] = [];
+const initialEdges: FlowEdge[] = [];
+
+const nodeTypes: NodeTypes = {
+  triggerSchedule: ScheduleNode,
+  sendGoogle: SendGoogleEmail,
+  newOutlookMail: NewOutlookMailReceived,
+  newDiscordMessage: NewDiscordMessage,
+  sendDiscordMessage: SendDiscordMessage,
+  newGithubPush: NewGithubPush,
+  newGitlabPush: GitlabAction,
+  newGitlabIssue: GitlabAction,
+  createGitlabIssue: CreateGitlabIssue,
+};
+
+function Workflow() {
+  const { id } = useLocalSearchParams();
+
+  const [nodes, setNodes] = useNodesState<FlowNode>(initialNodes);
+  const [edges, setEdges] = useEdgesState(initialEdges);
+  const [connectedTargets, setConnectedTargets] = useState<Record<string, string[]>>({});
+  const [showSelector, setShowSelector] = useState<Record<string, boolean>>({});
+  const [isSideBarOpen, setIsSideBarOpen] = useState(false);
+  const [openNodeDialog, setOpenNodeDialog] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const flowId = id as string | undefined;
+
+  const { data: flow } = useQuery<IFlow>({
+    queryKey: ['flow'],
+    queryFn: async () => {
+      return await getFlow(flowId ?? '');
+    },
+  });
+
+  useEffect(() => {
+    if (!flow) return;
+    /*flow.nodes.forEach((node) => {
+      console.log('node:', node);
+    });*/
+    const mappedNodes: FlowNode[] = flow.nodes.map((node) => {
+      return {
+        id: String(node._id),
+        type: node.type,
+        data: { label: node.type, nodeId: String(node.nodeId) },
+        position: node.position,
+      };
+    });
+    const mappedEdges: FlowEdge[] = flow.edges.map((edge) => {
+      return {
+        id: String(edge._id),
+        source: edge.source,
+        target: edge.target,
+      };
+    });
+    setNodes(mappedNodes);
+    setEdges(mappedEdges);
+  }, [flow, setNodes, setEdges]);
+
+  const mutationNewNode = useMutation({
+    mutationKey: ['addNode'],
+    mutationFn: (payload: Omit<INodes, '_id' | 'nodeId'>) => createNewNode(flowId ?? '', payload),
+    onSuccess: async () => {
+      toast.success('Node created');
+      await queryClient.invalidateQueries({ queryKey: ['flow'] });
+    },
+    onError: (err: unknown) => {
+      toast.error('Create failed');
+      console.error(err);
+    },
+  });
+
+  const mutationUpsertEdge = useMutation({
+    mutationKey: ['upsertEdge'],
+    mutationFn: (args: { sourceFlowId: string; edge: IEdge }) =>
+      upsertFlowEdge(args.sourceFlowId, args.edge),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['flow'] });
+    },
+    onError: (err: unknown) => {
+      toast.error('Edge update failed');
+      console.error(err);
+    },
+  });
+
+  const mutationUpdateFlowPosition = useMutation({
+    mutationKey: ['updateFlowPosition'],
+    mutationFn: (args: { flowId: string; body: { position: INodePosition; nodeId: string } }) =>
+      updateFlowPosition(args.flowId, args.body),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['flow'] });
+    },
+    onError: (err: unknown) => {
+      toast.error('Edge update failed');
+      console.error(err);
+    },
+  });
+
+  const mutationDeleteNode = useMutation({
+    mutationKey: ['deleteNode'],
+    mutationFn: (body: { flowId: string; nodeId: string }) => deleteNode(body),
+    onSuccess: async () => {
+      toast.success('Node deleted');
+      await queryClient.invalidateQueries({ queryKey: ['flow'] });
+    },
+    onError: (err: unknown) => {
+      toast.error('Delete failed');
+      console.error(err);
+    },
+  });
+
+  const mutationDeleteEdge = useMutation({
+    mutationKey: ['deleteEdge'],
+    mutationFn: (body: { flowId: string; edgeId: string }) => deleteEdge(body),
+    onSuccess: async () => {
+      toast.success('Edge deleted');
+      await queryClient.invalidateQueries({ queryKey: ['flow'] });
+    },
+    onError: (err: unknown) => {
+      toast.error('Delete failed');
+      console.error(err);
+    },
+  });
+
+  const mutationActivateWorkflow = useMutation({
+    mutationKey: ['activateWorkflow'],
+    mutationFn: (id: string) => activateWorkflow(id),
+    onSuccess: async () => {
+      toast.success('Workflow executed');
+    },
+    onError: (err: unknown) => {
+      toast.error('Workflow failed');
+      console.error(err);
+    },
+  });
+
+  const onNodesDelete = useCallback(
+    (deleted: FlowNode[]) => {
+      if (!flowId) return;
+      const first = deleted[0];
+      if (first)
+        mutationDeleteNode.mutate({
+          flowId: flowId,
+          nodeId: first.id,
+        });
+    },
+    [mutationDeleteNode]
+  );
+
+  const onNodesChange = useCallback((changes: NodeChange<FlowNode>[]) => {
+    setNodes((nodesSnapshot) => applyNodeChanges(changes, nodesSnapshot));
+  }, []);
+
+  const onNodeDragStop = useCallback(
+    (_event: MouseEvent, node: FlowNode) => {
+      if (!flowId) return;
+      mutationUpdateFlowPosition.mutate({
+        flowId: flowId,
+        body: { position: node.position, nodeId: node.id },
+      });
+    },
+    [mutationUpdateFlowPosition]
+  );
+  const onEdgesChange = useCallback((changes: EdgeChange<Edge>[]) => {
+    changes.map((change) => {
+      if (change.type === 'remove' && flowId) {
+        mutationDeleteEdge.mutate({ flowId: flowId, edgeId: change.id });
+      }
+    });
+    setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot));
+  }, []);
+
+  const onConnect = useCallback(
+    (params: Connection) => {
+      if (!flowId) return;
+      const id =
+        typeof crypto !== 'undefined' && 'randomUUID' in crypto
+          ? crypto.randomUUID()
+          : `e-${Date.now()}`;
+      setEdges((eds) => addEdge({ id, ...params }, eds));
+      if (params.source) {
+        mutationUpsertEdge.mutate({
+          sourceFlowId: flowId,
+          edge: {
+            _id: id as unknown as Types.ObjectId,
+            source: String(params.source),
+            target: String(params.target),
+          },
+        });
+      }
+    },
+    [setEdges, mutationUpsertEdge]
+  );
+
+  function handleNewNodes(id: string) {
+    const newNode: Omit<INodes, '_id' | 'nodeId'> = {
+      type: id,
+      label: id,
+      position: { x: 100, y: 0 },
+    };
+    mutationNewNode.mutate(newNode);
+    setIsSideBarOpen(false);
+  }
+
+  const renderNode = ({ item }: { item: FlowNode }) => {
+    const nodeConnectedTargets = connectedTargets[item.id] || [];
+    const nodeShowSelector = showSelector[item.id] || false;
+
+    // Find action info for this node type
+    const actionInfo = actions.find((action) => action.id === (item.type as FlowType));
+
+    // Find existing edges for display
+    const connectedEdges = edges.filter(
+      (edge) => edge.source === item.id || edge.target === item.id
+    );
+
+    const handleAddEdgeClick = () => {
+      if (actionInfo?.type === 1) {
+        toast.error('REACTION nodes cannot create outgoing connections');
+        return;
+      }
+
+      setShowSelector((prev) => ({ ...prev, [item.id]: true }));
+      setConnectedTargets((prev) => ({
+        ...prev,
+        [item.id]: [...(prev[item.id] || []), ''],
+      }));
+    };
+
+    const handleRemoveEdge = (index: number) => {
+      setConnectedTargets((prev) => ({
+        ...prev,
+        [item.id]: (prev[item.id] || []).filter((_, i) => i !== index),
+      }));
+    };
+
+    const handleSelectTarget = (index: number, targetId: string) => {
+      setConnectedTargets((prev) => ({
+        ...prev,
+        [item.id]: (prev[item.id] || []).map((t, i) => (i === index ? targetId : t)),
+      }));
+    };
+
+    const handleSaveEdges = () => {
+      const currentNodeAction = actions.find((action) => action.id === (item.type as FlowType));
+
+      if (currentNodeAction?.type === 1) {
+        toast.error('REACTION nodes cannot be the source of connections');
+        return;
+      }
+
+      nodeConnectedTargets.forEach((targetId) => {
+        if (!targetId || !flowId) return;
+
+        const edgeExists = edges.some(
+          (edge) =>
+            (edge.source === item.id && edge.target === targetId) ||
+            (edge.target === item.id && edge.source === targetId)
+        );
+
+        if (edgeExists) {
+          toast.error(`Edge between ${item.id} and ${targetId} already exists`);
+          return;
+        }
+
+        const targetNode = nodes.find((n) => n.id === targetId);
+        const targetNodeAction = actions.find(
+          (action) => action.id === (targetNode?.type as FlowType)
+        );
+
+        if (currentNodeAction?.type === 0) {
+          if (targetNodeAction?.type !== 1) {
+            toast.error(`ACTION nodes can only connect to REACTION nodes`);
+            return;
+          }
+        }
+
+        const edgeId =
+          typeof crypto !== 'undefined' && 'randomUUID' in crypto
+            ? crypto.randomUUID()
+            : `e-${Date.now()}`;
+
+        const newEdge = {
+          id: edgeId,
+          source: item.id,
+          target: targetId,
+        };
+
+        setEdges((eds) => addEdge(newEdge, eds));
+
+        mutationUpsertEdge.mutate({
+          sourceFlowId: flowId,
+          edge: {
+            _id: edgeId as unknown as Types.ObjectId,
+            source: item.id,
+            target: targetId,
+          },
+        });
+      });
+
+      toast.success('Edges added');
+      setConnectedTargets((prev) => ({ ...prev, [item.id]: [] }));
+      setShowSelector((prev) => ({ ...prev, [item.id]: false }));
+    };
+
+    const renderNodeComponent = () => {
+      if (!actionInfo?.id || !item.type) return null;
+
+      const nodeId = item.data.nodeId || item.id;
+      const NodeComponent = nodeTypes[item.type as keyof typeof nodeTypes] as any;
+
+      if (!NodeComponent) {
+        return (
+          <View className="p-4">
+            <Text className="text-center text-gray-500">
+              Configuration panel for {actionInfo.title} is not available yet.
+            </Text>
+          </View>
+        );
+      }
+
+      return <NodeComponent data={{ label: item.type, nodeId }} />;
+    };
+
+    return (
+      <>
+        <TouchableOpacity onPress={() => setOpenNodeDialog(item.id)}>
+          <Card className="mx-2 mb-4 border border-gray-200 bg-white shadow-sm">
+            <CardContent className="p-4">
+              <View className="mb-4 flex-row items-center justify-between">
+                <View className="flex-1 flex-row items-center gap-3">
+                  {actionInfo &&
+                    actionInfo.icon &&
+                    React.createElement(actionInfo.icon, {
+                      size: 24,
+                      className: 'text-primary',
+                    })}
+                  <View className="flex-1">
+                    <Text className="font-semibold">{item.data.label}</Text>
+                    <Text className="text-sm text-muted-foreground">ID: {item.id}</Text>
+                    {actionInfo && (
+                      <View className="mt-1 flex-row gap-2">
+                        <View className="rounded-full bg-blue-100 px-2 py-1">
+                          <Text className="text-xs font-medium text-blue-800">
+                            {actionInfo.service.toUpperCase()}
+                          </Text>
+                        </View>
+                        <View
+                          className={`rounded-full px-2 py-1 ${
+                            actionInfo.type === 0
+                              ? 'bg-green-100'
+                              : actionInfo.type === 1
+                                ? 'bg-orange-100'
+                                : 'bg-purple-100'
+                          }`}>
+                          <Text
+                            className={`text-xs font-medium ${
+                              actionInfo.type === 0
+                                ? 'text-green-800'
+                                : actionInfo.type === 1
+                                  ? 'text-orange-800'
+                                  : 'text-purple-800'
+                            }`}>
+                            {actionInfo.type === 0
+                              ? 'ACTION'
+                              : actionInfo.type === 1
+                                ? 'REACTION'
+                                : 'BOTH'}
+                          </Text>
+                        </View>
+                      </View>
+                    )}
+                  </View>
+                </View>
+                <Button
+                  variant="ghost"
+                  onPress={() => {
+                    if (flowId) {
+                      mutationDeleteNode.mutate({ flowId, nodeId: item.id });
+                    }
+                  }}
+                  className="p-1">
+                  <X size={24} color={'red'} />
+                </Button>
+              </View>
+              {/* Actions */}
+              <View className="mt-4">
+                <View className="mb-3">
+                  <Text className="mb-2 font-medium">Connected Edges</Text>
+                  {connectedEdges.length > 0 ? (
+                    connectedEdges.map((edge) => {
+                      const connectedNodeId = edge.source === item.id ? edge.target : edge.source;
+                      const connectedNode = nodes.find((n) => n.id === connectedNodeId);
+                      return (
+                        <View
+                          key={edge.id}
+                          className="mt-2 flex-row items-center justify-between rounded-lg bg-gray-50 p-3">
+                          <Text className="flex-1 text-sm text-gray-700">
+                            ➜{' '}
+                            {connectedNode
+                              ? `${connectedNode.data.label} (${connectedNodeId})`
+                              : connectedNodeId}
+                          </Text>
+                          <Button
+                            className="min-w-[30px] shrink-0 bg-red-500 px-2 py-1"
+                            onPress={() => {
+                              onEdgesChange([{ type: 'remove', id: edge.id }]);
+                            }}>
+                            <X size={16} color="white" />
+                          </Button>
+                        </View>
+                      );
+                    })
+                  ) : (
+                    <Text className="text-sm italic text-muted-foreground">No edges yet</Text>
+                  )}
+                </View>
+
+                {/* Add / Remove Edges UI */}
+                <View className="space-y-3">
+                  <View className="flex-row gap-3">
+                    <View className="flex-1">
+                      <Button
+                        className={`flex-row items-center justify-center rounded-lg px-4 py-3 ${
+                          actionInfo?.type === 1 ? 'bg-gray-400' : 'bg-primary'
+                        }`}
+                        onPress={handleAddEdgeClick}
+                        disabled={actionInfo?.type === 1}>
+                        <Text
+                          className={`font-medium ${
+                            actionInfo?.type === 1 ? 'text-gray-600' : 'text-primary-foreground'
+                          }`}>
+                          {actionInfo?.type === 1 ? 'Reactions cannot create edges' : '+ Add Edge'}
+                        </Text>
+                      </Button>
+                    </View>
+                    {nodeConnectedTargets.length > 0 && (
+                      <View className="flex-1">
+                        <Button
+                          className="flex-row items-center justify-center rounded-lg bg-green-600 px-4 py-3"
+                          onPress={handleSaveEdges}>
+                          <Text className="font-medium text-white">Save</Text>
+                        </Button>
+                      </View>
+                    )}
+                  </View>
+
+                  {nodeConnectedTargets.map((_, index) => (
+                    <View
+                      key={index}
+                      className="flex-row items-center gap-2 rounded-lg bg-gray-50 p-3">
+                      <View className="min-w-0 flex-1">
+                        <Select
+                          value={{
+                            value: nodeConnectedTargets[index],
+                            label: nodeConnectedTargets[index]
+                              ? `${nodes.find((n) => n.id === nodeConnectedTargets[index])?.data.label || nodeConnectedTargets[index]} (${nodeConnectedTargets[index]})`
+                              : '',
+                          }}
+                          onValueChange={(option) =>
+                            option && handleSelectTarget(index, option.value)
+                          }>
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Select target node" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {nodes
+                              .filter((n) => {
+                                if (n.id === item.id) return false;
+
+                                const isAlreadyConnected = connectedEdges.some(
+                                  (edge) =>
+                                    (edge.source === item.id && edge.target === n.id) ||
+                                    (edge.target === item.id && edge.source === n.id)
+                                );
+                                if (isAlreadyConnected) return false;
+
+                                const isAlreadySelected = nodeConnectedTargets.includes(n.id);
+                                if (isAlreadySelected) return false;
+
+                                const currentNodeAction = actions.find(
+                                  (action) => action.id === (item.type as FlowType)
+                                );
+                                const targetNodeAction = actions.find(
+                                  (action) => action.id === (n.type as FlowType)
+                                );
+
+                                if (currentNodeAction?.type === 0) {
+                                  if (targetNodeAction?.type !== 1) {
+                                    return false;
+                                  }
+                                }
+
+                                return true;
+                              })
+                              .map((n) => (
+                                <SelectItem
+                                  key={n.id}
+                                  value={n.id}
+                                  label={`${n.data.label} (${n.id})`}>
+                                  {`${n.data.label} (${n.id})`}
+                                </SelectItem>
+                              ))}
+                          </SelectContent>
+                        </Select>
+                      </View>
+                      <Button
+                        className="min-w-[40px] shrink-0 rounded-lg bg-red-500 px-3 py-2"
+                        onPress={() => handleRemoveEdge(index)}>
+                        <Text className="font-bold text-white">-</Text>
+                      </Button>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            </CardContent>
+          </Card>
+        </TouchableOpacity>
+
+        <Dialog
+          open={openNodeDialog === item.id}
+          onOpenChange={(open) => {
+            if (!open) setOpenNodeDialog(null);
+          }}>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle>{actionInfo?.title || item.data.label}</DialogTitle>
+            </DialogHeader>
+            {renderNodeComponent()}
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  };
+
+  return (
+    <>
+      <Stack.Screen options={{ title: 'Workflow' }} />
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
+        <Container>
+          <ScreenContent title="Workflow">
+            <View>
+              <Text>Workflow Screen: {flowId}</Text>
+              <Button className="bg-green-500" onPress={() => setIsSideBarOpen(true)}>
+                ✚ Add Node
+              </Button>
+              <Button
+                className="bg-orange-400"
+                onPress={() => mutationActivateWorkflow.mutate(flowId ?? '')}>
+                {/*disabled={mutationActivateWorkflow.isLoading}>
+                {mutationActivateWorkflow.isLoading ? 'Activating...' : 'Activate Workflow'}*/}
+                Activate Workflow
+              </Button>
+            </View>
+
+            <FlatList
+              data={nodes}
+              renderItem={renderNode}
+              keyExtractor={(item) => item.id}
+              extraData={edges}
+            />
+          </ScreenContent>
+        </Container>
+
+        <SideBar
+          isOpen={isSideBarOpen}
+          onClose={() => setIsSideBarOpen(false)}
+          handleNewNodes={handleNewNodes}
+        />
+      </KeyboardAvoidingView>
+    </>
+  );
+}
+
+export default Workflow;

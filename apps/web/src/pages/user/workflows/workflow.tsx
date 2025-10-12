@@ -40,6 +40,8 @@ import NewDiscordMessage from "@/components/workflow/NewDiscordMessage";
 import { SendDiscordMessage } from "@/components/workflow/SendDiscordMessage";
 import NewGithubPush from "@/components/workflow/NewGithubPush";
 import CreateGithubFork from "@/components/workflow/CreateGithubFork";
+import GitlabAction from "@/components/workflow/GitlabAction";
+import createGitlabIssue from "@/components/workflow/CreateGitlabIssue";
 import { Types } from "mongoose";
 
 type FlowNodeData = { label: string };
@@ -57,6 +59,9 @@ const nodeTypes: NodeTypes = {
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,
   createGithubFork: CreateGithubFork,
+  newGitlabPush: GitlabAction,
+  newGitlabIssue: GitlabAction,
+  createGitlabIssue: createGitlabIssue,
 };
 
 function Workflow() {
@@ -84,6 +89,7 @@ function Workflow() {
 
   useEffect(() => {
     if (!flow) return;
+    console.log("Flow nodes:", flow.nodes);
     const mappedNodes: FlowNode[] = flow.nodes.map((node) => {
       return {
         id: String(node._id),

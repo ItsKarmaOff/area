@@ -6,6 +6,7 @@ import {
   Discord,
   GithubPush,
   GithubFork,
+  Gitlab,
 } from "../schemas/triggers.schema";
 import { User } from "../schemas/users.schema";
 import { AreaService } from "../schemas/areaServices.schema";
@@ -254,6 +255,7 @@ async function executeNodeAction(
 ): Promise<void> {
   try {
     switch (node.type) {
+      /* Reactions */
       case FlowType.sendDiscordMessage: {
         const discordNode = await Discord.findById(node.nodeId);
         if (!discordNode || !discordNode.channelId || !discordNode.message) {
@@ -320,10 +322,37 @@ async function executeNodeAction(
         break;
       }
 
+      case FlowType.createGitlabIssue: {
+        const gitlabNode = await Gitlab.findById(node.nodeId);
+        if (
+          !gitlabNode ||
+          !gitlabNode.email ||
+          !gitlabNode.repository ||
+          !gitlabNode.issueTitle
+        ) {
+          console.log("GitLab node not configured, skipping", gitlabNode);
+          return;
+        }
+
+        const { createGitlabIssue } = await import("./gitlab.services");
+
+        await createGitlabIssue(
+          gitlabNode.email,
+          gitlabNode.repository,
+          gitlabNode.issueTitle,
+          gitlabNode.issueDescription
+        );
+        console.log(`New issue for ${gitlabNode.repository}`);
+        break;
+      }
+
+      /* Actions */
       case FlowType.triggerSchedule:
       case FlowType.newDiscordMessage:
       case FlowType.newOutlookMail:
-      case FlowType.newGithubPush: {
+      case FlowType.newGithubPush:
+      case FlowType.newGitlabPush:
+      case FlowType.newGitlabIssue: {
         console.log(`Trigger node ${node.type}, skipping`);
         break;
       }

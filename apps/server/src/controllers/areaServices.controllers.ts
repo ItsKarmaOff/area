@@ -318,7 +318,7 @@ async function consentToGitLab(req: AuthenticatedRequest, res: Response) {
       client_id: process.env.VITE_GITLAB_CLIENT_ID!,
       redirect_uri: redirect_uri,
       response_type: "code",
-      scope: "read_user profile email",
+      scope: "api read_user profile email",
       state,
       client_secret: process.env.VITE_GITLAB_CLIENT_SECRET!,
       grant_type: "authorization_code",
@@ -741,7 +741,7 @@ async function linkGitLabService(req: Request, res: Response) {
       type: ServiceType.gitlab,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
-      expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
+      expiresIn: new Date(Date.now() + tokens.expires_in! * 100000),
     });
 
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);

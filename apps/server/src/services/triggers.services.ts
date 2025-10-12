@@ -1,10 +1,17 @@
-import { ICronConfig, INodeCron, INodeGoogle, INodeDiscord } from "@repo/types";
+import {
+  ICronConfig,
+  INodeCron,
+  INodeGoogle,
+  INodeDiscord,
+  INodeGitlab,
+} from "@repo/types";
 import {
   Cron,
   Google,
   Discord,
   GithubPush,
   GithubFork,
+  Gitlab,
 } from "../schemas/triggers.schema";
 import { INodeNewGithubPush, INodeGithubFork } from "@repo/types";
 
@@ -74,6 +81,17 @@ export async function createNodeGithubFork(
     return result.toObject();
   } catch (error) {
     console.error("Error creating GithubFork node:", error);
+  }
+}
+
+export async function createNodeGitlab(
+  body: Omit<INodeGitlab, "_id">
+): Promise<INodeGitlab | null> {
+  try {
+    const result = await Gitlab.create(body);
+    return result.toObject();
+  } catch (error) {
+    console.error("Error creating Gitlab node:", error);
     return null;
   }
 }

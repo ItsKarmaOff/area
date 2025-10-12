@@ -1,5 +1,5 @@
-import { FlowType, HttpMethod, IAction, ServiceType, ActionType } from '~/types';
-import { Mail } from 'lucide-react';
+import { FlowType, HttpMethod, IAction, ServiceType, ActionType } from '@/types';
+import { Mail, MessageSquare, Send, GitCommitVertical, Goal } from 'lucide-react-native';
 
 export const googleActions: IAction[] = [
   {
@@ -25,4 +25,79 @@ export const microsoftActions: IAction[] = [
   },
 ];
 
-export const actions: IAction[] = [...googleActions, ...microsoftActions];
+export const discordActions: IAction[] = [
+  {
+    service: ServiceType.discord,
+    id: FlowType.newDiscordMessage,
+    title: 'DISCORD - New message received',
+    description: 'triggered when a new message is posted in a channel',
+    endpoint: `/discord/webhook`,
+    method: HttpMethod.POST,
+    icon: MessageSquare,
+    type: ActionType.action,
+  },
+  {
+    service: ServiceType.discord,
+    id: FlowType.sendDiscordMessage,
+    title: 'DISCORD - Send message',
+    description: 'send a message to a Discord channel',
+    endpoint: `/discord/send-message`,
+    method: HttpMethod.POST,
+    icon: Send,
+    type: ActionType.reaction,
+  },
+];
+
+export const githubActions: IAction[] = [
+  {
+    service: ServiceType.github,
+    id: FlowType.newGithubPush,
+    title: 'GITHUB - New push event',
+    description: 'triggered when a new push is made to a repository',
+    endpoint: `/github/events`,
+    method: HttpMethod.POST,
+    icon: GitCommitVertical,
+    type: ActionType.action,
+  },
+];
+
+export const gitlabActions: IAction[] = [
+  {
+    service: ServiceType.gitlab,
+    id: FlowType.newGitlabPush,
+    title: 'GITLAB - New push',
+    description: 'triggered when a new push is made to a GitLab repository',
+    endpoint: `/gitlab/webhook/push`,
+    method: HttpMethod.POST,
+    icon: GitCommitVertical,
+    type: ActionType.action,
+  },
+  {
+    service: ServiceType.gitlab,
+    id: FlowType.newGitlabIssue,
+    title: 'GITLAB - New issue',
+    description: 'triggered when a new issue is created in a GitLab repository',
+    endpoint: `/gitlab/webhook/issue`,
+    method: HttpMethod.POST,
+    icon: Goal,
+    type: ActionType.action,
+  },
+  {
+    service: ServiceType.gitlab,
+    id: FlowType.createGitlabIssue,
+    title: 'GITLAB - Create Issue',
+    description: 'create an issue on a GitLab repository',
+    endpoint: `/gitlab/create-issue`,
+    method: HttpMethod.POST,
+    icon: Goal,
+    type: ActionType.reaction,
+  },
+];
+
+export const actions: IAction[] = [
+  ...googleActions,
+  ...microsoftActions,
+  ...discordActions,
+  ...githubActions,
+  ...gitlabActions,
+];

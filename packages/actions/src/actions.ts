@@ -1,11 +1,19 @@
 import {
+  ActionType,
   FlowType,
   HttpMethod,
   IAction,
   ServiceType,
-  ActionType,
 } from "@repo/types";
-import { Globe, Mail, MessageSquare, Send, Clock } from "lucide-react";
+import {
+  GitFork,
+  GitCommitVertical,
+  Goal,
+  Mail,
+  MessageSquare,
+  Send,
+  Clock,
+} from "lucide-react";
 
 export const POLL_INTERVAL = 30000; // 30 seconds
 
@@ -73,7 +81,7 @@ export const githubActions: IAction[] = [
     title: "GITHUB - New push event",
     description: "triggered when a new push is made to a repository",
     method: HttpMethod.POST,
-    icon: Globe,
+    icon: GitCommitVertical,
     type: ActionType.action,
   },
   {
@@ -83,7 +91,37 @@ export const githubActions: IAction[] = [
     description:
       "create a fork of a repository into your account or organization",
     method: HttpMethod.POST,
-    icon: Globe,
+    icon: GitFork,
+    type: ActionType.action,
+  }
+];
+
+export const gitlabActions: IAction[] = [
+  {
+    service: ServiceType.gitlab,
+    id: FlowType.newGitlabPush,
+    title: "GITLAB - New push",
+    description: "triggered when a new push is made to a GitLab repository",
+    method: HttpMethod.POST,
+    icon: GitCommitVertical,
+    type: ActionType.action,
+  },
+  {
+    service: ServiceType.gitlab,
+    id: FlowType.newGitlabIssue,
+    title: "GITLAB - New issue",
+    description: "triggered when a new issue is created in a GitLab repository",
+    method: HttpMethod.POST,
+    icon: Goal,
+    type: ActionType.action,
+  },
+  {
+    service: ServiceType.gitlab,
+    id: FlowType.createGitlabIssue,
+    title: "GITLAB - Create Issue",
+    description: "Create an issue on a GitLab repository",
+    method: HttpMethod.POST,
+    icon: Goal,
     type: ActionType.reaction,
   },
 ];
@@ -94,4 +132,5 @@ export const actions: IAction[] = [
   ...microsoftActions,
   ...discordActions,
   ...githubActions,
+  ...gitlabActions,
 ];
