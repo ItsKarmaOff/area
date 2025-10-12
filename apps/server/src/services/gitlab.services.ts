@@ -1,10 +1,8 @@
 import { executeFlowFromTrigger } from "./flows.services";
 import { AreaService } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
-import { ServiceType } from "@repo/types";
+import { ServiceType, GitlabWebhookType } from "@repo/types";
 import axios from "axios";
-
-
 
 /* GitLab Webhook */
 
@@ -34,13 +32,11 @@ export interface GitlabWebhookPayload {
   [key: string]: unknown;
 }
 
-export enum ValidObjectKinds {
-  "push",
-  "issue",
-}
-
-export async function processGitlabWebhook(type: string, payload: GitlabWebhookPayload) {
-  if (!Object.values(ValidObjectKinds).includes(type)) {
+export async function processGitlabWebhook(
+  type: string,
+  payload: GitlabWebhookPayload
+) {
+  if (!Object.values(GitlabWebhookType).includes(type)) {
     throw new Error(`Unsupported GitLab event type: ${type}`);
   }
 
@@ -66,13 +62,14 @@ export async function processGitlabWebhook(type: string, payload: GitlabWebhookP
       throw new Error("No issue data found in issue event payload");
     }
 
-    return { repository: payload.project.name, issue: payload.object_attributes };
+    return {
+      repository: payload.project.name,
+      issue: payload.object_attributes,
+    };
   } else {
     return { repository: payload.project };
   }
 }
-
-
 
 /* GitLab reactions */
 

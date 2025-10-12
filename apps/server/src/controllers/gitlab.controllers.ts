@@ -4,7 +4,7 @@ import axios from "axios";
 import { Gitlab } from "../schemas/triggers.schema";
 import { AreaService } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
-import { FlowType, ServiceType  } from "@repo/types";
+import { GitlabWebhookType, ServiceType } from "@repo/types";
 import {
   createGitlabIssue,
   processGitlabWebhook,
@@ -14,8 +14,14 @@ import {
 
 export async function createGitlabNode(req: Request, res: Response) {
   try {
-    const { flowId, email, flowType, repository, issueTitle, issueDescription } =
-      req.body;
+    const {
+      flowId,
+      email,
+      webhookType,
+      repository,
+      issueTitle,
+      issueDescription,
+    } = req.body;
 
     if (!flowId || !email) {
       return res.status(400).json(errorF("Missing flowId or email"));
@@ -24,7 +30,7 @@ export async function createGitlabNode(req: Request, res: Response) {
     const gitlabNode = new Gitlab({
       flowId,
       email,
-      flowType: flowType || undefined,
+      webhookType: webhookType || undefined,
       repository: repository || undefined,
       issueTitle: issueTitle || undefined,
       issueDescription: issueDescription || undefined,
@@ -45,12 +51,16 @@ export async function createGitlabNode(req: Request, res: Response) {
 export async function updateGitlabNode(req: Request, res: Response) {
   try {
     const { nodeId } = req.params;
+    let { webhookType } = req.body;
     const { repository, issueTitle, issueDescription } = req.body;
 
     if (repository) {
       const gitlabNode = await Gitlab.findById(nodeId);
       if (!gitlabNode) {
         return res.status(404).json(errorF("GitLab node not found"));
+      }
+      if (!webhookType) {
+        webhookType = gitlabNode.webhookType;
       }
 
       const user = await User.findOne({ email: gitlabNode.email });
@@ -120,7 +130,10 @@ export async function updateGitlabNode(req: Request, res: Response) {
           );
       }
 
-      if (gitlabNode.flowType !== undefined && [FlowType.newGitlabPush, FlowType.newGitlabIssue].includes(gitlabNode.flowType)) {
+      if (
+        webhookType !== undefined &&
+        Object.values(GitlabWebhookType).includes(webhookType)
+      ) {
         try {
           const hooksRes = await axios.get(
             `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}/hooks`,
@@ -130,7 +143,7 @@ export async function updateGitlabNode(req: Request, res: Response) {
               },
             }
           );
-          const webhookUrl = `${process.env.SERVER_PUBLIC_URL}/services/gitlab_api/webhook`;
+          const webhookUrl = `${process.env.SERVER_PUBLIC_URL}/services/gitlab_api/webhook/${webhookType}`;
           const alreadyExists = hooksRes.data.some(
             (h: { url: string }) => h.url === webhookUrl
           );
@@ -139,7 +152,8 @@ export async function updateGitlabNode(req: Request, res: Response) {
               `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}/hooks`,
               {
                 url: webhookUrl,
-                push_events: true,
+                push_events: webhookType === "push",
+                issues_events: webhookType === "issue",
                 enable_ssl_verification: true,
               },
               {

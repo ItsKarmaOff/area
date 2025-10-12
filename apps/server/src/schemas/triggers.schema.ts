@@ -5,6 +5,7 @@ import {
   INodeDiscord,
   INodeGithub,
   INodeGitlab,
+  GitlabWebhookType,
 } from "@repo/types";
 import mongoose, { InferSchemaType, model, Types } from "mongoose";
 
@@ -59,7 +60,11 @@ export type IGithubSchema = InferSchemaType<typeof GithubSchema>;
 export const GitlabSchema = new mongoose.Schema({
   email: { type: String, required: true },
   flowId: { type: Types.ObjectId, required: true },
-  flowType: { type: String, required: false },
+  webhookType: {
+    type: String,
+    enum: Object.values(GitlabWebhookType),
+    required: false,
+  },
   repository: { type: String, required: false },
   issueTitle: { type: String, required: false },
   issueDescription: { type: String, required: false },

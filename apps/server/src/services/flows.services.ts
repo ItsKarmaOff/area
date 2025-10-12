@@ -225,6 +225,7 @@ async function executeNodeAction(
 ): Promise<void> {
   try {
     switch (node.type) {
+      /* Reactions */
       case FlowType.sendDiscordMessage: {
         const discordNode = await Discord.findById(node.nodeId);
         if (!discordNode || !discordNode.channelId || !discordNode.message) {
@@ -242,15 +243,6 @@ async function executeNodeAction(
       case FlowType.sendGoogle: {
         // TODO: Implémenter l'envoi d'email
         console.log("Send Google email - not implemented yet");
-        break;
-      }
-
-      case FlowType.triggerSchedule:
-      case FlowType.newDiscordMessage:
-      case FlowType.newOutlookMail:
-      case FlowType.newGithubPush:
-      case FlowType.newGitlabPush: {
-        console.log(`Trigger node ${node.type}, skipping`);
         break;
       }
 
@@ -275,6 +267,17 @@ async function executeNodeAction(
           gitlabNode.issueDescription
         );
         console.log(`New issue for ${gitlabNode.repository}`);
+        break;
+      }
+
+      /* Actions */
+      case FlowType.triggerSchedule:
+      case FlowType.newDiscordMessage:
+      case FlowType.newOutlookMail:
+      case FlowType.newGithubPush:
+      case FlowType.newGitlabPush:
+      case FlowType.newGitlabIssue: {
+        console.log(`Trigger node ${node.type}, skipping`);
         break;
       }
 

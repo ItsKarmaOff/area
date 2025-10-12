@@ -85,7 +85,8 @@ export const gitlabActions: IAction[] = [
     method: HttpMethod.POST,
     icon: GitCommitVertical,
     type: ActionType.action,
-  }, {
+  },
+  {
     service: ServiceType.gitlab,
     id: FlowType.newGitlabIssue,
     title: "GITLAB - New issue",
@@ -94,7 +95,8 @@ export const gitlabActions: IAction[] = [
     method: HttpMethod.POST,
     icon: Goal,
     type: ActionType.action,
-  }, {
+  },
+  {
     service: ServiceType.gitlab,
     id: FlowType.createGitlabIssue,
     title: "GITLAB - Create Issue",
