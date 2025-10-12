@@ -115,7 +115,7 @@ export function SendDiscordMessage({
         </View>
       </View>
 
-      <View className="flex justify-end gap-2">
+      <View style={{ marginTop: 64 }} className="flex justify-end gap-2">
         <Button onPress={handleSave} disabled={saveMutation.isPending} className="bg-purple-600">
           {saveMutation.isPending ? 'Saving...' : 'Save'}
         </Button>
