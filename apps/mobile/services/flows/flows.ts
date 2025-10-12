@@ -70,12 +70,11 @@ export async function updateFlowPosition(
   return response;
 }
 
-export async function activateWorkflow(flowId: string) {
+export async function toggleFlowActive(flowId: string) {
   const response = await fetchJSON({
-    method: Methods.POST,
-    path: `/flows/${flowId}/activate`,
+    method: Methods.PUT,
+    path: `/flows/${flowId}/toggle`,
     token: '',
-    body: { flow: flowId },
   });
   return response;
 }

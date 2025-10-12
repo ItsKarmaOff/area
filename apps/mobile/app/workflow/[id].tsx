@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { KeyboardAvoidingView, View, TouchableOpacity, Text } from 'react-native';
+import { KeyboardAvoidingView, View, TouchableOpacity, Text, Switch } from 'react-native';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '~/components/ui/dialog';
 import {
-  activateWorkflow,
+  toggleFlowActive,
   createNewNode,
   deleteEdge,
   deleteNode,
@@ -82,6 +82,7 @@ function Workflow() {
   const [showSelector, setShowSelector] = useState<Record<string, boolean>>({});
   const [isSideBarOpen, setIsSideBarOpen] = useState(false);
   const [openNodeDialog, setOpenNodeDialog] = useState<string | null>(null);
+  const [isActive, setIsActive] = useState(false);
   const queryClient = useQueryClient();
   const flowId = id as string | undefined;
 
@@ -89,6 +90,27 @@ function Workflow() {
     queryKey: ['flow'],
     queryFn: async () => {
       return await getFlow(flowId ?? '');
+    },
+  });
+
+  useEffect(() => {
+    if (flow && typeof flow.isActive === 'boolean') {
+      setIsActive(flow.isActive);
+    }
+  }, [flow]);
+
+  const mutationToggleWorkflow = useMutation({
+    mutationKey: ['toggleWorkflow'],
+    mutationFn: async () => {
+      await toggleFlowActive(flowId ?? '');
+    },
+    onSuccess: async () => {
+      toast.success('Workflow status updated');
+      await queryClient.invalidateQueries({ queryKey: ['flow'] });
+    },
+    onError: (err: unknown) => {
+      toast.error('Update failed');
+      console.error(err);
     },
   });
 
@@ -181,7 +203,7 @@ function Workflow() {
     },
   });
 
-  const mutationActivateWorkflow = useMutation({
+  /*const mutationActivateWorkflow = useMutation({
     mutationKey: ['activateWorkflow'],
     mutationFn: (id: string) => activateWorkflow(id),
     onSuccess: async () => {
@@ -219,7 +241,8 @@ function Workflow() {
       });
     },
     [mutationUpdateFlowPosition]
-  );
+  );*/
+
   const onEdgesChange = useCallback((changes: EdgeChange<Edge>[]) => {
     changes.map((change) => {
       if (change.type === 'remove' && flowId) {
@@ -229,7 +252,7 @@ function Workflow() {
     setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot));
   }, []);
 
-  const onConnect = useCallback(
+  /*const onConnect = useCallback(
     (params: Connection) => {
       if (!flowId) return;
       const id =
@@ -249,7 +272,7 @@ function Workflow() {
       }
     },
     [setEdges, mutationUpsertEdge]
-  );
+  );*/
 
   function handleNewNodes(id: string) {
     const newNode: Omit<INodes, '_id' | 'nodeId'> = {
@@ -263,7 +286,7 @@ function Workflow() {
 
   const renderNode = ({ item }: { item: FlowNode }) => {
     const nodeConnectedTargets = connectedTargets[item.id] || [];
-    const nodeShowSelector = showSelector[item.id] || false;
+    //const nodeShowSelector = showSelector[item.id] || false;
 
     // Find action info for this node type
     const actionInfo = actions.find((action) => action.id === (item.type as FlowType));
@@ -603,13 +626,18 @@ function Workflow() {
               <Button className="bg-green-500" onPress={() => setIsSideBarOpen(true)}>
                 ✚ Add Node
               </Button>
-              <Button
-                className="bg-orange-400"
-                onPress={() => mutationActivateWorkflow.mutate(flowId ?? '')}>
-                {/*disabled={mutationActivateWorkflow.isLoading}>
-                {mutationActivateWorkflow.isLoading ? 'Activating...' : 'Activate Workflow'}*/}
-                Activate Workflow
-              </Button>
+              <View className="mb-4 mt-2 flex-row items-center">
+                <Text className="mr-3 font-medium">{isActive ? 'Active' : 'Inactive'}</Text>
+                <Switch
+                  value={isActive}
+                  onValueChange={() => {
+                    setIsActive((prev) => !prev);
+                    mutationToggleWorkflow.mutate();
+                  }}
+                  thumbColor={isActive ? '#22c55e' : '#f97316'}
+                  trackColor={{ false: '#f3f4f6', true: '#bbf7d0' }}
+                />
+              </View>
             </View>
 
             <FlatList

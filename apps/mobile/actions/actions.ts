@@ -1,5 +1,25 @@
 import { FlowType, HttpMethod, IAction, ServiceType, ActionType } from '@/types';
-import { Mail, MessageSquare, Send, GitCommitVertical, Goal } from 'lucide-react-native';
+import {
+  Mail,
+  MessageSquare,
+  Send,
+  GitCommitVertical,
+  Goal,
+  GitFork,
+  Clock,
+} from 'lucide-react-native';
+
+export const triggerActions: IAction[] = [
+  {
+    service: ServiceType.area,
+    id: FlowType.triggerSchedule,
+    title: 'SCHEDULE - Trigger at interval',
+    description: 'run at a specific time or interval (cron)',
+    method: HttpMethod.POST,
+    icon: Clock,
+    type: ActionType.action,
+  },
+];
 
 export const googleActions: IAction[] = [
   {
@@ -56,6 +76,15 @@ export const githubActions: IAction[] = [
     icon: GitCommitVertical,
     type: ActionType.action,
   },
+  {
+    service: ServiceType.github,
+    id: FlowType.createGithubFork,
+    title: 'GITHUB - Create fork',
+    description: 'create a fork of a GitHub repository into your account or organization',
+    method: HttpMethod.POST,
+    icon: GitFork,
+    type: ActionType.reaction,
+  },
 ];
 
 export const gitlabActions: IAction[] = [
@@ -89,6 +118,7 @@ export const gitlabActions: IAction[] = [
 ];
 
 export const actions: IAction[] = [
+  ...triggerActions,
   ...googleActions,
   ...microsoftActions,
   ...discordActions,
