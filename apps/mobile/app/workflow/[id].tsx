@@ -15,12 +15,10 @@ import {
   addEdge,
   useNodesState,
   useEdgesState,
-  Connection,
   Node,
   Edge,
   NodeTypes,
   applyEdgeChanges,
-  applyNodeChanges,
   NodeChange,
   EdgeChange,
 } from '@xyflow/react';
@@ -53,6 +51,7 @@ import { SideBar } from '@/components/workflow/SideBar';
 import { X } from 'lucide-react-native';
 import { CreateGitlabIssue } from '~/components/workflow/CreateGitlabIssue';
 import { GitlabAction } from '~/components/workflow/GitlabAction';
+import { CreateGithubFork } from '~/components/workflow/CreateGithubFork';
 
 type FlowNodeData = { label: string; nodeId?: string };
 type FlowNode = Node<FlowNodeData>;
@@ -68,6 +67,7 @@ const nodeTypes: NodeTypes = {
   newDiscordMessage: NewDiscordMessage,
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,
+  createGithubFork: CreateGithubFork,
   newGitlabPush: GitlabAction,
   newGitlabIssue: GitlabAction,
   createGitlabIssue: CreateGitlabIssue,

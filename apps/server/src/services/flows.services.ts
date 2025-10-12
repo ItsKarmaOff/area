@@ -223,6 +223,8 @@ export async function executeFlowFromTrigger(
 
         // TODO: les gars y'a un problème, on check pas la data, genre si j'ai un commit sur un repo
         // et bien ça va quand même activer les flows qui attendent un commit sur un autre repo
+        // Je vais essayer de m'occuper de ça en rajoutant un check qui compare la data du trigger et la data du node
+        // (celle qu'il y en plus genre le repository par exemple) - Nico
 
         const nextBySource = new Map<string, string[]>();
         for (const edge of flow.edges) {

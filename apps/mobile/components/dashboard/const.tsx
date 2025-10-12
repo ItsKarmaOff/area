@@ -1,3 +1,4 @@
+import Area from '~/assets/area.svg';
 import Google from '~/assets/google.svg';
 import X from '~/assets/x.svg';
 import Discord from '~/assets/discord.svg';
@@ -11,6 +12,7 @@ import { Plus, Trash2, Settings, Globe } from 'lucide-react-native';
 import { actions } from '~/actions/actions';
 
 export const ServiceLogo: Record<ServiceType, React.ComponentType<any>> = {
+  area: Area,
   google: Google,
   x: X,
   discord: Discord,
