@@ -21,7 +21,7 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
   const [to, setTo] = useState('');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
+  //const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
 
   const { data: servicesData } = useQuery({

@@ -4,16 +4,15 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from '../ui/button';
 import { ServiceType } from '~/types';
 import { useEffect, useState } from 'react';
-import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { microsoftServices } from '@/services/microsoft';
 import { View, Text, Linking } from 'react-native';
 import { Label } from '@/components/ui/label';
 import { DialogDescription } from '~/components/ui/dialog';
 
-interface MicrosoftResponse {
+/*interface MicrosoftResponse {
   url: string;
-}
+}*/
 
 export function NewOutlookMailReceived() {
   const { user, isAuthenticated } = useAuth();

@@ -8,7 +8,7 @@ import {
   DialogTrigger,
 } from '~/components/ui/dialog';
 import { ServiceType, IAction, ActionType } from '~/types';
-import { Settings, Zap, Globe, Lock } from 'lucide-react-native';
+import { Settings, Zap, Lock } from 'lucide-react-native';
 import { View, ScrollView } from 'react-native';
 import { Text } from '~/components/ui/text';
 import { getServiceActions } from './const';
