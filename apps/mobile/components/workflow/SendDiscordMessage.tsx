@@ -92,8 +92,7 @@ export function SendDiscordMessage({
             <Picker
               selectedValue={channelId}
               onValueChange={(itemValue) => setChannelId(itemValue)}
-              style={{ backgroundColor: 'white', borderRadius: 8 }}
-            >
+              style={{ backgroundColor: 'white', borderRadius: 8 }}>
               <Picker.Item label="Select a channel" value="" />
               {channelsData?.map((channel: Channel) => (
                 <Picker.Item key={channel.id} label={channel.name} value={channel.id} />
