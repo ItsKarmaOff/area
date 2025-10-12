@@ -14,19 +14,18 @@ interface Repo {
   path_with_namespace: string;
 }
 
-export type GitlabNodeType = "newGitlabPush" | "newGitlabIssue";
+export type GitlabNodeType = 'newGitlabPush' | 'newGitlabIssue';
 
-export function GitlabAction({ data }: { data: { label: string, nodeId: string } }) {
-  const [repository, setRepository] = useState('')
+export function GitlabAction({ data }: { data: { label: string; nodeId: string } }) {
+  const [repository, setRepository] = useState('');
   const texts = {
     newGitlabPush: {
-      description: "Triggered when a push event occurs on a GitLab repository.",
-      webhookType: "push",
+      description: 'Triggered when a push event occurs on a GitLab repository.',
+      webhookType: 'push',
     },
     newGitlabIssue: {
-      description:
-        "Triggered when an issue is created on a GitLab repository.",
-      webhookType: "issue",
+      description: 'Triggered when an issue is created on a GitLab repository.',
+      webhookType: 'issue',
     },
   };
 
@@ -93,7 +92,9 @@ export function GitlabAction({ data }: { data: { label: string, nodeId: string }
   return (
     <View>
       <DialogDescription>
-        {isValidLabel ? texts[data.label as GitlabNodeType].description : 'Unknown GitLab action type.'}
+        {isValidLabel
+          ? texts[data.label as GitlabNodeType].description
+          : 'Unknown GitLab action type.'}
       </DialogDescription>
       <View className="grid gap-4 py-4">
         {/* Sélection du repo */}
