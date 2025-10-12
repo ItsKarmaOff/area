@@ -1,5 +1,5 @@
 import { FlowType, HttpMethod, IAction, ServiceType, ActionType } from '@/types';
-import { Globe, Mail, MessageSquare, Send } from 'lucide-react-native';
+import { Mail, MessageSquare, Send, GitCommitVertical, Goal } from 'lucide-react-native';
 
 export const googleActions: IAction[] = [
   {
@@ -58,8 +58,41 @@ export const githubActions: IAction[] = [
     description: 'triggered when a new push is made to a repository',
     endpoint: `/github/events`,
     method: HttpMethod.POST,
-    icon: Globe,
+    icon: GitCommitVertical,
     type: ActionType.action,
+  },
+];
+
+export const gitlabActions: IAction[] = [
+  {
+    service: ServiceType.gitlab,
+    id: FlowType.newGitlabPush,
+    title: 'GITLAB - New push',
+    description: 'triggered when a new push is made to a GitLab repository',
+    endpoint: `/gitlab/webhook/push`,
+    method: HttpMethod.POST,
+    icon: GitCommitVertical,
+    type: ActionType.action,
+  },
+  {
+    service: ServiceType.gitlab,
+    id: FlowType.newGitlabIssue,
+    title: 'GITLAB - New issue',
+    description: 'triggered when a new issue is created in a GitLab repository',
+    endpoint: `/gitlab/webhook/issue`,
+    method: HttpMethod.POST,
+    icon: Goal,
+    type: ActionType.action,
+  },
+  {
+    service: ServiceType.gitlab,
+    id: FlowType.createGitlabIssue,
+    title: 'GITLAB - Create Issue',
+    description: 'create an issue on a GitLab repository',
+    endpoint: `/gitlab/create-issue`,
+    method: HttpMethod.POST,
+    icon: Goal,
+    type: ActionType.reaction,
   },
 ];
 
@@ -68,4 +101,5 @@ export const actions: IAction[] = [
   ...microsoftActions,
   ...discordActions,
   ...githubActions,
+  ...gitlabActions,
 ];

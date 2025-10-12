@@ -30,7 +30,7 @@ import NewDiscordMessage from '@/components/workflow/NewDiscordMessage';
 import { SendDiscordMessage } from '@/components/workflow/SendDiscordMessage';
 import NewGithubPush from '@/components/workflow/NewGithubPush';
 import { ScheduleNode } from '@/components/workflow/Schedule';
-import { SendEmail } from '@/components/workflow/SendMail';
+import { SendGoogleEmail } from '@/components/workflow/SendGoogleEmail';
 import React, { useCallback, useEffect, useState } from 'react';
 import { IEdge, IFlow, INodePosition, INodes } from '~/types/schemas/Flows';
 import { toast } from '@backpackapp-io/react-native-toast';
@@ -51,6 +51,8 @@ import { actions } from '~/actions/actions';
 import { FlowType } from '~/types';
 import { SideBar } from '@/components/workflow/SideBar';
 import { X } from 'lucide-react-native';
+import { CreateGitlabIssue } from '~/components/workflow/CreateGitlabIssue';
+import { GitlabAction } from '~/components/workflow/GitlabAction';
 
 type FlowNodeData = { label: string; nodeId?: string };
 type FlowNode = Node<FlowNodeData>;
@@ -61,11 +63,14 @@ const initialEdges: FlowEdge[] = [];
 
 const nodeTypes: NodeTypes = {
   triggerSchedule: ScheduleNode,
-  sendGoogle: SendEmail,
+  sendGoogle: SendGoogleEmail,
   newOutlookMail: NewOutlookMailReceived,
   newDiscordMessage: NewDiscordMessage,
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,
+  newGitlabPush: GitlabAction,
+  newGitlabIssue: GitlabAction,
+  createGitlabIssue: CreateGitlabIssue,
 };
 
 function Workflow() {
@@ -89,11 +94,14 @@ function Workflow() {
 
   useEffect(() => {
     if (!flow) return;
+    /*flow.nodes.forEach((node) => {
+      console.log('node:', node);
+    });*/
     const mappedNodes: FlowNode[] = flow.nodes.map((node) => {
       return {
         id: String(node._id),
         type: node.type,
-        data: { label: node.label, nodeId: String(node.nodeId) },
+        data: { label: node.type, nodeId: String(node.nodeId) },
         position: node.position,
       };
     });
@@ -370,7 +378,7 @@ function Workflow() {
         );
       }
 
-      return <NodeComponent data={{ nodeId }} />;
+      return <NodeComponent data={{ label: item.type, nodeId }} />;
     };
 
     return (
@@ -598,6 +606,8 @@ function Workflow() {
               <Button
                 className="bg-orange-400"
                 onPress={() => mutationActivateWorkflow.mutate(flowId ?? '')}>
+                {/*disabled={mutationActivateWorkflow.isLoading}>
+                {mutationActivateWorkflow.isLoading ? 'Activating...' : 'Activate Workflow'}*/}
                 Activate Workflow
               </Button>
             </View>
