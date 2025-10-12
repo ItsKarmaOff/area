@@ -79,8 +79,8 @@ function NewOutlookMailReceived() {
             </Button>
           </DialogTrigger>
           {/* Remplacement des Handle web par des vues stylisées natives */}
-          <View className="h-3 w-3 bg-blue-400 rounded-full self-end mt-2" />
-          <View className="h-3 w-3 bg-blue-400 rounded-full self-end mt-2" />
+          <View className="mt-2 h-3 w-3 self-end rounded-full bg-blue-400" />
+          <View className="mt-2 h-3 w-3 self-end rounded-full bg-blue-400" />
         </View>
         <DialogContent className="max-w-2xl">
           <DialogHeader>

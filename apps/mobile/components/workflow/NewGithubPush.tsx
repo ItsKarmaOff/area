@@ -114,7 +114,9 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <View className="rounded-lg border border-gray-700 bg-gray-800 p-3 transition-shadow">
           <DialogTrigger asChild>
-            <Button className="text-sm text-white bg-transparent p-0" onPress={() => setIsOpen(true)}>
+            <Button
+              className="bg-transparent p-0 text-sm text-white"
+              onPress={() => setIsOpen(true)}>
               <Text>New GitHub Push</Text>
             </Button>
           </DialogTrigger>
@@ -122,7 +124,7 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
             <Text className="mt-1 truncate text-xs text-gray-400">Repository: {repository}</Text>
           )}
           {/* Remplacement du Handle web par une vue stylisée native */}
-          <View className="h-3 w-3 bg-gray-700 rounded-full self-end mt-2" />
+          <View className="mt-2 h-3 w-3 self-end rounded-full bg-gray-700" />
         </View>
 
         <DialogContent className="max-w-2xl">
