@@ -30,7 +30,7 @@ import NewDiscordMessage from '@/components/workflow/NewDiscordMessage';
 import { SendDiscordMessage } from '@/components/workflow/SendDiscordMessage';
 import NewGithubPush from '@/components/workflow/NewGithubPush';
 import { ScheduleNode } from '@/components/workflow/Schedule';
-import { SendEmail } from '@/components/workflow/SendMail';
+import { SendGoogleEmail } from '@/components/workflow/SendGoogleEmail';
 import React, { useCallback, useEffect, useState } from 'react';
 import { IEdge, IFlow, INodePosition, INodes } from '~/types/schemas/Flows';
 import { toast } from '@backpackapp-io/react-native-toast';
@@ -63,7 +63,7 @@ const initialEdges: FlowEdge[] = [];
 
 const nodeTypes: NodeTypes = {
   triggerSchedule: ScheduleNode,
-  sendGoogle: SendEmail,
+  sendGoogle: SendGoogleEmail,
   newOutlookMail: NewOutlookMailReceived,
   newDiscordMessage: NewDiscordMessage,
   sendDiscordMessage: SendDiscordMessage,
