@@ -79,7 +79,7 @@ export const githubActions: IAction[] = [
     service: ServiceType.github,
     id: FlowType.newGithubPush,
     title: "GITHUB - New push event",
-    description: "triggered when a new push is made to a repository",
+    description: "triggered when a new push is made to a GitHub repository",
     method: HttpMethod.POST,
     icon: GitCommitVertical,
     type: ActionType.action,
@@ -89,10 +89,10 @@ export const githubActions: IAction[] = [
     id: FlowType.createGithubFork,
     title: "GITHUB - Create fork",
     description:
-      "create a fork of a repository into your account or organization",
+      "create a fork of a GitHub repository into your account or organization",
     method: HttpMethod.POST,
     icon: GitFork,
-    type: ActionType.action,
+    type: ActionType.reaction,
   },
 ];
 
@@ -119,7 +119,7 @@ export const gitlabActions: IAction[] = [
     service: ServiceType.gitlab,
     id: FlowType.createGitlabIssue,
     title: "GITLAB - Create Issue",
-    description: "Create an issue on a GitLab repository",
+    description: "create an issue on a GitLab repository",
     method: HttpMethod.POST,
     icon: Goal,
     type: ActionType.reaction,
