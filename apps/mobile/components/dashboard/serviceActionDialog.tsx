@@ -70,15 +70,6 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
                   {/* Action Details */}
                   <View className="space-y-2">
                     <View className="flex-row items-center">
-                      <Globe className="mr-2 h-4 w-4 text-muted-foreground" />
-                      <Text
-                        className="flex-1 rounded bg-white px-2 py-1 font-mono text-xs dark:bg-gray-900"
-                        numberOfLines={1}>
-                        {action.endpoint}
-                      </Text>
-                    </View>
-
-                    <View className="flex-row items-center">
                       {action.type === ActionType.both ? (
                         <>
                           <Zap className="mr-2 h-4 w-4 text-green-500" />

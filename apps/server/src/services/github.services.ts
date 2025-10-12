@@ -4,7 +4,8 @@ import { FlowType, ServiceType } from "@repo/types";
 import { AreaService } from "../schemas/areaServices.schema";
 import { Flow } from "../schemas/flows.schema";
 import { User } from "../schemas/users.schema";
-import { Github } from "../schemas/triggers.schema";
+import { GithubPush } from "../schemas/triggers.schema";
+import { POLL_INTERVAL } from "@repo/actions";
 
 interface GithubActivity {
   id: number;
@@ -24,7 +25,6 @@ interface GithubActivity {
   };
 }
 
-const POLL_INTERVAL = 60000; // 1 minute
 const lastActivityIdByUserAndRepo = new Map<string, number>();
 
 // Fonction helper pour générer une clé unique par utilisateur et repository
@@ -38,23 +38,24 @@ export function startGithubPolling() {
   // Première exécution immédiate
   pollGithubEvents();
 
-  // Puis toutes les minutes
+  // Puis tous les polls intervals
   setInterval(pollGithubEvents, POLL_INTERVAL);
 }
 
 async function pollGithubEvents() {
   try {
-    // Récupérer tous les flows qui utilisent l'action newGithubPush
+    // Récupérer tous les flows qui utilisent l'action newGithubPush ET qui sont actifs
     const flowsWithGithubPush = await Flow.find({
       "nodes.type": FlowType.newGithubPush,
+      isActive: true,
     });
 
     if (flowsWithGithubPush.length === 0) {
-      return; // Pas de flows avec GitHub, pas besoin de poller
+      return; // Pas de flows actifs avec GitHub, pas besoin de poller
     }
 
     console.log(
-      `Found ${flowsWithGithubPush.length} flow(s) with GitHub trigger`
+      `Found ${flowsWithGithubPush.length} active flow(s) with GitHub trigger`
     );
 
     // Map pour grouper les repos par utilisateur
@@ -68,7 +69,7 @@ async function pollGithubEvents() {
       if (!githubNode) continue;
 
       // Récupérer la configuration du noeud GitHub
-      const githubConfig = await Github.findById(githubNode.nodeId);
+      const githubConfig = await GithubPush.findById(githubNode.nodeId);
       const repository = githubConfig?.repository || null; // Défaut si pas configuré
       if (!repository) continue;
 

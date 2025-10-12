@@ -9,7 +9,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { ServiceType, IAction, ActionType } from "@repo/types";
-import { Settings, Zap, Globe, Lock } from "lucide-react";
+import { Settings, Zap, Lock } from "lucide-react";
 import { ServiceLogo, getServiceActions, getMethodIcon } from "./const";
 import { useTranslation } from "react-i18next";
 
@@ -74,12 +74,6 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
                           {action.description}
                         </p>
                         <div className="space-y-2">
-                          <div className="flex items-center gap-2 text-xs">
-                            <Globe className="h-3 w-3" />
-                            <span className="font-mono bg-muted/50 px-2 py-1 rounded text-[10px] break-all">
-                              {action.endpoint}
-                            </span>
-                          </div>
                           <div className="flex items-center gap-2 text-xs">
                             {action.type == ActionType.reaction && (
                               <>

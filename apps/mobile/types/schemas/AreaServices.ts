@@ -31,7 +31,6 @@ export interface IAction {
   title: string;
   description: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
-  endpoint: string;
   method: HttpMethod;
   type: ActionType;
 }

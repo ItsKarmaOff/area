@@ -11,6 +11,7 @@ import { Plus, Trash2, Settings, Globe } from "lucide-react";
 import { actions } from "@repo/actions";
 
 export const ServiceLogo: Record<ServiceType, string> = {
+  area: "", // For area service (cron), we'll use an icon component instead
   google: Google,
   x: X,
   discord: Discord,

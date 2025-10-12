@@ -41,11 +41,11 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
     queryFn: async () => {
       return await fetchJSON({
         method: Methods.GET,
-        path: `/services/github_api/node/${nodeDataProp.nodeId}`,
+        path: `/services/github_api/newPush/node/${nodeDataProp.nodeId}`,
         token: "",
       });
     },
-    enabled: !!nodeDataProp.nodeId && isOpen,
+    enabled: !!nodeDataProp.nodeId,
   });
 
   useEffect(() => {
@@ -71,7 +71,7 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
     try {
       await fetchJSON({
         method: Methods.PUT,
-        path: `/services/github_api/node/${nodeDataProp.nodeId}`,
+        path: `/services/github_api/newPush/node/${nodeDataProp.nodeId}`,
         token: "",
         body: { repository },
       });

@@ -12,6 +12,7 @@ import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import { setupDiscordBot } from "./services/discord.services";
 import { startGithubPolling } from "./services/github.services";
+import { startCronPolling } from "./services/cron.services";
 
 dotenv.config();
 const app: express.Express = express();
@@ -44,6 +45,13 @@ mongoose
       console.log("GitHub polling service started");
     } catch (error) {
       console.error("Failed to start GitHub polling:", error);
+    }
+
+    try {
+      startCronPolling();
+      console.log("Cron polling service started");
+    } catch (error) {
+      console.error("Failed to start Cron polling:", error);
     }
   })
   .catch((error) => console.error(error));

@@ -25,6 +25,7 @@ export interface IFlow {
   nodes: INodes[];
   email: string;
   name: string;
+  isActive: boolean;
 }
 
 export enum FlowType {
@@ -39,6 +40,7 @@ export enum FlowType {
   sendDiscordMessage = "sendDiscordMessage",
   /* GitHub Nodes */
   newGithubPush = "newGithubPush",
+  createGithubFork = "createGithubFork",
   /* GitLab Nodes */
   newGitlabPush = "newGitlabPush",
   newGitlabIssue = "newGitlabIssue",

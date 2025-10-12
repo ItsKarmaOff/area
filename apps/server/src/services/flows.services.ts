@@ -1,6 +1,19 @@
 import { FlowType, IEdge, IFlow, INodePosition, INodes } from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
-import { Cron, Google, Discord, Gitlab } from "../schemas/triggers.schema";
+import {
+  Cron,
+  Google,
+  Discord,
+  GithubPush,
+  GithubFork,
+  Gitlab,
+} from "../schemas/triggers.schema";
+import { User } from "../schemas/users.schema";
+import { AreaService } from "../schemas/areaServices.schema";
+import { ServiceType } from "@repo/types";
+
+import { sendDiscordMessage } from "./discord.services";
+import { executeForkCreation } from "../controllers/github.controllers";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
@@ -46,6 +59,18 @@ export async function createNewNode(id: string, email: string, body: INodes) {
   );
 }
 
+export async function toggleFlowActive(
+  id: string,
+  email: string,
+  isActive: boolean
+): Promise<IFlow | null> {
+  return Flow.findOneAndUpdate(
+    { _id: id, email },
+    { $set: { isActive } },
+    { new: true }
+  );
+}
+
 async function cleanupSpecializedData(
   nodeType: string,
   nodeId: string
@@ -55,6 +80,10 @@ async function cleanupSpecializedData(
     sendGoogle: async () => await Google.findOneAndDelete({ _id: nodeId }),
     sendDiscordMessage: async () =>
       await Discord.findOneAndDelete({ _id: nodeId }),
+    newGithubPush: async () =>
+      await GithubPush.findOneAndDelete({ _id: nodeId }),
+    createGithubFork: async () =>
+      await GithubFork.findOneAndDelete({ _id: nodeId }),
   };
   const cleanupFn = cleanupMap[nodeType as keyof typeof cleanupMap];
   if (cleanupFn) {
@@ -162,6 +191,7 @@ export async function deleteFlow(
   await Cron.deleteMany({ flowId: id });
   await Google.deleteMany({ flowId: id });
   await Discord.deleteMany({ flowId: id });
+  await GithubPush.deleteMany({ flowId: id });
 
   return Flow.findOneAndDelete({ _id: id, email });
 }
@@ -233,8 +263,6 @@ async function executeNodeAction(
           return;
         }
 
-        const { sendDiscordMessage } = await import("./discord.services");
-
         await sendDiscordMessage(discordNode.channelId, discordNode.message);
         console.log(`Discord message sent to channel ${discordNode.channelId}`);
         break;
@@ -243,6 +271,54 @@ async function executeNodeAction(
       case FlowType.sendGoogle: {
         // TODO: Implémenter l'envoi d'email
         console.log("Send Google email - not implemented yet");
+        break;
+      }
+
+      case FlowType.createGithubFork: {
+        const forkNode = await GithubFork.findById(node.nodeId);
+        if (!forkNode || !forkNode.repository) {
+          console.log("GithubFork node not configured, skipping");
+          return;
+        }
+
+        // Split repository into owner/repo
+        const [owner, repo] = forkNode.repository.split("/");
+        if (!owner || !repo) {
+          console.log("Invalid repository format in GithubFork node, skipping");
+          return;
+        }
+
+        // Get user and access token
+        const user = await User.findOne({ email: forkNode.email });
+        if (!user) {
+          console.log("User not found for GithubFork action");
+          return;
+        }
+
+        const githubService = await AreaService.findOne({
+          userId: user._id,
+          type: ServiceType.github,
+        });
+
+        if (!githubService || !githubService.accessToken) {
+          console.log("GitHub account not connected for user, skipping fork");
+          return;
+        }
+
+        const result = await executeForkCreation({
+          owner,
+          repo,
+          accessToken: githubService.accessToken,
+          organization: forkNode.organization,
+          name: forkNode.name,
+          default_branch_only: forkNode.default_branch_only,
+        });
+
+        if (result.success) {
+          console.log(`GitHub fork created successfully`);
+        } else {
+          console.error(`GitHub fork creation failed: ${result.error}`);
+        }
         break;
       }
 

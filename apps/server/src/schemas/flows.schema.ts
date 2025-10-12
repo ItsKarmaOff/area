@@ -25,6 +25,7 @@ export const FlowSchema = new mongoose.Schema({
   ],
   email: { type: String, required: true },
   name: { type: String, required: true },
+  isActive: { type: Boolean, required: true, default: true },
 });
 
 export const Flow = model<IFlow & Document>("Flow", FlowSchema);

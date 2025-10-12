@@ -1,16 +1,16 @@
 import { NoNodes } from "@/components/NoNodes";
 import { SideBar } from "@/components/workflow/SideBar";
-import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { ScheduleNode } from "@/components/workflow/Schedule";
 import { SendEmail } from "@/components/workflow/SendMail";
 import {
-  activateWorkflow,
   createNewNode,
   deleteEdge,
   deleteNode,
   getFlow,
   updateFlowPosition,
   upsertFlowEdge,
+  toggleFlowActive,
 } from "@/services/flows/flows";
 import { IEdge, IFlow, INodePosition, INodes } from "@repo/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -39,6 +39,7 @@ import NewOutlookMailReceived from "@/components/workflow/NewOutlookMailReceived
 import NewDiscordMessage from "@/components/workflow/NewDiscordMessage";
 import { SendDiscordMessage } from "@/components/workflow/SendDiscordMessage";
 import NewGithubPush from "@/components/workflow/NewGithubPush";
+import CreateGithubFork from "@/components/workflow/CreateGithubFork";
 import GitlabAction from "@/components/workflow/GitlabAction";
 import createGitlabIssue from "@/components/workflow/CreateGitlabIssue";
 import { Types } from "mongoose";
@@ -57,6 +58,7 @@ const nodeTypes: NodeTypes = {
   newDiscordMessage: NewDiscordMessage,
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,
+  createGithubFork: CreateGithubFork,
   newGitlabPush: GitlabAction,
   newGitlabIssue: GitlabAction,
   createGitlabIssue: createGitlabIssue,
@@ -175,14 +177,17 @@ function Workflow() {
     },
   });
 
-  const mutationActivateWorkflow = useMutation({
-    mutationKey: ["activateWorkflow"],
-    mutationFn: (id: string) => activateWorkflow(id),
+  const mutationToggleFlowActive = useMutation({
+    mutationKey: ["toggleFlowActive"],
+    mutationFn: (id: string) => toggleFlowActive(id),
     onSuccess: async () => {
-      toast.success("Workflow executed");
+      await queryClient.invalidateQueries({ queryKey: ["flow"] });
+      toast.success(
+        flow?.isActive ? "Workflow deactivated" : "Workflow activated"
+      );
     },
     onError: (err: unknown) => {
-      toast.error("Workflow failed");
+      toast.error("Failed to toggle workflow status");
       console.error(err);
     },
   });
@@ -286,16 +291,17 @@ function Workflow() {
       </div>
 
       <div className="absolute inset-0 z-20 flex justify-center items-end mb-24 pointer-events-none">
-        <div
-          className="flex flex-col items-center z-10 pointer-events-auto"
-          onClick={() => {
-            if (!flowId) return;
-            mutationActivateWorkflow.mutate(flowId);
-          }}
-        >
-          <Button className="bg-orange-600 w-[150px] h-[40px]">
-            Execute Workflow
-          </Button>
+        <div className="flex items-center gap-2 bg-white border border-gray-300 rounded-lg px-4 py-2 shadow-sm pointer-events-auto">
+          <span className="text-sm font-medium">
+            {flow?.isActive ? "Active" : "Inactive"}
+          </span>
+          <Switch
+            checked={flow?.isActive ?? true}
+            onCheckedChange={() => {
+              if (!flowId) return;
+              mutationToggleFlowActive.mutate(flowId);
+            }}
+          />
         </div>
       </div>
 
