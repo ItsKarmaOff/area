@@ -210,42 +210,47 @@ export async function executeFlowFromTrigger(
     console.log(`Found ${flows.length} flows with trigger ${triggerType}`);
 
     for (const flow of flows) {
-      const triggerNode = flow.nodes.find((node) => node.type === triggerType);
-      if (!triggerNode) continue;
+      const triggerNodes = flow.nodes.filter((node) => node.type === triggerType);
+      if (triggerNodes.length === 0) continue;
 
-      console.log(`Executing flow: ${flow.name} (${flow._id})`);
+      console.log(triggerNodes);
+      for (const triggerNode of triggerNodes) {
+        console.log(`Executing flow: ${flow.name} (${flow._id}) with trigger ${triggerNode._id}`);
 
-      // TODO: les gars y'a un problème, on check pas la data, genre si j'ai un commit sur un repo et bien ça va quand même activer les flows qui attende un commit sur un autre repo
+        // TODO: les gars y'a un problème, on check pas la data, genre si j'ai un commit sur un repo
+        // et bien ça va quand même activer les flows qui attendent un commit sur un autre repo
 
-      const nextBySource = new Map<string, string[]>();
-      for (const edge of flow.edges) {
-        if (!nextBySource.has(edge.source)) {
-          nextBySource.set(edge.source, []);
+        const nextBySource = new Map<string, string[]>();
+        for (const edge of flow.edges) {
+          if (!nextBySource.has(edge.source)) {
+            nextBySource.set(edge.source, []);
+          }
+          nextBySource.get(edge.source)!.push(edge.target);
         }
-        nextBySource.get(edge.source)!.push(edge.target);
+
+        const queue: string[] = [String(triggerNode._id)];
+        const visited = new Set<string>();
+
+        while (queue.length > 0) {
+          const currentId = queue.shift()!;
+          if (visited.has(currentId)) continue;
+          visited.add(currentId);
+
+          const node = flow.nodes.find((n) => String(n._id) === currentId);
+          if (!node) continue;
+
+          console.log(`Executing node: ${node.type} (${node._id})`);
+
+          await executeNodeAction(node, triggerData);
+
+          const targets = nextBySource.get(currentId) ?? [];
+          queue.push(...targets);
+        }
+
+        console.log(`Flow ${flow.name} executed successfully for trigger ${triggerNode._id}`);
       }
-
-      const queue: string[] = [String(triggerNode._id)];
-      const visited = new Set<string>();
-
-      while (queue.length > 0) {
-        const currentId = queue.shift()!;
-        if (visited.has(currentId)) continue;
-        visited.add(currentId);
-
-        const node = flow.nodes.find((n) => String(n._id) === currentId);
-        if (!node) continue;
-
-        console.log(`Executing node: ${node.type} (${node._id})`);
-
-        await executeNodeAction(node, triggerData);
-
-        const targets = nextBySource.get(currentId) ?? [];
-        queue.push(...targets);
-      }
-
-      console.log(`Flow ${flow.name} executed successfully`);
     }
+
   } catch (error) {
     console.error("Error executing flow from trigger:", error);
   }
