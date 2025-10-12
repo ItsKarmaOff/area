@@ -9,7 +9,6 @@ import {
   DialogHeader,
   DialogDescription,
 } from '../ui/dialog';
-import { Handle, Position } from '@xyflow/react';
 import { Button } from '@/components/ui/button';
 import { ServiceType } from '@/types';
 import { useState, useEffect } from 'react';
@@ -114,11 +113,16 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
     <View>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <View className="rounded-lg border border-gray-700 bg-gray-800 p-3 transition-shadow">
-          <DialogTrigger className="text-sm text-white">New GitHub Push</DialogTrigger>
+          <DialogTrigger asChild>
+            <Button className="text-sm text-white bg-transparent p-0" onPress={() => setIsOpen(true)}>
+              <Text>New GitHub Push</Text>
+            </Button>
+          </DialogTrigger>
           {repository && (
             <Text className="mt-1 truncate text-xs text-gray-400">Repository: {repository}</Text>
           )}
-          <Handle type="source" position={Position.Right} className="h-3 w-3 bg-gray-700" />
+          {/* Remplacement du Handle web par une vue stylisée native */}
+          <View className="h-3 w-3 bg-gray-700 rounded-full self-end mt-2" />
         </View>
 
         <DialogContent className="max-w-2xl">
