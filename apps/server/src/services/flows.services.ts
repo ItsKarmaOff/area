@@ -204,6 +204,7 @@ export async function executeFlowFromTrigger(
   try {
     const flows = await Flow.find({
       "nodes.type": triggerType,
+      isActive: true,
     });
 
     console.log(`Found ${flows.length} flows with trigger ${triggerType}`);
@@ -213,6 +214,8 @@ export async function executeFlowFromTrigger(
       if (!triggerNode) continue;
 
       console.log(`Executing flow: ${flow.name} (${flow._id})`);
+
+      // TODO: les gars y'a un problème, on check pas la data, genre si j'ai un commit sur un repo et bien ça va quand même activer les flows qui attende un commit sur un autre repo
 
       const nextBySource = new Map<string, string[]>();
       for (const edge of flow.edges) {
