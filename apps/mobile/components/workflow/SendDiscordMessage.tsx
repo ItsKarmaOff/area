@@ -1,7 +1,7 @@
 import { DialogDescription } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Picker } from '@react-native-picker/picker';
 import { useEffect, useState } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
@@ -89,23 +89,16 @@ export function SendDiscordMessage({
           {isLoading ? (
             <Text className="text-sm text-gray-500">Loading channels...</Text>
           ) : (
-            <Select
-              value={{
-                value: channelId,
-                label: channelsData?.find((c: Channel) => c.id === channelId)?.name || '',
-              }}
-              onValueChange={(option) => setChannelId(option?.value || '')}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a channel" />
-              </SelectTrigger>
-              <SelectContent>
-                {channelsData?.map((channel: Channel) => (
-                  <SelectItem key={channel.id} value={channel.id} label={channel.name}>
-                    {channel.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Picker
+              selectedValue={channelId}
+              onValueChange={(itemValue) => setChannelId(itemValue)}
+              style={{ backgroundColor: 'white', borderRadius: 8 }}
+            >
+              <Picker.Item label="Select a channel" value="" />
+              {channelsData?.map((channel: Channel) => (
+                <Picker.Item key={channel.id} label={channel.name} value={channel.id} />
+              ))}
+            </Picker>
           )}
         </View>
 
