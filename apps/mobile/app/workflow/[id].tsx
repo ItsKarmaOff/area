@@ -52,6 +52,7 @@ import { FlowType } from '~/types';
 import { SideBar } from '@/components/workflow/SideBar';
 import { X } from 'lucide-react-native';
 import { CreateGitlabIssue } from '~/components/workflow/CreateGitlabIssue';
+import { GitlabAction } from '~/components/workflow/GitlabAction';
 
 type FlowNodeData = { label: string; nodeId?: string };
 type FlowNode = Node<FlowNodeData>;
@@ -67,6 +68,8 @@ const nodeTypes: NodeTypes = {
   newDiscordMessage: NewDiscordMessage,
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,
+  newGitlabPush: GitlabAction,
+  newGitlabIssue: GitlabAction,
   createGitlabIssue: CreateGitlabIssue,
 };
 
@@ -91,11 +94,14 @@ function Workflow() {
 
   useEffect(() => {
     if (!flow) return;
+    /*flow.nodes.forEach((node) => {
+      console.log('node:', node);
+    });*/
     const mappedNodes: FlowNode[] = flow.nodes.map((node) => {
       return {
         id: String(node._id),
         type: node.type,
-        data: { label: node.label, nodeId: String(node.nodeId) },
+        data: { label: node.type, nodeId: String(node.nodeId) },
         position: node.position,
       };
     });
@@ -372,7 +378,7 @@ function Workflow() {
         );
       }
 
-      return <NodeComponent data={{ nodeId }} />;
+      return <NodeComponent data={{ label: item.type, nodeId }} />;
     };
 
     return (
@@ -599,9 +605,10 @@ function Workflow() {
               </Button>
               <Button
                 className="bg-orange-400"
-                onPress={() => mutationActivateWorkflow.mutate(flowId ?? '')}
-                disabled={mutationActivateWorkflow.isLoading}>
-                {mutationActivateWorkflow.isLoading ? 'Activating...' : 'Activate Workflow'}
+                onPress={() => mutationActivateWorkflow.mutate(flowId ?? '')}>
+                {/*disabled={mutationActivateWorkflow.isLoading}>
+                {mutationActivateWorkflow.isLoading ? 'Activating...' : 'Activate Workflow'}*/}
+                Activate Workflow
               </Button>
             </View>
 

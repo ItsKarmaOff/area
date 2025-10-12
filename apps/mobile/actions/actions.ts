@@ -88,7 +88,7 @@ export const gitlabActions: IAction[] = [
     service: ServiceType.gitlab,
     id: FlowType.createGitlabIssue,
     title: 'GITLAB - Create Issue',
-    description: 'Create an issue on a GitLab repository',
+    description: 'create an issue on a GitLab repository',
     endpoint: `/gitlab/create-issue`,
     method: HttpMethod.POST,
     icon: Goal,

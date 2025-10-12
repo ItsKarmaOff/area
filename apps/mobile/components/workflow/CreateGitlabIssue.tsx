@@ -7,6 +7,7 @@ import { toast } from '@backpackapp-io/react-native-toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Input } from '../ui/input';
 import { View, Text } from 'react-native';
+import { DialogDescription } from '../ui/dialog';
 
 interface Repo {
   id: number;
@@ -83,7 +84,9 @@ export function CreateGitlabIssue({ data }: { data: { nodeId: string } }) {
 
   return (
     <View>
-      <Text className="mb-2 text-base font-semibold">Configure GitLab Issue</Text>
+      <DialogDescription>
+        Create an issue on a GitLab repository
+      </DialogDescription>
       <View className="grid gap-4 py-4">
         {/* Sélection du repo */}
         <View className="grid gap-2">
