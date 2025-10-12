@@ -1,7 +1,7 @@
 import { executeFlowFromTrigger } from "./flows.services";
 import { AreaService } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
-import { ServiceType, GitlabWebhookType } from "@repo/types";
+import { ServiceType, GitlabWebhookType, FlowType } from "@repo/types";
 import axios from "axios";
 
 /* GitLab Webhook */
@@ -40,7 +40,6 @@ export async function processGitlabWebhook(
     throw new Error(`Unsupported GitLab event type: ${type}`);
   }
 
-  await executeFlowFromTrigger("newGitlabPush", payload);
   console.log("New GitLab event detected:", type);
 
   if (type === "push") {
@@ -56,12 +55,14 @@ export async function processGitlabWebhook(
       url: commit.url,
     }));
 
+    await executeFlowFromTrigger(FlowType.newGitlabPush, payload);
     return { repository: payload.project.name, commits: commitsInfo };
   } else if (type === "issue") {
     if (!payload.object_attributes) {
       throw new Error("No issue data found in issue event payload");
     }
 
+    await executeFlowFromTrigger(FlowType.newGitlabIssue, payload);
     return {
       repository: payload.project.name,
       issue: payload.object_attributes,
