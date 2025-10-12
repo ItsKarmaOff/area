@@ -81,17 +81,21 @@ export function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
 
   return (
     <View>
-      <DialogDescription>Triggered when a push event occurs on a Github repository.</DialogDescription>
+      <DialogDescription>
+        Triggered when a push event occurs on a Github repository.
+      </DialogDescription>
       <View className="grid gap-2">
         <Label>Github Account</Label>
         {isGithubConnected ? (
-          <View className="rounded-lg border border-green-200 bg-green-50 p-4 mb-2">
-            <Text className="text-green-700 font-semibold mb-2">Github Account Connected</Text>
+          <View className="mb-2 rounded-lg border border-green-200 bg-green-50 p-4">
+            <Text className="mb-2 font-semibold text-green-700">Github Account Connected</Text>
           </View>
         ) : (
-          <View className="rounded-lg border border-yellow-200 bg-yellow-50 p-4 mb-2">
-            <Text className="text-yellow-700 font-semibold mb-2">Github Account Not Connected</Text>
-            <Text className="text-yellow-700">Please connect your Github account to use this trigger.</Text>
+          <View className="mb-2 rounded-lg border border-yellow-200 bg-yellow-50 p-4">
+            <Text className="mb-2 font-semibold text-yellow-700">Github Account Not Connected</Text>
+            <Text className="text-yellow-700">
+              Please connect your Github account to use this trigger.
+            </Text>
           </View>
         )}
       </View>
@@ -104,11 +108,12 @@ export function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
           placeholder="Enter repository (owner/repo)"
         />
       </View>
-      {error ? (
-        <Text className="text-red-600 text-sm mb-2">{error}</Text>
-      ) : null}
-      <View className="flex flex-row gap-2 mt-4 justify-end">
-        <Button onPress={handleSave} disabled={isSaving || !isGithubConnected} className="bg-gray-900">
+      {error ? <Text className="mb-2 text-sm text-red-600">{error}</Text> : null}
+      <View className="mt-4 flex flex-row justify-end gap-2">
+        <Button
+          onPress={handleSave}
+          disabled={isSaving || !isGithubConnected}
+          className="bg-gray-900">
           {isSaving ? 'Saving...' : 'Save'}
         </Button>
       </View>

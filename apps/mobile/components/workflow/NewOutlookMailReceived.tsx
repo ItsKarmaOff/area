@@ -54,11 +54,13 @@ export function NewOutlookMailReceived() {
     async function fetchMsUser() {
       try {
         const res = await areaServices.getServiceInformations('microsoft');
-        setMsUser(res as {
-          mail: string;
-          userPrincipalName: string;
-          displayName: string;
-        });
+        setMsUser(
+          res as {
+            mail: string;
+            userPrincipalName: string;
+            displayName: string;
+          }
+        );
       } catch (error) {
         setMsUser(null);
       }
@@ -70,12 +72,14 @@ export function NewOutlookMailReceived() {
 
   return (
     <View>
-      <DialogDescription>Triggered when a mail is received on your Outlook account.</DialogDescription>
+      <DialogDescription>
+        Triggered when a mail is received on your Outlook account.
+      </DialogDescription>
       <View className="grid gap-2">
         <Label>Microsoft Account</Label>
         {isConnected ? (
-          <View className="rounded-lg border border-green-200 bg-green-50 p-4 mb-2">
-            <Text className="text-green-700 font-semibold mb-2">Microsoft Account Connected</Text>
+          <View className="mb-2 rounded-lg border border-green-200 bg-green-50 p-4">
+            <Text className="mb-2 font-semibold text-green-700">Microsoft Account Connected</Text>
             {msUser ? (
               <View className="gap-1">
                 <Text className="text-xs text-gray-700">{msUser.displayName}</Text>
@@ -87,17 +91,22 @@ export function NewOutlookMailReceived() {
             )}
           </View>
         ) : (
-          <View className="rounded-lg border border-yellow-200 bg-yellow-50 p-4 mb-2">
-            <Text className="text-yellow-700 font-semibold mb-2">Microsoft Account Not Connected</Text>
-            <Text className="text-yellow-700">Please connect your Microsoft account to use this trigger.</Text>
+          <View className="mb-2 rounded-lg border border-yellow-200 bg-yellow-50 p-4">
+            <Text className="mb-2 font-semibold text-yellow-700">
+              Microsoft Account Not Connected
+            </Text>
+            <Text className="text-yellow-700">
+              Please connect your Microsoft account to use this trigger.
+            </Text>
           </View>
         )}
       </View>
-      {error ? (
-        <Text className="text-red-600 text-sm mb-2">{error}</Text>
-      ) : null}
-      <View className="flex flex-row gap-2 mt-4 justify-end">
-        <Button onPress={() => Linking.openURL('https://outlook.live.com/mail/')} disabled={isSubscribing || !isConnected} className="bg-blue-600">
+      {error ? <Text className="mb-2 text-sm text-red-600">{error}</Text> : null}
+      <View className="mt-4 flex flex-row justify-end gap-2">
+        <Button
+          onPress={() => Linking.openURL('https://outlook.live.com/mail/')}
+          disabled={isSubscribing || !isConnected}
+          className="bg-blue-600">
           {isSubscribing ? 'Subscribing...' : 'Open Outlook'}
         </Button>
       </View>
