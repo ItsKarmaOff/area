@@ -81,6 +81,7 @@ export async function createNodeGithubFork(
     return result.toObject();
   } catch (error) {
     console.error("Error creating GithubFork node:", error);
+    return null;
   }
 }
 
