@@ -98,19 +98,21 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
   };
 
   return (
-    <View className="py-4 grid gap-4">
+    <View className="grid gap-4 py-4">
       <Text className="mb-2 text-base font-semibold">Configure Google Email</Text>
       <Text className="mb-4 text-gray-700">Send an email using your Google account.</Text>
       <View className="grid gap-2">
         <Label>Google Account</Label>
         {isGoogleConnected ? (
-          <View className="rounded-lg border border-green-200 bg-green-50 p-4 mb-2">
-            <Text className="text-green-700 font-semibold mb-2">Google Account Connected</Text>
+          <View className="mb-2 rounded-lg border border-green-200 bg-green-50 p-4">
+            <Text className="mb-2 font-semibold text-green-700">Google Account Connected</Text>
           </View>
         ) : (
-          <View className="rounded-lg border border-yellow-200 bg-yellow-50 p-4 mb-2">
-            <Text className="text-yellow-700 font-semibold mb-2">Google Account Not Connected</Text>
-            <Text className="text-yellow-700">Please connect your Google account to use this action.</Text>
+          <View className="mb-2 rounded-lg border border-yellow-200 bg-yellow-50 p-4">
+            <Text className="mb-2 font-semibold text-yellow-700">Google Account Not Connected</Text>
+            <Text className="text-yellow-700">
+              Please connect your Google account to use this action.
+            </Text>
           </View>
         )}
       </View>
@@ -143,11 +145,12 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
           textAlignVertical="top"
         />
       </View>
-      {error ? (
-        <Text className="text-red-600 text-sm mb-2">{error}</Text>
-      ) : null}
-      <View className="flex flex-row gap-2 mt-4 justify-end">
-        <Button onPress={handleSave} disabled={saveMutation.isPending || !isGoogleConnected} className="bg-blue-600">
+      {error ? <Text className="mb-2 text-sm text-red-600">{error}</Text> : null}
+      <View className="mt-4 flex flex-row justify-end gap-2">
+        <Button
+          onPress={handleSave}
+          disabled={saveMutation.isPending || !isGoogleConnected}
+          className="bg-blue-600">
           {saveMutation.isPending ? 'Saving...' : 'Send'}
         </Button>
       </View>
