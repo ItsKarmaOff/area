@@ -32,7 +32,8 @@ export enum FlowType {
   /* Trigger Nodes */
   triggerSchedule = "triggerSchedule",
   /* Google Nodes */
-  sendGoogle = "sendGoogle",
+  sendGoogleEmail = "sendGoogleEmail",
+  receiveGoogleEmail = "receiveGoogleEmail",
   /* Microsoft Nodes */
   newOutlookMail = "newOutlookMail",
   /* Discord Nodes */
