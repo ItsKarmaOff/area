@@ -77,6 +77,14 @@ export async function shutdownDiscordBot() {
   }
 }
 
+export async function stopDiscordBot() {
+  if (discordClient) {
+    await discordClient.destroy();
+    discordClient = null;
+    console.log("Discord bot stopped");
+  }
+}
+
 export async function sendDiscordMessage(channelId: string, message: string) {
   const client = getDiscordClient();
 
