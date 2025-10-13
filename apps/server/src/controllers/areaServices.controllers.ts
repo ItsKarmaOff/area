@@ -166,7 +166,7 @@ async function consentToGoogle(req: AuthenticatedRequest, res: Response) {
       expiresIn: "10m",
     });
 
-    const scopes = ["https://www.googleapis.com/auth/gmail.send"];
+    const scopes = ["https://mail.google.com/", "openid", "email", "profile"];
 
     const url = oauth2Client.generateAuthUrl({
       access_type: "offline",

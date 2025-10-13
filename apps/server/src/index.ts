@@ -13,6 +13,7 @@ import cookieParser from "cookie-parser";
 import { setupDiscordBot } from "./services/discord.services";
 import { startGithubPolling } from "./services/github.services";
 import { startCronPolling } from "./services/cron.services";
+import { startGooglePolling } from "./services/google.services";
 
 dotenv.config();
 const app: express.Express = express();
@@ -52,6 +53,13 @@ mongoose
       console.log("Cron polling service started");
     } catch (error) {
       console.error("Failed to start Cron polling:", error);
+    }
+
+    try {
+      startGooglePolling();
+      console.log("Google polling service started");
+    } catch (error) {
+      console.error("Failed to start Google polling:", error);
     }
   })
   .catch((error) => console.error(error));
