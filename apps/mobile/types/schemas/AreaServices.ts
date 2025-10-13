@@ -3,8 +3,9 @@ import { FlowType } from './Flows';
 import React from 'react';
 
 export enum ServiceType {
+  area = 'area',
   google = 'google',
-  facebook = 'facebook',
+  x = 'x',
   discord = 'discord',
   microsoft = 'microsoft',
   linkedin = 'linkedin',
@@ -31,7 +32,6 @@ export interface IAction {
   title: string;
   description: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
-  endpoint: string;
   method: HttpMethod;
   type: ActionType;
 }

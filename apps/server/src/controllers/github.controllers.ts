@@ -1,43 +1,12 @@
 import { Request, Response } from "express";
 import { errorF } from "../utils/send";
 import axios from "axios";
-import { Github } from "../schemas/triggers.schema";
+import { GithubPush, GithubFork } from "../schemas/triggers.schema";
 import { AreaService } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
 import { ServiceType } from "@repo/types";
 
-interface GithubActivityResponse {
-  activity_type: string;
-  [key: string]: unknown;
-}
-
-export async function createGithubNode(req: Request, res: Response) {
-  try {
-    const { flowId, email, repository } = req.body;
-
-    if (!flowId || !email) {
-      return res.status(400).json(errorF("Missing flowId or email"));
-    }
-
-    const githubNode = new Github({
-      flowId,
-      email,
-      repository: repository || undefined,
-    });
-
-    await githubNode.save();
-
-    return res.status(201).json({
-      success: true,
-      node: githubNode,
-    });
-  } catch (error) {
-    console.error("Error creating GitHub node:", error);
-    return res.status(500).json(errorF("Failed to create GitHub node"));
-  }
-}
-
-export async function updateGithubNode(req: Request, res: Response) {
+export async function updateGithubPushNode(req: Request, res: Response) {
   try {
     const { nodeId } = req.params;
     const { repository } = req.body;
@@ -46,8 +15,8 @@ export async function updateGithubNode(req: Request, res: Response) {
       return res.status(400).json(errorF("Repository is required"));
     }
 
-    // Récupérer le nœud GitHub pour obtenir l'email de l'utilisateur
-    const githubNode = await Github.findById(nodeId);
+    // Récupérer le noeud GitHub pour obtenir l'email de l'utilisateur
+    const githubNode = await GithubPush.findById(nodeId);
     if (!githubNode) {
       return res.status(404).json(errorF("GitHub node not found"));
     }
@@ -123,7 +92,7 @@ export async function updateGithubNode(req: Request, res: Response) {
     }
 
     // Mise à jour du repository après validation réussie
-    const updatedNode = await Github.findByIdAndUpdate(
+    const updatedNode = await GithubPush.findByIdAndUpdate(
       nodeId,
       { repository: repository || undefined },
       { new: true }
@@ -139,11 +108,11 @@ export async function updateGithubNode(req: Request, res: Response) {
   }
 }
 
-export async function getGithubNode(req: Request, res: Response) {
+export async function getGithubPushNode(req: Request, res: Response) {
   try {
     const { nodeId } = req.params;
 
-    const githubNode = await Github.findById(nodeId);
+    const githubNode = await GithubPush.findById(nodeId);
 
     if (!githubNode) {
       return res.status(404).json(errorF("GitHub node not found"));
@@ -159,43 +128,238 @@ export async function getGithubNode(req: Request, res: Response) {
   }
 }
 
-export async function getGithubEvents(req: Request, res: Response) {
+// ============ Fork Execution Logic (shared) ============
+
+export async function executeForkCreation(params: {
+  owner: string;
+  repo: string;
+  accessToken: string;
+  organization?: string;
+  name?: string;
+  default_branch_only?: boolean;
+}): Promise<{ success: boolean; data?: unknown; error?: string }> {
+  const { owner, repo, accessToken, organization, name, default_branch_only } =
+    params;
+
+  const targetName = name || `${repo}-fork`;
+
   try {
-    // Récupérer le repository depuis les query params (ex: ?repo=facebook/react)
-    const repository = (req.query.repo as string) || null;
-    if (repository === null) {
-      return res
-        .status(400)
-        .json(errorF("Missing 'repo' query parameter (format: owner/repo)"));
+    const userResp = await axios.get(`https://api.github.com/user`, {
+      headers: {
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    const currentLogin =
+      userResp.data && userResp.data.login ? String(userResp.data.login) : null;
+    const ownerTarget = organization ? organization : currentLogin;
+
+    if (!ownerTarget) {
+      return {
+        success: false,
+        error: "Unable to determine target owner",
+      };
     }
 
-    const response = await axios.get<GithubActivityResponse[]>(
-      `https://api.github.com/repos/${repository}/activity`,
-      {
-        headers: {
-          Accept: "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28",
-        },
+    if (ownerTarget.toLowerCase() === owner.toLowerCase()) {
+      return {
+        success: false,
+        error: "Cannot fork a repository into the same account or organization",
+      };
+    }
+
+    try {
+      const targetCheck = await axios.get(
+        `https://api.github.com/repos/${ownerTarget}/${targetName}`,
+        {
+          headers: {
+            Accept: "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+
+      // If exists, inspect fork flag
+      console.log("Target repo exists:", targetCheck.data.full_name);
+      const isFork = !!targetCheck.data.fork;
+      if (!isFork) {
+        return {
+          success: false,
+          error: "Target repository already exists and is not a fork",
+        };
       }
-    );
 
-    const pushActivities = response.data.filter(
-      (activity: GithubActivityResponse) => activity.activity_type === "push"
-    );
+      // if fork:true, check parent.full_name
+      const parentFull =
+        targetCheck.data.parent && targetCheck.data.parent.full_name
+          ? String(targetCheck.data.parent.full_name)
+          : null;
+      const sourceFull = `${owner}/${repo}`;
+      if (parentFull && parentFull.toLowerCase() !== sourceFull.toLowerCase()) {
+        return {
+          success: false,
+          error:
+            "Target repository exists but is a fork of a different repository",
+        };
+      }
 
-    console.log(
-      `Found ${pushActivities.length} push activities on ${repository}`
+      // Otherwise it's a fork of the same repo -> Sync @TEMP
+      return {
+        success: true,
+        data: targetCheck.data,
+      };
+    } catch (e: unknown) {
+      if (axios.isAxiosError(e) && e.response && e.response.status === 404) {
+        // OK -> proceed to create fork
+      } else if (axios.isAxiosError(e) && e.response) {
+        return {
+          success: false,
+          error: `Unable to check target repository: ${e.response.statusText}`,
+        };
+      } else {
+        return {
+          success: false,
+          error: "Unable to check target repository",
+        };
+      }
+    }
+
+    // All checks passed -> create fork
+    try {
+      const body: Record<string, unknown> = {};
+      if (organization) body.organization = organization;
+      if (name) body.name = name;
+      if (typeof default_branch_only !== "undefined")
+        body.default_branch_only = !!default_branch_only;
+
+      const forkResp = await axios.post(
+        `https://api.github.com/repos/${owner}/${repo}/forks`,
+        body,
+        {
+          headers: {
+            Accept: "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+
+      return { success: true, data: forkResp.data };
+    } catch (e: unknown) {
+      if (axios.isAxiosError(e) && e.response) {
+        return {
+          success: false,
+          error: `Fork creation failed: ${e.response.statusText}`,
+        };
+      }
+      return { success: false, error: "Failed to create fork" };
+    }
+  } catch (error) {
+    console.error("Error in executeForkCreation:", error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Unknown error",
+    };
+  }
+}
+
+// ============ GithubFork Node Controllers ============
+
+export async function createGithubForkNode(req: Request, res: Response) {
+  try {
+    const { email, flowId } = req.body;
+
+    if (!email || !flowId) {
+      return res.status(400).json(errorF("Missing email or flowId"));
+    }
+
+    const newNode = await GithubFork.create({
+      email,
+      flowId,
+      repository: undefined,
+      organization: undefined,
+      name: undefined,
+      default_branch_only: true,
+    });
+
+    return res.status(201).json({
+      success: true,
+      nodeId: newNode._id,
+    });
+  } catch (error) {
+    console.error("Error creating GithubFork node:", error);
+    return res.status(500).json(errorF("Failed to create GithubFork node"));
+  }
+}
+
+export async function getGithubForkNode(req: Request, res: Response) {
+  try {
+    const { nodeId } = req.params;
+
+    const forkNode = await GithubFork.findById(nodeId);
+
+    if (!forkNode) {
+      return res.status(404).json(errorF("GithubFork node not found"));
+    }
+
+    return res.status(200).json({
+      success: true,
+      repository: forkNode.repository,
+      organization: forkNode.organization,
+      name: forkNode.name,
+      default_branch_only: forkNode.default_branch_only,
+    });
+  } catch (error) {
+    console.error("Error fetching GithubFork node:", error);
+    return res.status(500).json(errorF("Failed to fetch GithubFork node"));
+  }
+}
+
+export async function updateGithubForkNode(req: Request, res: Response) {
+  try {
+    const { nodeId } = req.params;
+    const { repository, organization, name, default_branch_only } = req.body;
+
+    const forkNode = await GithubFork.findById(nodeId);
+    if (!forkNode) {
+      return res.status(404).json(errorF("GithubFork node not found"));
+    }
+
+    // Validate repository format if provided
+    if (repository) {
+      const repoPattern = /^[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+$/;
+      if (!repoPattern.test(repository)) {
+        return res
+          .status(400)
+          .json(errorF("Invalid repository format. Use: owner/repo"));
+      }
+    }
+
+    // Update fields
+    const updatedNode = await GithubFork.findByIdAndUpdate(
+      nodeId,
+      {
+        repository: repository !== undefined ? repository : forkNode.repository,
+        organization:
+          organization !== undefined ? organization : forkNode.organization,
+        name: name !== undefined ? name : forkNode.name,
+        default_branch_only:
+          default_branch_only !== undefined
+            ? default_branch_only
+            : forkNode.default_branch_only,
+      },
+      { new: true }
     );
 
     return res.status(200).json({
       success: true,
-      repository: repository,
-      totalActivities: response.data.length,
-      pushActivities: pushActivities.length,
-      activities: pushActivities,
+      node: updatedNode,
     });
   } catch (error) {
-    console.error("Error fetching GitHub activities:", error);
-    return res.status(500).json(errorF("Failed to fetch GitHub activities"));
+    console.error("Error updating GithubFork node:", error);
+    return res.status(500).json(errorF("Failed to update GithubFork node"));
   }
 }

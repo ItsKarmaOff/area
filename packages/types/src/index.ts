@@ -11,8 +11,11 @@ export type {
   INodeGoogle,
   INodeDiscord,
   INodeGithub,
+  INodeNewGithubPush,
+  INodeGithubFork,
+  INodeGitlab,
 } from "./schemas/Triggers";
-export { IntervalType } from "./schemas/Triggers";
+export { IntervalType, GitlabWebhookType } from "./schemas/Triggers";
 export type {
   ILogin,
   IRegister,

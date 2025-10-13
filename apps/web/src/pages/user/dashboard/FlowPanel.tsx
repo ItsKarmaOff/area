@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Key, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Card,
@@ -24,6 +24,7 @@ import { useTranslation } from "react-i18next";
 import { getFlows, createFlow, deleteFlow } from "@/services/flows/flows";
 import { useNavigate } from "react-router-dom";
 import FlowCard from "./FlowCard";
+import { IFlow } from "@repo/types";
 
 export default function FlowsPanel() {
   const { t } = useTranslation();
@@ -173,9 +174,9 @@ export default function FlowsPanel() {
 
         {flows && flows.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {flows.map((flow: any) => (
+            {flows.map((flow: IFlow) => (
               <FlowCard
-                key={flow._id}
+                key={flow._id as unknown as Key}
                 name={flow.name}
                 nodesCount={flow.nodes?.length || 0}
                 edgesCount={flow.edges?.length || 0}

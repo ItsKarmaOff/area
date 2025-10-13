@@ -12,6 +12,8 @@ tags:
   - name: Services
   - name: Flows
   - name: Triggers
+  - name: Node
+  - name: GitLab
 
 components:
   securitySchemes:
@@ -137,7 +139,7 @@ components:
           $ref: "#/components/schemas/ObjectId"
         type:
           type: string
-          description: Type fonctionnel du nœud
+          description: Type fonctionnel du noeud
           example: "triggerSchedule"
         label:
           type: string
@@ -778,3 +780,209 @@ paths:
           description: Invalid CRON config
         "404":
           description: Node not found
+
+  # =========================
+  # Node (générique pour tous les services)
+  # =========================
+  /services/{service_api}/node:
+    post:
+      summary: Create a node for a service
+      tags: [Node]
+      parameters:
+        - in: path
+          name: service_api
+          required: true
+          schema:
+            type: string
+            example: gitlab_api
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                _id:
+                  type: string
+                  example: "507f1f77bcf86cd799439011"
+                flowId:
+                  type: string
+                  example: "507f1f77bcf86cd799439011"
+                email:
+                  type: string
+                  format: email
+                  example: user@example.com
+                data:
+                  type: object
+                  description: Service-specific node data
+      responses:
+        "201":
+          description: Node created
+        "400":
+          description: Invalid input
+
+  /services/{service_api}/node/{nodeId}:
+    get:
+      summary: Get a node for a service
+      tags: [Node]
+      parameters:
+        - in: path
+          name: service_api
+          required: true
+          schema:
+            type: string
+            example: gitlab_api
+        - in: path
+          name: nodeId
+          required: true
+          schema:
+            type: string
+            example: "507f1f77bcf86cd799439011"
+      responses:
+        "200":
+          description: Node found
+        "404":
+          description: Node not found
+    put:
+      summary: Update a node for a service
+      tags: [Node]
+      parameters:
+        - in: path
+          name: service_api
+          required: true
+          schema:
+            type: string
+            example: gitlab_api
+        - in: path
+          name: nodeId
+          required: true
+          schema:
+            type: string
+            example: "507f1f77bcf86cd799439011"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: object
+                  description: Service-specific node data
+      responses:
+        "200":
+          description: Node updated
+        "404":
+          description: Node not found
+        "400":
+          description: Invalid input
+    delete:
+      summary: Delete a node for a service
+      tags: [Node]
+      parameters:
+        - in: path
+          name: service_api
+          required: true
+          schema:
+            type: string
+            example: gitlab_api
+        - in: path
+          name: nodeId
+          required: true
+          schema:
+            type: string
+            example: "507f1f77bcf86cd799439011"
+      responses:
+        "204":
+          description: Node deleted
+        "404":
+          description: Node not found
+
+  # =========================
+  # GitLab (spécifique)
+  # =========================
+  /services/gitlab_api/webhook/{type}:
+    post:
+      summary: Handle GitLab webhook
+      tags: [GitLab]
+      parameters:
+        - in: path
+          name: type
+          required: true
+          schema:
+            type: string
+            example: "push"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Webhook processed
+        "400":
+          description: Invalid webhook type
+        "500":
+          description: Failed to process webhook
+
+  /services/gitlab_api/repositories:
+    get:
+      summary: Get GitLab repositories for authenticated user
+      tags: [GitLab]
+      responses:
+        "200":
+          description: List of repositories
+        "401":
+          description: Not authenticated
+        "500":
+          description: Failed to fetch repositories
+
+  /services/gitlab_api/node/{nodeId}/commits:
+    get:
+      summary: Get commits for a GitLab node
+      tags: [GitLab]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema:
+            type: string
+            example: "507f1f77bcf86cd799439011"
+      responses:
+        "200":
+          description: Commits found
+        "404":
+          description: Node or repository not found
+
+  /services/gitlab_api/node/{nodeId}/create-issue:
+    post:
+      summary: Create an issue in GitLab from a node
+      tags: [GitLab]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema:
+            type: string
+            example: "507f1f77bcf86cd799439011"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: "Bug report"
+                description:
+                  type: string
+                  example: "Description of the bug"
+      responses:
+        "201":
+          description: Issue created
+        "404":
+          description: Node or repository not found
+        "400":
+          description: Invalid input

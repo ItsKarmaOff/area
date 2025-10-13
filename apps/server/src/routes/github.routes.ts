@@ -3,9 +3,10 @@ import * as github_ctrl from "../controllers/github.controllers";
 
 const r: Router = Router();
 
-r.get("/events", github_ctrl.getGithubEvents);
-r.post("/node", github_ctrl.createGithubNode);
-r.put("/node/:nodeId", github_ctrl.updateGithubNode);
-r.get("/node/:nodeId", github_ctrl.getGithubNode);
+r.put("/newPush/node/:nodeId", github_ctrl.updateGithubPushNode);
+r.get("/newPush/node/:nodeId", github_ctrl.getGithubPushNode);
+
+r.put("/fork/node/:nodeId", github_ctrl.updateGithubForkNode);
+r.get("/fork/node/:nodeId", github_ctrl.getGithubForkNode);
 
 export default r;

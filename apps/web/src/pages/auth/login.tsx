@@ -23,7 +23,7 @@ function Login() {
   const mutation = useMutation({
     mutationFn: loginUser,
     onSuccess: () => onSuccessLogin(),
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || "Login failed");
     },
   });
@@ -31,7 +31,7 @@ function Login() {
   const mutationGoogle = useMutation({
     mutationFn: updateGoogleToken,
     onSuccess: () => onSuccessLogin("Google"),
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || "Google login failed");
     },
   });

@@ -9,6 +9,7 @@ export async function loginUser(body: ILogin) {
     method: Methods.POST,
     path: '/login',
     body,
+    token: '',
   });
   return response;
 }
@@ -26,6 +27,7 @@ export async function logoutUser() {
     method: Methods.POST,
     path: '/logout',
     body: {},
+    token: '',
   });
   return response;
 }
@@ -54,6 +56,7 @@ export async function registerUser(body: IRegister) {
     method: Methods.POST,
     path: '/register',
     body: requestBody,
+    token: '',
   });
   return response;
 }

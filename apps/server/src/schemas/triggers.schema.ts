@@ -3,7 +3,10 @@ import {
   INodeGoogle,
   IntervalType,
   INodeDiscord,
-  INodeGithub,
+  INodeNewGithubPush,
+  INodeGithubFork,
+  INodeGitlab,
+  GitlabWebhookType,
 } from "@repo/types";
 import mongoose, { InferSchemaType, model, Types } from "mongoose";
 
@@ -46,11 +49,45 @@ export const DiscordSchema = new mongoose.Schema({
 export const Discord = model<INodeDiscord & Document>("Discord", DiscordSchema);
 export type IDiscordSchema = InferSchemaType<typeof DiscordSchema>;
 
-export const GithubSchema = new mongoose.Schema({
+export const GithubPushSchema = new mongoose.Schema({
   email: { type: String, required: true },
   flowId: { type: Types.ObjectId, required: true },
   repository: { type: String, required: false }, // Format: "owner/repo"
 });
 
-export const Github = model<INodeGithub & Document>("Github", GithubSchema);
-export type IGithubSchema = InferSchemaType<typeof GithubSchema>;
+export const GithubPush = model<INodeNewGithubPush & Document>(
+  "GithubPush",
+  GithubPushSchema
+);
+export type IGithubPushSchema = InferSchemaType<typeof GithubPushSchema>;
+
+export const GithubForkSchema = new mongoose.Schema({
+  email: { type: String, required: true },
+  flowId: { type: Types.ObjectId, required: true },
+  repository: { type: String, required: false }, // Format: "owner/repo" - source repository to fork
+  organization: { type: String, required: false }, // Optional target organization
+  name: { type: String, required: false }, // Optional fork repository name
+  default_branch_only: { type: Boolean, required: false, default: true },
+});
+
+export const GithubFork = model<INodeGithubFork & Document>(
+  "GithubFork",
+  GithubForkSchema
+);
+export type IGithubForkSchema = InferSchemaType<typeof GithubForkSchema>;
+
+export const GitlabSchema = new mongoose.Schema({
+  email: { type: String, required: true },
+  flowId: { type: Types.ObjectId, required: true },
+  webhookType: {
+    type: String,
+    enum: Object.values(GitlabWebhookType),
+    required: false,
+  },
+  repository: { type: String, required: false },
+  issueTitle: { type: String, required: false },
+  issueDescription: { type: String, required: false },
+});
+
+export const Gitlab = model<INodeGitlab & Document>("Gitlab", GitlabSchema);
+export type IGitlabSchema = InferSchemaType<typeof GitlabSchema>;

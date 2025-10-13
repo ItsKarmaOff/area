@@ -5,8 +5,20 @@ export { ServiceType, HttpMethod, ActionType } from './schemas/AreaServices';
 export type { IAreaService, IAction } from './schemas/AreaServices';
 export type { IFlow, IEdge, INodePosition, INodes } from './schemas/Flows';
 export { FlowType } from './schemas/Flows';
-export type { INodeCron, ICronConfig, INodeGoogle } from './schemas/Triggers';
+export type {
+  INodeCron,
+  ICronConfig,
+  INodeGoogle,
+  INodeDiscord,
+  INodeGithub,
+  INodeGitlab,
+} from './schemas/Triggers';
 export { IntervalType } from './schemas/Triggers';
 export type { ILogin, IRegister, IRegisterFormData, IProviders } from './auth/auth';
-export type { IToken } from './auth/token';
+export type {
+  IToken,
+  IValidTokenResponse,
+  IErrorTokenResponse,
+  ITokenResponse,
+} from './auth/token';
 export type { TMail } from './components/Mailing';

@@ -21,6 +21,7 @@ interface IUser {
 type AuthContextType = {
   user: Omit<IUser, 'password'> | null;
   isLoading: boolean;
+  isAuthenticated: boolean;
   refreshUser: () => Promise<void>;
   logout: () => Promise<void>;
   resyncAuth: () => Promise<void>;
@@ -31,6 +32,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<Omit<IUser, 'password'> | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
 
   async function refreshUser() {
     try {
@@ -41,6 +43,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setUser(null);
     } finally {
       setIsLoading(false);
+      setIsAuthenticated(true);
     }
   }
 
@@ -61,6 +64,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     } catch {
       setUser(null);
+      setIsAuthenticated(false);
       throw new Error('Failed to resync authentication');
     }
   }
@@ -95,7 +99,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, refreshUser, logout, resyncAuth }}>
+    <AuthContext.Provider
+      value={{ user, isLoading, isAuthenticated, refreshUser, logout, resyncAuth }}>
       {children}
     </AuthContext.Provider>
   );

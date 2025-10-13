@@ -1,5 +1,5 @@
 ############################ CONFIGURATION ####################################
-name: Survivor
+name: actionArea
 
 on: [push, pull_request]
 

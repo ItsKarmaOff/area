@@ -1,5 +1,25 @@
-import { FlowType, HttpMethod, IAction, ServiceType, ActionType } from '~/types';
-import { Mail } from 'lucide-react';
+import { FlowType, HttpMethod, IAction, ServiceType, ActionType } from '@/types';
+import {
+  Mail,
+  MessageSquare,
+  Send,
+  GitCommitVertical,
+  Goal,
+  GitFork,
+  Clock,
+} from 'lucide-react-native';
+
+export const triggerActions: IAction[] = [
+  {
+    service: ServiceType.area,
+    id: FlowType.triggerSchedule,
+    title: 'SCHEDULE - Trigger at interval',
+    description: 'run at a specific time or interval (cron)',
+    method: HttpMethod.POST,
+    icon: Clock,
+    type: ActionType.action,
+  },
+];
 
 export const googleActions: IAction[] = [
   {
@@ -7,7 +27,6 @@ export const googleActions: IAction[] = [
     id: FlowType.sendGoogle,
     title: 'GMAIL - Send Email',
     description: 'send mail with gmail',
-    endpoint: `https://gmail.googleapis.com/upload/gmail/v1/users/{userId}/messages/send`,
     method: HttpMethod.POST,
     icon: Mail,
     type: ActionType.reaction,
@@ -20,11 +39,89 @@ export const microsoftActions: IAction[] = [
     id: FlowType.newOutlookMail,
     title: 'OUTLOOK - New email received',
     description: 'triggered when new email is received',
-    endpoint: `TODO`,
     method: HttpMethod.POST,
     icon: Mail,
     type: ActionType.action,
   },
 ];
 
-export const actions: IAction[] = [...googleActions, ...microsoftActions];
+export const discordActions: IAction[] = [
+  {
+    service: ServiceType.discord,
+    id: FlowType.newDiscordMessage,
+    title: 'DISCORD - New message received',
+    description: 'triggered when a new message is posted in a channel',
+    method: HttpMethod.POST,
+    icon: MessageSquare,
+    type: ActionType.action,
+  },
+  {
+    service: ServiceType.discord,
+    id: FlowType.sendDiscordMessage,
+    title: 'DISCORD - Send message',
+    description: 'send a message to a Discord channel',
+    method: HttpMethod.POST,
+    icon: Send,
+    type: ActionType.reaction,
+  },
+];
+
+export const githubActions: IAction[] = [
+  {
+    service: ServiceType.github,
+    id: FlowType.newGithubPush,
+    title: 'GITHUB - New push event',
+    description: 'triggered when a new push is made to a repository',
+    method: HttpMethod.POST,
+    icon: GitCommitVertical,
+    type: ActionType.action,
+  },
+  {
+    service: ServiceType.github,
+    id: FlowType.createGithubFork,
+    title: 'GITHUB - Create fork',
+    description: 'create a fork of a GitHub repository into your account or organization',
+    method: HttpMethod.POST,
+    icon: GitFork,
+    type: ActionType.reaction,
+  },
+];
+
+export const gitlabActions: IAction[] = [
+  {
+    service: ServiceType.gitlab,
+    id: FlowType.newGitlabPush,
+    title: 'GITLAB - New push',
+    description: 'triggered when a new push is made to a GitLab repository',
+    method: HttpMethod.POST,
+    icon: GitCommitVertical,
+    type: ActionType.action,
+  },
+  {
+    service: ServiceType.gitlab,
+    id: FlowType.newGitlabIssue,
+    title: 'GITLAB - New issue',
+    description: 'triggered when a new issue is created in a GitLab repository',
+    method: HttpMethod.POST,
+    icon: Goal,
+    type: ActionType.action,
+  },
+  {
+    service: ServiceType.gitlab,
+    id: FlowType.createGitlabIssue,
+    title: 'GITLAB - Create Issue',
+    description: 'create an issue on a GitLab repository',
+    method: HttpMethod.POST,
+    icon: Goal,
+    type: ActionType.reaction,
+  },
+];
+
+export const actions: IAction[] = [
+  ...triggerActions,
+  ...googleActions,
+  ...microsoftActions,
+  ...discordActions,
+  ...githubActions,
+  ...gitlabActions,
+];

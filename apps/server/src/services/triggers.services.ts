@@ -1,6 +1,19 @@
-import { ICronConfig, INodeCron, INodeGoogle, INodeDiscord } from "@repo/types";
-import { Cron, Google, Discord, Github } from "../schemas/triggers.schema";
-import { INodeGithub } from "@repo/types";
+import {
+  ICronConfig,
+  INodeCron,
+  INodeGoogle,
+  INodeDiscord,
+  INodeGitlab,
+} from "@repo/types";
+import {
+  Cron,
+  Google,
+  Discord,
+  GithubPush,
+  GithubFork,
+  Gitlab,
+} from "../schemas/triggers.schema";
+import { INodeNewGithubPush, INodeGithubFork } from "@repo/types";
 
 export async function findNodeCronById(
   id: string,
@@ -48,14 +61,38 @@ export async function createNodeDiscord(
   }
 }
 
-export async function createNodeGithub(
-  body: Omit<INodeGithub, "_id">
-): Promise<INodeGithub | null> {
+export async function createNodeGithubPush(
+  body: Omit<INodeNewGithubPush, "_id">
+): Promise<INodeNewGithubPush | null> {
   try {
-    const result = await Github.create(body);
+    const result = await GithubPush.create(body);
     return result.toObject();
   } catch (error) {
     console.error("Error creating Github node:", error);
+    return null;
+  }
+}
+
+export async function createNodeGithubFork(
+  body: Omit<INodeGithubFork, "_id">
+): Promise<INodeGithubFork | null> {
+  try {
+    const result = await GithubFork.create(body);
+    return result.toObject();
+  } catch (error) {
+    console.error("Error creating GithubFork node:", error);
+    return null;
+  }
+}
+
+export async function createNodeGitlab(
+  body: Omit<INodeGitlab, "_id">
+): Promise<INodeGitlab | null> {
+  try {
+    const result = await Gitlab.create(body);
+    return result.toObject();
+  } catch (error) {
+    console.error("Error creating Gitlab node:", error);
     return null;
   }
 }

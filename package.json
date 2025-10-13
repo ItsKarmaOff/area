@@ -3,10 +3,10 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "turbo run lint",
+    "lint": "turbo run build && turbo run lint",
     "test": "turbo run test",
     "start": "turbo run start",
-    "format": "prettier --write \"**/*.{ts,tsx}\""
+    "format": "prettier --write \"**/*.{js,jsx,ts,tsx}\" --write"
   },
   "devDependencies": {
     "eslint": "^8.57.0",
