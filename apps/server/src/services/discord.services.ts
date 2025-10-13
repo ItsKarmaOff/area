@@ -26,7 +26,7 @@ export async function setupDiscordBot() {
       ],
     });
 
-    discordClient.on("ready", () => {
+    discordClient.on("clientReady", () => {
       console.log(`Discord bot logged in as ${discordClient?.user?.tag}`);
     });
 
