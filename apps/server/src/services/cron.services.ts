@@ -33,9 +33,9 @@ async function pollCronJobs() {
       return;
     }
 
-    console.log(
-      `Found ${flowsWithCron.length} active flow(s) with Cron trigger`
-    );
+    //console.log(
+    //  `Found ${flowsWithCron.length} active flow(s) with Cron trigger`
+    //);
 
     const activeNodeIds = new Set<string>();
 
