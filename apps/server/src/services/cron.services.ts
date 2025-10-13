@@ -113,3 +113,67 @@ export function stopAllCronTasks() {
   activeCronTasks.clear();
   console.log("All cron tasks stopped");
 }
+
+// Reload / initialize a single cron node (without polling all nodes)
+export async function reloadCronNode(nodeId: string, runOnce = true) {
+  try {
+    const nodeIdStr = String(nodeId);
+
+    // Stop existing task for this node if present
+    const existing = activeCronTasks.get(nodeIdStr);
+    if (existing) {
+      existing.stop();
+      activeCronTasks.delete(nodeIdStr);
+      console.log(`Stopped existing cron task for node ${nodeIdStr} before reload`);
+    }
+
+    // Fetch configuration for this single node
+    const cronConfig = await Cron.findById(nodeId);
+    if (!cronConfig || !cronConfig.cronConfig?.cronExpression) {
+      console.warn(`Cron node ${nodeIdStr} has no valid configuration - cannot reload`);
+      return { ok: false, message: "no-config" };
+    }
+
+    const cronExpression = cronConfig.cronConfig.cronExpression;
+
+    // Create and store the scheduled task just for this node
+    try {
+      const task = cron.schedule(cronExpression, async () => {
+        console.log(
+          `Cron trigger fired for node ${nodeIdStr} (${cronExpression}) [reload-initialized]`
+        );
+
+        await executeFlowFromTrigger(FlowType.triggerSchedule, {
+          nodeId: nodeIdStr,
+          flowId: String(cronConfig.flowId),
+          email: cronConfig.email,
+          cronExpression,
+          triggeredAt: new Date().toISOString(),
+        });
+      });
+
+      activeCronTasks.set(nodeIdStr, task);
+      console.log(`Cron task initialized for node ${nodeIdStr} with expression: ${cronExpression}`);
+
+      // Optionally run once immediately to initialize state
+      if (runOnce) {
+        console.log(`Running cron node ${nodeIdStr} once immediately (runOnce=true)`);
+        await executeFlowFromTrigger(FlowType.triggerSchedule, {
+          nodeId: nodeIdStr,
+          flowId: String(cronConfig.flowId),
+          email: cronConfig.email,
+          cronExpression,
+          triggeredAt: new Date().toISOString(),
+        });
+      }
+
+      return { ok: true };
+    } catch (error) {
+      console.error(`Failed to create cron task for node ${nodeIdStr} on reload:`, error);
+      return { ok: false, message: String(error) };
+    }
+  } catch (error) {
+    console.error("Error in reloadCronNode:", error);
+    return { ok: false, message: String(error) };
+  }
+}

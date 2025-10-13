@@ -5,6 +5,7 @@ import { GithubPush, GithubFork } from "../schemas/triggers.schema";
 import { AreaService } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
 import { ServiceType } from "@repo/types";
+import { reloadGithubRepo } from "../services/github.services";
 
 export async function updateGithubPushNode(req: Request, res: Response) {
   try {
@@ -97,6 +98,14 @@ export async function updateGithubPushNode(req: Request, res: Response) {
       { repository: repository || undefined },
       { new: true }
     );
+
+    // Tenter de recharger le polling pour ce repo uniquement
+    try {
+      await reloadGithubRepo(String(user._id), user.email, accessToken, repository, false);
+      console.log(`Reloaded GitHub polling for repo ${repository} (node ${nodeId})`);
+    } catch (error) {
+      console.error(`Failed to reload GitHub repo ${repository} after update:`, error);
+    }
 
     return res.status(200).json({
       success: true,

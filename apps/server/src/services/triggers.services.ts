@@ -14,6 +14,7 @@ import {
   Gitlab,
 } from "../schemas/triggers.schema";
 import { INodeNewGithubPush, INodeGithubFork } from "@repo/types";
+import { reloadCronNode } from "./cron.services";
 
 export async function findNodeCronById(
   id: string,
@@ -46,7 +47,15 @@ export async function updateNodeCronValue(
   email: string,
   body: ICronConfig
 ): Promise<INodeCron | null> {
-  return Cron.findOneAndUpdate({ _id, email }, { cronConfig: body });
+  const updated = await Cron.findOneAndUpdate({ _id, email }, { cronConfig: body });
+  // Tenter de recharger la config. de ce cron uniquement
+  try {
+    console.log("Reloading cron node after update:", _id);
+    await reloadCronNode(_id, true);
+  } catch (error) {
+    console.error(`Failed to reload cron node ${_id} after update:`, error);
+  }
+  return updated;
 }
 
 export async function createNodeDiscord(

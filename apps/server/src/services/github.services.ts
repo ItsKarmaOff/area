@@ -206,3 +206,26 @@ async function pollEventsForUserAndRepo(
     }
   }
 }
+
+// Reload / initialize polling for a single user/repository
+export async function reloadGithubRepo(
+  userId: string,
+  email: string,
+  accessToken: string,
+  repository: string,
+  runOnce = false
+) {
+  try {
+    console.log(`Reloading GitHub repo ${repository} for user ${email}`);
+    await pollEventsForUserAndRepo(userId, email, accessToken, repository);
+
+    if (runOnce) {
+      await pollEventsForUserAndRepo(userId, email, accessToken, repository);
+    }
+
+    return { ok: true };
+  } catch (error) {
+    console.error(`Error reloading GitHub repo ${repository} for user ${email}:`, error);
+    return { ok: false, message: String(error) };
+  }
+}
