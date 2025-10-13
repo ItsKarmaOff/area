@@ -14,6 +14,7 @@ import { ServiceType } from "@repo/types";
 
 import { sendDiscordMessage } from "./discord.services";
 import { executeForkCreation } from "../controllers/github.controllers";
+import { sendGoogleEmail } from "./google.services";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
@@ -77,7 +78,9 @@ async function cleanupSpecializedData(
 ): Promise<void> {
   const cleanupMap = {
     triggerSchedule: async () => await Cron.findOneAndDelete({ _id: nodeId }),
-    sendGoogle: async () => await Google.findOneAndDelete({ _id: nodeId }),
+    sendGoogleEmail: async () => await Google.findOneAndDelete({ _id: nodeId }),
+    receiveGoogleEmail: async () =>
+      await Google.findOneAndDelete({ _id: nodeId }),
     sendDiscordMessage: async () =>
       await Discord.findOneAndDelete({ _id: nodeId }),
     newGithubPush: async () =>
@@ -201,6 +204,7 @@ export async function executeFlowFromTrigger(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   triggerData?: any // @TEMP -> Type IMicrosoftInfo | IDiscordInfo |
 ): Promise<void> {
+  console.log("triggerType: ", triggerType);
   try {
     const flows = await Flow.find({
       "nodes.type": triggerType,
@@ -283,9 +287,39 @@ async function executeNodeAction(
         break;
       }
 
-      case FlowType.sendGoogle: {
-        // TODO: Implémenter l'envoi d'email
+      case FlowType.sendGoogleEmail: {
+        const googleNode = await Google.findById(node.nodeId);
+        if (!googleNode || !googleNode.email) {
+          console.log("Google node not configured, skipping");
+          return;
+        }
+        const user = await User.findOne({ email: googleNode.email });
+        if (!user) {
+          console.log("user not found");
+          return;
+        }
+        const googleService = await AreaService.findOne({
+          userId: user._id,
+          type: ServiceType.google,
+        });
+        if (
+          !googleService ||
+          !googleService.refreshToken ||
+          !googleService.accessToken
+        ) {
+          console.log("Google service not found");
+          return;
+        }
+        await sendGoogleEmail({
+          accessToken: googleService.accessToken,
+          refreshToken: googleService.refreshToken,
+        });
         console.log("Send Google email - not implemented yet");
+        break;
+      }
+
+      case FlowType.receiveGoogleEmail: {
+        console.log("RECEIVE GOOGLE EMAIL");
         break;
       }
 
@@ -362,11 +396,18 @@ async function executeNodeAction(
       }
 
       /* Actions */
-      case FlowType.triggerSchedule:
+      case FlowType.triggerSchedule: {
+        console.log("trigger Schedule");
+        break;
+      }
       case FlowType.newDiscordMessage:
+        break;
       case FlowType.newOutlookMail:
+        break;
       case FlowType.newGithubPush:
+        break;
       case FlowType.newGitlabPush:
+        break;
       case FlowType.newGitlabIssue: {
         console.log(`Trigger node ${node.type}, skipping`);
         break;
