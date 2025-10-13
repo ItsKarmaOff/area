@@ -1,5 +1,3 @@
-import AuthTest from "./AuthController.test";
-import UserTest from "./UserController.test";
-
-AuthTest;
-UserTest;
+// index.test.ts
+import "./AuthController.test";
+import "./UserController.test";
