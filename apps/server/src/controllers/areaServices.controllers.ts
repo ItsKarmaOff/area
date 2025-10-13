@@ -150,7 +150,7 @@ async function consentToLinkedIn(req: AuthenticatedRequest, res: Response) {
 async function consentToGoogle(req: AuthenticatedRequest, res: Response) {
   try {
     const user = req.user;
-    const redirect_uri = `http://localhost:${process.env.PORT}/services/google/callback`;
+    const redirect_uri = `http://localhost:${process.env.SERVER_PORT}/services/google/callback`;
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
       return res.status(500).json(errorF("Server configuration error"));
@@ -234,7 +234,7 @@ async function consentToGithub(req: AuthenticatedRequest, res: Response) {
 async function consentToX(req: AuthenticatedRequest, res: Response) {
   try {
     const user: IUser = req.user;
-    const redirect_uri = `http://localhost:${process.env.PORT}/services/x/callback`;
+    const redirect_uri = `http://localhost:${process.env.SERVER_PORTPORT}/services/x/callback`;
 
     if (!process.env.JWT_SECRET || !process.env.VITE_X_CLIENT_ID) {
       console.error(
@@ -564,7 +564,7 @@ async function linkGoogleService(req: Request, res: Response) {
     return res.status(400).json("User in payload doesn't exist.");
   }
 
-  const redirect_uri = `http://localhost:${process.env.PORT}/services/google/callback`;
+  const redirect_uri = `http://localhost:${process.env.SERVER_PORT}/services/google/callback`;
 
   const oAuth2Client = new OAuth2Client(
     process.env.VITE_GOOGLE_CLIENT_ID!,
@@ -611,7 +611,7 @@ async function linkXService(req: Request, res: Response) {
     client_id: process.env.VITE_X_CLIENT_ID!,
     client_secret: process.env.VITE_X_CLIENT_SECRET!,
     code,
-    redirect_uri: `http://localhost:${process.env.PORT}/services/x/callback`,
+    redirect_uri: `http://localhost:${process.env.SERVER_PORT}/services/x/callback`,
     state,
     code_verifier: "challenge",
     grant_type: "authorization_code",
