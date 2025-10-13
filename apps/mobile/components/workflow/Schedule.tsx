@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/select';
 import { useEffect, useState } from 'react';
 import { Clock, Calendar, Timer } from 'lucide-react-native';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getNodeCron, updateNodeCronValue } from '@/services/triggers/cron';
 import { ICronConfig, IntervalType } from '@/types';
 import { View, Text } from 'react-native';
@@ -31,8 +31,10 @@ export function ScheduleNode({
 }: React.ComponentProps<'div'> & { data: { nodeId: string } }) {
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
 
+  const queryClient = useQueryClient();
+
   const { data: nodeCron } = useQuery({
-    queryKey: ['nodeCron'],
+    queryKey: ['nodeCron', props.data.nodeId],
     queryFn: async () => {
       return await getNodeCron(props.data.nodeId);
     },
@@ -103,9 +105,13 @@ export function ScheduleNode({
   const constraints = getInputConstraints(intervalType);
 
   const mutationUpdateCronValue = useMutation({
-    mutationKey: ['updateCron'],
+    mutationKey: ['updateCron', props.data.nodeId],
     mutationFn: async (updateCronValue: { cronId: string; body: ICronConfig }) =>
       await updateNodeCronValue(updateCronValue),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['nodeCron', props.data.nodeId] });
+      setIsDialogOpen(false);
+    },
   });
 
   const handleSubmit = () => {
@@ -118,7 +124,6 @@ export function ScheduleNode({
       cronId: props.data.nodeId,
       body: config,
     });
-    setIsDialogOpen(false);
   };
   return (
     <>
