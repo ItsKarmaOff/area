@@ -10,21 +10,21 @@ import { Label } from "@radix-ui/react-label";
 import { Input } from "../ui/input";
 
 // eslint-disable-next-line no-empty-pattern
-export function SendEmail({}: React.ComponentProps<"div"> & {
+export function ReceiveGoogleEmail({}: React.ComponentProps<"div"> & {
   data: { nodeId: string };
 }) {
   return (
     <>
       <Dialog>
         <div className="border-1 border-black p-2">
-          <DialogTrigger>Send a mail</DialogTrigger>
+          <DialogTrigger>Receive a mail</DialogTrigger>
           <Handle type="source" position={Position.Right} />
           <Handle type="target" position={Position.Bottom} />
         </div>
         <form>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
-              <DialogTitle>Send a mail</DialogTitle>
+              <DialogTitle>Receive a mail</DialogTitle>
             </DialogHeader>
             <Label htmlFor="to-email">To</Label>
             <Input
@@ -34,26 +34,6 @@ export function SendEmail({}: React.ComponentProps<"div"> & {
               placeholder="recipient@example.com"
               required
             />
-            <div className="grid gap-3">
-              <Label htmlFor="subject">Subject</Label>
-              <Input
-                id="subject"
-                name="subject"
-                type="text"
-                placeholder="Enter subject"
-                required
-              />
-            </div>
-            <div className="grid gap-3">
-              <Label htmlFor="body">Body</Label>
-              <textarea
-                id="body"
-                name="body"
-                className="border rounded p-2 w-full min-h-[100px]"
-                placeholder="Type your message here..."
-                required
-              />
-            </div>
           </DialogContent>
         </form>
       </Dialog>
