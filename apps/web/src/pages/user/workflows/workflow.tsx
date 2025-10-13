@@ -2,7 +2,8 @@ import { NoNodes } from "@/components/NoNodes";
 import { SideBar } from "@/components/workflow/SideBar";
 import { Switch } from "@/components/ui/switch";
 import { ScheduleNode } from "@/components/workflow/Schedule";
-import { SendEmail } from "@/components/workflow/SendMail";
+import { SendGoogleEmail } from "@/components/workflow/SendGoogleEmail";
+import { ReceiveGoogleEmail } from "@/components/workflow/ReceiveGoogleEmail";
 import {
   createNewNode,
   deleteEdge,
@@ -53,7 +54,8 @@ const initialEdges: FlowEdge[] = [];
 
 const nodeTypes: NodeTypes = {
   triggerSchedule: ScheduleNode,
-  sendGoogle: SendEmail,
+  sendGoogleEmail: SendGoogleEmail,
+  receiveGoogleEmail: ReceiveGoogleEmail,
   newOutlookMail: NewOutlookMailReceived,
   newDiscordMessage: NewDiscordMessage,
   sendDiscordMessage: SendDiscordMessage,
