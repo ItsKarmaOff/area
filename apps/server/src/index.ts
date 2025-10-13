@@ -1,5 +1,4 @@
 import express from "express";
-import mongoose from "mongoose";
 import dotenv from "dotenv";
 import { launchRoutes } from "./routes/routes";
 import swaggerUi from "swagger-ui-express";
@@ -10,14 +9,9 @@ import { parse } from "yaml";
 import path from "path";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
-import { setupDiscordBot } from "./services/discord.services";
-import { startGithubPolling } from "./services/github.services";
-import { startCronPolling } from "./services/cron.services";
 
 dotenv.config();
 const app: express.Express = express();
-
-const PORT = process.env.SERVER_PORT;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,43 +19,13 @@ const __dirname = path.dirname(__filename);
 const swaggerPath = path.join(__dirname, "./swagger/doc.yaml");
 const swaggerDocument = parse(readFileSync(swaggerPath, "utf8"));
 
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-
-mongoose
-  .connect(process.env.MONGO_URI ?? "")
-  .then(async () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-    app.listen(PORT);
-
-    try {
-      await setupDiscordBot();
-      console.log("Discord bot initialized");
-    } catch (error) {
-      console.error("Failed to initialize Discord bot:", error);
-    }
-
-    try {
-      startGithubPolling();
-      console.log("GitHub polling service started");
-    } catch (error) {
-      console.error("Failed to start GitHub polling:", error);
-    }
-
-    try {
-      startCronPolling();
-      console.log("Cron polling service started");
-    } catch (error) {
-      console.error("Failed to start Cron polling:", error);
-    }
-  })
-  .catch((error) => console.error(error));
-
 app.use(
   cors({
     origin: process.env.WEB_URL,
     credentials: true,
   })
 );
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use(cookieParser());
 app.use(express.json());
 app.use(morgan("dev"));

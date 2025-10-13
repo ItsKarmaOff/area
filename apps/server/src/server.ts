@@ -1,0 +1,42 @@
+import app from "./index";
+import mongoose from "mongoose";
+import { setupDiscordBot } from "./services/discord.services";
+import { startGithubPolling } from "./services/github.services";
+import { startCronPolling } from "./services/cron.services";
+
+export const initServer = async () => {
+  await mongoose.connect(process.env.MONGO_URI ?? "");
+
+  try {
+    await setupDiscordBot();
+    console.log("Discord bot initialized");
+  } catch (error) {
+    console.error("Failed to initialize Discord bot:", error);
+  }
+
+  try {
+    startGithubPolling();
+    console.log("GitHub polling service started");
+  } catch (error) {
+    console.error("Failed to start GitHub polling:", error);
+  }
+
+  try {
+    startCronPolling();
+    console.log("Cron polling service started");
+  } catch (error) {
+    console.error("Failed to start Cron polling:", error);
+  }
+};
+
+if (process.argv[1] === new URL(import.meta.url).pathname) {
+  (async () => {
+    await initServer();
+
+    app.listen(process.env.SERVER_PORT, () =>
+      console.log(
+        `Server running on http://localhost:${process.env.SERVER_PORT}`
+      )
+    );
+  })();
+}

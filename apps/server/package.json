@@ -5,7 +5,7 @@
   "description": "",
   "main": "index.cjs",
   "scripts": {
-    "dev": "nodemon --watch src --exec node --loader ts-node/esm --experimental-specifier-resolution=node src/index.ts",
+    "dev": "nodemon --watch src --exec node --loader ts-node/esm --experimental-specifier-resolution=node src/server.ts",
     "build": "tsup && pnpm run postbuild",
     "postbuild": "node scripts/mv-doc.cjs",
     "start": "node dist/index.js",
