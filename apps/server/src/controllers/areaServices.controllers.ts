@@ -170,6 +170,7 @@ async function consentToGoogle(req: AuthenticatedRequest, res: Response) {
 
     const url = oauth2Client.generateAuthUrl({
       access_type: "offline",
+      prompt: "consent",
       state,
       scope: scopes,
     });
@@ -581,6 +582,7 @@ async function linkGoogleService(req: Request, res: Response) {
       type: ServiceType.google,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
+      expiresIn: new Date(Date.now() + tokens.expiry_date! * 1000),
     });
 
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
