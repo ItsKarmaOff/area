@@ -60,7 +60,7 @@ export function NewOutlookMailReceived() {
             displayName: string;
           }
         );
-      } catch (error) {
+      } catch {
         setMsUser(null);
       }
     }

@@ -8,7 +8,7 @@ import {
   deleteEdge,
   deleteNode,
   getFlow,
-  updateFlowPosition,
+  /* updateFlowPosition, */
   upsertFlowEdge,
 } from '~/services/flows/flows';
 import {
@@ -19,18 +19,17 @@ import {
   Edge,
   NodeTypes,
   applyEdgeChanges,
-  NodeChange,
   EdgeChange,
 } from '@xyflow/react';
 
-import NewOutlookMailReceived from '@/components/workflow/NewOutlookMailReceived';
+import { NewOutlookMailReceived } from '@/components/workflow/NewOutlookMailReceived';
 import NewDiscordMessage from '@/components/workflow/NewDiscordMessage';
 import { SendDiscordMessage } from '@/components/workflow/SendDiscordMessage';
-import NewGithubPush from '@/components/workflow/NewGithubPush';
+import { NewGithubPush } from '@/components/workflow/NewGithubPush';
 import { ScheduleNode } from '@/components/workflow/Schedule';
 import { SendGoogleEmail } from '@/components/workflow/SendGoogleEmail';
 import React, { useCallback, useEffect, useState } from 'react';
-import { IEdge, IFlow, INodePosition, INodes } from '~/types/schemas/Flows';
+import { IEdge, IFlow, /* INodePosition, */ INodes } from '~/types/schemas/Flows';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { Types } from 'mongoose';
 import { Button } from '~/components/ui/button';
@@ -79,7 +78,7 @@ function Workflow() {
   const [nodes, setNodes] = useNodesState<FlowNode>(initialNodes);
   const [edges, setEdges] = useEdgesState(initialEdges);
   const [connectedTargets, setConnectedTargets] = useState<Record<string, string[]>>({});
-  const [showSelector, setShowSelector] = useState<Record<string, boolean>>({});
+  const [, setShowSelector] = useState<Record<string, boolean>>({});
   const [isSideBarOpen, setIsSideBarOpen] = useState(false);
   const [openNodeDialog, setOpenNodeDialog] = useState<string | null>(null);
   const [isActive, setIsActive] = useState(false);
@@ -164,7 +163,7 @@ function Workflow() {
     },
   });
 
-  const mutationUpdateFlowPosition = useMutation({
+  /*   const mutationUpdateFlowPosition = useMutation({
     mutationKey: ['updateFlowPosition'],
     mutationFn: (args: { flowId: string; body: { position: INodePosition; nodeId: string } }) =>
       updateFlowPosition(args.flowId, args.body),
@@ -175,7 +174,7 @@ function Workflow() {
       toast.error('Edge update failed');
       console.error(err);
     },
-  });
+  }); */
 
   const mutationDeleteNode = useMutation({
     mutationKey: ['deleteNode'],
@@ -243,14 +242,17 @@ function Workflow() {
     [mutationUpdateFlowPosition]
   );*/
 
-  const onEdgesChange = useCallback((changes: EdgeChange<Edge>[]) => {
-    changes.map((change) => {
-      if (change.type === 'remove' && flowId) {
-        mutationDeleteEdge.mutate({ flowId: flowId, edgeId: change.id });
-      }
-    });
-    setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot));
-  }, []);
+  const onEdgesChange = useCallback(
+    (changes: EdgeChange<Edge>[]) => {
+      changes.map((change) => {
+        if (change.type === 'remove' && flowId) {
+          mutationDeleteEdge.mutate({ flowId: flowId, edgeId: change.id });
+        }
+      });
+      setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot));
+    },
+    [flowId, mutationDeleteEdge, setEdges]
+  );
 
   /*const onConnect = useCallback(
     (params: Connection) => {

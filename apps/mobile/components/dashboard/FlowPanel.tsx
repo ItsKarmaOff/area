@@ -56,7 +56,7 @@ export default function FlowsPanel() {
     createFlowMutation.mutate(name);
   };
 
-  const goToFlow = (id: string) => router.push(`/workflow/${id}`);
+  const goToFlow = (id: string) => router.push(`/workflow/${id}` as any);
 
   return (
     <View className="rounded-lg border-none bg-white shadow-lg">

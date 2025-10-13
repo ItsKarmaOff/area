@@ -83,7 +83,7 @@ export function ScheduleNode({
     setCronExpression(newCron);
   };
 
-  const getInputConstraints = (interval: IntervalType) => {
+  /*   const getInputConstraints = (interval: IntervalType) => {
     switch (interval) {
       case 'seconds':
         return { min: 1, max: 59, step: 1 };
@@ -100,9 +100,9 @@ export function ScheduleNode({
       default:
         return { min: 1, max: 59, step: 1 };
     }
-  };
+  }; */
 
-  const constraints = getInputConstraints(intervalType);
+  /* const constraints = getInputConstraints(intervalType); */
 
   const mutationUpdateCronValue = useMutation({
     mutationKey: ['updateCron', props.data.nodeId],
