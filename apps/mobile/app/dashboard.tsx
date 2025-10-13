@@ -36,16 +36,19 @@ function Dashboard() {
     };
   });
 
-  const renderServiceItem = ({ item }: { item: any }) => (
-    <View className="mb-4">
-      <ServiceCard
-        type={item.type}
-        isConnected={item.isConnected}
-        serviceName={item.serviceName}
-        data={item.data}
-      />
-    </View>
-  );
+  const renderServiceItem = ({ item }: { item: any }) => {
+    if (item.type === ServiceType.area) return null; // Ne pas afficher AREA lui-même
+    return (
+      <View className="mb-4">
+        <ServiceCard
+          type={item.type}
+          isConnected={item.isConnected}
+          serviceName={item.serviceName}
+          data={item.data}
+        />
+      </View>
+    );
+  };
 
   return (
     <>

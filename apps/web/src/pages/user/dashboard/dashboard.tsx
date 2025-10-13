@@ -49,6 +49,7 @@ function Dashboard() {
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {Object.keys(ServiceType).map((type) => {
+                  if (type === ServiceType.area) return null; // Ne pas afficher AREA lui-même
                   const isConnected = data?.some(
                     (service) => service.type === (type as ServiceType)
                   );
