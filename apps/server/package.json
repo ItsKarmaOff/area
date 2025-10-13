@@ -3,12 +3,12 @@
   "version": "1.0.0",
   "type": "module",
   "description": "",
-  "main": "index.cjs",
+  "main": "server.cjs",
   "scripts": {
     "dev": "nodemon --watch src --exec node --loader ts-node/esm --experimental-specifier-resolution=node src/server.ts",
     "build": "tsup && pnpm run postbuild",
     "postbuild": "node scripts/mv-doc.cjs",
-    "start": "node dist/index.js",
+    "start": "node dist/server.js",
     "test": "node --loader ts-node/esm --experimental-specifier-resolution=node src/tests/index.test.ts",
     "lint": "tsc --noEmit && eslint \"src/**/*.{js,jsx,ts,tsx}\" --fix",
     "debug": "node --loader ts-node/esm --experimental-specifier-resolution=node run-debug.mjs"
