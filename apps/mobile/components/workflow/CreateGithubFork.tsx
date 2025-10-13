@@ -4,7 +4,7 @@ import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Input } from '../ui/input';
-import { View , Text } from 'react-native';
+import { View, Text } from 'react-native';
 import { DialogDescription } from '../ui/dialog';
 import { Label } from '@/components/ui/label';
 
@@ -39,10 +39,12 @@ export function CreateGithubFork({ data }: { data: { nodeId: string } }) {
         method: Methods.PUT,
         path: `/services/github_api/fork/node/${data.nodeId}`,
         token: '',
-        body: { repository,
+        body: {
+          repository,
           organization: organization || undefined,
           name: name || undefined,
-          default_branch_only: true, },
+          default_branch_only: true,
+        },
       });
     },
     onSuccess: () => {
@@ -60,7 +62,7 @@ export function CreateGithubFork({ data }: { data: { nodeId: string } }) {
     }
     const repoPattern = /^[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+$/;
     if (!repoPattern.test(repository)) {
-      toast.error("Invalid repository format. Use: owner/repo");
+      toast.error('Invalid repository format. Use: owner/repo');
       return;
     }
     saveMutation.mutate();
@@ -68,7 +70,9 @@ export function CreateGithubFork({ data }: { data: { nodeId: string } }) {
 
   return (
     <View>
-      <DialogDescription>Create a fork of a GitHub repository into your account or organization</DialogDescription>
+      <DialogDescription>
+        Create a fork of a GitHub repository into your account or organization
+      </DialogDescription>
       <View className="grid gap-4 py-4">
         {/* Repository */}
         <View className="grid gap-2">
