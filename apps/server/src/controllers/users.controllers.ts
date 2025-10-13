@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import * as srvc from "../services/users.services";
 import mongoose from "mongoose";
 import { errorF } from "../utils/send";
-import { verifyEmail } from "../utils/isEmailValid";
+import { isEmailValid } from "../utils/isEmailValid";
 import { IUser } from "@repo/types";
 import bcrypt from "bcrypt";
 
@@ -22,43 +22,58 @@ export async function usersById(req: Request, res: Response) {
 }
 
 export async function usersByEmail(req: Request, res: Response) {
-  const email = req.params.email;
-  await verifyEmail(email, res);
+  try {
+    const email = req.params.email;
 
-  const user = await srvc.findUsersByEmail(email);
-  if (user == null) return res.status(404).json(errorF("User not found"));
-  return user;
+    if (!isEmailValid(email))
+      return res.status(400).json(errorF("Email is not valid"));
+
+    const user = await srvc.findUsersByEmail(email);
+    if (user == null)
+      return res.status(404).json(errorF("User not found"));
+    return res.json(user);
+  } catch (err) {
+    return res.status(500).json(errorF("Server error: " + err));
+  }
 }
 
 export async function updateUsersByEmail(req: Request, res: Response) {
-  const email = req.params.email;
-  await verifyEmail(email, res);
-  const body: Partial<IUser> = req.body;
+  try {
+    const email = req.params.email;
+    const body: Partial<IUser> = req.body;
 
-  const user = await srvc.findUsersByEmail(email);
-  if (user == null) return res.status(404).json(errorF("User not found"));
+    if (!isEmailValid(email))
+      return res.status(400).json(errorF("Email is not valid"));
 
-  if (body.password && body.password.length > 0) {
-    if (body.password.length < 6)
-      return res.status(400).json(errorF("Minimum password length 6"));
-    const saltRounds = 10;
-    body.password = await new Promise<string>((resolve) => {
-      bcrypt.hash(body.password!, saltRounds, (err, hash) => {
-        if (err) return res.status(500).json(errorF("Internal server error"));
-        resolve(hash);
+    const user = await srvc.findUsersByEmail(email);
+    if (user == null) return res.status(404).json(errorF("User not found"));
+
+    if (body.password && body.password.length > 0) {
+      if (body.password.length < 6)
+        return res.status(400).json(errorF("Minimum password length 6"));
+      const saltRounds = 10;
+      body.password = await new Promise<string>((resolve) => {
+        bcrypt.hash(body.password!, saltRounds, (err, hash) => {
+          if (err) return res.status(500).json(errorF("Internal server error"));
+          resolve(hash);
+        });
       });
-    });
+    }
+
+    await srvc.updateUserByEmail(user.email, body);
+    const userUpdated = await srvc.findUsersByEmail(email);
+
+    res.send(userUpdated);
+  } catch (err) {
+    return res.status(500).json(errorF("Server error: " + err));
   }
-
-  await srvc.updateUserByEmail(user.email, body);
-  const userUpdated = await srvc.findUsersByEmail(email);
-
-  res.send(userUpdated);
 }
 
 export async function deleteUsersByEmail(req: Request, res: Response) {
   const email = req.params.email;
-  await verifyEmail(email, res);
+
+  if (!isEmailValid(email))
+    return res.status(400).json(errorF("Email is not valid"));
 
   const user = await srvc.findUsersByEmail(email);
   if (user == null) return res.status(404).json(errorF("User not found"));

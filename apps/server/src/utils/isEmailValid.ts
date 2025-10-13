@@ -17,8 +17,3 @@ export function isEmailValid(email: string): boolean {
 
   return true;
 }
-
-export async function verifyEmail(email: string, res: Response) {
-  if (!isEmailValid(email))
-    return res.status(422).json(errorF("Email is not valid"));
-}
