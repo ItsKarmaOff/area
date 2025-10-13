@@ -115,7 +115,9 @@ export function ScheduleNode({
       body: ICronConfig;
     }) => await updateNodeCronValue(updateCronValue),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["nodeCron", props.data.nodeId] });
+      await queryClient.invalidateQueries({
+        queryKey: ["nodeCron", props.data.nodeId],
+      });
       setIsDialogOpen(false);
     },
   });

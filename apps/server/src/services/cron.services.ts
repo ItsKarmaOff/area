@@ -124,13 +124,17 @@ export async function reloadCronNode(nodeId: string, runOnce = true) {
     if (existing) {
       existing.stop();
       activeCronTasks.delete(nodeIdStr);
-      console.log(`Stopped existing cron task for node ${nodeIdStr} before reload`);
+      console.log(
+        `Stopped existing cron task for node ${nodeIdStr} before reload`
+      );
     }
 
     // Fetch configuration for this single node
     const cronConfig = await Cron.findById(nodeId);
     if (!cronConfig || !cronConfig.cronConfig?.cronExpression) {
-      console.warn(`Cron node ${nodeIdStr} has no valid configuration - cannot reload`);
+      console.warn(
+        `Cron node ${nodeIdStr} has no valid configuration - cannot reload`
+      );
       return { ok: false, message: "no-config" };
     }
 
@@ -153,11 +157,15 @@ export async function reloadCronNode(nodeId: string, runOnce = true) {
       });
 
       activeCronTasks.set(nodeIdStr, task);
-      console.log(`Cron task initialized for node ${nodeIdStr} with expression: ${cronExpression}`);
+      console.log(
+        `Cron task initialized for node ${nodeIdStr} with expression: ${cronExpression}`
+      );
 
       // Optionally run once immediately to initialize state
       if (runOnce) {
-        console.log(`Running cron node ${nodeIdStr} once immediately (runOnce=true)`);
+        console.log(
+          `Running cron node ${nodeIdStr} once immediately (runOnce=true)`
+        );
         await executeFlowFromTrigger(FlowType.triggerSchedule, {
           nodeId: nodeIdStr,
           flowId: String(cronConfig.flowId),
@@ -169,7 +177,10 @@ export async function reloadCronNode(nodeId: string, runOnce = true) {
 
       return { ok: true };
     } catch (error) {
-      console.error(`Failed to create cron task for node ${nodeIdStr} on reload:`, error);
+      console.error(
+        `Failed to create cron task for node ${nodeIdStr} on reload:`,
+        error
+      );
       return { ok: false, message: String(error) };
     }
   } catch (error) {

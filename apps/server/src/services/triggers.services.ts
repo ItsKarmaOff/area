@@ -47,7 +47,10 @@ export async function updateNodeCronValue(
   email: string,
   body: ICronConfig
 ): Promise<INodeCron | null> {
-  const updated = await Cron.findOneAndUpdate({ _id, email }, { cronConfig: body });
+  const updated = await Cron.findOneAndUpdate(
+    { _id, email },
+    { cronConfig: body }
+  );
   // Tenter de recharger la config. de ce cron uniquement
   try {
     console.log("Reloading cron node after update:", _id);

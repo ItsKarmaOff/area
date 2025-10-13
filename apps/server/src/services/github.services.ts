@@ -225,7 +225,10 @@ export async function reloadGithubRepo(
 
     return { ok: true };
   } catch (error) {
-    console.error(`Error reloading GitHub repo ${repository} for user ${email}:`, error);
+    console.error(
+      `Error reloading GitHub repo ${repository} for user ${email}:`,
+      error
+    );
     return { ok: false, message: String(error) };
   }
 }

@@ -101,10 +101,21 @@ export async function updateGithubPushNode(req: Request, res: Response) {
 
     // Tenter de recharger le polling pour ce repo uniquement
     try {
-      await reloadGithubRepo(String(user._id), user.email, accessToken, repository, false);
-      console.log(`Reloaded GitHub polling for repo ${repository} (node ${nodeId})`);
+      await reloadGithubRepo(
+        String(user._id),
+        user.email,
+        accessToken,
+        repository,
+        false
+      );
+      console.log(
+        `Reloaded GitHub polling for repo ${repository} (node ${nodeId})`
+      );
     } catch (error) {
-      console.error(`Failed to reload GitHub repo ${repository} after update:`, error);
+      console.error(
+        `Failed to reload GitHub repo ${repository} after update:`,
+        error
+      );
     }
 
     return res.status(200).json({
