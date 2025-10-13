@@ -49,7 +49,11 @@ r.post(
 
 r.post("/logout", ctrl.logout);
 
-r.delete("/delete_account", mdw.getUserFromCookies, withAuth(ctrl.deleteAccount));
+r.delete(
+  "/delete_account",
+  mdw.getUserFromCookies,
+  withAuth(ctrl.deleteAccount)
+);
 
 const authR: Router = r;
 

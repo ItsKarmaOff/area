@@ -29,8 +29,7 @@ export async function usersByEmail(req: Request, res: Response) {
       return res.status(400).json(errorF("Email is not valid"));
 
     const user = await srvc.findUsersByEmail(email);
-    if (user == null)
-      return res.status(404).json(errorF("User not found"));
+    if (user == null) return res.status(404).json(errorF("User not found"));
     return res.json(user);
   } catch (err) {
     return res.status(500).json(errorF("Server error: " + err));
