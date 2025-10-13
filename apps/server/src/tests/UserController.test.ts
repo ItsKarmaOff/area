@@ -1,30 +1,32 @@
-import { describe, it, before } from "node:test";
-import assert from "node:assert";
+import { describe, it, beforeAll, expect } from "vitest";
 import request from "supertest";
 import app from "../index";
 
 let testUserId: string;
-let token: string;
+let token: string | undefined;
 const testUserEmail = "test.user@example.com";
 const testUserPassword = process.env.TESTS_ACCOUNT_PASSWORD;
 
-before(async () => {
+beforeAll(async () => {
+  console.log("Before: UserController");
+
   const loginRes = await request(app)
     .post("/login")
-    .send({
-      email: testUserEmail,
-      password: testUserPassword,
-    })
+    .send({ email: testUserEmail, password: testUserPassword })
     .expect(200);
 
-  const cookies = loginRes.headers["set-cookie"] as unknown as string[] | undefined;
-  assert.ok(cookies, "Cookies must be defined");
+  const cookies = loginRes.headers["set-cookie"] as unknown as
+    | string[]
+    | undefined;
+  expect(cookies).toBeDefined();
 
-  const authCookie = cookies.find((cookie: string) => cookie.startsWith("auth="));
-  assert.ok(authCookie, "Auth cookie should be defined");
+  const authCookie = cookies?.find((cookie: string) =>
+    cookie.startsWith("auth=")
+  );
+  expect(authCookie).toBeDefined();
 
-  token = authCookie.split(";")[0].split("=")[1];
-  assert.ok(token, "Token should be defined");
+  token = authCookie?.split(";")[0].split("=")[1];
+  expect(token).toBeDefined();
 
   const meRes = await request(app)
     .get("/auth/me")
@@ -32,77 +34,43 @@ before(async () => {
     .expect(200);
 
   testUserId = meRes.body.user._id;
+}, 30000);
 
-  return testUserId;
-});
-
-const UserTest = describe("User controller", () => {
+describe("User controller", () => {
   it("GET /users should return a list of users", async () => {
-    try {
-      await request(app)
-        .get("/users")
-        .expect(200)
-        .expect("Content-Type", /json/)
-        .expect((res) => {
-          assert(Array.isArray(res.body), "Body should be an array");
-        });
-    } catch (error) {
-      console.error("Error:", error);
-      throw error;
-    }
+    const res = await request(app)
+      .get("/users")
+      .expect(200)
+      .expect("Content-Type", /json/);
+    expect(Array.isArray(res.body)).toBe(true);
   });
 
   it("GET /users/:id should return one user", async () => {
-    try {
-      await request(app)
-        .get(`/users/${testUserId}`)
-        .expect(200)
-        .expect("Content-Type", /json/);
-    } catch (error) {
-      console.error("Error:", error);
-      throw error;
-    }
+    await request(app)
+      .get(`/users/${testUserId}`)
+      .expect(200)
+      .expect("Content-Type", /json/);
   });
 
   it("GET /users/:email/email should return one user", async () => {
-    try {
-      await request(app)
-        .get(`/users/${testUserEmail}/email`)
-        .expect(200)
-        .expect("Content-Type", /json/);
-    } catch (error) {
-      console.error("Error:", error);
-      throw error;
-    }
+    await request(app)
+      .get(`/users/${testUserEmail}/email`)
+      .expect(200)
+      .expect("Content-Type", /json/);
   });
 
-  it("GET /users/:id should return 422 for user if not exist", async () => {
-    try {
-      await request(app)
-        .get("/users/invalid_id/email")
-        .expect(400);
-    } catch (error) {
-      console.error("Error:", error);
-      throw error;
-    }
+  it("GET /users/:id should return 422 for invalid id", async () => {
+    await request(app).get("/users/invalid_id/email").expect(400);
   });
 
   it("PUT /users/:email/email should update one user", async () => {
-    try {
-      const updateName = {
-        name: "Updated Name",
-      };
-      await request(app)
-        .put(`/users/${testUserEmail}/email`)
-        .send(updateName)
-        .expect(200)
-        .expect("Content-Type", /json/);
-      } catch (error) {
-      console.error("Error:", error);
-      throw error;
-    }
+    const updateName = { name: "Updated Name" };
+    await request(app)
+      .put(`/users/${testUserEmail}/email`)
+      .send(updateName)
+      .expect(200)
+      .expect("Content-Type", /json/);
   });
-
 
   /*it("DELETE /users/:email/email should delete one user", async () => {
     try {
@@ -123,5 +91,3 @@ const UserTest = describe("User controller", () => {
     }
   });*/
 });
-
-export default UserTest;

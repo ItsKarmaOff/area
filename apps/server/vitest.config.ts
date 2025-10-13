@@ -1,0 +1,10 @@
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    globals: true,
+    setupFiles: "./src/tests/setup.ts",
+    testTimeout: 30000,
+    sequence: { concurrent: false }, // exécute les fichiers un par un
+  },
+});

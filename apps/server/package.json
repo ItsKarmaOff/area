@@ -9,7 +9,7 @@
     "build": "tsup && pnpm run postbuild",
     "postbuild": "node scripts/mv-doc.cjs",
     "start": "node dist/server.js",
-    "test": "node --loader ts-node/esm --experimental-specifier-resolution=node src/tests/index.test.ts",
+    "test": "vitest run\n",
     "lint": "tsc --noEmit && eslint \"src/**/*.{js,jsx,ts,tsx}\" --fix",
     "debug": "node --loader ts-node/esm --experimental-specifier-resolution=node run-debug.mjs"
   },
@@ -60,7 +60,10 @@
     "@types/node": "^24.4.0",
     "@types/swagger-jsdoc": "^6.0.4",
     "@types/swagger-ui-express": "^4.1.8",
+    "@vitest/ui": "^3.2.4",
     "nodemon": "^3.1.10",
-    "ts-node": "^10.9.2"
+    "ts-node": "^10.9.2",
+    "tsx": "^4.20.6",
+    "vitest": "^3.2.4"
   }
 }
