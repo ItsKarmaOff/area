@@ -3,11 +3,15 @@ import { errorF } from "../utils/send";
 import axios from "axios";
 import { GithubPush, GithubFork } from "../schemas/triggers.schema";
 import { AreaService } from "../schemas/areaServices.schema";
-import { User } from "../schemas/users.schema";
 import { ServiceType } from "@repo/types";
 import { reloadGithubRepo } from "../services/github.services";
+import { preflightForkChecks } from "../utils/github.forkChecks";
+import { AuthenticatedRequest } from "../types/express";
 
-export async function updateGithubPushNode(req: Request, res: Response) {
+export async function updateGithubPushNode(
+  req: AuthenticatedRequest,
+  res: Response
+) {
   try {
     const { nodeId } = req.params;
     const { repository } = req.body;
@@ -16,17 +20,7 @@ export async function updateGithubPushNode(req: Request, res: Response) {
       return res.status(400).json(errorF("Repository is required"));
     }
 
-    // Récupérer le noeud GitHub pour obtenir l'email de l'utilisateur
-    const githubNode = await GithubPush.findById(nodeId);
-    if (!githubNode) {
-      return res.status(404).json(errorF("GitHub node not found"));
-    }
-
-    // Récupérer l'utilisateur et son token GitHub
-    const user = await User.findOne({ email: githubNode.email });
-    if (!user) {
-      return res.status(404).json(errorF("User not found"));
-    }
+    const user = req.user;
 
     const githubService = await AreaService.findOne({
       userId: user._id,
@@ -148,8 +142,6 @@ export async function getGithubPushNode(req: Request, res: Response) {
   }
 }
 
-// ============ Fork Execution Logic (shared) ============
-
 export async function executeForkCreation(params: {
   owner: string;
   repo: string;
@@ -161,157 +153,53 @@ export async function executeForkCreation(params: {
   const { owner, repo, accessToken, organization, name, default_branch_only } =
     params;
 
-  const targetName = name || `${repo}-fork`;
+  const preflight = await preflightForkChecks({
+    owner,
+    repo,
+    accessToken,
+    organization,
+    name,
+    default_branch_only,
+  });
 
-  try {
-    const userResp = await axios.get(`https://api.github.com/user`, {
-      headers: {
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
-
-    const currentLogin =
-      userResp.data && userResp.data.login ? String(userResp.data.login) : null;
-    const ownerTarget = organization ? organization : currentLogin;
-
-    if (!ownerTarget) {
-      return {
-        success: false,
-        error: "Unable to determine target owner",
-      };
-    }
-
-    if (ownerTarget.toLowerCase() === owner.toLowerCase()) {
-      return {
-        success: false,
-        error: "Cannot fork a repository into the same account or organization",
-      };
-    }
-
-    try {
-      const targetCheck = await axios.get(
-        `https://api.github.com/repos/${ownerTarget}/${targetName}`,
-        {
-          headers: {
-            Accept: "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
-
-      // If exists, inspect fork flag
-      console.log("Target repo exists:", targetCheck.data.full_name);
-      const isFork = !!targetCheck.data.fork;
-      if (!isFork) {
-        return {
-          success: false,
-          error: "Target repository already exists and is not a fork",
-        };
-      }
-
-      // if fork:true, check parent.full_name
-      const parentFull =
-        targetCheck.data.parent && targetCheck.data.parent.full_name
-          ? String(targetCheck.data.parent.full_name)
-          : null;
-      const sourceFull = `${owner}/${repo}`;
-      if (parentFull && parentFull.toLowerCase() !== sourceFull.toLowerCase()) {
-        return {
-          success: false,
-          error:
-            "Target repository exists but is a fork of a different repository",
-        };
-      }
-
-      // Otherwise it's a fork of the same repo -> Sync @TEMP
-      return {
-        success: true,
-        data: targetCheck.data,
-      };
-    } catch (e: unknown) {
-      if (axios.isAxiosError(e) && e.response && e.response.status === 404) {
-        // OK -> proceed to create fork
-      } else if (axios.isAxiosError(e) && e.response) {
-        return {
-          success: false,
-          error: `Unable to check target repository: ${e.response.statusText}`,
-        };
-      } else {
-        return {
-          success: false,
-          error: "Unable to check target repository",
-        };
-      }
-    }
-
-    // All checks passed -> create fork
-    try {
-      const body: Record<string, unknown> = {};
-      if (organization) body.organization = organization;
-      if (name) body.name = name;
-      if (typeof default_branch_only !== "undefined")
-        body.default_branch_only = !!default_branch_only;
-
-      const forkResp = await axios.post(
-        `https://api.github.com/repos/${owner}/${repo}/forks`,
-        body,
-        {
-          headers: {
-            Accept: "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
-
-      return { success: true, data: forkResp.data };
-    } catch (e: unknown) {
-      if (axios.isAxiosError(e) && e.response) {
-        return {
-          success: false,
-          error: `Fork creation failed: ${e.response.statusText}`,
-        };
-      }
-      return { success: false, error: "Failed to create fork" };
-    }
-  } catch (error) {
-    console.error("Error in executeForkCreation:", error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Unknown error",
-    };
+  if (!preflight.success) {
+    return { success: false, error: preflight.error };
   }
-}
 
-// ============ GithubFork Node Controllers ============
+  if (preflight.existsData) {
+    // @TEMP -> sync fork
+    return { success: true, data: preflight.existsData };
+  }
 
-export async function createGithubForkNode(req: Request, res: Response) {
+  // All checks passed -> create fork
   try {
-    const { email, flowId } = req.body;
+    const body: Record<string, unknown> = {};
+    if (organization) body.organization = organization;
+    if (name) body.name = name;
+    if (typeof default_branch_only !== "undefined")
+      body.default_branch_only = !!default_branch_only;
 
-    if (!email || !flowId) {
-      return res.status(400).json(errorF("Missing email or flowId"));
+    const forkResp = await axios.post(
+      `https://api.github.com/repos/${owner}/${repo}/forks`,
+      body,
+      {
+        headers: {
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
+
+    return { success: true, data: forkResp.data };
+  } catch (e: unknown) {
+    if (axios.isAxiosError(e) && e.response) {
+      return {
+        success: false,
+        error: `Fork creation failed: ${e.response.statusText}`,
+      };
     }
-
-    const newNode = await GithubFork.create({
-      email,
-      flowId,
-      repository: undefined,
-      organization: undefined,
-      name: undefined,
-      default_branch_only: true,
-    });
-
-    return res.status(201).json({
-      success: true,
-      nodeId: newNode._id,
-    });
-  } catch (error) {
-    console.error("Error creating GithubFork node:", error);
-    return res.status(500).json(errorF("Failed to create GithubFork node"));
+    return { success: false, error: "Failed to create fork" };
   }
 }
 
@@ -338,7 +226,10 @@ export async function getGithubForkNode(req: Request, res: Response) {
   }
 }
 
-export async function updateGithubForkNode(req: Request, res: Response) {
+export async function updateGithubForkNode(
+  req: AuthenticatedRequest,
+  res: Response
+) {
   try {
     const { nodeId } = req.params;
     const { repository, organization, name, default_branch_only } = req.body;
@@ -355,6 +246,45 @@ export async function updateGithubForkNode(req: Request, res: Response) {
         return res
           .status(400)
           .json(errorF("Invalid repository format. Use: owner/repo"));
+      }
+
+      const [owner, repo] = repository.split("/");
+      if (!owner || !repo) {
+        return res
+          .status(400)
+          .json(errorF("Invalid repository format. Use: owner/repo"));
+      }
+
+      const user = req.user;
+
+      const githubService = await AreaService.findOne({
+        userId: user._id,
+        type: ServiceType.github,
+      });
+
+      if (!githubService || !githubService.accessToken) {
+        return res
+          .status(401)
+          .json(
+            errorF(
+              "GitHub account not connected. Please connect your GitHub account in settings."
+            )
+          );
+      }
+
+      const accessToken = githubService.accessToken;
+
+      const preflight = await preflightForkChecks({
+        owner,
+        repo,
+        accessToken,
+        organization,
+        name,
+        default_branch_only,
+      });
+
+      if (!preflight.success) {
+        return res.status(400).json(errorF(preflight.error));
       }
     }
 
