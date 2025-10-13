@@ -7,7 +7,7 @@
       "outputs": ["dist/**"]
     },
     "lint": {},
-B    "test": {
+    "test": {
       "inputs": ["src/**", "package.json", "vitest.config.ts"]
     },
     "dev": {
