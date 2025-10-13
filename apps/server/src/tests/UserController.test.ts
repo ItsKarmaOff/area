@@ -2,7 +2,6 @@ import { describe, it, before } from "node:test";
 import assert from "node:assert";
 import request from "supertest";
 import app from "../index";
-import { initServer } from "../server";
 
 let testUserId: string;
 let token: string;
@@ -10,8 +9,6 @@ const testUserEmail = "test.user@example.com";
 const testUserPassword = process.env.TESTS_ACCOUNT_PASSWORD;
 
 before(async () => {
-  await initServer();
-
   const loginRes = await request(app)
     .post("/login")
     .send({
@@ -35,6 +32,8 @@ before(async () => {
     .expect(200);
 
   testUserId = meRes.body.user._id;
+
+  return testUserId;
 });
 
 const UserTest = describe("User controller", () => {
