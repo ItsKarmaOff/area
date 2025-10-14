@@ -93,7 +93,7 @@ export const githubActions: IAction[] = [
     method: HttpMethod.POST,
     icon: Goal,
     type: ActionType.reaction,
-  }
+  },
 ];
 
 export const gitlabActions: IAction[] = [

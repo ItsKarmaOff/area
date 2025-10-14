@@ -98,7 +98,8 @@ export default function CreateGithubIssue({
       toast.success("Issue configuration saved!");
       setIsOpen(false);
     } catch (error: unknown) {
-      if (error && typeof error === "object" && "message" in error) { // @TEMP -> Comme push, rajouter une gestion fine des vérifs.
+      if (error && typeof error === "object" && "message" in error) {
+        // @TEMP -> Comme push, rajouter une gestion fine des vérifs.
         toast.error(
           (error as { message: string }).message ||
             "Failed to save configuration"
@@ -169,9 +170,7 @@ export default function CreateGithubIssue({
                 </div>
 
                 <div className="grid gap-2 py-2">
-                  <Label htmlFor="title">
-                    Issue Title
-                  </Label>
+                  <Label htmlFor="title">Issue Title</Label>
                   <Input
                     id="title"
                     value={title}
