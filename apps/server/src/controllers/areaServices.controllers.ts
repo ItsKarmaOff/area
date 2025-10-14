@@ -87,15 +87,16 @@ export async function deleteServiceById(req: Request, res: Response) {
 async function consentToMicrosoft(req: AuthenticatedRequest, res: Response) {
   try {
     const user = req.user;
-    const redirect_uri = `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/microsoft/callback`;
+    const redirect_uri = `${process.env.SERVER_PUBLIC_URL}/services/microsoft/callback`;
 
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
       return res.status(500).json(errorF("Server configuration error"));
     }
-    const state = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
+    const state = jwt.sign({ userId: user._id, type: req.body.type }, process.env.JWT_SECRET, {
       expiresIn: "10m",
     });
+    console.log("Microsoft redirect URI:", redirect_uri);
     const params = new URLSearchParams({
       client_id: process.env.VITE_MICROSOFT_CLIENT_ID!,
       redirect_uri: redirect_uri,
@@ -378,6 +379,8 @@ async function linkMicrosoftService(req: Request, res: Response) {
     return res.status(400).json(errorF("Invalid state"));
   }
   const user_id = (payload as jwt.JwtPayload).userId;
+  const type = (payload as jwt.JwtPayload).type;
+  console.log("Microsoft OAuth callback for user:", user_id, "with type:", type);
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json(errorF("User in payload doesn't exist."));
   }
@@ -387,7 +390,7 @@ async function linkMicrosoftService(req: Request, res: Response) {
     client_secret: process.env.VITE_MICROSOFT_CLIENT_SECRET_VALUE!,
     grant_type: "authorization_code",
     code,
-    redirect_uri: `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/microsoft/callback`,
+    redirect_uri: `${process.env.SERVER_PUBLIC_URL}/services/microsoft/callback`,
     scope: [
       "openid",
       "profile",
@@ -420,7 +423,11 @@ async function linkMicrosoftService(req: Request, res: Response) {
     expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
   });
 
-  return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
+  if (type === "mobile") {
+    return res.redirect("mobile2://dashboard?connected=microsoft");
+  } else {
+    return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
+  }
 }
 
 async function linkLinkedInService(req: Request, res: Response) {
