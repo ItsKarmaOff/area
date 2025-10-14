@@ -287,25 +287,27 @@ export async function updateGithubForkNode(
 }
 
 export async function getGithubCreateIssueNode(req: Request, res: Response) {
-    try {
-      const { nodeId } = req.params;
+  try {
+    const { nodeId } = req.params;
 
-      const issueNode = await GithubCreateIssue.findById(nodeId);
+    const issueNode = await GithubCreateIssue.findById(nodeId);
 
-      if (!issueNode) {
-        return res.status(404).json(errorF("GithubCreateIssue node not found"));
-      }
-
-      return res.status(200).json({
-        success: true,
-        repository: issueNode.repository,
-        title: issueNode.title,
-        body: issueNode.body,
-      });
-    } catch (error) {
-      console.error("Error fetching GithubCreateIssue node:", error);
-      return res.status(500).json(errorF("Failed to fetch GithubCreateIssue node"));
+    if (!issueNode) {
+      return res.status(404).json(errorF("GithubCreateIssue node not found"));
     }
+
+    return res.status(200).json({
+      success: true,
+      repository: issueNode.repository,
+      title: issueNode.title,
+      body: issueNode.body,
+    });
+  } catch (error) {
+    console.error("Error fetching GithubCreateIssue node:", error);
+    return res
+      .status(500)
+      .json(errorF("Failed to fetch GithubCreateIssue node"));
+  }
 }
 
 export async function updateGithubCreateIssueNode(
