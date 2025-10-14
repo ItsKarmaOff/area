@@ -19,4 +19,11 @@ r.put(
 );
 r.get("/fork/node/:nodeId", github_ctrl.getGithubForkNode);
 
+r.put(
+  "/createIssue/node/:nodeId",
+  mdw.getUserFromCookies,
+  withAuth(github_ctrl.updateGithubCreateIssueNode)
+);
+/* r.get("/createIssue/node/:nodeId", github_ctrl.getGithubCreateIssueNode); */
+
 export default r;

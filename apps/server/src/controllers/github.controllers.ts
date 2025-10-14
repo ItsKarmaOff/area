@@ -285,3 +285,63 @@ export async function updateGithubForkNode(
     return res.status(500).json(errorF("Failed to update GithubFork node"));
   }
 }
+
+export async function updateGithubCreateIssueNode(
+  req: AuthenticatedRequest,
+  res: Response
+) {
+  try {
+    const { nodeId } = req.params;
+    const { repository, title, body } = req.body;
+
+    if (!repository) {
+      return res.status(400).json(errorF("Repository is required"));
+    }
+
+    const user = req.user;
+
+    const githubService = await AreaService.findOne({
+      userId: user._id,
+      type: ServiceType.github,
+    });
+
+    if (!githubService || !githubService.accessToken) {
+      return res
+        .status(401)
+        .json(
+          errorF(
+            "GitHub account not connected. Please connect your GitHub account in settings."
+          )
+        );
+    }
+
+    const accessToken = githubService.accessToken;
+
+    const initialCheck = await verifyRepositoryAccess(repository, accessToken);
+    if (!initialCheck.success) {
+      return res
+        .status(initialCheck.errorCode || 400)
+        .json(errorF(initialCheck.error));
+    }
+
+    const updatedNode = await GithubCreateIssue.findByIdAndUpdate(
+      nodeId,
+      {
+        repository: repository || undefined,
+        title: title,
+        body: body || undefined,
+      },
+      { new: true }
+    );
+
+    return res.status(200).json({
+      success: true,
+      node: updatedNode,
+    });
+  } catch (error) {
+    console.error("Error updating GithubCreateIssue node:", error);
+    return res
+      .status(500)
+      .json(errorF("Failed to update GithubCreateIssue node"));
+  }
+}
