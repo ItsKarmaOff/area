@@ -3,7 +3,7 @@ import '../global.css';
 
 import '~/translation';
 
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { AuthProvider } from '~/context/auth';
 import { PortalHost } from '@rn-primitives/portal';
 import { ThemeProvider as NavigationThemeProvider } from '@react-navigation/native';
@@ -12,11 +12,39 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { NAV_THEME } from '~/lib/themes';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Toasts } from '@backpackapp-io/react-native-toast';
+import { toast, Toasts } from '@backpackapp-io/react-native-toast';
+import { useEffect } from 'react';
+import * as Linking from 'expo-linking';
+
 
 const queryClient = new QueryClient();
 
 export default function Layout() {
+
+  useEffect(() => {
+    async function handleDeepLink(event: { url: string }) {
+      const parsed = Linking.parse(event.url);
+      const path = parsed.path;
+      const query = parsed.queryParams || {};
+
+      console.log('Deep link reçu:', parsed);
+
+      if (path === 'dashboard') {
+        toast.success(`${query.connected} connected successfully`);
+        await queryClient.invalidateQueries({ queryKey: ['services'] });
+        router.push('/dashboard');
+      }
+    }
+    const sub = Linking.addEventListener('url', handleDeepLink);
+
+    Linking.getInitialURL().then((url) => {
+      if (url) handleDeepLink({ url });
+    });
+    return () => sub.remove();
+  }, []);
+
+
+
   return (
     <SafeAreaProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
