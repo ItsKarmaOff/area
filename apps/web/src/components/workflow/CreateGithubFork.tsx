@@ -95,7 +95,7 @@ export default function CreateGithubFork({
       toast.success("Fork configuration saved!");
       setIsOpen(false);
     } catch (error: unknown) {
-      if (error && typeof error === "object" && "message" in error) {
+      if (error && typeof error === "object" && "message" in error) { // @TEMP -> Comme push, rajouter une gestion fine des vérifs.
         toast.error(
           (error as { message: string }).message ||
             "Failed to save configuration"

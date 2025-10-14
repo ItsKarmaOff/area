@@ -111,7 +111,7 @@ export async function getGithubPushNode(req: Request, res: Response) {
 
 export async function executeForkCreation(params: {
   owner: string;
-  repo: string;
+  repo: string; // @TEMP -> Migrer pour prendre le repo entier d'un coup.
   accessToken: string;
   organization?: string;
   name?: string;
@@ -284,6 +284,30 @@ export async function updateGithubForkNode(
     console.error("Error updating GithubFork node:", error);
     return res.status(500).json(errorF("Failed to update GithubFork node"));
   }
+}
+
+export async function executeGithubIssueCreation(params: {
+    owner: string;
+    repo: string; // @TEMP -> Migrer pour prendre le repo entier d'un coup.
+    accessToken: string;
+    title?: string;
+    body?: string;
+}): Promise<{ success: boolean; data?: unknown; error?: string }> {
+    const { owner, repo, accessToken, title, body } = params;
+
+    const initialCheck = await verifyRepositoryAccess(
+        `${owner}/${repo}`,
+        accessToken
+    );
+    if (!initialCheck.success) {
+        return { success: false, error: initialCheck.error };
+    }
+
+    // Process to create the issue
+    // Unimplemented yet
+    title; body;
+
+    return { success: false, error: "Not implemented yet" };
 }
 
 export async function getGithubCreateIssueNode(req: Request, res: Response) {

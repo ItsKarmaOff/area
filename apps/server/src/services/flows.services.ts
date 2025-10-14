@@ -1,4 +1,4 @@
-import { FlowType, IEdge, IFlow, INodePosition, INodes } from "@repo/types";
+import { FlowType, IEdge, IFlow, INodeGithubCreateIssue, INodeGithubFork, INodePosition, INodes } from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
 import {
   Cron,
@@ -7,13 +7,14 @@ import {
   GithubPush,
   GithubFork,
   Gitlab,
+  GithubCreateIssue,
 } from "../schemas/triggers.schema";
 import { User } from "../schemas/users.schema";
 import { AreaService } from "../schemas/areaServices.schema";
 import { ServiceType } from "@repo/types";
 
 import { sendDiscordMessage } from "./discord.services";
-import { executeForkCreation } from "../controllers/github.controllers";
+import { executeForkCreation, executeGithubIssueCreation } from "../controllers/github.controllers";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
@@ -290,7 +291,7 @@ async function executeNodeAction(
       }
 
       case FlowType.createGithubFork: {
-        const forkNode = await GithubFork.findById(node.nodeId);
+        const forkNode: INodeGithubFork | null = await GithubFork.findById(node.nodeId);
         if (!forkNode || !forkNode.repository) {
           console.log("GithubFork node not configured, skipping");
           return;
@@ -333,6 +334,55 @@ async function executeNodeAction(
           console.log(`GitHub fork created successfully`);
         } else {
           console.error(`GitHub fork creation failed: ${result.error}`);
+        }
+        break;
+      }
+
+      case FlowType.createGithubIssue: {
+        const issueNode: INodeGithubCreateIssue | null = await GithubCreateIssue.findById(node.nodeId);
+        if (!issueNode || !issueNode.repository || !issueNode.title) {
+          console.log("GithubCreateIssue node not configured, skipping");
+          return;
+        }
+
+        // Split repository into owner/repo
+        const [owner, repo] = issueNode.repository.split("/");
+        if (!owner || !repo) {
+          console.log(
+            "Invalid repository format in GithubCreateIssue node, skipping"
+          );
+          return;
+        }
+
+        // Get user and access token
+        const user = await User.findOne({ email: issueNode.email });
+        if (!user) {
+          console.log("User not found for GithubCreateIssue action");
+          return;
+        }
+
+        const githubService = await AreaService.findOne({
+          userId: user._id,
+          type: ServiceType.github,
+        });
+
+        if (!githubService || !githubService.accessToken) {
+          console.log("GitHub account not connected for user, skipping issue creation");
+          return;
+        }
+
+        const result = await executeGithubIssueCreation({
+            owner,
+            repo,
+            accessToken: githubService.accessToken,
+            title: issueNode.title,
+            body: issueNode.body,
+        });
+
+        if (result.success) {
+          console.log(`GitHub issue created successfully`);
+        } else {
+          console.error(`GitHub issue creation failed: ${result.error}`);
         }
         break;
       }

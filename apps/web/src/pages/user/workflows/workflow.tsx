@@ -40,6 +40,7 @@ import NewDiscordMessage from "@/components/workflow/NewDiscordMessage";
 import { SendDiscordMessage } from "@/components/workflow/SendDiscordMessage";
 import NewGithubPush from "@/components/workflow/NewGithubPush";
 import CreateGithubFork from "@/components/workflow/CreateGithubFork";
+import CreateGithubIssue from "@/components/workflow/CreateGithubIssue";
 import GitlabAction from "@/components/workflow/GitlabAction";
 import createGitlabIssue from "@/components/workflow/CreateGitlabIssue";
 import { Types } from "mongoose";
@@ -59,6 +60,7 @@ const nodeTypes: NodeTypes = {
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,
   createGithubFork: CreateGithubFork,
+  createGithubIssue: CreateGithubIssue,
   newGitlabPush: GitlabAction,
   newGitlabIssue: GitlabAction,
   createGitlabIssue: createGitlabIssue,

@@ -101,6 +101,11 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
       email: user.email,
       flowId: new mongoose.Types.ObjectId(id),
     });
+  if (body.type === FlowType.createGithubIssue)
+    node = await t_srvc.createNodeGithubCreateIssue({
+      email: user.email,
+      flowId: new mongoose.Types.ObjectId(id),
+    });
   if (body.type === FlowType.newGitlabPush)
     node = await t_srvc.createNodeGitlab({
       email: user.email,
