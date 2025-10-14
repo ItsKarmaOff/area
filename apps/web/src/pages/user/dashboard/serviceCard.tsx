@@ -25,11 +25,10 @@ function ServiceCard({
   const { t } = useTranslation();
   return (
     <Card
-      className={`relative transition-all duration-200 hover:shadow-md ${
-        isConnected
-          ? "border-primary/20 bg-primary/5"
-          : "border-border hover:border-primary/50"
-      }`}
+      className={`relative transition-all duration-200 hover:shadow-md ${isConnected
+        ? "border-primary/20 bg-primary/5"
+        : "border-border hover:border-primary/50"
+        }`}
     >
       <CardContent className="p-6">
         <ServiceCardHeader
@@ -56,6 +55,7 @@ function ServiceCard({
                   const resp = await fetchJSON({
                     method: Methods.POST,
                     path: "/services/" + type + "/url",
+                    body: { type: "web" },
                     token: "",
                   });
                   const { url } = resp;

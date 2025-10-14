@@ -842,7 +842,6 @@ export async function thirdServicesCallback(req: Request, res: Response) {
   }
 }
 
-
 async function getMicrosoftUser(accessToken: string) {
   const response = await fetch("https://graph.microsoft.com/v1.0/me", {
     headers: {
