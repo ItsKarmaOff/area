@@ -5,7 +5,7 @@ import { GithubPush, GithubFork } from "../schemas/triggers.schema";
 import { AreaService } from "../schemas/areaServices.schema";
 import { ServiceType } from "@repo/types";
 import { reloadGithubRepo } from "../services/github.services";
-import { preflightForkChecks } from "../utils/github.forkChecks";
+import { preflightForkChecks, verifyRepositoryAccess } from "../utils/github.check";
 import { AuthenticatedRequest } from "../types/express";
 
 export async function updateGithubPushNode(
@@ -39,51 +39,9 @@ export async function updateGithubPushNode(
 
     const accessToken = githubService.accessToken;
 
-    // Validation du repository via l'API GitHub avec le token de l'utilisateur
-    try {
-      await axios.get(`https://api.github.com/repos/${repository}/activity`, {
-        headers: {
-          Accept: "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28",
-          Authorization: `Bearer ${accessToken}`,
-        },
-        timeout: 5000, // 5 secondes max
-      });
-    } catch (validationError: unknown) {
-      if (axios.isAxiosError(validationError) && validationError.response) {
-        const status = validationError.response.status;
-        if (status === 404) {
-          return res
-            .status(404)
-            .json(
-              errorF(`Repository '${repository}' not found or not accessible`)
-            );
-        } else if (status === 403) {
-          return res
-            .status(403)
-            .json(errorF(`Access forbidden to repository '${repository}'`));
-        } else if (status === 401) {
-          return res
-            .status(401)
-            .json(
-              errorF(
-                "GitHub token is invalid or expired. Please reconnect your GitHub account."
-              )
-            );
-        }
-      }
-      // Autres erreurs (timeout, network, etc.)
-      const errorMessage =
-        validationError instanceof Error
-          ? validationError.message
-          : "Unknown error";
-      return res
-        .status(400)
-        .json(
-          errorF(
-            `Unable to validate repository '${repository}': ${errorMessage}`
-          )
-        );
+    const initialCheck = await verifyRepositoryAccess(repository, accessToken);
+    if (!initialCheck.success) {
+      return res.status(initialCheck.errorCode || 400).json(errorF(initialCheck.error));
     }
 
     // Mise à jour du repository après validation réussie
@@ -152,6 +110,11 @@ export async function executeForkCreation(params: {
 }): Promise<{ success: boolean; data?: unknown; error?: string }> {
   const { owner, repo, accessToken, organization, name, default_branch_only } =
     params;
+
+  const initialCheck = await verifyRepositoryAccess(`${owner}/${repo}`, accessToken);
+  if (!initialCheck.success) {
+    return { success: false, error: initialCheck.error };
+  }
 
   const preflight = await preflightForkChecks({
     owner,
@@ -273,6 +236,11 @@ export async function updateGithubForkNode(
       }
 
       const accessToken = githubService.accessToken;
+
+      const initialCheck = await verifyRepositoryAccess(repository, accessToken);
+      if (!initialCheck.success) {
+        return res.status(initialCheck.errorCode || 400).json(errorF(initialCheck.error));
+      }
 
       const preflight = await preflightForkChecks({
         owner,

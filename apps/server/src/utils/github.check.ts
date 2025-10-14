@@ -1,5 +1,36 @@
 import axios from "axios";
 
+export async function verifyRepositoryAccess(repoFullName: string, accessToken: string): Promise<
+    | { success: true }
+    | { success: false; errorCode: number; error: string }
+> {
+    try {
+        await axios.get(`https://api.github.com/repos/${repoFullName}/activity`, {
+            headers: {
+                Accept: "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            timeout: 5000, // 5 secondes max
+        });
+    } catch (validationError: unknown) {
+        if (axios.isAxiosError(validationError) && validationError.response) {
+            const status = validationError.response.status;
+            if (status === 404) {
+                return { success: false, errorCode: 404, error: `Repository '${repoFullName}' not found or not accessible` };
+            } else if (status === 403) {
+                return { success: false, errorCode: 403, error: `Access forbidden to repository '${repoFullName}'` };
+            } else if (status === 401) {
+                return { success: false, errorCode: 401, error: "GitHub token is invalid or expired. Please reconnect your GitHub account." };
+            }
+        }
+        // Autres erreurs (timeout, network, etc.)
+        const errorMessage = validationError instanceof Error ? validationError.message : "Unknown error";
+        return { success: false, errorCode: 500, error: `Error validating repository access: ${errorMessage}` };
+    }
+    return { success: true };
+}
+
 export async function preflightForkChecks(params: {
   owner: string;
   repo: string;
