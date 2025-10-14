@@ -291,9 +291,9 @@ export async function executeGithubIssueCreation(params: {
   repo: string; // @TEMP -> Migrer pour prendre le repo entier d'un coup.
   accessToken: string;
   title?: string;
-  body?: string;
+  issueBody?: string;
 }): Promise<{ success: boolean; data?: unknown; error?: string }> {
-  const { owner, repo, accessToken, title, body } = params;
+  const { owner, repo, accessToken, title, issueBody } = params;
 
   const initialCheck = await verifyRepositoryAccess(
     `${owner}/${repo}`,
@@ -307,7 +307,7 @@ export async function executeGithubIssueCreation(params: {
   try {
     const body: Record<string, unknown> = {};
     if (title) body.title = title;
-    if (body) body.body = body;
+    if (issueBody) body.body = issueBody;
 
     const issueResp = await axios.post(
       `https://api.github.com/repos/${owner}/${repo}/issues`,

@@ -334,7 +334,8 @@ async function executeNodeAction(
           return;
         }
 
-        const result = await executeForkCreation({ // @TEMP -> Essayer de dégrossir la fonction en déplaçant certaines vérifications dans la fct.
+        const result = await executeForkCreation({
+          // @TEMP -> Essayer de dégrossir la fonction en déplaçant certaines vérifications dans la fct.
           owner,
           repo,
           accessToken: githubService.accessToken,
@@ -392,7 +393,7 @@ async function executeNodeAction(
           repo,
           accessToken: githubService.accessToken,
           title: issueNode.title,
-          body: issueNode.body,
+          issueBody: issueNode.body,
         });
 
         if (result.success) {
