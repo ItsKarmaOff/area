@@ -85,6 +85,15 @@ export const githubActions: IAction[] = [
     icon: GitFork,
     type: ActionType.reaction,
   },
+  {
+    service: ServiceType.github,
+    id: FlowType.createGithubIssue,
+    title: 'GITHUB - Create issue',
+    description: 'create an issue on a GitHub repository',
+    method: HttpMethod.POST,
+    icon: Goal,
+    type: ActionType.reaction,
+  }
 ];
 
 export const gitlabActions: IAction[] = [
