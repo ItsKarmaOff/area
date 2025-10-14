@@ -6,7 +6,6 @@ import { Ping } from '~/components/Ping';
 import { View } from 'react-native';
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { APIConfigurator } from '~/components/APIConfigurator';
-import { EditScreenInfo } from '~/components/EditScreenInfo';
 import { LoginHandler } from '~/components/LoginHandler';
 import { Button } from '~/components/ui/button';
 import { useAuth } from '~/context/auth';
@@ -25,12 +24,11 @@ export default function Home() {
       />
       <KeyboardAvoidingView className="flex-1" behavior="padding">
         <Container>
-          <ScreenContent title="Home">
+          <ScreenContent>
             <KeyboardAwareScrollView
               className="my-5"
               contentContainerClassName="justify-center px-4 pt-6">
               <>
-                <EditScreenInfo path="app/index.tsx" />
                 <InternalizationExample />
                 <LoginHandler />
               </>
