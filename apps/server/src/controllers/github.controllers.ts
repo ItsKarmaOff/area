@@ -287,27 +287,28 @@ export async function updateGithubForkNode(
 }
 
 export async function executeGithubIssueCreation(params: {
-    owner: string;
-    repo: string; // @TEMP -> Migrer pour prendre le repo entier d'un coup.
-    accessToken: string;
-    title?: string;
-    body?: string;
+  owner: string;
+  repo: string; // @TEMP -> Migrer pour prendre le repo entier d'un coup.
+  accessToken: string;
+  title?: string;
+  body?: string;
 }): Promise<{ success: boolean; data?: unknown; error?: string }> {
-    const { owner, repo, accessToken, title, body } = params;
+  const { owner, repo, accessToken, title, body } = params;
 
-    const initialCheck = await verifyRepositoryAccess(
-        `${owner}/${repo}`,
-        accessToken
-    );
-    if (!initialCheck.success) {
-        return { success: false, error: initialCheck.error };
-    }
+  const initialCheck = await verifyRepositoryAccess(
+    `${owner}/${repo}`,
+    accessToken
+  );
+  if (!initialCheck.success) {
+    return { success: false, error: initialCheck.error };
+  }
 
-    // Process to create the issue
-    // Unimplemented yet
-    title; body;
+  // Process to create the issue
+  // Unimplemented yet
+  title;
+  body;
 
-    return { success: false, error: "Not implemented yet" };
+  return { success: false, error: "Not implemented yet" };
 }
 
 export async function getGithubCreateIssueNode(req: Request, res: Response) {
