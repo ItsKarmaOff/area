@@ -93,9 +93,13 @@ async function consentToMicrosoft(req: AuthenticatedRequest, res: Response) {
       console.error("JWT_SECRET is not defined in environment variables");
       return res.status(500).json(errorF("Server configuration error"));
     }
-    const state = jwt.sign({ userId: user._id, type: req.body.type }, process.env.JWT_SECRET, {
-      expiresIn: "10m",
-    });
+    const state = jwt.sign(
+      { userId: user._id, type: req.body.type },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "10m",
+      }
+    );
     console.log("Microsoft redirect URI:", redirect_uri);
     const params = new URLSearchParams({
       client_id: process.env.VITE_MICROSOFT_CLIENT_ID!,
@@ -380,7 +384,12 @@ async function linkMicrosoftService(req: Request, res: Response) {
   }
   const user_id = (payload as jwt.JwtPayload).userId;
   const type = (payload as jwt.JwtPayload).type;
-  console.log("Microsoft OAuth callback for user:", user_id, "with type:", type);
+  console.log(
+    "Microsoft OAuth callback for user:",
+    user_id,
+    "with type:",
+    type
+  );
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json(errorF("User in payload doesn't exist."));
   }

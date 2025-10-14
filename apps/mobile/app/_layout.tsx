@@ -16,11 +16,9 @@ import { toast, Toasts } from '@backpackapp-io/react-native-toast';
 import { useEffect } from 'react';
 import * as Linking from 'expo-linking';
 
-
 const queryClient = new QueryClient();
 
 export default function Layout() {
-
   useEffect(() => {
     async function handleDeepLink(event: { url: string }) {
       const parsed = Linking.parse(event.url);
@@ -42,8 +40,6 @@ export default function Layout() {
     });
     return () => sub.remove();
   }, []);
-
-
 
   return (
     <SafeAreaProvider>
