@@ -41,6 +41,7 @@ export enum FlowType {
   /* GitHub Nodes */
   newGithubPush = "newGithubPush",
   createGithubFork = "createGithubFork",
+  createGithubIssue = "createGithubIssue",
   /* GitLab Nodes */
   newGitlabPush = "newGitlabPush",
   newGitlabIssue = "newGitlabIssue",

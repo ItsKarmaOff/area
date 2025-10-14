@@ -3,6 +3,9 @@ import {
   INodeCron,
   INodeGoogle,
   INodeDiscord,
+  INodeNewGithubPush,
+  INodeGithubFork,
+  INodeGithubCreateIssue,
   INodeGitlab,
 } from "@repo/types";
 import {
@@ -11,9 +14,9 @@ import {
   Discord,
   GithubPush,
   GithubFork,
+  GithubCreateIssue,
   Gitlab,
 } from "../schemas/triggers.schema";
-import { INodeNewGithubPush, INodeGithubFork } from "@repo/types";
 import { reloadCronNode } from "./cron.services";
 
 export async function findNodeCronById(
@@ -93,6 +96,18 @@ export async function createNodeGithubFork(
     return result.toObject();
   } catch (error) {
     console.error("Error creating GithubFork node:", error);
+    return null;
+  }
+}
+
+export async function createNodeGithubCreateIssue(
+  body: Omit<INodeGithubCreateIssue, "_id">
+): Promise<INodeGithubCreateIssue | null> {
+  try {
+    const result = await GithubCreateIssue.create(body);
+    return result.toObject();
+  } catch (error) {
+    console.error("Error creating GithubCreateIssue node:", error);
     return null;
   }
 }

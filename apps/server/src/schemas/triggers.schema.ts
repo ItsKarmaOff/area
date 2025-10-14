@@ -5,6 +5,7 @@ import {
   INodeDiscord,
   INodeNewGithubPush,
   INodeGithubFork,
+  INodeGithubCreateIssue,
   INodeGitlab,
   GitlabWebhookType,
 } from "@repo/types";
@@ -75,6 +76,22 @@ export const GithubFork = model<INodeGithubFork & Document>(
   GithubForkSchema
 );
 export type IGithubForkSchema = InferSchemaType<typeof GithubForkSchema>;
+
+export const GithubCreateIssueSchema = new mongoose.Schema({
+  email: { type: String, required: true },
+  flowId: { type: Types.ObjectId, required: true },
+  repository: { type: String, required: false }, // Format: "owner/repo"
+  title: { type: String, required: false },
+  body: { type: String, required: false },
+});
+
+export const GithubCreateIssue = model<INodeGithubCreateIssue & Document>(
+  "GithubCreateIssue",
+  GithubCreateIssueSchema
+);
+export type IGithubCreateIssueSchema = InferSchemaType<
+  typeof GithubCreateIssueSchema
+>;
 
 export const GitlabSchema = new mongoose.Schema({
   email: { type: String, required: true },

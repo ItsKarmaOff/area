@@ -15,6 +15,7 @@ import {
   IntervalType,
   INodeNewGithubPush,
   INodeGithubFork,
+  INodeGithubCreateIssue,
   INodeGitlab,
 } from "@repo/types";
 import { AuthenticatedRequest } from "../types/express";
@@ -61,6 +62,7 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
     | INodeDiscord
     | INodeNewGithubPush
     | INodeGithubFork
+    | INodeGithubCreateIssue
     | INodeGitlab
     | null = null;
 

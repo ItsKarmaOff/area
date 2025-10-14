@@ -54,6 +54,12 @@ export interface INodeGithubFork extends INodeGithub {
   default_branch_only?: boolean;
 }
 
+export interface INodeGithubCreateIssue extends INodeGithub {
+  repository?: string; // Format: "owner/repo"
+  title?: string;
+  body?: string;
+}
+
 export enum GitlabWebhookType {
   "push",
   "issue",

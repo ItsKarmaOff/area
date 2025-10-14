@@ -1,11 +1,18 @@
 import { Request, Response } from "express";
 import { errorF } from "../utils/send";
 import axios from "axios";
-import { GithubPush, GithubFork } from "../schemas/triggers.schema";
+import {
+  GithubPush,
+  GithubFork,
+  GithubCreateIssue,
+} from "../schemas/triggers.schema";
 import { AreaService } from "../schemas/areaServices.schema";
 import { ServiceType } from "@repo/types";
 import { reloadGithubRepo } from "../services/github.services";
-import { preflightForkChecks, verifyRepositoryAccess } from "../utils/github.check";
+import {
+  preflightForkChecks,
+  verifyRepositoryAccess,
+} from "../utils/github.check";
 import { AuthenticatedRequest } from "../types/express";
 
 export async function updateGithubPushNode(
@@ -41,7 +48,9 @@ export async function updateGithubPushNode(
 
     const initialCheck = await verifyRepositoryAccess(repository, accessToken);
     if (!initialCheck.success) {
-      return res.status(initialCheck.errorCode || 400).json(errorF(initialCheck.error));
+      return res
+        .status(initialCheck.errorCode || 400)
+        .json(errorF(initialCheck.error));
     }
 
     // Mise à jour du repository après validation réussie
@@ -111,7 +120,10 @@ export async function executeForkCreation(params: {
   const { owner, repo, accessToken, organization, name, default_branch_only } =
     params;
 
-  const initialCheck = await verifyRepositoryAccess(`${owner}/${repo}`, accessToken);
+  const initialCheck = await verifyRepositoryAccess(
+    `${owner}/${repo}`,
+    accessToken
+  );
   if (!initialCheck.success) {
     return { success: false, error: initialCheck.error };
   }
@@ -202,58 +214,50 @@ export async function updateGithubForkNode(
       return res.status(404).json(errorF("GithubFork node not found"));
     }
 
-    // Validate repository format if provided
-    if (repository) {
-      const repoPattern = /^[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+$/;
-      if (!repoPattern.test(repository)) {
-        return res
-          .status(400)
-          .json(errorF("Invalid repository format. Use: owner/repo"));
-      }
+    const [owner, repo] = repository.split("/");
+    if (!owner || !repo) {
+      return res
+        .status(400)
+        .json(errorF("Invalid repository format. Use: owner/repo"));
+    }
 
-      const [owner, repo] = repository.split("/");
-      if (!owner || !repo) {
-        return res
-          .status(400)
-          .json(errorF("Invalid repository format. Use: owner/repo"));
-      }
+    const user = req.user;
 
-      const user = req.user;
+    const githubService = await AreaService.findOne({
+      userId: user._id,
+      type: ServiceType.github,
+    });
 
-      const githubService = await AreaService.findOne({
-        userId: user._id,
-        type: ServiceType.github,
-      });
+    if (!githubService || !githubService.accessToken) {
+      return res
+        .status(401)
+        .json(
+          errorF(
+            "GitHub account not connected. Please connect your GitHub account in settings."
+          )
+        );
+    }
 
-      if (!githubService || !githubService.accessToken) {
-        return res
-          .status(401)
-          .json(
-            errorF(
-              "GitHub account not connected. Please connect your GitHub account in settings."
-            )
-          );
-      }
+    const accessToken = githubService.accessToken;
 
-      const accessToken = githubService.accessToken;
+    const initialCheck = await verifyRepositoryAccess(repository, accessToken);
+    if (!initialCheck.success) {
+      return res
+        .status(initialCheck.errorCode || 400)
+        .json(errorF(initialCheck.error));
+    }
 
-      const initialCheck = await verifyRepositoryAccess(repository, accessToken);
-      if (!initialCheck.success) {
-        return res.status(initialCheck.errorCode || 400).json(errorF(initialCheck.error));
-      }
+    const preflight = await preflightForkChecks({
+      owner,
+      repo,
+      accessToken,
+      organization,
+      name,
+      default_branch_only,
+    });
 
-      const preflight = await preflightForkChecks({
-        owner,
-        repo,
-        accessToken,
-        organization,
-        name,
-        default_branch_only,
-      });
-
-      if (!preflight.success) {
-        return res.status(400).json(errorF(preflight.error));
-      }
+    if (!preflight.success) {
+      return res.status(400).json(errorF(preflight.error));
     }
 
     // Update fields
