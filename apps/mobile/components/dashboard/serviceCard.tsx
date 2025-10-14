@@ -57,11 +57,10 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
 
   return (
     <Card
-      className={`mx-2 mb-4 ${
-        isConnected
+      className={`mx-2 mb-4 ${isConnected
           ? 'border-green-200 bg-green-50/50 dark:border-green-800 dark:bg-green-900/20'
           : 'border-border hover:border-primary/50'
-      }`}>
+        }`}>
       <CardContent className="p-4">
         <ServiceCardHeader
           type={type as ServiceType}
@@ -87,10 +86,7 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
                     method: Methods.POST,
                     path: '/services/' + type + '/url',
                     body: {
-                      redirect_uri: 'mobile2://services/{provider}/callback'.replace(
-                        '{provider}',
-                        type
-                      ),
+                      type: 'mobile',
                     },
                     token: '',
                   });
