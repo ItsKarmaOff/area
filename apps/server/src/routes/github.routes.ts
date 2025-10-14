@@ -24,6 +24,6 @@ r.put(
   mdw.getUserFromCookies,
   withAuth(github_ctrl.updateGithubCreateIssueNode)
 );
-/* r.get("/createIssue/node/:nodeId", github_ctrl.getGithubCreateIssueNode); */
+r.get("/createIssue/node/:nodeId", github_ctrl.getGithubCreateIssueNode);
 
 export default r;
