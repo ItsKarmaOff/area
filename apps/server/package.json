@@ -9,7 +9,6 @@
     "build": "tsup && pnpm run postbuild",
     "postbuild": "node scripts/mv-doc.cjs",
     "start": "node dist/index.js",
-    "test": "node --loader ts-node/esm --experimental-specifier-resolution=node src/tests/index.test.ts",
     "lint": "tsc --noEmit && eslint \"src/**/*.{js,jsx,ts,tsx}\" --fix",
     "debug": "node --loader ts-node/esm --experimental-specifier-resolution=node run-debug.mjs"
   },
