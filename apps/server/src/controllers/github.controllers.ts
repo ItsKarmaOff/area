@@ -304,11 +304,33 @@ export async function executeGithubIssueCreation(params: {
   }
 
   // Process to create the issue
-  // Unimplemented yet
-  title;
-  body;
+  try {
+    const body: Record<string, unknown> = {};
+    if (title) body.title = title;
+    if (body) body.body = body;
 
-  return { success: false, error: "Not implemented yet" };
+    const issueResp = await axios.post(
+      `https://api.github.com/repos/${owner}/${repo}/issues`,
+      body,
+      {
+        headers: {
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
+
+    return { success: true, data: issueResp.data };
+  } catch (e: unknown) {
+    if (axios.isAxiosError(e) && e.response) {
+      return {
+        success: false,
+        error: `Issue creation failed: ${e.response.statusText}`,
+      };
+    }
+    return { success: false, error: "Failed to create issue" };
+  }
 }
 
 export async function getGithubCreateIssueNode(req: Request, res: Response) {
