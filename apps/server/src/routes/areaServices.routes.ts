@@ -25,8 +25,6 @@ router.post(
   withAuth(ctrl.thirdServicesUrl)
 );
 
-router.post("/:provider/callback", ctrl.thirdServicesCallbackMobile);
-
 router.get(
   "/:provider/info",
   auth_mdw.getUserFromCookies,
