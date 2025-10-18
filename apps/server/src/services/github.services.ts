@@ -32,6 +32,8 @@ function getUserRepoKey(userId: string, repository: string): string {
   return `${userId}:${repository}`;
 }
 
+let githubPollingInterval: NodeJS.Timeout | undefined;
+
 export function startGithubPolling() {
   console.log("Starting GitHub polling service...");
 
@@ -39,7 +41,15 @@ export function startGithubPolling() {
   pollGithubEvents();
 
   // Puis tous les polls intervals
-  setInterval(pollGithubEvents, POLL_INTERVAL);
+  githubPollingInterval = setInterval(pollGithubEvents, POLL_INTERVAL);
+}
+
+export function stopGithubPolling() {
+  if (githubPollingInterval) {
+    clearInterval(githubPollingInterval);
+    githubPollingInterval = undefined;
+    console.log("GitHub polling service stopped");
+  }
 }
 
 async function pollGithubEvents() {
@@ -54,9 +64,9 @@ async function pollGithubEvents() {
       return; // Pas de flows actifs avec GitHub, pas besoin de poller
     }
 
-    console.log(
-      `Found ${flowsWithGithubPush.length} active flow(s) with GitHub trigger`
-    );
+    //console.log(
+    //  `Found ${flowsWithGithubPush.length} active flow(s) with GitHub trigger`
+    //);
 
     // Map pour grouper les repos par utilisateur
     const reposByUser = new Map<string, Set<string>>();

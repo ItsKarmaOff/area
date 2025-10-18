@@ -26,7 +26,7 @@ export async function setupDiscordBot() {
       ],
     });
 
-    discordClient.on("ready", () => {
+    discordClient.on("clientReady", () => {
       console.log(`Discord bot logged in as ${discordClient?.user?.tag}`);
     });
 
@@ -74,6 +74,14 @@ export async function shutdownDiscordBot() {
     await discordClient.destroy();
     discordClient = null;
     console.log("Discord bot shut down");
+  }
+}
+
+export async function stopDiscordBot() {
+  if (discordClient) {
+    await discordClient.destroy();
+    discordClient = null;
+    console.log("Discord bot stopped");
   }
 }
 
