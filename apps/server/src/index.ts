@@ -27,6 +27,10 @@ const swaggerPath = path.join(__dirname, "./swagger/doc.yaml");
 const swaggerDocument = parse(readFileSync(swaggerPath, "utf8"));
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+app.use((req, res, next) => {
+  res.setHeader("ngrok-skip-browser-warning", "true");
+  next();
+});
 
 mongoose
   .connect(process.env.MONGO_URI ?? "")
