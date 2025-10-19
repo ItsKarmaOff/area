@@ -4,6 +4,7 @@ import {
   IFlow,
   INodeGithubCreateIssue,
   INodeGithubFork,
+  INodeGithubRunWorkflow,
   INodePosition,
   INodes,
 } from "@repo/types";
@@ -16,6 +17,7 @@ import {
   GithubFork,
   Gitlab,
   GithubCreateIssue,
+  GithubRunWorkflow,
 } from "../schemas/triggers.schema";
 import { User } from "../schemas/users.schema";
 import { AreaService } from "../schemas/areaServices.schema";
@@ -25,6 +27,7 @@ import { sendDiscordMessage } from "./discord.services";
 import {
   executeForkCreation,
   executeGithubIssueCreation,
+  executeWorkflowDispatch,
 } from "../controllers/github.controllers";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
@@ -96,6 +99,10 @@ async function cleanupSpecializedData(
       await GithubPush.findOneAndDelete({ _id: nodeId }),
     createGithubFork: async () =>
       await GithubFork.findOneAndDelete({ _id: nodeId }),
+    createGithubIssue: async () =>
+      await GithubCreateIssue.findOneAndDelete({ _id: nodeId }),
+    runGithubWorkflow: async () =>
+      await GithubRunWorkflow.findOneAndDelete({ _id: nodeId }),
   };
   const cleanupFn = cleanupMap[nodeType as keyof typeof cleanupMap];
   if (cleanupFn) {
@@ -204,6 +211,9 @@ export async function deleteFlow(
   await Google.deleteMany({ flowId: id });
   await Discord.deleteMany({ flowId: id });
   await GithubPush.deleteMany({ flowId: id });
+  await GithubFork.deleteMany({ flowId: id });
+  await GithubCreateIssue.deleteMany({ flowId: id });
+  await GithubRunWorkflow.deleteMany({ flowId: id });
 
   return Flow.findOneAndDelete({ _id: id, email });
 }
@@ -400,6 +410,65 @@ async function executeNodeAction(
           console.log(`GitHub issue created successfully`);
         } else {
           console.error(`GitHub issue creation failed: ${result.error}`);
+        }
+        break;
+      }
+
+      case FlowType.runGithubWorkflow: {
+        const workflowNode: INodeGithubRunWorkflow | null =
+          await GithubRunWorkflow.findById(node.nodeId);
+        if (
+          !workflowNode ||
+          !workflowNode.repository ||
+          !workflowNode.workflowId
+        ) {
+          console.log("GithubRunWorkflow node not configured, skipping");
+          return;
+        }
+
+        // Split repository into owner/repo
+        const [owner, repo] = workflowNode.repository.split("/");
+        if (!owner || !repo) {
+          console.log(
+            "Invalid repository format in GithubRunWorkflow node, skipping"
+          );
+          return;
+        }
+
+        // Get user and access token
+        const user = await User.findOne({ email: workflowNode.email });
+        if (!user) {
+          console.log("User not found for GithubRunWorkflow action");
+          return;
+        }
+
+        const githubService = await AreaService.findOne({
+          userId: user._id,
+          type: ServiceType.github,
+        });
+
+        if (!githubService || !githubService.accessToken) {
+          console.log(
+            "GitHub account not connected for user, skipping workflow dispatch"
+          );
+          return;
+        }
+
+        const result = await executeWorkflowDispatch({
+          owner,
+          repo,
+          accessToken: githubService.accessToken,
+          workflowId: workflowNode.workflowId,
+          ref: workflowNode.ref,
+          inputs: workflowNode.inputs,
+        });
+
+        if (result.success) {
+          console.log(
+            `GitHub workflow ${workflowNode.workflowId} triggered successfully`
+          );
+        } else {
+          console.error(`GitHub workflow dispatch failed: ${result.error}`);
         }
         break;
       }

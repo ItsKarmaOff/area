@@ -26,4 +26,17 @@ r.put(
 );
 r.get("/createIssue/node/:nodeId", github_ctrl.getGithubCreateIssueNode);
 
+r.put(
+  "/runWorkflow/node/:nodeId",
+  mdw.getUserFromCookies,
+  withAuth(github_ctrl.updateGithubRunWorkflowNode)
+);
+r.get("/runWorkflow/node/:nodeId", github_ctrl.getGithubRunWorkflowNode);
+
+r.get(
+  "/workflows",
+  mdw.getUserFromCookies,
+  withAuth(github_ctrl.listWorkflows)
+);
+
 export default r;

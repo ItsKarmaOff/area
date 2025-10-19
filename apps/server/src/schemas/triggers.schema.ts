@@ -6,6 +6,7 @@ import {
   INodeNewGithubPush,
   INodeGithubFork,
   INodeGithubCreateIssue,
+  INodeGithubRunWorkflow,
   INodeGitlab,
   GitlabWebhookType,
 } from "@repo/types";
@@ -91,6 +92,23 @@ export const GithubCreateIssue = model<INodeGithubCreateIssue & Document>(
 );
 export type IGithubCreateIssueSchema = InferSchemaType<
   typeof GithubCreateIssueSchema
+>;
+
+export const GithubRunWorkflowSchema = new mongoose.Schema({
+  email: { type: String, required: true },
+  flowId: { type: Types.ObjectId, required: true },
+  repository: { type: String, required: false }, // Format: "owner/repo"
+  workflowId: { type: String, required: false }, // Workflow file name or ID
+  ref: { type: String, required: false }, // Branch or tag name
+  inputs: { type: mongoose.Schema.Types.Mixed, required: false }, // Workflow inputs as JSON
+});
+
+export const GithubRunWorkflow = model<INodeGithubRunWorkflow & Document>(
+  "GithubRunWorkflow",
+  GithubRunWorkflowSchema
+);
+export type IGithubRunWorkflowSchema = InferSchemaType<
+  typeof GithubRunWorkflowSchema
 >;
 
 export const GitlabSchema = new mongoose.Schema({

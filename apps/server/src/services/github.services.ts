@@ -232,3 +232,112 @@ export async function reloadGithubRepo(
     return { ok: false, message: String(error) };
   }
 }
+
+// List all workflows in a repository
+export async function listRepositoryWorkflows(
+  owner: string,
+  repo: string,
+  accessToken: string
+): Promise<{ success: boolean; data?: unknown; error?: string }> {
+  try {
+    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/actions/workflows`;
+
+    const response = await axios.get(apiUrl, {
+      headers: {
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    return { success: true, data: response.data };
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+      const statusCode = error.response?.status;
+      const errorMessage = error.response?.data?.message || error.message;
+
+      if (statusCode === 404) {
+        return {
+          success: false,
+          error: `Repository ${owner}/${repo} not found or no workflows available`,
+        };
+      }
+
+      return {
+        success: false,
+        error: `Failed to list workflows: ${errorMessage}`,
+      };
+    }
+
+    return {
+      success: false,
+      error: "An unexpected error occurred while listing workflows",
+    };
+  }
+}
+
+// Trigger a workflow dispatch event
+export async function runWorkflow(
+  owner: string,
+  repo: string,
+  workflowId: string,
+  ref: string,
+  inputs: Record<string, string | number | boolean> | undefined,
+  accessToken: string
+): Promise<{ success: boolean; data?: unknown; error?: string }> {
+  try {
+    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflowId}/dispatches`;
+
+    const body: Record<string, unknown> = {
+      ref: ref || "main", // Default to main branch if not specified
+    };
+
+    // Only include inputs if they are provided
+    if (inputs && Object.keys(inputs).length > 0) {
+      body.inputs = inputs;
+    }
+
+    await axios.post(apiUrl, body, {
+      headers: {
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    // GitHub returns 204 No Content on success
+    return {
+      success: true,
+      data: { message: "Workflow dispatch triggered successfully" },
+    };
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+      const statusCode = error.response?.status;
+      const errorMessage = error.response?.data?.message || error.message;
+
+      if (statusCode === 404) {
+        return {
+          success: false,
+          error: `Workflow ${workflowId} not found in ${owner}/${repo}`,
+        };
+      }
+
+      if (statusCode === 422) {
+        return {
+          success: false,
+          error: `Workflow dispatch failed: ${errorMessage}. Ensure the workflow has workflow_dispatch trigger and the ref exists.`,
+        };
+      }
+
+      return {
+        success: false,
+        error: `Failed to trigger workflow: ${errorMessage}`,
+      };
+    }
+
+    return {
+      success: false,
+      error: "An unexpected error occurred while triggering workflow",
+    };
+  }
+}

@@ -13,6 +13,7 @@ import {
   MessageSquare,
   Send,
   Clock,
+  Play,
 } from "lucide-react";
 
 export const POLL_INTERVAL = 30000; // 30 seconds
@@ -101,6 +102,15 @@ export const githubActions: IAction[] = [
     description: "create an issue on a GitHub repository",
     method: HttpMethod.POST,
     icon: Goal,
+    type: ActionType.reaction,
+  },
+  {
+    service: ServiceType.github,
+    id: FlowType.runGithubWorkflow,
+    title: "GITHUB - Run workflow",
+    description: "trigger a workflow dispatch event on a GitHub repository",
+    method: HttpMethod.POST,
+    icon: Play,
     type: ActionType.reaction,
   },
 ];

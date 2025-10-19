@@ -1,5 +1,71 @@
 import axios from "axios";
 
+/**
+ * Synchronizes a fork with its upstream repository
+ * @param owner - Fork owner (username or organization)
+ * @param repo - Fork repository name
+ * @param branch - Branch to sync with upstream
+ * @param accessToken - GitHub access token
+ * @returns Result object with success status, data, or error message
+ */
+export async function syncForkWithUpstream(params: {
+  owner: string;
+  repo: string;
+  branch: string;
+  accessToken: string;
+}): Promise<{ success: boolean; data?: unknown; error?: string }> {
+  const { owner, repo, branch, accessToken } = params;
+
+  try {
+    const response = await axios.post(
+      `https://api.github.com/repos/${owner}/${repo}/merge-upstream`,
+      { branch },
+      {
+        headers: {
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
+
+    return { success: true, data: response.data };
+  } catch (e: unknown) {
+    if (axios.isAxiosError(e) && e.response) {
+      const status = e.response.status;
+      const statusText = e.response.statusText;
+
+      switch (status) {
+        case 404:
+          return {
+            success: false,
+            error: "Fork or upstream repository not found",
+          };
+        case 409:
+          return {
+            success: false,
+            error:
+              "Merge conflict detected. Manual resolution required in GitHub.",
+          };
+        case 422:
+          return {
+            success: false,
+            error: `Validation failed: branch '${branch}' may not exist or cannot be synced`,
+          };
+        default:
+          return {
+            success: false,
+            error: `Fork sync failed: ${statusText}`,
+          };
+      }
+    }
+    return {
+      success: false,
+      error: e instanceof Error ? e.message : "Failed to sync fork",
+    };
+  }
+}
+
 export async function verifyRepositoryAccess(
   repoFullName: string,
   accessToken: string

@@ -6,6 +6,7 @@ import {
   INodeNewGithubPush,
   INodeGithubFork,
   INodeGithubCreateIssue,
+  INodeGithubRunWorkflow,
   INodeGitlab,
 } from "@repo/types";
 import {
@@ -15,6 +16,7 @@ import {
   GithubPush,
   GithubFork,
   GithubCreateIssue,
+  GithubRunWorkflow,
   Gitlab,
 } from "../schemas/triggers.schema";
 import { reloadCronNode } from "./cron.services";
@@ -108,6 +110,18 @@ export async function createNodeGithubCreateIssue(
     return result.toObject();
   } catch (error) {
     console.error("Error creating GithubCreateIssue node:", error);
+    return null;
+  }
+}
+
+export async function createNodeGithubRunWorkflow(
+  body: Omit<INodeGithubRunWorkflow, "_id">
+): Promise<INodeGithubRunWorkflow | null> {
+  try {
+    const result = await GithubRunWorkflow.create(body);
+    return result.toObject();
+  } catch (error) {
+    console.error("Error creating GithubRunWorkflow node:", error);
     return null;
   }
 }

@@ -14,6 +14,7 @@ export type {
   INodeNewGithubPush,
   INodeGithubFork,
   INodeGithubCreateIssue,
+  INodeGithubRunWorkflow,
   INodeGitlab,
 } from "./schemas/Triggers";
 export { IntervalType, GitlabWebhookType } from "./schemas/Triggers";

@@ -60,6 +60,13 @@ export interface INodeGithubCreateIssue extends INodeGithub {
   body?: string;
 }
 
+export interface INodeGithubRunWorkflow extends INodeGithub {
+  repository?: string; // Format: "owner/repo"
+  workflowId?: string; // Workflow file name or ID
+  ref?: string; // Branch or tag name to run the workflow on
+  inputs?: Record<string, string | number | boolean>; // Optional workflow inputs
+}
+
 export enum GitlabWebhookType {
   "push",
   "issue",

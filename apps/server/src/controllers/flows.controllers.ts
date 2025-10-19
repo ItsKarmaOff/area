@@ -16,6 +16,7 @@ import {
   INodeNewGithubPush,
   INodeGithubFork,
   INodeGithubCreateIssue,
+  INodeGithubRunWorkflow,
   INodeGitlab,
 } from "@repo/types";
 import { AuthenticatedRequest } from "../types/express";
@@ -63,6 +64,7 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
     | INodeNewGithubPush
     | INodeGithubFork
     | INodeGithubCreateIssue
+    | INodeGithubRunWorkflow
     | INodeGitlab
     | null = null;
 
@@ -103,6 +105,11 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
     });
   if (body.type === FlowType.createGithubIssue)
     node = await t_srvc.createNodeGithubCreateIssue({
+      email: user.email,
+      flowId: new mongoose.Types.ObjectId(id),
+    });
+  if (body.type === FlowType.runGithubWorkflow)
+    node = await t_srvc.createNodeGithubRunWorkflow({
       email: user.email,
       flowId: new mongoose.Types.ObjectId(id),
     });
