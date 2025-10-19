@@ -18,20 +18,34 @@ export function ErrorPanel({ flowId, highlightedNodeId }: ErrorPanelProps) {
   const [animatingNodeId, setAnimatingNodeId] = useState<string | null>(null);
   const errorRefsMap = useRef<Map<string, HTMLDivElement>>(new Map());
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const hasErrorsAppearedRef = useRef(false);
 
-  // Load collapse state from localStorage on mount
+  // When errors first appear, always default to collapsed (ignore localStorage)
+  // After that, load from localStorage for user preference
   useEffect(() => {
-    const savedState = localStorage.getItem("errorPanelCollapsed");
-    if (savedState !== null) {
-      setIsCollapsed(JSON.parse(savedState));
-    } else {
-      setIsCollapsed(true); // Default to collapsed
+    if (errorData && errorData.errorCount > 0 && !hasErrorsAppearedRef.current) {
+      // First time errors appeared - force collapsed state
+      hasErrorsAppearedRef.current = true;
+      setIsCollapsed(true);
+      localStorage.setItem("errorPanelCollapsed", "true");
+    }
+  }, [errorData]);
+
+  // Load collapse state from localStorage only after errors have appeared
+  useEffect(() => {
+    if (hasErrorsAppearedRef.current) {
+      const savedState = localStorage.getItem("errorPanelCollapsed");
+      if (savedState !== null) {
+        setIsCollapsed(JSON.parse(savedState));
+      }
     }
   }, []);
 
-  // Save collapse state to localStorage when it changes
+  // Save collapse state to localStorage when it changes (user interaction)
   useEffect(() => {
-    localStorage.setItem("errorPanelCollapsed", JSON.stringify(isCollapsed));
+    if (hasErrorsAppearedRef.current) {
+      localStorage.setItem("errorPanelCollapsed", JSON.stringify(isCollapsed));
+    }
   }, [isCollapsed]);
 
   // Handle highlighted node - expand panel and scroll to error
