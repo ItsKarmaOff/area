@@ -46,3 +46,33 @@ export enum FlowType {
   newGitlabIssue = "newGitlabIssue",
   createGitlabIssue = "createGitlabIssue",
 }
+
+export interface IFlowVariables {
+  // Global
+  triggered_at?: string;
+
+  // Depending on the trigger
+
+  author?: string, // Discord
+  author_username?: string, // Discord
+  content?: string, // Discord
+  guild?: string, // Discord
+  channel?: string, // Discord
+
+  repository?: string; // GitHub and GitLab
+
+  /*commits?: {
+    id: string;
+    message: string;
+    author: { name: string; email?: string };
+    timestamp: string;
+    url: string;
+  }[],*/
+
+  issue_id?: number; // GitLab
+  issue_title?: string; // GitLab
+  issue_description?: string; // GitLab
+  issue_state?: string; // GitLab
+  issue_action?: string; // GitLab
+  issue_url?: string; // GitLab
+}

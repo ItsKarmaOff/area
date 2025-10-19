@@ -21,13 +21,12 @@ export interface GitlabCommit {
 }
 
 export interface GitlabIssue {
-  id: number;
+  iid: number;
   title: string;
   description: string;
   state: string;
   action: string;
-  created_at: Date;
-  updated_at: Date;
+  url: string;
 }
 
 export interface GitlabWebhookPayload {
@@ -47,6 +46,7 @@ export async function processGitlabWebhook(
   }
 
   console.log("New GitLab event detected:", type);
+  console.log("Payload:", payload);
 
   if (type === "push") {
     if (!payload.commits) {
@@ -67,7 +67,7 @@ export async function processGitlabWebhook(
       email: "",
       repository: payload.project.path_with_namespace,
     };
-    await executeFlowFromTrigger(FlowType.newGitlabPush, node);
+    await executeFlowFromTrigger(FlowType.newGitlabPush, node, {});
     /*TODO-NICO*/
     return {
       repository: payload.project.path_with_namespace,
@@ -84,7 +84,14 @@ export async function processGitlabWebhook(
       email: "",
       repository: payload.project.path_with_namespace,
     };
-    await executeFlowFromTrigger(FlowType.newGitlabIssue, node);
+    await executeFlowFromTrigger(FlowType.newGitlabIssue, node, {
+      issue_id: payload.object_attributes.iid,
+      issue_title: payload.object_attributes.title,
+      issue_description: payload.object_attributes.description,
+      issue_state: payload.object_attributes.state,
+      issue_action: payload.object_attributes.action,
+      issue_url: payload.object_attributes.url
+    });
     return {
       repository: payload.project.path_with_namespace,
       issue: payload.object_attributes,

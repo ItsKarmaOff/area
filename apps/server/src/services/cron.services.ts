@@ -91,7 +91,7 @@ async function pollCronJobs() {
             email: "",
             cronConfig: cronConfig.cronConfig,
           };
-          await executeFlowFromTrigger(FlowType.triggerSchedule, node);
+          await executeFlowFromTrigger(FlowType.triggerSchedule, node, {});
           /*TODO-NICO
             nodeId: nodeIdStr,
             flowId: String(flow._id),

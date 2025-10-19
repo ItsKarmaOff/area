@@ -194,7 +194,7 @@ async function pollEventsForUserAndRepo(
             email: "",
             repository: repository,
           };
-          await executeFlowFromTrigger(FlowType.newGithubPush, node);
+          await executeFlowFromTrigger(FlowType.newGithubPush, node, {});
           /*TODO-NICO await executeFlowFromTrigger(FlowType.newDiscordMessage, {
             repository: repository,
             pusher: activity.actor.login,

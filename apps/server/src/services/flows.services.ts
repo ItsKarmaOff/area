@@ -1,4 +1,11 @@
-import { FlowType, IEdge, IFlow, INodePosition, INodes } from "@repo/types";
+import {
+  FlowType,
+  IEdge,
+  IFlow,
+  IFlowVariables,
+  INodePosition,
+  INodes,
+} from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
 import {
   Cron,
@@ -16,6 +23,7 @@ import { ServiceType } from "@repo/types";
 
 import { sendDiscordMessage } from "./discord.services";
 import { executeForkCreation } from "../controllers/github.controllers";
+import { replaceVariable } from "../utils/replaceVariable";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
@@ -222,9 +230,11 @@ function nodesMatch(
 
 export async function executeFlowFromTrigger(
   triggerType: string,
-  nodeInformations: AnyNodeDocument
+  nodeInformations: AnyNodeDocument,
+  variables: IFlowVariables
 ): Promise<void> {
   try {
+    variables.triggered_at = new Date().toISOString();
     const flows = await Flow.find({
       "nodes.type": triggerType,
       isActive: true,
@@ -267,7 +277,7 @@ export async function executeFlowFromTrigger(
 
           console.log(`Executing node: ${node.type} (${node._id})`);
 
-          await executeNodeAction(node);
+          await executeNodeAction(node, variables);
 
           const targets = nextBySource.get(currentId) ?? [];
           queue.push(...targets);
@@ -283,7 +293,7 @@ export async function executeFlowFromTrigger(
   }
 }
 
-async function executeNodeAction(node: INodes): Promise<void> {
+async function executeNodeAction(node: INodes, variables: IFlowVariables): Promise<void> {
   try {
     switch (node.type) {
       /* Reactions */
@@ -294,7 +304,7 @@ async function executeNodeAction(node: INodes): Promise<void> {
           return;
         }
 
-        await sendDiscordMessage(discordNode.channelId, discordNode.message);
+        await sendDiscordMessage(discordNode.channelId, replaceVariable(discordNode.message, variables));
         console.log(`Discord message sent to channel ${discordNode.channelId}`);
         break;
       }
@@ -341,7 +351,7 @@ async function executeNodeAction(node: INodes): Promise<void> {
           repo,
           accessToken: githubService.accessToken,
           organization: forkNode.organization,
-          name: forkNode.name,
+          name: replaceVariable(forkNode.name, variables),
           default_branch_only: forkNode.default_branch_only,
         });
 
@@ -370,8 +380,8 @@ async function executeNodeAction(node: INodes): Promise<void> {
         await createGitlabIssue(
           gitlabNode.email,
           gitlabNode.repository,
-          gitlabNode.issueTitle,
-          gitlabNode.issueDescription
+          replaceVariable(gitlabNode.issueTitle, variables),
+          replaceVariable(gitlabNode.issueDescription, variables)
         );
         console.log(`New issue for ${gitlabNode.repository}`);
         break;

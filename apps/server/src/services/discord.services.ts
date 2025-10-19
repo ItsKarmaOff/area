@@ -35,11 +35,33 @@ export async function setupDiscordBot() {
       if (message.author.bot) return;
 
       console.log("New Discord message:", {
-        author: message.author.username,
+        author: message.author.globalName,
+        author_username: message.author.username,
         content: message.content,
         channelId: message.channelId,
         guildId: message.guildId,
       });
+
+      let guildName: string | null  = message.guildId;
+      let channelName: string | null = message.channelId;
+
+      try {
+        if (message.guildId && discordClient) {
+          const guild = await discordClient.guilds.fetch(message.guildId);
+          if (guild && "name" in guild) {
+            guildName = guild.name;
+          }
+        }
+
+        if (message.channelId && discordClient) {
+          const channel = await discordClient.channels.fetch(message.channelId);
+          if (channel && "name" in channel) {
+            channelName = channel.name;
+          }
+        }
+      } catch (err) {
+        console.warn("Could not fetch guild or channel info:", err);
+      }
 
       try {
         const node: INodeDiscord = {
@@ -47,13 +69,13 @@ export async function setupDiscordBot() {
           flowId: new Types.ObjectId(),
           email: "",
         };
-        await executeFlowFromTrigger(FlowType.newDiscordMessage, node);
-        /*TODO-NICO await executeFlowFromTrigger(FlowType.newDiscordMessage, {
-          author: message.author.username,
+        await executeFlowFromTrigger(FlowType.newDiscordMessage, node, {
+          author: message.author.globalName ?? undefined,
+          author_username: message.author.username,
           content: message.content,
-          channelId: message.channelId,
-          guildId: message.guildId,
-        });*/
+          guild: guildName ?? undefined,
+          channel: channelName ?? undefined,
+        });
       } catch (error) {
         console.error("Error triggering workflows:", error);
       }
