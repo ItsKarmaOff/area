@@ -29,7 +29,11 @@ import { NodeErrorWrapper } from "./NodeErrorWrapper";
 export function ScheduleNode({
   ...props
 }: React.ComponentProps<"div"> & {
-  data: { nodeId: string; lastExecutionError?: INodeExecutionError | null; onErrorClick?: (nodeId: string) => void };
+  data: {
+    nodeId: string;
+    lastExecutionError?: INodeExecutionError | null;
+    onErrorClick?: (nodeId: string) => void;
+  };
 }) {
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
 
@@ -140,7 +144,11 @@ export function ScheduleNode({
   return (
     <>
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <NodeErrorWrapper nodeId={props.data.nodeId} error={props.data.lastExecutionError} onErrorClick={props.data.onErrorClick}>
+        <NodeErrorWrapper
+          nodeId={props.data.nodeId}
+          error={props.data.lastExecutionError}
+          onErrorClick={props.data.onErrorClick}
+        >
           <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center gap-2 mb-2">
               <Clock className="w-4 h-4 text-blue-600" />

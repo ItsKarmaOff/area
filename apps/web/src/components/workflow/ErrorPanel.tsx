@@ -1,5 +1,11 @@
 import { useFlowErrors, useClearNodeError } from "@/hooks/useFlowErrors";
-import { AlertTriangle, X, AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  AlertTriangle,
+  X,
+  AlertCircle,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
@@ -23,7 +29,11 @@ export function ErrorPanel({ flowId, highlightedNodeId }: ErrorPanelProps) {
   // When errors first appear, always default to collapsed (ignore localStorage)
   // After that, load from localStorage for user preference
   useEffect(() => {
-    if (errorData && errorData.errorCount > 0 && !hasErrorsAppearedRef.current) {
+    if (
+      errorData &&
+      errorData.errorCount > 0 &&
+      !hasErrorsAppearedRef.current
+    ) {
       // First time errors appeared - force collapsed state
       hasErrorsAppearedRef.current = true;
       setIsCollapsed(true);
@@ -100,7 +110,9 @@ export function ErrorPanel({ flowId, highlightedNodeId }: ErrorPanelProps) {
           size="sm"
           onClick={() => setIsCollapsed(!isCollapsed)}
           className="hover:bg-red-100 dark:hover:bg-red-900 flex-shrink-0"
-          title={isCollapsed ? t("errors.panel.expand") : t("errors.panel.collapse")}
+          title={
+            isCollapsed ? t("errors.panel.expand") : t("errors.panel.collapse")
+          }
         >
           {isCollapsed ? (
             <ChevronDown className="w-5 h-5 text-red-700 dark:text-red-300" />
@@ -165,14 +177,17 @@ const ErrorCard = React.forwardRef<HTMLDivElement, ErrorCardProps>(
     const { t } = useTranslation();
     const error = node.error;
 
-  // Error type colors with dark mode support
-  const typeColors = {
-    network: "bg-orange-100 dark:bg-orange-950 border-orange-300 dark:border-orange-700 text-orange-900 dark:text-orange-100",
-    validation: "bg-yellow-100 dark:bg-yellow-950 border-yellow-300 dark:border-yellow-700 text-yellow-900 dark:text-yellow-100",
-    auth: "bg-red-100 dark:bg-red-950 border-red-300 dark:border-red-700 text-red-900 dark:text-red-100",
-    api: "bg-purple-100 dark:bg-purple-950 border-purple-300 dark:border-purple-700 text-purple-900 dark:text-purple-100",
-    unknown: "bg-gray-100 dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100",
-  };
+    // Error type colors with dark mode support
+    const typeColors = {
+      network:
+        "bg-orange-100 dark:bg-orange-950 border-orange-300 dark:border-orange-700 text-orange-900 dark:text-orange-100",
+      validation:
+        "bg-yellow-100 dark:bg-yellow-950 border-yellow-300 dark:border-yellow-700 text-yellow-900 dark:text-yellow-100",
+      auth: "bg-red-100 dark:bg-red-950 border-red-300 dark:border-red-700 text-red-900 dark:text-red-100",
+      api: "bg-purple-100 dark:bg-purple-950 border-purple-300 dark:border-purple-700 text-purple-900 dark:text-purple-100",
+      unknown:
+        "bg-gray-100 dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100",
+    };
 
     // Convert timestamp to Date if it's a string
     const timestamp =
@@ -186,36 +201,37 @@ const ErrorCard = React.forwardRef<HTMLDivElement, ErrorCardProps>(
         className={cn(
           "p-4 rounded-lg border-2 transition-all duration-300",
           typeColors[error.errorType],
-          isAnimating && "animate-shake ring-4 ring-yellow-400 dark:ring-yellow-500 ring-offset-2 dark:ring-offset-gray-800"
+          isAnimating &&
+            "animate-shake ring-4 ring-yellow-400 dark:ring-yellow-500 ring-offset-2 dark:ring-offset-gray-800"
         )}
       >
         <div className="flex justify-between items-start gap-3">
-        <div className="flex-1 space-y-2">
-          {/* Node info */}
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4" />
-            <p className="font-semibold text-sm">{node.label}</p>
-          </div>
+          <div className="flex-1 space-y-2">
+            {/* Node info */}
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4" />
+              <p className="font-semibold text-sm">{node.label}</p>
+            </div>
 
-          {/* Error type badge */}
-          <div className="inline-block px-2 py-1 rounded text-xs font-bold uppercase bg-white/50 dark:bg-black/30">
-            {error.errorType} Error
-            {error.httpStatus && ` (HTTP ${error.httpStatus})`}
-          </div>
+            {/* Error type badge */}
+            <div className="inline-block px-2 py-1 rounded text-xs font-bold uppercase bg-white/50 dark:bg-black/30">
+              {error.errorType} Error
+              {error.httpStatus && ` (HTTP ${error.httpStatus})`}
+            </div>
 
-          {/* Error message */}
-          <p className="text-sm leading-relaxed">{error.message}</p>
+            {/* Error message */}
+            <p className="text-sm leading-relaxed">{error.message}</p>
 
-          {/* Metadata */}
-          <div className="flex items-center gap-4 text-xs opacity-75">
-            <span>{timestamp.toLocaleString()}</span>
-            {error.retryCount && error.retryCount > 0 && (
-              <span className="font-semibold">
-                ↻ {t("errors.failureCount", { count: error.retryCount })}
-              </span>
-            )}
+            {/* Metadata */}
+            <div className="flex items-center gap-4 text-xs opacity-75">
+              <span>{timestamp.toLocaleString()}</span>
+              {error.retryCount && error.retryCount > 0 && (
+                <span className="font-semibold">
+                  ↻ {t("errors.failureCount", { count: error.retryCount })}
+                </span>
+              )}
+            </div>
           </div>
-        </div>
 
           {/* Clear button */}
           <Button

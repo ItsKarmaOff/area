@@ -78,7 +78,9 @@ function Workflow() {
   const [nodes, setNodes] = useNodesState<FlowNode>(initialNodes);
   const [edges, setEdges] = useEdgesState(initialEdges);
   const [isSideBarOpen, setIsSideBarOpen] = useState(false);
-  const [highlightedErrorNodeId, setHighlightedErrorNodeId] = useState<string | null>(null);
+  const [highlightedErrorNodeId, setHighlightedErrorNodeId] = useState<
+    string | null
+  >(null);
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const flowId = searchParams.get("id");

@@ -227,7 +227,9 @@ async function recordNodeError(
   const flow = await Flow.findById(flowId);
   if (!flow) return;
 
-  const node = flow.nodes.find((n) => n.nodeId.toString() === nodeId.toString());
+  const node = flow.nodes.find(
+    (n) => n.nodeId.toString() === nodeId.toString()
+  );
   if (!node) return;
 
   const retryCount = (node.lastExecutionError?.retryCount ?? 0) + 1;
@@ -378,9 +380,14 @@ async function executeNodeAction(
           return;
         }
 
-        const result = await sendDiscordMessage(discordNode.channelId, discordNode.message);
+        const result = await sendDiscordMessage(
+          discordNode.channelId,
+          discordNode.message
+        );
         if (result.success) {
-          console.log(`Discord message sent to channel ${discordNode.channelId}`);
+          console.log(
+            `Discord message sent to channel ${discordNode.channelId}`
+          );
         } else {
           const error = new Error("Discord message send failed");
           console.error(`Discord message send failed`);

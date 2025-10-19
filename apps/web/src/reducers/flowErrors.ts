@@ -2,7 +2,7 @@ import {
   CLEAR_NODE_ERROR_REQUEST,
   CLEAR_NODE_ERROR_SUCCESS,
   CLEAR_NODE_ERROR_FAILURE,
-  FlowErrorsAction
+  FlowErrorsAction,
 } from "../actions/flowErrors";
 
 interface FlowErrorsState {

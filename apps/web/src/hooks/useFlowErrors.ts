@@ -1,5 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { fetchFlowErrors, clearNodeError, FlowErrorsResponse } from "@/services/flowErrors";
+import {
+  fetchFlowErrors,
+  clearNodeError,
+  FlowErrorsResponse,
+} from "@/services/flowErrors";
 import toast from "react-hot-toast";
 import { useEffect, useRef } from "react";
 
@@ -29,8 +33,10 @@ export function useFlowErrors(flowId: string) {
       const currentErrorCount = query.data.errorCount;
 
       // If error count changed, invalidate flow data to refresh nodes
-      if (previousErrorCountRef.current !== null &&
-          previousErrorCountRef.current !== currentErrorCount) {
+      if (
+        previousErrorCountRef.current !== null &&
+        previousErrorCountRef.current !== currentErrorCount
+      ) {
         queryClient.invalidateQueries({ queryKey: ["flows", flowId] });
       }
 

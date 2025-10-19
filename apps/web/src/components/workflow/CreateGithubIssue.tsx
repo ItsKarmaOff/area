@@ -120,7 +120,11 @@ export default function CreateGithubIssue({
   return (
     <>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <NodeErrorWrapper nodeId={nodeDataProp.nodeId} error={nodeDataProp.lastExecutionError} onErrorClick={nodeDataProp.onErrorClick}>
+        <NodeErrorWrapper
+          nodeId={nodeDataProp.nodeId}
+          error={nodeDataProp.lastExecutionError}
+          onErrorClick={nodeDataProp.onErrorClick}
+        >
           <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
             <DialogTrigger className="text-sm font-medium">
               Create GitHub Issue

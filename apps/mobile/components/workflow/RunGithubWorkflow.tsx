@@ -43,11 +43,11 @@ export function RunGithubWorkflow({ data }: { data: { nodeId: string } }) {
   const { data: workflowsData, isLoading: isLoadingWorkflows } = useQuery({
     queryKey: ['githubWorkflows', repository],
     queryFn: async () => {
-      const response = await fetchJSON({
+      const response = (await fetchJSON({
         method: Methods.GET,
         path: `/services/github_api/workflows?repository=${encodeURIComponent(repository)}`,
         token: '',
-      }) as any;
+      })) as any;
       // Backend returns: { success: true, data: { workflows: [...] } }
       return response.data?.workflows || [];
     },
@@ -109,7 +109,9 @@ export function RunGithubWorkflow({ data }: { data: { nodeId: string } }) {
       });
     },
     onSuccess: () => {
-      toast.success(t('workflow.github.runWorkflow.saveSuccess', 'Workflow dispatch configuration saved!'));
+      toast.success(
+        t('workflow.github.runWorkflow.saveSuccess', 'Workflow dispatch configuration saved!')
+      );
       setInputsError('');
     },
     onError: (error: Error) => {
@@ -129,13 +131,20 @@ export function RunGithubWorkflow({ data }: { data: { nodeId: string } }) {
     }
     const repoPattern = /^[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+$/;
     if (!repoPattern.test(repository)) {
-      toast.error(t('workflow.github.runWorkflow.invalidRepository', 'Invalid repository format. Use: owner/repo'));
+      toast.error(
+        t(
+          'workflow.github.runWorkflow.invalidRepository',
+          'Invalid repository format. Use: owner/repo'
+        )
+      );
       return;
     }
 
     // Validate workflow ID
     if (!workflowId) {
-      toast.error(t('workflow.github.runWorkflow.workflowRequired', 'Please select or enter a workflow'));
+      toast.error(
+        t('workflow.github.runWorkflow.workflowRequired', 'Please select or enter a workflow')
+      );
       return;
     }
 
@@ -179,7 +188,10 @@ export function RunGithubWorkflow({ data }: { data: { nodeId: string } }) {
             )}
           />
           <Text className="text-xs text-gray-500">
-            {t('workflow.github.runWorkflow.repositoryHint', 'Enter the repository in the format: owner/repo')}
+            {t(
+              'workflow.github.runWorkflow.repositoryHint',
+              'Enter the repository in the format: owner/repo'
+            )}
           </Text>
         </View>
 
@@ -225,14 +237,14 @@ export function RunGithubWorkflow({ data }: { data: { nodeId: string } }) {
             {isLoadingWorkflows
               ? t('workflow.github.runWorkflow.loadingWorkflows', 'Loading workflows...')
               : workflowsData && workflowsData.length > 0
-              ? t(
-                  'workflow.github.runWorkflow.workflowHint',
-                  'Select a workflow from your repository. Make sure it has a workflow_dispatch trigger.'
-                )
-              : t(
-                  'workflow.github.runWorkflow.noWorkflowsHint',
-                  'No workflows found. Make sure the repository has GitHub Actions workflows with workflow_dispatch trigger.'
-                )}
+                ? t(
+                    'workflow.github.runWorkflow.workflowHint',
+                    'Select a workflow from your repository. Make sure it has a workflow_dispatch trigger.'
+                  )
+                : t(
+                    'workflow.github.runWorkflow.noWorkflowsHint',
+                    'No workflows found. Make sure the repository has GitHub Actions workflows with workflow_dispatch trigger.'
+                  )}
           </Text>
         </View>
 
@@ -287,9 +299,7 @@ export function RunGithubWorkflow({ data }: { data: { nodeId: string } }) {
       {/* Save Button */}
       <View className="flex justify-end gap-2">
         <Button onPress={handleSave} disabled={saveMutation.isPending} className="bg-orange-600">
-          {saveMutation.isPending
-            ? t('common.saving', 'Saving...')
-            : t('common.save', 'Save')}
+          {saveMutation.isPending ? t('common.saving', 'Saving...') : t('common.save', 'Save')}
         </Button>
       </View>
     </View>

@@ -117,7 +117,11 @@ export default function CreateGithubFork({
   return (
     <>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <NodeErrorWrapper nodeId={nodeDataProp.nodeId} error={nodeDataProp.lastExecutionError} onErrorClick={nodeDataProp.onErrorClick}>
+        <NodeErrorWrapper
+          nodeId={nodeDataProp.nodeId}
+          error={nodeDataProp.lastExecutionError}
+          onErrorClick={nodeDataProp.onErrorClick}
+        >
           <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
             <DialogTrigger className="text-sm font-medium">
               Create GitHub Fork
@@ -129,16 +133,16 @@ export default function CreateGithubFork({
                   To:{" "}
                   {organization
                     ? `${organization}/${name || repository.split("/")[1]}`
-                  : `@me/${name || repository.split("/")[1]}`}
+                    : `@me/${name || repository.split("/")[1]}`}
+                </div>
               </div>
-            </div>
-          )}
-          <Handle
-            type="target"
-            position={Position.Left}
-            className="w-3 h-3 bg-blue-500"
-          />
-        </div>
+            )}
+            <Handle
+              type="target"
+              position={Position.Left}
+              className="w-3 h-3 bg-blue-500"
+            />
+          </div>
         </NodeErrorWrapper>
 
         <DialogContent className="sm:max-w-[600px]">

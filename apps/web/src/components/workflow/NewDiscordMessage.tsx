@@ -20,7 +20,11 @@ import { NodeErrorWrapper } from "./NodeErrorWrapper";
 function NewDiscordMessage({
   data: nodeData,
 }: {
-  data?: { nodeId?: string; lastExecutionError?: INodeExecutionError | null; onErrorClick?: (nodeId: string) => void };
+  data?: {
+    nodeId?: string;
+    lastExecutionError?: INodeExecutionError | null;
+    onErrorClick?: (nodeId: string) => void;
+  };
 }) {
   const { user, isAuthenticated } = useAuth();
   const [discordInfo, setDiscordInfo] = useState<{ username: string } | null>(
@@ -64,7 +68,11 @@ function NewDiscordMessage({
   return (
     <div>
       <Dialog onOpenChange={handleDialogOpenChange}>
-        <NodeErrorWrapper nodeId={nodeData?.nodeId} error={nodeData?.lastExecutionError} onErrorClick={nodeData?.onErrorClick}>
+        <NodeErrorWrapper
+          nodeId={nodeData?.nodeId}
+          error={nodeData?.lastExecutionError}
+          onErrorClick={nodeData?.onErrorClick}
+        >
           <div className="border-1 border-purple-300 p-2 rounded-lg">
             <DialogTrigger>Discord message received</DialogTrigger>
             <Handle type="source" position={Position.Right} />
@@ -79,7 +87,8 @@ function NewDiscordMessage({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            {servicesData && servicesData.some((s) => s.type === ServiceType.discord) ? (
+            {servicesData &&
+            servicesData.some((s) => s.type === ServiceType.discord) ? (
               <div className="p-4 border rounded-lg bg-green-50 border-green-200">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>

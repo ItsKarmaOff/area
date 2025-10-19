@@ -148,7 +148,11 @@ function NewGitlabPush({ data: nodeDataProp }: NewGitlabPushProps) {
   return (
     <div>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <NodeErrorWrapper nodeId={nodeDataProp.nodeId} error={nodeDataProp.lastExecutionError} onErrorClick={nodeDataProp.onErrorClick}>
+        <NodeErrorWrapper
+          nodeId={nodeDataProp.nodeId}
+          error={nodeDataProp.lastExecutionError}
+          onErrorClick={nodeDataProp.onErrorClick}
+        >
           <div className="border-1 border-orange-300 p-2 rounded-lg">
             <DialogTrigger>New GitLab Push</DialogTrigger>
             {repository && (

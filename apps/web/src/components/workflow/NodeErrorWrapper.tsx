@@ -62,7 +62,9 @@ export function NodeErrorWrapper({
               <p className="font-semibold text-red-500 dark:text-red-400 uppercase text-sm">
                 {error.errorType} Error
               </p>
-              <p className="text-sm text-gray-900 dark:text-gray-100">{error.message}</p>
+              <p className="text-sm text-gray-900 dark:text-gray-100">
+                {error.message}
+              </p>
               <p className="text-xs text-gray-500 dark:text-gray-400">
                 {timestamp?.toLocaleString()}
               </p>
@@ -87,7 +89,8 @@ export function NodeErrorWrapper({
       {/* Original node content with error styling */}
       <div
         className={cn(
-          hasError && "ring-2 ring-red-500 dark:ring-red-600 ring-offset-2 dark:ring-offset-gray-900 rounded-lg"
+          hasError &&
+            "ring-2 ring-red-500 dark:ring-red-600 ring-offset-2 dark:ring-offset-gray-900 rounded-lg"
         )}
       >
         {children}

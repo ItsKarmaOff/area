@@ -21,7 +21,11 @@ import { NodeErrorWrapper } from "./NodeErrorWrapper";
 function NewOutlookMailReceived({
   data: nodeData,
 }: {
-  data?: { nodeId?: string; lastExecutionError?: INodeExecutionError | null; onErrorClick?: (nodeId: string) => void };
+  data?: {
+    nodeId?: string;
+    lastExecutionError?: INodeExecutionError | null;
+    onErrorClick?: (nodeId: string) => void;
+  };
 }) {
   const { user, isAuthenticated } = useAuth();
   const { data } = useQuery({
@@ -73,7 +77,11 @@ function NewOutlookMailReceived({
   return (
     <div>
       <Dialog onOpenChange={handleDialogOpenChange}>
-        <NodeErrorWrapper nodeId={nodeData?.nodeId} error={nodeData?.lastExecutionError} onErrorClick={nodeData?.onErrorClick}>
+        <NodeErrorWrapper
+          nodeId={nodeData?.nodeId}
+          error={nodeData?.lastExecutionError}
+          onErrorClick={nodeData?.onErrorClick}
+        >
           <div className="border-1 border-blue-300 p-2 rounded-lg">
             <DialogTrigger>Outlook mail received</DialogTrigger>
             <Handle type="source" position={Position.Right} />

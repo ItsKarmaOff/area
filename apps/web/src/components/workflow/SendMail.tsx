@@ -15,12 +15,20 @@ import { NodeErrorWrapper } from "./NodeErrorWrapper";
 export function SendEmail({
   data,
 }: React.ComponentProps<"div"> & {
-  data: { nodeId: string; lastExecutionError?: INodeExecutionError | null; onErrorClick?: (nodeId: string) => void };
+  data: {
+    nodeId: string;
+    lastExecutionError?: INodeExecutionError | null;
+    onErrorClick?: (nodeId: string) => void;
+  };
 }) {
   return (
     <>
       <Dialog>
-        <NodeErrorWrapper nodeId={data.nodeId} error={data.lastExecutionError} onErrorClick={data.onErrorClick}>
+        <NodeErrorWrapper
+          nodeId={data.nodeId}
+          error={data.lastExecutionError}
+          onErrorClick={data.onErrorClick}
+        >
           <div className="border-1 border-black p-2">
             <DialogTrigger>Send a mail</DialogTrigger>
             <Handle type="source" position={Position.Right} />

@@ -36,26 +36,28 @@ export type FlowErrorsAction =
  * @param flowId - The ID of the flow
  * @param nodeId - The ID of the node to clear errors for
  */
-export const clearNodeError = (flowId: string, nodeId: string) => async (dispatch: Dispatch) => {
-  dispatch({ type: CLEAR_NODE_ERROR_REQUEST });
+export const clearNodeError =
+  (flowId: string, nodeId: string) => async (dispatch: Dispatch) => {
+    dispatch({ type: CLEAR_NODE_ERROR_REQUEST });
 
-  try {
-    await clearNodeErrorAPI(flowId, nodeId);
+    try {
+      await clearNodeErrorAPI(flowId, nodeId);
 
-    dispatch({
-      type: CLEAR_NODE_ERROR_SUCCESS,
-      payload: { flowId, nodeId }
-    });
+      dispatch({
+        type: CLEAR_NODE_ERROR_SUCCESS,
+        payload: { flowId, nodeId },
+      });
 
-    toast.success("Error cleared successfully");
-  } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : "Failed to clear error";
+      toast.success("Error cleared successfully");
+    } catch (error: unknown) {
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to clear error";
 
-    dispatch({
-      type: CLEAR_NODE_ERROR_FAILURE,
-      payload: errorMessage
-    });
+      dispatch({
+        type: CLEAR_NODE_ERROR_FAILURE,
+        payload: errorMessage,
+      });
 
-    toast.error(errorMessage);
-  }
-};
+      toast.error(errorMessage);
+    }
+  };

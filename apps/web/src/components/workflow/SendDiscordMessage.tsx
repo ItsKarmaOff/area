@@ -32,7 +32,11 @@ interface Channel {
 export function SendDiscordMessage({
   ...props
 }: React.ComponentProps<"div"> & {
-  data: { nodeId: string; lastExecutionError?: INodeExecutionError | null; onErrorClick?: (nodeId: string) => void };
+  data: {
+    nodeId: string;
+    lastExecutionError?: INodeExecutionError | null;
+    onErrorClick?: (nodeId: string) => void;
+  };
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [channelId, setChannelId] = useState("");
@@ -99,7 +103,11 @@ export function SendDiscordMessage({
   return (
     <>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <NodeErrorWrapper nodeId={props.data.nodeId} error={props.data.lastExecutionError} onErrorClick={props.data.onErrorClick}>
+        <NodeErrorWrapper
+          nodeId={props.data.nodeId}
+          error={props.data.lastExecutionError}
+          onErrorClick={props.data.onErrorClick}
+        >
           <div className="border border-purple-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
             <DialogTrigger className="text-sm font-medium">
               Send Discord Message

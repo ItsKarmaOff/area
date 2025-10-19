@@ -62,7 +62,8 @@ export default function RunGithubWorkflow({
   });
 
   // Fetch available workflows when repository is entered (in owner/repo format)
-  const shouldFetchWorkflows = !!repository && /^[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+$/.test(repository);
+  const shouldFetchWorkflows =
+    !!repository && /^[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+$/.test(repository);
 
   const { data: workflowsData, isLoading: isLoadingWorkflows } = useQuery({
     queryKey: ["githubWorkflows", repository],
@@ -124,8 +125,8 @@ export default function RunGithubWorkflow({
     if (!workflows.length || !workflowId) return;
 
     // Only convert if the current workflowId is a path (contains .yml/.yaml)
-    if (workflowId.includes('.yml') || workflowId.includes('.yaml')) {
-      const matchingWorkflow = workflows.find(w => w.path === workflowId);
+    if (workflowId.includes(".yml") || workflowId.includes(".yaml")) {
+      const matchingWorkflow = workflows.find((w) => w.path === workflowId);
       if (matchingWorkflow) {
         setWorkflowId(matchingWorkflow.id.toString());
       }
@@ -188,14 +189,15 @@ export default function RunGithubWorkflow({
         setIsOpen(false);
       } else {
         // Handle error response that didn't throw
-        toast.error(response.message || response.error || "Failed to save configuration");
+        toast.error(
+          response.message || response.error || "Failed to save configuration"
+        );
         console.error("Error response:", response);
       }
     } catch (error: unknown) {
       // fetchJSON throws FetchError for HTTP errors
-      const errorMessage = error instanceof Error
-        ? error.message
-        : "Failed to save configuration";
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to save configuration";
 
       toast.error(errorMessage);
       console.error("Error saving workflow configuration:", error);
@@ -220,7 +222,9 @@ export default function RunGithubWorkflow({
               <div className="truncate">Repository: {repository}</div>
               <div className="truncate">
                 {(() => {
-                  const selectedWorkflow = workflows.find(w => w.id.toString() === workflowId);
+                  const selectedWorkflow = workflows.find(
+                    (w) => w.id.toString() === workflowId
+                  );
                   return selectedWorkflow
                     ? `Workflow: ${selectedWorkflow.name} (${selectedWorkflow.path})`
                     : `Workflow: ID ${workflowId}`;
@@ -291,7 +295,10 @@ export default function RunGithubWorkflow({
                       </SelectTrigger>
                       <SelectContent>
                         {workflows.map((workflow) => (
-                          <SelectItem key={workflow.id} value={workflow.id.toString()}>
+                          <SelectItem
+                            key={workflow.id}
+                            value={workflow.id.toString()}
+                          >
                             {workflow.name} ({workflow.path})
                           </SelectItem>
                         ))}
@@ -308,8 +315,8 @@ export default function RunGithubWorkflow({
                     {isLoadingWorkflows
                       ? "Fetching workflows from repository..."
                       : workflows.length > 0
-                      ? "Select a workflow from your repository. Make sure it has a workflow_dispatch trigger."
-                      : "No workflows found. Make sure the repository has GitHub Actions workflows with workflow_dispatch trigger."}
+                        ? "Select a workflow from your repository. Make sure it has a workflow_dispatch trigger."
+                        : "No workflows found. Make sure the repository has GitHub Actions workflows with workflow_dispatch trigger."}
                   </p>
                 </div>
 
@@ -341,7 +348,8 @@ export default function RunGithubWorkflow({
                     placeholder='{\n  "environment": "production",\n  "debug": true\n}'
                   />
                   <p className="text-xs text-gray-500">
-                    JSON object with workflow input parameters. Leave empty if not needed.
+                    JSON object with workflow input parameters. Leave empty if
+                    not needed.
                   </p>
                 </div>
               </div>

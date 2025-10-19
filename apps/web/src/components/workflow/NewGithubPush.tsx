@@ -123,7 +123,11 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
   return (
     <div>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <NodeErrorWrapper nodeId={nodeDataProp.nodeId} error={nodeDataProp.lastExecutionError} onErrorClick={nodeDataProp.onErrorClick}>
+        <NodeErrorWrapper
+          nodeId={nodeDataProp.nodeId}
+          error={nodeDataProp.lastExecutionError}
+          onErrorClick={nodeDataProp.onErrorClick}
+        >
           <div className="border border-gray-700 bg-gray-800 p-3 rounded-lg hover:shadow-md transition-shadow">
             <DialogTrigger className="text-white text-sm">
               New GitHub Push
