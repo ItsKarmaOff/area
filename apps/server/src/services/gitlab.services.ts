@@ -1,8 +1,14 @@
 import { executeFlowFromTrigger } from "./flows.services";
 import { AreaService } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
-import { ServiceType, GitlabWebhookType, FlowType } from "@repo/types";
+import {
+  ServiceType,
+  GitlabWebhookType,
+  FlowType,
+  INodeGitlab,
+} from "@repo/types";
 import axios from "axios";
+import { Types } from "mongoose";
 
 /* GitLab Webhook */
 
@@ -26,7 +32,7 @@ export interface GitlabIssue {
 
 export interface GitlabWebhookPayload {
   object_kind: string;
-  project: { name: string };
+  project: { path_with_namespace: string };
   commits?: GitlabCommit[];
   object_attributes?: GitlabIssue;
   [key: string]: unknown;
@@ -55,16 +61,32 @@ export async function processGitlabWebhook(
       url: commit.url,
     }));
 
-    await executeFlowFromTrigger(FlowType.newGitlabPush, payload);
-    return { repository: payload.project.name, commits: commitsInfo };
+    const node: INodeGitlab = {
+      _id: new Types.ObjectId(),
+      flowId: new Types.ObjectId(),
+      email: "",
+      repository: payload.project.path_with_namespace,
+    };
+    await executeFlowFromTrigger(FlowType.newGitlabPush, node);
+    /*TODO-NICO*/
+    return {
+      repository: payload.project.path_with_namespace,
+      commits: commitsInfo,
+    };
   } else if (type === "issue") {
     if (!payload.object_attributes) {
       throw new Error("No issue data found in issue event payload");
     }
 
-    await executeFlowFromTrigger(FlowType.newGitlabIssue, payload);
+    const node: INodeGitlab = {
+      _id: new Types.ObjectId(),
+      flowId: new Types.ObjectId(),
+      email: "",
+      repository: payload.project.path_with_namespace,
+    };
+    await executeFlowFromTrigger(FlowType.newGitlabIssue, node);
     return {
-      repository: payload.project.name,
+      repository: payload.project.path_with_namespace,
       issue: payload.object_attributes,
     };
   } else {

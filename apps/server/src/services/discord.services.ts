@@ -1,6 +1,7 @@
 import { Client, GatewayIntentBits, Message } from "discord.js";
 import { executeFlowFromTrigger } from "./flows.services";
-import { FlowType } from "@repo/types";
+import { FlowType, INodeDiscord } from "@repo/types";
+import { Types } from "mongoose";
 
 let discordClient: Client | null = null;
 
@@ -41,12 +42,18 @@ export async function setupDiscordBot() {
       });
 
       try {
-        await executeFlowFromTrigger(FlowType.newDiscordMessage, {
+        const node: INodeDiscord = {
+          _id: new Types.ObjectId(),
+          flowId: new Types.ObjectId(),
+          email: "",
+        };
+        await executeFlowFromTrigger(FlowType.newDiscordMessage, node);
+        /*TODO-NICO await executeFlowFromTrigger(FlowType.newDiscordMessage, {
           author: message.author.username,
           content: message.content,
           channelId: message.channelId,
           guildId: message.guildId,
-        });
+        });*/
       } catch (error) {
         console.error("Error triggering workflows:", error);
       }
