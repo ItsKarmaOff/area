@@ -191,3 +191,27 @@ export async function logout(req: Request, res: Response) {
   });
   return res.status(200).json({ message: "Logged out successfully" });
 }
+
+export async function deleteAccount(req: AuthenticatedRequest, res: Response) {
+  try {
+    if (!req.user || !req.user.email) {
+      return res.status(401).json(errorF("Not authenticated"));
+    }
+
+    const deletedUser = await u_srvc.deleteUserByEmail(req.user.email);
+    if (!deletedUser) {
+      return res.status(404).json(errorF("User not found"));
+    }
+
+    res.clearCookie("auth", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+    });
+
+    return res.status(200).json({ message: "Account deleted successfully" });
+  } catch (err) {
+    console.error("Error deleting account:", err);
+    return res.status(500).json(errorF("Internal server error"));
+  }
+}

@@ -7,6 +7,7 @@ import { POLL_INTERVAL } from "@repo/actions";
 
 // Map pour stocker les tâches cron actives par nodeId
 const activeCronTasks = new Map<string, cron.ScheduledTask>();
+let cronPollingInterval: NodeJS.Timeout | undefined;
 
 export function startCronPolling() {
   console.log("Starting Cron polling service...");
@@ -15,7 +16,17 @@ export function startCronPolling() {
   pollCronJobs();
 
   // Puis tous les polls intervals pour détecter les changements de config
-  setInterval(pollCronJobs, POLL_INTERVAL);
+  cronPollingInterval = setInterval(pollCronJobs, POLL_INTERVAL);
+}
+
+export function stopCronPolling() {
+  if (cronPollingInterval) {
+    clearInterval(cronPollingInterval);
+    cronPollingInterval = undefined;
+  }
+  activeCronTasks.forEach((task) => task.stop());
+  activeCronTasks.clear();
+  console.log("Cron polling service stopped");
 }
 
 async function pollCronJobs() {
@@ -33,9 +44,9 @@ async function pollCronJobs() {
       return;
     }
 
-    console.log(
-      `Found ${flowsWithCron.length} active flow(s) with Cron trigger`
-    );
+    //console.log(
+    //  `Found ${flowsWithCron.length} active flow(s) with Cron trigger`
+    //);
 
     const activeNodeIds = new Set<string>();
 
