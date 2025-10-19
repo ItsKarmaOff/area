@@ -9,6 +9,7 @@ export type {
   INodeCron,
   ICronConfig,
   INodeGoogle,
+  INodeMicrosoft,
   INodeDiscord,
   INodeGithub,
   INodeNewGithubPush,
