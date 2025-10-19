@@ -68,6 +68,39 @@
     "create": "Create",
     "creating": "Creating...",
     "loading": "Loading...",
-    "error": "Something went wrong."
+    "error": "Something went wrong.",
+    "save": "Save",
+    "saving": "Saving..."
+  },
+  "workflow": {
+    "github": {
+      "runWorkflow": {
+        "description": "Trigger a GitHub Actions workflow in the specified repository",
+        "repositoryLabel": "GitHub Repository",
+        "repositoryPlaceholder": "owner/repository (e.g., octocat/hello-world)",
+        "repositoryHint": "Enter the repository in the format: owner/repo",
+        "repositoryRequired": "Please enter a repository",
+        "invalidRepository": "Invalid repository format. Use: owner/repo",
+        "workflowLabel": "Workflow",
+        "workflowPlaceholder": "Workflow filename or ID (e.g., deploy.yml)",
+        "workflowHint": "Select a workflow from your repository. Make sure it has a workflow_dispatch trigger.",
+        "noWorkflowsHint": "No workflows found. Make sure the repository has GitHub Actions workflows with workflow_dispatch trigger.",
+        "workflowRequired": "Please select or enter a workflow",
+        "loadingWorkflows": "Loading workflows...",
+        "workflowsLoadError": "Unable to load workflows. You can enter the workflow ID manually below.",
+        "selectWorkflow": "Select a workflow",
+        "enterManually": "Or enter workflow ID manually",
+        "selectFromList": "Select from available workflows",
+        "refLabel": "Branch or Tag",
+        "refPlaceholder": "main",
+        "refHint": "The branch, tag, or commit SHA to run the workflow on",
+        "inputsLabel": "Workflow Inputs (optional)",
+        "inputsPlaceholder": "{\n  \"key\": \"value\",\n  \"debug\": true\n}",
+        "inputsHint": "Enter workflow inputs as JSON. Leave empty if workflow has no inputs.",
+        "invalidJson": "Invalid JSON format",
+        "saveSuccess": "Workflow dispatch configuration saved!",
+        "saveError": "Failed to save configuration"
+      }
+    }
   }
 }

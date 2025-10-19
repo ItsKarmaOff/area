@@ -37,6 +37,7 @@ export enum FlowType {
   newGithubPush = 'newGithubPush',
   createGithubFork = 'createGithubFork',
   createGithubIssue = 'createGithubIssue',
+  runGithubWorkflow = 'runGithubWorkflow',
   newGitlabPush = 'newGitlabPush',
   newGitlabIssue = 'newGitlabIssue',
   createGitlabIssue = 'createGitlabIssue',

@@ -35,5 +35,71 @@
         }
       }
     }
+  },
+  "flows": {
+    "card": {
+      "title": "Créer un workflow",
+      "description": "Créez et gérez vos flux"
+    },
+    "button": {
+      "new": "Nouveau flux"
+    },
+    "dialog": {
+      "title": "Créer un nouveau flux",
+      "subtitle": "Choisissez un nom pour votre flux",
+      "label": "Nom du flux",
+      "placeholder": "ex: Envoyer un mail toutes les 10 secondes"
+    },
+    "empty": {
+      "title": "Aucun flux pour le moment",
+      "subtitle": "Créez votre première automation en cliquant sur \"Nouveau flux\"."
+    },
+    "toast": {
+      "created": "Flux créé",
+      "createError": "Échec de la création du flux",
+      "deleted": "Flux supprimé",
+      "deleteError": "Échec de la suppression du flux",
+      "noName": "Veuillez entrer un nom de flux"
+    }
+  },
+  "common": {
+    "cancel": "Annuler",
+    "create": "Créer",
+    "creating": "Création...",
+    "loading": "Chargement...",
+    "error": "Quelque chose s'est mal passé.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement..."
+  },
+  "workflow": {
+    "github": {
+      "runWorkflow": {
+        "description": "Déclencher un workflow GitHub Actions dans le dépôt spécifié",
+        "repositoryLabel": "Dépôt GitHub",
+        "repositoryPlaceholder": "propriétaire/dépôt (ex: octocat/hello-world)",
+        "repositoryHint": "Entrez le dépôt au format: propriétaire/dépôt",
+        "repositoryRequired": "Veuillez entrer un dépôt",
+        "invalidRepository": "Format de dépôt invalide. Utilisez: propriétaire/dépôt",
+        "workflowLabel": "Workflow",
+        "workflowPlaceholder": "Nom de fichier ou ID du workflow (ex: deploy.yml)",
+        "workflowHint": "Sélectionnez un workflow de votre dépôt. Assurez-vous qu'il a un déclencheur workflow_dispatch.",
+        "noWorkflowsHint": "Aucun workflow trouvé. Assurez-vous que le dépôt contient des workflows GitHub Actions avec un déclencheur workflow_dispatch.",
+        "workflowRequired": "Veuillez sélectionner ou entrer un workflow",
+        "loadingWorkflows": "Chargement des workflows...",
+        "workflowsLoadError": "Impossible de charger les workflows. Vous pouvez entrer l'ID du workflow manuellement ci-dessous.",
+        "selectWorkflow": "Sélectionner un workflow",
+        "enterManually": "Ou entrer l'ID du workflow manuellement",
+        "selectFromList": "Sélectionner parmi les workflows disponibles",
+        "refLabel": "Branche ou Tag",
+        "refPlaceholder": "main",
+        "refHint": "La branche, le tag ou le SHA du commit sur lequel exécuter le workflow",
+        "inputsLabel": "Entrées du Workflow (optionnel)",
+        "inputsPlaceholder": "{\n  \"clé\": \"valeur\",\n  \"debug\": true\n}",
+        "inputsHint": "Entrez les entrées du workflow en JSON. Laissez vide si le workflow n'a pas d'entrées.",
+        "invalidJson": "Format JSON invalide",
+        "saveSuccess": "Configuration du déclenchement de workflow enregistrée!",
+        "saveError": "Échec de l'enregistrement de la configuration"
+      }
+    }
   }
 }

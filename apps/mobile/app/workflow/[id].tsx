@@ -51,6 +51,7 @@ import { X } from 'lucide-react-native';
 import { CreateGitlabIssue } from '~/components/workflow/CreateGitlabIssue';
 import { GitlabAction } from '~/components/workflow/GitlabAction';
 import { CreateGithubFork } from '~/components/workflow/CreateGithubFork';
+import { RunGithubWorkflow } from '~/components/workflow/RunGithubWorkflow';
 
 type FlowNodeData = { label: string; nodeId?: string };
 type FlowNode = Node<FlowNodeData>;
@@ -67,6 +68,7 @@ const nodeTypes: NodeTypes = {
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,
   createGithubFork: CreateGithubFork,
+  runGithubWorkflow: RunGithubWorkflow,
   newGitlabPush: GitlabAction,
   newGitlabIssue: GitlabAction,
   createGitlabIssue: CreateGitlabIssue,

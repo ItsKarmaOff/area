@@ -44,6 +44,30 @@ export interface INodeGithub {
   repository?: string; // Format: "owner/repo"
 }
 
+export interface INodeNewGithubPush extends INodeGithub {
+  repository?: string;
+}
+
+export interface INodeGithubFork extends INodeGithub {
+  repository?: string;
+  organization?: string;
+  name?: string;
+  default_branch_only?: boolean;
+}
+
+export interface INodeGithubCreateIssue extends INodeGithub {
+  repository?: string;
+  title?: string;
+  issueBody?: string;
+}
+
+export interface INodeGithubRunWorkflow extends INodeGithub {
+  repository?: string;
+  workflowId?: string;
+  ref?: string;
+  inputs?: Record<string, string | number | boolean>;
+}
+
 export interface INodeGitlab {
   _id: Types.ObjectId;
   flowId: Types.ObjectId;
