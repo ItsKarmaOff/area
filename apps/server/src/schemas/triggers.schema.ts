@@ -6,7 +6,9 @@ import {
   INodeNewGithubPush,
   INodeGithubFork,
   INodeGitlab,
+  INodeMicrosoft,
   GitlabWebhookType,
+  FlowType,
 } from "@repo/types";
 import mongoose, { InferSchemaType, model, Types } from "mongoose";
 
@@ -38,6 +40,17 @@ export const GoogleSchema = new mongoose.Schema({
 
 export const Google = model<INodeGoogle & Document>("Google", GoogleSchema);
 export type IGoogleSchema = InferSchemaType<typeof GoogleSchema>;
+
+export const MicrosoftSchema = new mongoose.Schema({
+  email: { type: String, required: true },
+  flowId: { type: Types.ObjectId, required: true },
+});
+
+export const Microsoft = model<INodeMicrosoft & Document>(
+  "Microsoft",
+  MicrosoftSchema
+);
+export type IMicrosoftSchema = InferSchemaType<typeof MicrosoftSchema>;
 
 export const DiscordSchema = new mongoose.Schema({
   email: { type: String, required: true },
@@ -91,3 +104,48 @@ export const GitlabSchema = new mongoose.Schema({
 
 export const Gitlab = model<INodeGitlab & Document>("Gitlab", GitlabSchema);
 export type IGitlabSchema = InferSchemaType<typeof GitlabSchema>;
+
+export type AnyNodeDocument =
+  | INodeCron
+  | INodeGoogle
+  | INodeMicrosoft
+  | INodeDiscord
+  | INodeNewGithubPush
+  | INodeGithubFork
+  | INodeGitlab;
+
+export const nodeModelMap: Record<
+  FlowType,
+  mongoose.Model<AnyNodeDocument & Document>
+> = {
+  [FlowType.triggerSchedule]: Cron as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.sendGoogle]: Google as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.newOutlookMail]: Microsoft as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.newDiscordMessage]: Discord as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.sendDiscordMessage]: Discord as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.newGithubPush]: GithubPush as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.createGithubFork]: GithubFork as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.newGitlabPush]: Gitlab as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.newGitlabIssue]: Gitlab as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.createGitlabIssue]: Gitlab as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+};
