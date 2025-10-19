@@ -1,11 +1,12 @@
 import axios from "axios";
 import { executeFlowFromTrigger } from "./flows.services";
-import { FlowType, ServiceType } from "@repo/types";
+import { FlowType, INodeNewGithubPush, ServiceType } from "@repo/types";
 import { AreaService } from "../schemas/areaServices.schema";
 import { Flow } from "../schemas/flows.schema";
 import { User } from "../schemas/users.schema";
 import { GithubPush } from "../schemas/triggers.schema";
 import { POLL_INTERVAL } from "@repo/actions";
+import { Types } from "mongoose";
 
 interface GithubActivity {
   id: number;
@@ -73,22 +74,24 @@ async function pollGithubEvents() {
 
     // Pour chaque flow, récupérer le repository configuré
     for (const flow of flowsWithGithubPush) {
-      const githubNode = flow.nodes.find(
+      const githubNode = flow.nodes.filter(
         (node) => node.type === FlowType.newGithubPush
       );
       if (!githubNode) continue;
 
-      // Récupérer la configuration du noeud GitHub
-      const githubConfig = await GithubPush.findById(githubNode.nodeId);
-      const repository = githubConfig?.repository || null; // Défaut si pas configuré
-      if (!repository) continue;
+      for (const node of githubNode) {
+        // Récupérer la configuration du noeud GitHub
+        const githubConfig = await GithubPush.findById(node.nodeId);
+        const repository = githubConfig?.repository || null; // Défaut si pas configuré
+        if (!repository) continue;
 
-      const email = flow.email;
+        const email = flow.email;
 
-      if (!reposByUser.has(email)) {
-        reposByUser.set(email, new Set());
+        if (!reposByUser.has(email)) {
+          reposByUser.set(email, new Set());
+        }
+        reposByUser.get(email)!.add(repository);
       }
-      reposByUser.get(email)!.add(repository);
     }
 
     // Pour chaque utilisateur, poller ses repositories
@@ -185,7 +188,14 @@ async function pollEventsForUserAndRepo(
           );
           console.log("Activity details:", JSON.stringify(activity, null, 2));
 
-          await executeFlowFromTrigger(FlowType.newGithubPush, {
+          const node: INodeNewGithubPush = {
+            _id: new Types.ObjectId(),
+            flowId: new Types.ObjectId(),
+            email: "",
+            repository: repository,
+          };
+          await executeFlowFromTrigger(FlowType.newGithubPush, node);
+          /*TODO-NICO await executeFlowFromTrigger(FlowType.newDiscordMessage, {
             repository: repository,
             pusher: activity.actor.login,
             ref: activity.ref,
@@ -194,7 +204,7 @@ async function pollEventsForUserAndRepo(
             timestamp: activity.timestamp,
             activityId: activity.id,
             userId, // Pour filtrer les flows de cet utilisateur
-          });
+          */
         }
       }
 
