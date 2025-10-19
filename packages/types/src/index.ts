@@ -3,7 +3,7 @@ export type { IUser, IOauthProvider } from "./schemas/Users";
 export { ServiceType, HttpMethod, ActionType } from "./schemas/AreaServices";
 
 export type { IAreaService, IAction } from "./schemas/AreaServices";
-export type { IFlow, IEdge, INodePosition, INodes } from "./schemas/Flows";
+export type { IFlow, IEdge, INodePosition, INodes, INodeExecutionError } from "./schemas/Flows";
 export { FlowType } from "./schemas/Flows";
 export type {
   INodeCron,

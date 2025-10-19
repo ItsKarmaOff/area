@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@radix-ui/react-label";
 import { Button } from "../ui/button";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { fetchJSON, Methods } from "@/services/fetch";
 import toast from "react-hot-toast";
 import { useQuery } from "@tanstack/react-query";
@@ -23,10 +23,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { INodeExecutionError } from "@repo/types";
+import { NodeErrorWrapper } from "./NodeErrorWrapper";
 
 interface RunGithubWorkflowProps {
   data: {
     nodeId?: string;
+    lastExecutionError?: INodeExecutionError | null;
+    onErrorClick?: (nodeId: string) => void;
   };
 }
 
@@ -47,6 +51,9 @@ export default function RunGithubWorkflow({
   const [ref, setRef] = useState("main");
   const [inputsJson, setInputsJson] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+
+  // Track if initial values have been loaded to prevent re-initialization
+  const initialValuesLoadedRef = useRef(false);
 
   const { data: servicesData } = useQuery({
     queryKey: ["services"],
@@ -99,34 +106,32 @@ export default function RunGithubWorkflow({
   console.log("workflows array:", workflows);
   console.log("workflows.length:", workflows.length);
 
+  // Load initial values from nodeData only once
   useEffect(() => {
-    if (nodeData) {
+    if (nodeData && !initialValuesLoadedRef.current) {
       setRepository(nodeData.repository || "");
-
-      // Handle backward compatibility: convert path to ID if needed
-      const savedWorkflowId = nodeData.workflowId || "";
-
-      // If the saved value is a path (contains .yml/.yaml), try to find the matching ID
-      if (savedWorkflowId.includes('.yml') || savedWorkflowId.includes('.yaml')) {
-        // Try to find the workflow by path in the workflows list
-        const matchingWorkflow = workflows.find(w => w.path === savedWorkflowId);
-        if (matchingWorkflow) {
-          setWorkflowId(matchingWorkflow.id.toString());
-        } else {
-          // Keep the path for now (backward compatibility), will be converted on next save
-          setWorkflowId(savedWorkflowId);
-        }
-      } else {
-        // Already a numeric ID (as string) or empty
-        setWorkflowId(savedWorkflowId);
-      }
-
+      setWorkflowId(nodeData.workflowId || "");
       setRef(nodeData.ref || "main");
       if (nodeData.inputs) {
         setInputsJson(JSON.stringify(nodeData.inputs, null, 2));
       }
+      initialValuesLoadedRef.current = true;
     }
-  }, [nodeData, workflows]);
+  }, [nodeData]);
+
+  // Handle backward compatibility: convert path to ID when workflows become available
+  useEffect(() => {
+    if (!workflows.length || !workflowId) return;
+
+    // Only convert if the current workflowId is a path (contains .yml/.yaml)
+    if (workflowId.includes('.yml') || workflowId.includes('.yaml')) {
+      const matchingWorkflow = workflows.find(w => w.path === workflowId);
+      if (matchingWorkflow) {
+        setWorkflowId(matchingWorkflow.id.toString());
+      }
+      // If no match found, keep the path value for backward compatibility
+    }
+  }, [workflows, workflowId]);
 
   const handleSave = async () => {
     if (!repository) {
@@ -200,7 +205,11 @@ export default function RunGithubWorkflow({
   };
 
   return (
-    <>
+    <NodeErrorWrapper
+      nodeId={nodeDataProp.nodeId || ""}
+      error={nodeDataProp.lastExecutionError}
+      onErrorClick={nodeDataProp.onErrorClick}
+    >
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
           <DialogTrigger className="text-sm font-medium">
@@ -377,6 +386,6 @@ export default function RunGithubWorkflow({
           </div>
         </DialogContent>
       </Dialog>
-    </>
+    </NodeErrorWrapper>
   );
 }

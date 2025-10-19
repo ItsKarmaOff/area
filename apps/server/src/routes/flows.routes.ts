@@ -1,5 +1,6 @@
 import { Router } from "express";
 import * as ctrl from "../controllers/flows.controllers";
+import * as errorCtrl from "../controllers/flowErrors.controllers";
 import * as mdw from "../middlewares/auth.middlewares";
 import { withAuth } from "../utils/withAuth";
 
@@ -31,6 +32,18 @@ r.put(
 r.put("/:id/node/:nodeId", mdw.getUserFromCookies, withAuth(ctrl.deleteNode));
 
 r.delete("/:id", mdw.getUserFromCookies, withAuth(ctrl.deleteFlow));
+
+// Error management routes
+r.get(
+  "/:flowId/errors",
+  mdw.getUserFromCookies,
+  withAuth(errorCtrl.getFlowErrors)
+);
+r.delete(
+  "/:flowId/nodes/:nodeId/errors",
+  mdw.getUserFromCookies,
+  withAuth(errorCtrl.clearNodeErrors)
+);
 
 const flowR: Router = r;
 

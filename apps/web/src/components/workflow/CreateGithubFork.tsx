@@ -16,10 +16,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/context/auth/auth";
 import { areaServices } from "@/services/areaService";
 import { Input } from "../ui/input";
+import { INodeExecutionError } from "@repo/types";
+import { NodeErrorWrapper } from "./NodeErrorWrapper";
 
 interface CreateGithubForkProps {
   data: {
     nodeId?: string;
+    lastExecutionError?: INodeExecutionError | null;
+    onErrorClick?: (nodeId: string) => void;
   };
 }
 
@@ -113,17 +117,18 @@ export default function CreateGithubFork({
   return (
     <>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
-          <DialogTrigger className="text-sm font-medium">
-            Create GitHub Fork
-          </DialogTrigger>
-          {repository && (
-            <div className="text-xs text-gray-500 mt-1">
-              <div className="truncate">From: {repository}</div>
-              <div className="truncate">
-                To:{" "}
-                {organization
-                  ? `${organization}/${name || repository.split("/")[1]}`
+        <NodeErrorWrapper nodeId={nodeDataProp.nodeId} error={nodeDataProp.lastExecutionError} onErrorClick={nodeDataProp.onErrorClick}>
+          <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
+            <DialogTrigger className="text-sm font-medium">
+              Create GitHub Fork
+            </DialogTrigger>
+            {repository && (
+              <div className="text-xs text-gray-500 mt-1">
+                <div className="truncate">From: {repository}</div>
+                <div className="truncate">
+                  To:{" "}
+                  {organization
+                    ? `${organization}/${name || repository.split("/")[1]}`
                   : `@me/${name || repository.split("/")[1]}`}
               </div>
             </div>
@@ -134,6 +139,7 @@ export default function CreateGithubFork({
             className="w-3 h-3 bg-blue-500"
           />
         </div>
+        </NodeErrorWrapper>
 
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>

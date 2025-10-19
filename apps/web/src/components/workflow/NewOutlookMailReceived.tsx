@@ -11,13 +11,18 @@ import {
 } from "../ui/dialog";
 import { Handle, Position } from "@xyflow/react";
 import { Button } from "../ui/button";
-import { ServiceType } from "@repo/types";
+import { ServiceType, INodeExecutionError } from "@repo/types";
 import { useEffect, useState } from "react";
 import { fetchJSON, Methods } from "@/services/fetch";
 import toast from "react-hot-toast";
 import { microsoftServices } from "@/services/microsoft";
+import { NodeErrorWrapper } from "./NodeErrorWrapper";
 
-function NewOutlookMailReceived() {
+function NewOutlookMailReceived({
+  data: nodeData,
+}: {
+  data?: { nodeId?: string; lastExecutionError?: INodeExecutionError | null; onErrorClick?: (nodeId: string) => void };
+}) {
   const { user, isAuthenticated } = useAuth();
   const { data } = useQuery({
     queryKey: ["services"],
@@ -68,11 +73,13 @@ function NewOutlookMailReceived() {
   return (
     <div>
       <Dialog onOpenChange={handleDialogOpenChange}>
-        <div className="border-1 border-blue-300 p-2 rounded-lg">
-          <DialogTrigger>Outlook mail received</DialogTrigger>
-          <Handle type="source" position={Position.Right} />
-          <Handle type="target" position={Position.Bottom} />
-        </div>
+        <NodeErrorWrapper nodeId={nodeData?.nodeId} error={nodeData?.lastExecutionError} onErrorClick={nodeData?.onErrorClick}>
+          <div className="border-1 border-blue-300 p-2 rounded-lg">
+            <DialogTrigger>Outlook mail received</DialogTrigger>
+            <Handle type="source" position={Position.Right} />
+            <Handle type="target" position={Position.Bottom} />
+          </div>
+        </NodeErrorWrapper>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Outlook - mail received</DialogTitle>

@@ -11,12 +11,21 @@ export interface INodePosition {
   y: number;
 }
 
+export interface INodeExecutionError {
+  message: string;
+  timestamp: Date;
+  errorType: 'network' | 'validation' | 'auth' | 'api' | 'unknown';
+  httpStatus?: number;
+  retryCount?: number;
+}
+
 export interface INodes {
   _id: Types.ObjectId;
   nodeId: Types.ObjectId;
   type: string;
   label: string;
   position: INodePosition;
+  lastExecutionError?: INodeExecutionError | null;
 }
 
 export interface IFlow {

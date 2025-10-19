@@ -23,11 +23,14 @@ import { useEffect, useState } from "react";
 import { Clock, Calendar, Timer } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getNodeCron, updateNodeCronValue } from "@/services/triggers/cron";
-import { ICronConfig, IntervalType } from "@repo/types";
+import { ICronConfig, IntervalType, INodeExecutionError } from "@repo/types";
+import { NodeErrorWrapper } from "./NodeErrorWrapper";
 
 export function ScheduleNode({
   ...props
-}: React.ComponentProps<"div"> & { data: { nodeId: string } }) {
+}: React.ComponentProps<"div"> & {
+  data: { nodeId: string; lastExecutionError?: INodeExecutionError | null; onErrorClick?: (nodeId: string) => void };
+}) {
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
 
   const queryClient = useQueryClient();
@@ -137,24 +140,26 @@ export function ScheduleNode({
   return (
     <>
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center gap-2 mb-2">
-            <Clock className="w-4 h-4 text-blue-600" />
-            <DialogTrigger className="text-sm font-medium text-gray-700 hover:text-blue-600">
-              Schedule Task
-            </DialogTrigger>
-          </div>
-          {cronExpression && (
-            <div className="text-xs text-gray-500 font-mono bg-gray-50 px-2 py-1 rounded">
-              Every {intervalValue} {intervalType}
+        <NodeErrorWrapper nodeId={props.data.nodeId} error={props.data.lastExecutionError} onErrorClick={props.data.onErrorClick}>
+          <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex items-center gap-2 mb-2">
+              <Clock className="w-4 h-4 text-blue-600" />
+              <DialogTrigger className="text-sm font-medium text-gray-700 hover:text-blue-600">
+                Schedule Task
+              </DialogTrigger>
             </div>
-          )}
-          <Handle
-            type="source"
-            position={Position.Right}
-            className="w-3 h-3 bg-blue-500"
-          />
-        </div>
+            {cronExpression && (
+              <div className="text-xs text-gray-500 font-mono bg-gray-50 px-2 py-1 rounded">
+                Every {intervalValue} {intervalType}
+              </div>
+            )}
+            <Handle
+              type="source"
+              position={Position.Right}
+              className="w-3 h-3 bg-blue-500"
+            />
+          </div>
+        </NodeErrorWrapper>
 
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>

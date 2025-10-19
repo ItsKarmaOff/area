@@ -12,7 +12,7 @@ import {
 } from "../ui/dialog";
 import { Handle, Position } from "@xyflow/react";
 import { Button } from "../ui/button";
-import { ServiceType } from "@repo/types";
+import { ServiceType, INodeExecutionError } from "@repo/types";
 import { useState, useEffect } from "react";
 import { fetchJSON, Methods } from "@/services/fetch";
 import toast from "react-hot-toast";
@@ -24,10 +24,13 @@ import {
   SelectContent,
   SelectItem,
 } from "../ui/select";
+import { NodeErrorWrapper } from "./NodeErrorWrapper";
 
 interface NewGitlabPushProps {
   data: {
     nodeId?: string;
+    lastExecutionError?: INodeExecutionError | null;
+    onErrorClick?: (nodeId: string) => void;
   };
 }
 
@@ -145,19 +148,21 @@ function NewGitlabPush({ data: nodeDataProp }: NewGitlabPushProps) {
   return (
     <div>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <div className="border-1 border-orange-300 p-2 rounded-lg">
-          <DialogTrigger>New GitLab Push</DialogTrigger>
-          {repository && (
-            <div className="text-xs text-gray-400 mt-1 truncate">
-              Repository: {repository}
-            </div>
-          )}
-          <Handle
-            type="source"
-            position={Position.Right}
-            className="w-3 h-3 bg-gray-700"
-          />
-        </div>
+        <NodeErrorWrapper nodeId={nodeDataProp.nodeId} error={nodeDataProp.lastExecutionError} onErrorClick={nodeDataProp.onErrorClick}>
+          <div className="border-1 border-orange-300 p-2 rounded-lg">
+            <DialogTrigger>New GitLab Push</DialogTrigger>
+            {repository && (
+              <div className="text-xs text-gray-400 mt-1 truncate">
+                Repository: {repository}
+              </div>
+            )}
+            <Handle
+              type="source"
+              position={Position.Right}
+              className="w-3 h-3 bg-gray-700"
+            />
+          </div>
+        </NodeErrorWrapper>
 
         <DialogContent className="max-w-2xl">
           <DialogHeader>

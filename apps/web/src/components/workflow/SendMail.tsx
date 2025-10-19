@@ -8,19 +8,25 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@radix-ui/react-label";
 import { Input } from "../ui/input";
+import { INodeExecutionError } from "@repo/types";
+import { NodeErrorWrapper } from "./NodeErrorWrapper";
 
 // eslint-disable-next-line no-empty-pattern
-export function SendEmail({}: React.ComponentProps<"div"> & {
-  data: { nodeId: string };
+export function SendEmail({
+  data,
+}: React.ComponentProps<"div"> & {
+  data: { nodeId: string; lastExecutionError?: INodeExecutionError | null; onErrorClick?: (nodeId: string) => void };
 }) {
   return (
     <>
       <Dialog>
-        <div className="border-1 border-black p-2">
-          <DialogTrigger>Send a mail</DialogTrigger>
-          <Handle type="source" position={Position.Right} />
-          <Handle type="target" position={Position.Bottom} />
-        </div>
+        <NodeErrorWrapper nodeId={data.nodeId} error={data.lastExecutionError} onErrorClick={data.onErrorClick}>
+          <div className="border-1 border-black p-2">
+            <DialogTrigger>Send a mail</DialogTrigger>
+            <Handle type="source" position={Position.Right} />
+            <Handle type="target" position={Position.Bottom} />
+          </div>
+        </NodeErrorWrapper>
         <form>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>

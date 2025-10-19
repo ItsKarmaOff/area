@@ -1,6 +1,21 @@
 import { FlowType, IFlow } from "@repo/types";
 import mongoose, { InferSchemaType, model, Types } from "mongoose";
 
+const NodeExecutionErrorSchema = new mongoose.Schema(
+  {
+    message: { type: String, required: true },
+    timestamp: { type: Date, required: true },
+    errorType: {
+      type: String,
+      enum: ["network", "validation", "auth", "api", "unknown"],
+      required: true,
+    },
+    httpStatus: { type: Number },
+    retryCount: { type: Number, default: 0 },
+  },
+  { _id: false }
+);
+
 export const FlowSchema = new mongoose.Schema({
   edges: [
     {
@@ -21,6 +36,7 @@ export const FlowSchema = new mongoose.Schema({
         x: { type: Number, required: true },
         y: { type: Number, required: true },
       },
+      lastExecutionError: { type: NodeExecutionErrorSchema, default: null },
     },
   ],
   email: { type: String, required: true },

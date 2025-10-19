@@ -22,6 +22,7 @@ import {
 import { User } from "../schemas/users.schema";
 import { AreaService } from "../schemas/areaServices.schema";
 import { ServiceType } from "@repo/types";
+import { Types } from "mongoose";
 
 import { sendDiscordMessage } from "./discord.services";
 import {
@@ -218,6 +219,82 @@ export async function deleteFlow(
   return Flow.findOneAndDelete({ _id: id, email });
 }
 
+async function recordNodeError(
+  flowId: Types.ObjectId,
+  nodeId: Types.ObjectId,
+  error: { message: string; type: string; status?: number }
+): Promise<void> {
+  const flow = await Flow.findById(flowId);
+  if (!flow) return;
+
+  const node = flow.nodes.find((n) => n.nodeId.toString() === nodeId.toString());
+  if (!node) return;
+
+  const retryCount = (node.lastExecutionError?.retryCount ?? 0) + 1;
+
+  node.lastExecutionError = {
+    message: error.message.substring(0, 500),
+    timestamp: new Date(),
+    errorType: error.type as
+      | "network"
+      | "validation"
+      | "auth"
+      | "api"
+      | "unknown",
+    httpStatus: error.status,
+    retryCount,
+  };
+
+  await flow.save();
+  console.log(
+    `Recorded error for node ${nodeId} in flow ${flowId}: ${error.type} - ${error.message}`
+  );
+}
+
+async function clearNodeError(
+  flowId: Types.ObjectId,
+  nodeId: Types.ObjectId
+): Promise<void> {
+  await Flow.updateOne(
+    { _id: flowId, "nodes.nodeId": nodeId },
+    { $set: { "nodes.$.lastExecutionError": null } }
+  );
+}
+
+function categorizeError(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  error: any
+): {
+  message: string;
+  type: "network" | "validation" | "auth" | "api" | "unknown";
+  status?: number;
+} {
+  const message = error.message || error.error || "Unknown error occurred";
+
+  if (error.response?.status || error.status) {
+    const status = error.response?.status || error.status;
+    if (status === 401 || status === 403) {
+      return { message, type: "auth", status };
+    }
+    if (status >= 400 && status < 500) {
+      return { message, type: "validation", status };
+    }
+    if (status >= 500) {
+      return { message, type: "api", status };
+    }
+  }
+
+  if (
+    error.code === "ENOTFOUND" ||
+    error.code === "ETIMEDOUT" ||
+    error.code === "ECONNREFUSED"
+  ) {
+    return { message, type: "network" };
+  }
+
+  return { message, type: "unknown" };
+}
+
 export async function executeFlowFromTrigger(
   triggerType: string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -269,7 +346,7 @@ export async function executeFlowFromTrigger(
 
           console.log(`Executing node: ${node.type} (${node._id})`);
 
-          await executeNodeAction(node, triggerData);
+          await executeNodeAction(flow, node, triggerData);
 
           const targets = nextBySource.get(currentId) ?? [];
           queue.push(...targets);
@@ -286,6 +363,7 @@ export async function executeFlowFromTrigger(
 }
 
 async function executeNodeAction(
+  flow: IFlow,
   node: INodes,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
   triggerData?: any // @TEMP -> Type IMicrosoftInfo | IDiscordInfo |
@@ -300,8 +378,14 @@ async function executeNodeAction(
           return;
         }
 
-        await sendDiscordMessage(discordNode.channelId, discordNode.message);
-        console.log(`Discord message sent to channel ${discordNode.channelId}`);
+        const result = await sendDiscordMessage(discordNode.channelId, discordNode.message);
+        if (result.success) {
+          console.log(`Discord message sent to channel ${discordNode.channelId}`);
+        } else {
+          const error = new Error("Discord message send failed");
+          console.error(`Discord message send failed`);
+          throw error;
+        }
         break;
       }
 
@@ -357,7 +441,9 @@ async function executeNodeAction(
         if (result.success) {
           console.log(`GitHub fork created successfully`);
         } else {
+          const error = new Error(result.error || "Fork creation failed");
           console.error(`GitHub fork creation failed: ${result.error}`);
+          throw error;
         }
         break;
       }
@@ -409,7 +495,9 @@ async function executeNodeAction(
         if (result.success) {
           console.log(`GitHub issue created successfully`);
         } else {
+          const error = new Error(result.error || "Issue creation failed");
           console.error(`GitHub issue creation failed: ${result.error}`);
+          throw error;
         }
         break;
       }
@@ -468,7 +556,9 @@ async function executeNodeAction(
             `GitHub workflow ${workflowNode.workflowId} triggered successfully`
           );
         } else {
+          const error = new Error(result.error || "Workflow dispatch failed");
           console.error(`GitHub workflow dispatch failed: ${result.error}`);
+          throw error;
         }
         break;
       }
@@ -511,8 +601,25 @@ async function executeNodeAction(
       default:
         console.log(`Unknown node type: ${node.type}`);
     }
-  } catch (error) {
-    console.error(`Error executing node ${node.type}:`, error);
+
+    // After successful execution, clear any previous error
+    await clearNodeError(flow._id, node.nodeId);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    // Categorize and record the error
+    const errorDetails = categorizeError(error);
+    await recordNodeError(flow._id, node.nodeId, errorDetails);
+
+    console.error(
+      `Node execution failed: ${node.type} (${node.nodeId})`,
+      errorDetails
+    );
+
+    // Rethrow if auth error (requires user intervention)
+    if (errorDetails.type === "auth") {
+      throw error;
+    }
+    // Otherwise log and continue (flow continues to next node)
   }
 }
 

@@ -3,6 +3,7 @@ import { SideBar } from "@/components/workflow/SideBar";
 import { Switch } from "@/components/ui/switch";
 import { ScheduleNode } from "@/components/workflow/Schedule";
 import { SendEmail } from "@/components/workflow/SendMail";
+import { ErrorPanel } from "@/components/workflow/ErrorPanel";
 import {
   createNewNode,
   deleteEdge,
@@ -46,7 +47,12 @@ import GitlabAction from "@/components/workflow/GitlabAction";
 import createGitlabIssue from "@/components/workflow/CreateGitlabIssue";
 import { Types } from "mongoose";
 
-type FlowNodeData = { label: string };
+type FlowNodeData = {
+  label: string;
+  nodeId?: string;
+  lastExecutionError?: import("@repo/types").INodeExecutionError | null;
+  onErrorClick?: (nodeId: string) => void;
+};
 type FlowNode = Node<FlowNodeData>;
 type FlowEdge = Edge;
 
@@ -72,9 +78,19 @@ function Workflow() {
   const [nodes, setNodes] = useNodesState<FlowNode>(initialNodes);
   const [edges, setEdges] = useEdgesState(initialEdges);
   const [isSideBarOpen, setIsSideBarOpen] = useState(false);
+  const [highlightedErrorNodeId, setHighlightedErrorNodeId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const flowId = searchParams.get("id");
+
+  // Function to handle error badge click - highlights the error in the panel
+  const handleErrorClick = useCallback((nodeId: string) => {
+    setHighlightedErrorNodeId(nodeId);
+    // Clear highlighted state after 3 seconds
+    setTimeout(() => {
+      setHighlightedErrorNodeId(null);
+    }, 3000);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -98,7 +114,12 @@ function Workflow() {
       return {
         id: String(node._id),
         type: node.type,
-        data: { label: node.label, nodeId: node.nodeId },
+        data: {
+          label: node.label,
+          nodeId: String(node.nodeId),
+          lastExecutionError: node.lastExecutionError,
+          onErrorClick: handleErrorClick,
+        },
         position: node.position,
       };
     });
@@ -111,7 +132,7 @@ function Workflow() {
     });
     setNodes(mappedNodes);
     setEdges(mappedEdges);
-  }, [flow, setNodes, setEdges]);
+  }, [flow, setNodes, setEdges, handleErrorClick]);
 
   const mutationNewNode = useMutation({
     mutationKey: ["addNode"],
@@ -282,6 +303,14 @@ function Workflow() {
           <Background />
         </ReactFlow>
       </div>
+
+      {/* Error Panel - Always shown when errors exist, default collapsed */}
+      {flowId && (
+        <ErrorPanel
+          flowId={flowId}
+          highlightedNodeId={highlightedErrorNodeId}
+        />
+      )}
 
       <div className="absolute inset-0 z-10 flex justify-end mt-12 mr-12 pointer-events-none">
         <div

@@ -33,5 +33,64 @@
         }
       }
     }
+  },
+  "flows": {
+    "card": {
+      "title": "Créer un workflow",
+      "description": "Créer et gérer vos flux"
+    },
+    "button": {
+      "new": "Nouveau Flux"
+    },
+    "dialog": {
+      "title": "Créer un nouveau flux",
+      "subtitle": "Choisissez un nom pour votre flux",
+      "label": "Nom du flux",
+      "placeholder": "ex: Envoyer un mail toutes les 10 secondes"
+    },
+    "empty": {
+      "title": "Aucun flux pour le moment",
+      "subtitle": "Créez votre première automatisation en cliquant sur \"Nouveau Flux\"."
+    },
+    "toast": {
+      "created": "Flux créé",
+      "createError": "Échec de la création du flux",
+      "deleted": "Flux supprimé",
+      "deleteError": "Échec de la suppression du flux",
+      "noName": "Veuillez entrer un nom de flux"
+    }
+  },
+  "common": {
+    "cancel": "Annuler",
+    "create": "Créer",
+    "creating": "Création...",
+    "loading": "Chargement...",
+    "error": "Quelque chose s'est mal passé."
+  },
+  "errors": {
+    "node": {
+      "cleared": "Erreur effacée avec succès",
+      "clearFailed": "Échec de l'effacement de l'erreur",
+      "fetchFailed": "Échec de la récupération des erreurs du flux"
+    },
+    "types": {
+      "network": "Erreur Réseau",
+      "validation": "Erreur de Validation",
+      "auth": "Erreur d'Authentification",
+      "api": "Erreur API",
+      "unknown": "Erreur Inconnue"
+    },
+    "failureCount": "{{count}} échec",
+    "failureCount_other": "{{count}} échecs",
+    "clearError": "Effacer cette erreur",
+    "panel": {
+      "title": "Erreurs d'Exécution de Nœuds",
+      "nodesFailed": "{{count}} nœud en échec",
+      "nodesFailed_other": "{{count}} nœuds en échec",
+      "expand": "Afficher les détails des erreurs",
+      "collapse": "Masquer les détails des erreurs",
+      "close": "Fermer le panneau d'erreurs",
+      "clickToView": "Cliquez pour voir les détails de l'erreur"
+    }
   }
 }

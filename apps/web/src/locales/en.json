@@ -66,5 +66,31 @@
     "creating": "Creating...",
     "loading": "Loading...",
     "error": "Something went wrong."
+  },
+  "errors": {
+    "node": {
+      "cleared": "Error cleared successfully",
+      "clearFailed": "Failed to clear error",
+      "fetchFailed": "Failed to fetch flow errors"
+    },
+    "types": {
+      "network": "Network Error",
+      "validation": "Validation Error",
+      "auth": "Authentication Error",
+      "api": "API Error",
+      "unknown": "Unknown Error"
+    },
+    "failureCount": "{{count}} failure",
+    "failureCount_other": "{{count}} failures",
+    "clearError": "Clear this error",
+    "panel": {
+      "title": "Node Execution Errors",
+      "nodesFailed": "{{count}} node failed",
+      "nodesFailed_other": "{{count}} nodes failed",
+      "expand": "Expand error details",
+      "collapse": "Collapse error details",
+      "close": "Close error panel",
+      "clickToView": "Click to view error details"
+    }
   }
 }
