@@ -56,6 +56,7 @@ function ServiceCard({
                   const resp = await fetchJSON({
                     method: Methods.POST,
                     path: "/services/" + type + "/url",
+                    body: { type: "web" },
                     token: "",
                   });
                   const { url } = resp;
