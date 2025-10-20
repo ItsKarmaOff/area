@@ -20,8 +20,7 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
   const { user, isAuthenticated } = useAuth();
   const [to, setTo] = useState('');
   const [subject, setSubject] = useState('');
-  const [body, setBody] = useState('');
-  //const [isSaving, setIsSaving] = useState(false);
+  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   const { data: servicesData } = useQuery({
@@ -46,7 +45,7 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
     if (nodeData) {
       setTo((nodeData as any).to || '');
       setSubject((nodeData as any).subject || '');
-      setBody((nodeData as any).body || '');
+      setMessage((nodeData as any).message || '');
     }
   }, [nodeData]);
 
@@ -58,11 +57,11 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
         method: Methods.PUT,
         path: `/services/google_api/node/${nodeDataProp.nodeId}`,
         token: '',
-        body: { to, subject, body },
+        body: { to, subject, message },
       });
     },
     onSuccess: () => {
-      toast.success('Email configuration saved!');
+      toast.success('Configuration saved!');
     },
     onError: (error: Error) => {
       setError('Failed to save: ' + error.message);
@@ -71,22 +70,11 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
   });
 
   const handleSave = () => {
-    if (!to) {
-      setError('Please enter a recipient email address');
-      toast.error('Please enter a recipient email address');
+    if (!to || !subject || !message) {
+      setError('Please fill all fields');
+      toast.error('Please fill all fields');
       return;
     }
-    if (!subject) {
-      setError('Please enter a subject');
-      toast.error('Please enter a subject');
-      return;
-    }
-    if (!body) {
-      setError('Please enter a message body');
-      toast.error('Please enter a message body');
-      return;
-    }
-    // Simple email validation
     const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
     if (!emailPattern.test(to)) {
       setError('Invalid email address');
@@ -99,8 +87,8 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
 
   return (
     <View className="grid gap-4 py-4">
-      <Text className="mb-2 text-base font-semibold">Configure Google Email</Text>
-      <Text className="mb-4 text-gray-700">Send an email using your Google account.</Text>
+      <Text className="mb-2 text-base font-semibold">Gmail - Send Email</Text>
+      <Text className="mb-4 text-gray-700">Compose and send an email via Gmail.</Text>
       <View className="grid gap-2">
         <Label>Google Account</Label>
         {isGoogleConnected ? (
@@ -108,9 +96,9 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
             <Text className="mb-2 font-semibold text-green-700">Google Account Connected</Text>
           </View>
         ) : (
-          <View className="mb-2 rounded-lg border border-yellow-200 bg-yellow-50 p-4">
-            <Text className="mb-2 font-semibold text-yellow-700">Google Account Not Connected</Text>
-            <Text className="text-yellow-700">
+          <View className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <Text className="mb-2 font-semibold text-amber-700">Google Account Not Connected</Text>
+            <Text className="text-amber-700">
               Please connect your Google account to use this action.
             </Text>
           </View>
@@ -122,7 +110,7 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
           value={to}
           onChangeText={setTo}
           className="w-full rounded border p-2"
-          placeholder="Recipient email address"
+          placeholder="recipient@example.com"
         />
       </View>
       <View className="grid gap-2">
@@ -131,16 +119,16 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
           value={subject}
           onChangeText={setSubject}
           className="w-full rounded border p-2"
-          placeholder="Email subject"
+          placeholder="Enter subject"
         />
       </View>
       <View className="grid gap-2">
-        <Label htmlFor="body">Body</Label>
+        <Label htmlFor="message">Message</Label>
         <Input
-          value={body}
-          onChangeText={setBody}
-          className="min-h-[100px] w-full rounded border p-2"
-          placeholder="Email body"
+          value={message}
+          onChangeText={setMessage}
+          className="min-h-[120px] w-full rounded border p-2"
+          placeholder="Type your message here..."
           multiline
           textAlignVertical="top"
         />
@@ -150,8 +138,8 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
         <Button
           onPress={handleSave}
           disabled={saveMutation.isPending || !isGoogleConnected}
-          className="bg-blue-600">
-          {saveMutation.isPending ? 'Saving...' : 'Send'}
+          className="bg-red-600">
+          {saveMutation.isPending ? 'Saving...' : 'Save'}
         </Button>
       </View>
     </View>

@@ -1,28 +1,22 @@
 import { useAuth } from '~/context/auth';
 import { areaServices } from '@/services/areaService';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { ServiceType } from '@/types';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
-import { Label } from '@/components/ui/label';
-import { Input } from '../ui/input';
-import { View, Text } from 'react-native';
+import { View, Text, Linking } from 'react-native';
 
-interface SendEmailProps {
+interface ReceiveEmailProps {
   data: {
     nodeId?: string;
   };
 }
 
-export function ReceiveGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
+export function ReceiveGoogleEmail({ data: nodeDataProp }: ReceiveEmailProps) {
   const { user, isAuthenticated } = useAuth();
-  const [to, setTo] = useState('');
-  const [subject, setSubject] = useState('');
-  const [body, setBody] = useState('');
-  //const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState('');
+  const [googleInfo, setGoogleInfo] = useState<{ email: string } | null>(null);
 
   const { data: servicesData } = useQuery({
     queryKey: ['services'],
@@ -30,130 +24,52 @@ export function ReceiveGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
     enabled: isAuthenticated,
   });
 
-  const { data: nodeData } = useQuery({
-    queryKey: ['googleNode', nodeDataProp.nodeId],
-    queryFn: async () => {
-      return await fetchJSON({
-        method: Methods.GET,
-        path: `/services/google_api/node/${nodeDataProp.nodeId}`,
-        token: '',
-      });
-    },
-    enabled: !!nodeDataProp.nodeId,
-  });
-
-  useEffect(() => {
-    if (nodeData) {
-      setTo((nodeData as any).to || '');
-      setSubject((nodeData as any).subject || '');
-      setBody((nodeData as any).body || '');
-    }
-  }, [nodeData]);
-
   const isGoogleConnected = servicesData && servicesData.some((s) => s.type === ServiceType.google);
 
-  const saveMutation = useMutation({
-    mutationFn: async () => {
-      return await fetchJSON({
-        method: Methods.PUT,
-        path: `/services/google_api/node/${nodeDataProp.nodeId}`,
+  const handleConnectGoogle = async () => {
+    try {
+      const resp = await fetchJSON({
+        method: Methods.POST,
+        path: '/services/google/url',
         token: '',
-        body: { to, subject, body },
       });
-    },
-    onSuccess: () => {
-      toast.success('Email configuration saved!');
-    },
-    onError: (error: Error) => {
-      setError('Failed to save: ' + error.message);
-      toast.error('Failed to save: ' + error.message);
-    },
-  });
-
-  const handleSave = () => {
-    if (!to) {
-      setError('Please enter a recipient email address');
-      toast.error('Please enter a recipient email address');
-      return;
+      // const { url } = resp; // à régler avec le nouveau système de Chris
+      // await Linking.openURL(url); // à régler avec le nouveau système de Chris
+    } catch (error) {
+      toast.error('Failed to connect service: ' + (error as Error).message);
     }
-    if (!subject) {
-      setError('Please enter a subject');
-      toast.error('Please enter a subject');
-      return;
-    }
-    if (!body) {
-      setError('Please enter a message body');
-      toast.error('Please enter a message body');
-      return;
-    }
-    // Simple email validation
-    const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-    if (!emailPattern.test(to)) {
-      setError('Invalid email address');
-      toast.error('Invalid email address');
-      return;
-    }
-    setError('');
-    saveMutation.mutate();
   };
 
   return (
     <View className="grid gap-4 py-4">
-      <Text className="mb-2 text-base font-semibold">Configure Google Email</Text>
-      <Text className="mb-4 text-gray-700">Send an email using your Google account.</Text>
-      <View className="grid gap-2">
-        <Label>Google Account</Label>
-        {isGoogleConnected ? (
-          <View className="mb-2 rounded-lg border border-green-200 bg-green-50 p-4">
-            <Text className="mb-2 font-semibold text-green-700">Google Account Connected</Text>
+      <Text className="mb-2 text-base font-semibold">Gmail - Email received</Text>
+      <Text className="mb-4 text-gray-700">
+        Triggered when an email is received in your Gmail inbox.
+      </Text>
+      {isGoogleConnected ? (
+        <View className="mb-2 rounded-lg border border-green-200 bg-green-50 p-4">
+          <View className="mb-2 flex flex-row items-center gap-2">
+            <View className="h-2 w-2 rounded-full bg-green-500" />
+            <Text className="font-semibold text-green-700">Google Account Connected</Text>
           </View>
-        ) : (
-          <View className="mb-2 rounded-lg border border-yellow-200 bg-yellow-50 p-4">
-            <Text className="mb-2 font-semibold text-yellow-700">Google Account Not Connected</Text>
-            <Text className="text-yellow-700">
-              Please connect your Google account to use this action.
-            </Text>
+          <Text className="text-sm text-gray-700">
+            Your Gmail account is connected and ready to receive email notifications.
+          </Text>
+        </View>
+      ) : (
+        <View className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-4">
+          <View className="mb-2 flex flex-row items-center gap-2">
+            <View className="h-2 w-2 rounded-full bg-amber-500" />
+            <Text className="font-semibold text-amber-700">Google Account Required</Text>
           </View>
-        )}
-      </View>
-      <View className="grid gap-2">
-        <Label htmlFor="to">To</Label>
-        <Input
-          value={to}
-          onChangeText={setTo}
-          className="w-full rounded border p-2"
-          placeholder="Recipient email address"
-        />
-      </View>
-      <View className="grid gap-2">
-        <Label htmlFor="subject">Subject</Label>
-        <Input
-          value={subject}
-          onChangeText={setSubject}
-          className="w-full rounded border p-2"
-          placeholder="Email subject"
-        />
-      </View>
-      <View className="grid gap-2">
-        <Label htmlFor="body">Body</Label>
-        <Input
-          value={body}
-          onChangeText={setBody}
-          className="min-h-[100px] w-full rounded border p-2"
-          placeholder="Email body"
-          multiline
-          textAlignVertical="top"
-        />
-      </View>
-      {error ? <Text className="mb-2 text-sm text-red-600">{error}</Text> : null}
-      <View className="mt-4 flex flex-row justify-end gap-2">
-        <Button
-          onPress={handleSave}
-          disabled={saveMutation.isPending || !isGoogleConnected}
-          className="bg-blue-600">
-          {saveMutation.isPending ? 'Saving...' : 'Send'}
-        </Button>
-      </View>
+          <Text className="mb-3 text-sm text-amber-700">
+            To use this trigger, you need to connect your Google account first.
+          </Text>
+          <Button onPress={handleConnectGoogle} className="bg-red-600">
+            Connect Google Account
+          </Button>
+        </View>
+      )}
     </View>
   );
 }
