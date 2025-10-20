@@ -97,15 +97,9 @@ export default function RunGithubWorkflow({
     (s) => (s as Record<string, unknown>)["type"] === "github"
   );
 
-  // Debug logging to understand response structure
-  console.log("workflowsData:", workflowsData);
-  console.log("workflowsData.data:", workflowsData?.data);
-
   // Extract workflows from the correct path: data.workflows
   // Server returns: { success: true, data: { total_count: N, workflows: [...] } }
   const workflows = (workflowsData?.data?.workflows || []) as Workflow[];
-  console.log("workflows array:", workflows);
-  console.log("workflows.length:", workflows.length);
 
   // Load initial values from nodeData only once
   useEffect(() => {

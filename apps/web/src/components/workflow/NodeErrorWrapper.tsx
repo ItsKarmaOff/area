@@ -30,15 +30,6 @@ export function NodeErrorWrapper({
   const { t } = useTranslation();
   const hasError = error != null;
 
-  console.log("🎯 [NodeErrorWrapper] Rendering", {
-    nodeId,
-    hasError,
-    errorRetryCount: error?.retryCount,
-    errorMessage: error?.message,
-    errorType: error?.errorType,
-    timestamp: error?.timestamp
-  });
-
   // Convert timestamp to Date if it's a string
   const timestamp =
     error && typeof error.timestamp === "string"

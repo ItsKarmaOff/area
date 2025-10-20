@@ -102,52 +102,18 @@ function Workflow() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const { data: flow, dataUpdatedAt, isFetching, isRefetching } = useQuery<IFlow>({
+  const { data: flow } = useQuery<IFlow>({
     queryKey: ["flows", flowId],
     queryFn: async () => {
-      console.log("🌐 [Workflow] Flow query fetching from server");
       return await getFlow(flowId ?? "");
     },
     enabled: !!flowId,
   });
 
-  // Log when query state changes
-  useEffect(() => {
-    console.log("🔄 [Workflow] Flow query state changed", {
-      flowId,
-      hasData: !!flow,
-      isFetching,
-      isRefetching,
-      dataUpdatedAt
-    });
-  }, [flowId, flow, isFetching, isRefetching, dataUpdatedAt]);
-
   useEffect(() => {
     if (!flow) return;
 
-    console.log("🎨 [Workflow] Flow data received, mapping to React Flow nodes", {
-      flowId,
-      dataUpdatedAt,
-      nodeCount: flow.nodes.length,
-      flowNodes: flow.nodes.map(n => ({
-        _id: n._id?.toString(),
-        nodeId: n.nodeId?.toString(),
-        type: n.type,
-        hasError: !!n.lastExecutionError,
-        errorRetryCount: n.lastExecutionError?.retryCount,
-        errorMessage: n.lastExecutionError?.message
-      }))
-    });
-
     const mappedNodes: FlowNode[] = flow.nodes.map((node) => {
-      console.log("🔄 [Workflow] Mapping node to React Flow", {
-        _id: node._id?.toString(),
-        nodeId: node.nodeId?.toString(),
-        type: node.type,
-        hasError: !!node.lastExecutionError,
-        errorRetryCount: node.lastExecutionError?.retryCount
-      });
-
       return {
         id: String(node._id),
         type: node.type,
@@ -169,22 +135,9 @@ function Workflow() {
       };
     });
 
-    console.log("✅ [Workflow] Setting React Flow nodes/edges", {
-      mappedNodeCount: mappedNodes.length,
-      nodesWithErrors: mappedNodes.filter(n => n.data.lastExecutionError).length,
-      mappedNodesDetails: mappedNodes.map(n => ({
-        id: n.id,
-        nodeId: n.data.nodeId,
-        type: n.type,
-        hasError: !!n.data.lastExecutionError,
-        errorRetryCount: n.data.lastExecutionError?.retryCount
-      }))
-    });
-
     setNodes(mappedNodes);
     setEdges(mappedEdges);
-  // Note: handleErrorClick is stable (useCallback with []), but included for completeness
-  }, [flow, dataUpdatedAt, setNodes, setEdges, handleErrorClick]);
+  }, [flow, setNodes, setEdges, handleErrorClick]);
 
   const mutationNewNode = useMutation({
     mutationKey: ["addNode"],
