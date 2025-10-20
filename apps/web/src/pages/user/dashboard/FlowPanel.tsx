@@ -92,7 +92,7 @@ export default function FlowsPanel() {
 
           <Dialog open={openCreate} onOpenChange={setOpenCreate}>
             <DialogTrigger asChild>
-              <div className="inline-flex items-center justify-center rounded-md bg-primary text-primary-foreground px-4 py-2 text-sm font-medium shadow-sm hover:bg-primary/90 cursor-pointer select-none">
+              <div className="inline-flex items-center justify-center rounded-md bg-primary text-primary-foreground px-4 py-3 text-sm font-medium shadow-sm hover:bg-primary/90 cursor-pointer select-none">
                 <Plus className="h-4 w-4 mr-2" />
                 {t("flows.button.new") || "New Flow"}
               </div>

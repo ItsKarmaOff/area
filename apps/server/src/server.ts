@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { setupDiscordBot } from "./services/discord.services";
 import { startGithubPolling } from "./services/github.services";
 import { startCronPolling } from "./services/cron.services";
+import { startGooglePolling } from "./services/google.services";
 
 export const initServer = async () => {
   await mongoose.connect(process.env.MONGO_URI ?? "");
@@ -27,12 +28,18 @@ export const initServer = async () => {
   } catch (error) {
     console.error("Failed to start Cron polling:", error);
   }
+
+  try {
+    startGooglePolling();
+    console.log("Google polling service started");
+  } catch (error) {
+    console.error("Failed to start Google polling:", error);
+  }
 };
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   (async () => {
     await initServer();
-
     app.listen(process.env.SERVER_PORT, () =>
       console.log(
         `Server running on http://localhost:${process.env.SERVER_PORT}`

@@ -52,6 +52,9 @@
       "router": {},
       "eas": {
         "projectId": "05bb3674-14bc-4a18-9857-6e77e65b2378"
+      },
+      "googleAuth": {
+        "expoClientId": "543469889977-14nmgpbi09muv7kv76bp05cl99m5t3u7.apps.googleusercontent.com"
       }
     }
   }

@@ -32,7 +32,8 @@ export enum FlowType {
   /* Trigger Nodes */
   triggerSchedule = "triggerSchedule",
   /* Google Nodes */
-  sendGoogle = "sendGoogle",
+  sendGoogleEmail = "sendGoogleEmail",
+  receiveGoogleEmail = "receiveGoogleEmail",
   /* Microsoft Nodes */
   newOutlookMail = "newOutlookMail",
   /* Discord Nodes */
@@ -76,4 +77,8 @@ export interface IFlowVariables {
   issue_state?: string; // GitLab
   issue_action?: string; // GitLab
   issue_url?: string; // GitLab
+
+  to?: string;
+  subject?: string;
+  body?: string;
 }

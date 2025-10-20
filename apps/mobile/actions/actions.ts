@@ -22,15 +22,28 @@ export const triggerActions: IAction[] = [
   },
 ];
 
-export const googleActions: IAction[] = [
+export const sendGoogleActions: IAction[] = [
   {
     service: ServiceType.google,
-    id: FlowType.sendGoogle,
+    id: FlowType.sendGoogleEmail,
     title: 'GMAIL - Send Email',
     description: 'send mail with gmail',
     method: HttpMethod.POST,
     icon: Mail,
     type: ActionType.reaction,
+    variables: [],
+  },
+];
+
+export const receiveGoogleActions: IAction[] = [
+  {
+    service: ServiceType.google,
+    id: FlowType.receiveGoogleEmail,
+    title: 'GMAIL - Receive Email',
+    description: 'receive mail with gmail',
+    method: HttpMethod.POST,
+    icon: Mail,
+    type: ActionType.action,
     variables: [],
   },
 ];
@@ -137,7 +150,8 @@ export const gitlabActions: IAction[] = [
 
 export const actions: IAction[] = [
   ...triggerActions,
-  ...googleActions,
+  ...sendGoogleActions,
+  ...receiveGoogleActions,
   ...microsoftActions,
   ...discordActions,
   ...githubActions,

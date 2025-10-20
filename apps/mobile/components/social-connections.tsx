@@ -8,6 +8,9 @@ import { fetchSessionToken, updateGoogleToken } from '~/services/auth';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { saveToken } from '~/services/token';
 import { useAuth } from '~/context/auth';
+import Constants from 'expo-constants';
+
+const { expoClientId } = Constants.expoConfig?.extra?.googleAuth;
 
 const SOCIAL_CONNECTION_STRATEGIES = [
   // {
@@ -32,6 +35,7 @@ export function SocialConnections() {
   const { refreshUser } = useAuth();
 
   const [, response, promptAsync] = Google.useAuthRequest({
+    iosClientId: expoClientId,
     clientId: process.env.EXPO_GOOGLE_CLIENT_ID,
     androidClientId: 'TODO',
   });

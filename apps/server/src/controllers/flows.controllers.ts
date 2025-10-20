@@ -74,7 +74,10 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
       email: user.email,
       flowId: new mongoose.Types.ObjectId(id),
     });
-  if (body.type === FlowType.sendGoogle)
+  if (
+    body.type === FlowType.sendGoogleEmail ||
+    body.type === FlowType.receiveGoogleEmail
+  )
     node = await t_srvc.createNodeGoogle({
       email: user.email,
       flowId: new mongoose.Types.ObjectId(id),
