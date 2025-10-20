@@ -1,4 +1,11 @@
-import { FlowType, IEdge, IFlow, INodePosition, INodes } from "@repo/types";
+import {
+  FlowType,
+  IEdge,
+  IFlow,
+  IFlowVariables,
+  INodePosition,
+  INodes,
+} from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
 import {
   Cron,
@@ -7,6 +14,8 @@ import {
   GithubPush,
   GithubFork,
   Gitlab,
+  nodeModelMap,
+  AnyNodeDocument,
 } from "../schemas/triggers.schema";
 import { User } from "../schemas/users.schema";
 import { AreaService } from "../schemas/areaServices.schema";
@@ -15,6 +24,7 @@ import { ServiceType } from "@repo/types";
 import { sendDiscordMessage } from "./discord.services";
 import { executeForkCreation } from "../controllers/github.controllers";
 import { sendGoogleEmail } from "./google.services";
+import { replaceVariable } from "../utils/replaceVariable";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
@@ -199,12 +209,35 @@ export async function deleteFlow(
   return Flow.findOneAndDelete({ _id: id, email });
 }
 
+const ignoredKeys = ["_id", "flowId", "email"];
+
+function nodesMatch(
+  nodeInformations: AnyNodeDocument,
+  node: AnyNodeDocument
+): boolean {
+  const keys = Object.keys(nodeInformations).filter(
+    (key) => !ignoredKeys.includes(key)
+  ) as (keyof typeof nodeInformations)[];
+
+  for (const key of keys) {
+    const valueInformations = nodeInformations[key];
+    const valueNode = node[key];
+
+    if (valueInformations !== undefined && valueInformations !== valueNode) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 export async function executeFlowFromTrigger(
   triggerType: string,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  triggerData?: any // @TEMP -> Type IMicrosoftInfo | IDiscordInfo |
+  nodeInformations: AnyNodeDocument,
+  variables: IFlowVariables
 ): Promise<void> {
   try {
+    variables.triggered_at = new Date().toISOString();
     const flows = await Flow.find({
       "nodes.type": triggerType,
       isActive: true,
@@ -212,21 +245,18 @@ export async function executeFlowFromTrigger(
 
     console.log(`Found ${flows.length} flows with trigger ${triggerType}`);
     for (const flow of flows) {
-      const triggerNodes = flow.nodes.filter(
-        (node) => node.type === triggerType
-      );
-      if (triggerNodes.length === 0) continue;
+      const nodes = flow.nodes.filter((node) => node.type === triggerType);
+      if (nodes.length === 0) continue;
 
-      console.log(triggerNodes);
-      for (const triggerNode of triggerNodes) {
+      for (const node of nodes) {
+        const model = nodeModelMap[node.type as FlowType];
+        if (!model) continue;
+        const realNode = await model.findById(node.nodeId);
+        if (!realNode || !nodesMatch(nodeInformations, realNode)) continue;
+
         console.log(
-          `Executing flow: ${flow.name} (${flow._id}) with trigger ${triggerNode._id}`
+          `Executing flow: ${flow.name} (${flow._id}) with trigger ${node._id}`
         );
-
-        // TODO: les gars y'a un problème, on check pas la data, genre si j'ai un commit sur un repo
-        // et bien ça va quand même activer les flows qui attendent un commit sur un autre repo
-        // Je vais essayer de m'occuper de ça en rajoutant un check qui compare la data du trigger et la data du node
-        // (celle qu'il y en plus genre le repository par exemple) - Nico
 
         const nextBySource = new Map<string, string[]>();
         for (const edge of flow.edges) {
@@ -236,7 +266,7 @@ export async function executeFlowFromTrigger(
           nextBySource.get(edge.source)!.push(edge.target);
         }
 
-        const queue: string[] = [String(triggerNode._id)];
+        const queue: string[] = [String(node._id)];
         const visited = new Set<string>();
 
         while (queue.length > 0) {
@@ -249,14 +279,14 @@ export async function executeFlowFromTrigger(
 
           console.log(`Executing node: ${node.type} (${node._id})`);
 
-          await executeNodeAction(node, triggerData);
+          await executeNodeAction(node, variables);
 
           const targets = nextBySource.get(currentId) ?? [];
           queue.push(...targets);
         }
 
         console.log(
-          `Flow ${flow.name} executed successfully for trigger ${triggerNode._id}`
+          `Flow ${flow.name} executed successfully for trigger ${node._id}`
         );
       }
     }
@@ -267,8 +297,7 @@ export async function executeFlowFromTrigger(
 
 async function executeNodeAction(
   node: INodes,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
-  triggerData?: any // @TEMP -> Type IMicrosoftInfo | IDiscordInfo |
+  variables: IFlowVariables
 ): Promise<void> {
   try {
     switch (node.type) {
@@ -280,7 +309,10 @@ async function executeNodeAction(
           return;
         }
 
-        await sendDiscordMessage(discordNode.channelId, discordNode.message);
+        await sendDiscordMessage(
+          discordNode.channelId,
+          replaceVariable(discordNode.message, variables)
+        );
         console.log(`Discord message sent to channel ${discordNode.channelId}`);
         break;
       }
@@ -360,7 +392,7 @@ async function executeNodeAction(
           repo,
           accessToken: githubService.accessToken,
           organization: forkNode.organization,
-          name: forkNode.name,
+          name: replaceVariable(forkNode.name, variables),
           default_branch_only: forkNode.default_branch_only,
         });
 
@@ -389,8 +421,8 @@ async function executeNodeAction(
         await createGitlabIssue(
           gitlabNode.email,
           gitlabNode.repository,
-          gitlabNode.issueTitle,
-          gitlabNode.issueDescription
+          replaceVariable(gitlabNode.issueTitle, variables),
+          replaceVariable(gitlabNode.issueDescription, variables)
         );
         console.log(`New issue for ${gitlabNode.repository}`);
         break;

@@ -12,11 +12,11 @@ Ce guide explique comment construire et lancer les conteneurs Docker pour le pro
 
 Le projet contient 3 services Docker :
 
-| Service | Port | Description | Technology |
-|---------|------|-------------|------------|
-| **server** | 8080 | API Backend | Node.js/Express |
-| **web** | 8081 | Frontend Web | React/Vite (servi par serve) |
-| **mobile** | 8082 | Application Mobile | React Native/Expo |
+| Service    | Port | Description        | Technology                   |
+|------------|------|--------------------|------------------------------|
+| **server** | 8080 | API Backend        | Node.js/Express              |
+| **web**    | 8081 | Frontend Web       | React/Vite (servi par serve) |
+| **mobile** | 8082 | Application Mobile | React Native/Expo            |
 
 ## 🚀 Démarrage rapide
 

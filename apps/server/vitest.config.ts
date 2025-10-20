@@ -5,6 +5,6 @@ export default defineConfig({
     globals: true,
     setupFiles: "./src/tests/setup.ts",
     testTimeout: 30000,
-    sequence: { concurrent: false }, // exécute les fichiers un par un
+    sequence: { concurrent: false },
   },
 });
