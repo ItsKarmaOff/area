@@ -1,5 +1,7 @@
 import Login from "@/pages/auth/login";
 import Register from "@/pages/auth/register";
+import ForgotPassword from "@/pages/auth/forgotPassword";
+import ResetPassword from "@/pages/auth/resetPassword";
 import Home from "@/pages/home";
 import Dashboard from "@/pages/user/dashboard/dashboard";
 import { Route, Routes } from "react-router-dom";
@@ -16,6 +18,8 @@ function AppRoutes() {
 
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/forgotPassword" element={<ForgotPassword />} />
+      <Route path="/resetPassword" element={<ResetPassword />} />
       <Route path="/workflow" element={<Workflow />} />
     </Routes>
   );
