@@ -77,4 +77,8 @@ export interface IFlowVariables {
   issue_state?: string; // GitLab
   issue_action?: string; // GitLab
   issue_url?: string; // GitLab
+
+  to?: string;
+  subject?: string;
+  body?: string;
 }

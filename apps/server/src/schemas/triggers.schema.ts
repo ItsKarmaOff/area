@@ -121,7 +121,10 @@ export const nodeModelMap: Record<
   [FlowType.triggerSchedule]: Cron as unknown as mongoose.Model<
     AnyNodeDocument & Document
   >,
-  [FlowType.sendGoogle]: Google as unknown as mongoose.Model<
+  [FlowType.sendGoogleEmail]: Google as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.receiveGoogleEmail]: Google as unknown as mongoose.Model<
     AnyNodeDocument & Document
   >,
   [FlowType.newOutlookMail]: Microsoft as unknown as mongoose.Model<

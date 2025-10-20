@@ -3,7 +3,7 @@ import {
   PubSub,
   Message as PubSubMessage,
 } from "@google-cloud/pubsub";
-import { FlowType } from "@repo/types";
+import { FlowType, INodeGoogle } from "@repo/types";
 import nodemailer from "nodemailer";
 import { Flow } from "../schemas/flows.schema";
 import { POLL_INTERVAL } from "@repo/actions";
@@ -11,6 +11,7 @@ import { AreaService } from "../schemas/areaServices.schema";
 import { google } from "googleapis";
 import { IGoogleSchema } from "../schemas/triggers.schema";
 import { executeFlowFromTrigger } from "./flows.services";
+import { Types } from "mongoose";
 
 const pubSubClient = new PubSub({
   projectId: process.env.VITE_PROJECT_ID,
@@ -191,11 +192,19 @@ async function pullAndProcessMessages({
             60 * 60 * 1000
           );
 
-          await executeFlowFromTrigger(FlowType.receiveGoogleEmail, {
+          const node: INodeGoogle = {
+            _id: new Types.ObjectId(),
+            flowId: new Types.ObjectId(),
+            email: "",
+          };
+
+          await executeFlowFromTrigger(FlowType.receiveGoogleEmail, node, {
             to: googleService.email,
             subject: "Nouveau message Gmail",
             body: "Vous avez reçu un nouveau message Gmail.",
           });
+
+          await executeFlowFromTrigger(FlowType.receiveGoogleEmail, node, {});
 
           message.ack();
           console.log(`✅ Message ${messageId} traité et supprimé`);

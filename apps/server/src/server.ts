@@ -40,7 +40,6 @@ export const initServer = async () => {
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   (async () => {
     await initServer();
-
     app.listen(process.env.SERVER_PORT, () =>
       console.log(
         `Server running on http://localhost:${process.env.SERVER_PORT}`
