@@ -18,6 +18,7 @@ export const triggerActions: IAction[] = [
     method: HttpMethod.POST,
     icon: Clock,
     type: ActionType.action,
+    variables: ['triggered_at'],
   },
 ];
 
@@ -30,6 +31,7 @@ export const googleActions: IAction[] = [
     method: HttpMethod.POST,
     icon: Mail,
     type: ActionType.reaction,
+    variables: [],
   },
 ];
 
@@ -42,6 +44,7 @@ export const microsoftActions: IAction[] = [
     method: HttpMethod.POST,
     icon: Mail,
     type: ActionType.action,
+    variables: ['triggered_at'],
   },
 ];
 
@@ -54,6 +57,7 @@ export const discordActions: IAction[] = [
     method: HttpMethod.POST,
     icon: MessageSquare,
     type: ActionType.action,
+    variables: ['triggered_at', 'author', 'author_username', 'content', 'server', 'channel'],
   },
   {
     service: ServiceType.discord,
@@ -63,6 +67,7 @@ export const discordActions: IAction[] = [
     method: HttpMethod.POST,
     icon: Send,
     type: ActionType.reaction,
+    variables: [],
   },
 ];
 
@@ -71,10 +76,11 @@ export const githubActions: IAction[] = [
     service: ServiceType.github,
     id: FlowType.newGithubPush,
     title: 'GITHUB - New push event',
-    description: 'triggered when a new push is made to a repository',
+    description: 'triggered when a new push is made to a GitHub repository',
     method: HttpMethod.POST,
     icon: GitCommitVertical,
     type: ActionType.action,
+    variables: ['triggered_at', 'repository', 'author'],
   },
   {
     service: ServiceType.github,
@@ -84,6 +90,7 @@ export const githubActions: IAction[] = [
     method: HttpMethod.POST,
     icon: GitFork,
     type: ActionType.reaction,
+    variables: [],
   },
 ];
 
@@ -96,6 +103,7 @@ export const gitlabActions: IAction[] = [
     method: HttpMethod.POST,
     icon: GitCommitVertical,
     type: ActionType.action,
+    variables: ['triggered_at', 'repository', 'commits'],
   },
   {
     service: ServiceType.gitlab,
@@ -105,6 +113,15 @@ export const gitlabActions: IAction[] = [
     method: HttpMethod.POST,
     icon: Goal,
     type: ActionType.action,
+    variables: [
+      'triggered_at',
+      'repository',
+      'issue_id',
+      'issue_title',
+      'issue_description',
+      'issue_state',
+      'issue_action',
+    ],
   },
   {
     service: ServiceType.gitlab,
@@ -114,6 +131,7 @@ export const gitlabActions: IAction[] = [
     method: HttpMethod.POST,
     icon: Goal,
     type: ActionType.reaction,
+    variables: [],
   },
 ];
 

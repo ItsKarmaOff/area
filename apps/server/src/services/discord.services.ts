@@ -73,7 +73,7 @@ export async function setupDiscordBot() {
           author: message.author.globalName ?? undefined,
           author_username: message.author.username,
           content: message.content,
-          guild: guildName ?? undefined,
+          server: guildName ?? undefined,
           channel: channelName ?? undefined,
         });
       } catch (error) {
