@@ -92,7 +92,7 @@ export async function processGitlabWebhook(
       issue_description: payload.object_attributes.description,
       issue_state: payload.object_attributes.state,
       issue_action: payload.object_attributes.action,
-      issue_url: payload.object_attributes.url
+      issue_url: payload.object_attributes.url,
     });
     return {
       repository: payload.project.path_with_namespace,

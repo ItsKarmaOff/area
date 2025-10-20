@@ -293,7 +293,10 @@ export async function executeFlowFromTrigger(
   }
 }
 
-async function executeNodeAction(node: INodes, variables: IFlowVariables): Promise<void> {
+async function executeNodeAction(
+  node: INodes,
+  variables: IFlowVariables
+): Promise<void> {
   try {
     switch (node.type) {
       /* Reactions */
@@ -304,7 +307,10 @@ async function executeNodeAction(node: INodes, variables: IFlowVariables): Promi
           return;
         }
 
-        await sendDiscordMessage(discordNode.channelId, replaceVariable(discordNode.message, variables));
+        await sendDiscordMessage(
+          discordNode.channelId,
+          replaceVariable(discordNode.message, variables)
+        );
         console.log(`Discord message sent to channel ${discordNode.channelId}`);
         break;
       }

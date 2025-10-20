@@ -53,11 +53,11 @@ export interface IFlowVariables {
 
   // Depending on the trigger
 
-  author?: string, // Discord
-  author_username?: string, // Discord
-  content?: string, // Discord
-  guild?: string, // Discord
-  channel?: string, // Discord
+  author?: string; // Discord
+  author_username?: string; // Discord
+  content?: string; // Discord
+  guild?: string; // Discord
+  channel?: string; // Discord
 
   repository?: string; // GitHub and GitLab
 
@@ -67,7 +67,7 @@ export interface IFlowVariables {
     author: { name: string; email?: string };
     timestamp: string;
     url: string;
-  }[],
+  }[];
 
   issue_id?: number; // GitLab
   issue_title?: string; // GitLab
