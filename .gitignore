@@ -29,3 +29,4 @@ package-lock.json
 stacks/python/venv
 stacks/python/**/__pycache__/
 stacks/python/**/*.pyc
+proxy.py

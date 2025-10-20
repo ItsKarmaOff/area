@@ -4,7 +4,6 @@ import { InternalizationExample } from 'components/InternalizationExample';
 import { Ping } from '~/components/Ping';
 import { View, ScrollView } from 'react-native';
 import { APIConfigurator } from '~/components/APIConfigurator';
-import { EditScreenInfo } from '~/components/EditScreenInfo';
 import { LoginHandler } from '~/components/LoginHandler';
 import { Button } from '~/components/ui/button';
 import { useAuth } from '~/context/auth';
@@ -27,7 +26,6 @@ export default function Home() {
           contentContainerClassName="justify-center px-4 pb-6"
           showsVerticalScrollIndicator={false}>
           <>
-            <EditScreenInfo path="app/index.tsx" />
             <InternalizationExample />
             <LoginHandler />
           </>

@@ -1,6 +1,7 @@
 import { Client, GatewayIntentBits, Message } from "discord.js";
 import { executeFlowFromTrigger } from "./flows.services";
-import { FlowType } from "@repo/types";
+import { FlowType, INodeDiscord } from "@repo/types";
+import { Types } from "mongoose";
 
 let discordClient: Client | null = null;
 
@@ -34,18 +35,46 @@ export async function setupDiscordBot() {
       if (message.author.bot) return;
 
       console.log("New Discord message:", {
-        author: message.author.username,
+        author: message.author.globalName,
+        author_username: message.author.username,
         content: message.content,
         channelId: message.channelId,
         guildId: message.guildId,
       });
 
+      let guildName: string | null = message.guildId;
+      let channelName: string | null = message.channelId;
+
       try {
-        await executeFlowFromTrigger(FlowType.newDiscordMessage, {
-          author: message.author.username,
+        if (message.guildId && discordClient) {
+          const guild = await discordClient.guilds.fetch(message.guildId);
+          if (guild && "name" in guild) {
+            guildName = guild.name;
+          }
+        }
+
+        if (message.channelId && discordClient) {
+          const channel = await discordClient.channels.fetch(message.channelId);
+          if (channel && "name" in channel) {
+            channelName = channel.name;
+          }
+        }
+      } catch (err) {
+        console.warn("Could not fetch guild or channel info:", err);
+      }
+
+      try {
+        const node: INodeDiscord = {
+          _id: new Types.ObjectId(),
+          flowId: new Types.ObjectId(),
+          email: "",
+        };
+        await executeFlowFromTrigger(FlowType.newDiscordMessage, node, {
+          author: message.author.globalName ?? undefined,
+          author_username: message.author.username,
           content: message.content,
-          channelId: message.channelId,
-          guildId: message.guildId,
+          server: guildName ?? undefined,
+          channel: channelName ?? undefined,
         });
       } catch (error) {
         console.error("Error triggering workflows:", error);

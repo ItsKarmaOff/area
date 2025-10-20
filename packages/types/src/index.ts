@@ -9,12 +9,14 @@ export type {
   INodePosition,
   INodes,
   INodeExecutionError,
+  IFlowVariables,
 } from "./schemas/Flows";
 export { FlowType } from "./schemas/Flows";
 export type {
   INodeCron,
   ICronConfig,
   INodeGoogle,
+  INodeMicrosoft,
   INodeDiscord,
   INodeGithub,
   INodeNewGithubPush,

@@ -51,6 +51,7 @@ import { CreateGitlabIssue } from '~/components/workflow/CreateGitlabIssue';
 import { GitlabAction } from '~/components/workflow/GitlabAction';
 import { CreateGithubFork } from '~/components/workflow/CreateGithubFork';
 import { RunGithubWorkflow } from '~/components/workflow/RunGithubWorkflow';
+import { ReceiveGoogleEmail } from '~/components/workflow/ReceiveGoogleEmail';
 
 type FlowNodeData = { label: string; nodeId?: string };
 type FlowNode = Node<FlowNodeData>;
@@ -61,7 +62,8 @@ const initialEdges: FlowEdge[] = [];
 
 const nodeTypes: NodeTypes = {
   triggerSchedule: ScheduleNode,
-  sendGoogle: SendGoogleEmail,
+  sendGoogleEmail: SendGoogleEmail,
+  receiveGoogleEmail: ReceiveGoogleEmail,
   newOutlookMail: NewOutlookMailReceived,
   newDiscordMessage: NewDiscordMessage,
   sendDiscordMessage: SendDiscordMessage,

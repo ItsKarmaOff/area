@@ -127,7 +127,7 @@ components:
 
     FlowType:
       type: string
-      enum: [triggerSchedule, sendGoogle]
+      enum: [triggerSchedule, sendGoogleEmail, receiveGoogleEmail]
 
     Node:
       type: object
@@ -188,7 +188,7 @@ components:
       properties:
         type:
           type: string
-          example: "sendGoogle"
+          example: "sendGoogleEmail"
         position:
           $ref: "#/components/schemas/NodePosition"
         label:

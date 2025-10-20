@@ -19,11 +19,18 @@ export interface ICronConfig {
 export interface INodeCron {
   _id: Types.ObjectId;
   flowId: Types.ObjectId;
-  cronConfig: ICronConfig;
   email: string;
+
+  cronConfig?: ICronConfig;
 }
 
 export interface INodeGoogle extends Partial<TMail> {
+  _id: Types.ObjectId;
+  flowId: Types.ObjectId;
+  email: string;
+}
+
+export interface INodeMicrosoft {
   _id: Types.ObjectId;
   flowId: Types.ObjectId;
   email: string;
@@ -33,6 +40,7 @@ export interface INodeDiscord {
   _id: Types.ObjectId;
   flowId: Types.ObjectId;
   email: string;
+
   channelId?: string;
   message?: string;
 }

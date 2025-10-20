@@ -87,10 +87,7 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
                     method: Methods.POST,
                     path: '/services/' + type + '/url',
                     body: {
-                      redirect_uri: 'mobile2://services/{provider}/callback'.replace(
-                        '{provider}',
-                        type
-                      ),
+                      type: 'mobile',
                     },
                     token: '',
                   });

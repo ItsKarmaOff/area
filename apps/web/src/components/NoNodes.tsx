@@ -14,7 +14,7 @@ export function NoNodes({
         className="flex flex-col items-center z-10 pointer-events-auto"
         onClick={() => setIsSideBarOpen(!isSideBarOpen)}
       >
-        <div className="flex w-[120px] h-[120px] justify-center items-center cursor-pointer border-1 border-black border-dashed rounded-md">
+        <div className="flex w-[120px] h-[120px] mt-8 justify-center items-center cursor-pointer border-1 border-black border-dashed rounded-md">
           <Plus />
         </div>
         <p className="text-lg mt-2">Add first step...</p>

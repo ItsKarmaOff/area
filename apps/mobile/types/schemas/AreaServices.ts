@@ -34,6 +34,7 @@ export interface IAction {
   icon: React.ComponentType<{ size?: number; className?: string }>;
   method: HttpMethod;
   type: ActionType;
+  variables: string[];
 }
 
 export interface IAreaService {
