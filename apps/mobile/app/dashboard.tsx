@@ -21,7 +21,7 @@ function Dashboard() {
     queryFn: () => areaServices.getServicesByUserId(user?._id.toString() || ''),
   });
 
-  // Préparer les données pour la FlatList
+  // Prepare data for FlatList
   const services = Object.keys(ServiceType).map((type) => {
     const isConnected = data?.some((service) => service.type === (type as ServiceType));
     const serviceName = type.charAt(0).toUpperCase() + type.slice(1);
@@ -35,16 +35,14 @@ function Dashboard() {
   });
 
   const renderServiceItem = ({ item }: { item: any }) => {
-    if (item.type === ServiceType.area) return null; // Ne pas afficher AREA lui-même
+    if (item.type === ServiceType.area) return null;
     return (
-      <View className="mb-4">
-        <ServiceCard
-          type={item.type}
-          isConnected={item.isConnected}
-          serviceName={item.serviceName}
-          data={item.data}
-        />
-      </View>
+      <ServiceCard
+        type={item.type}
+        isConnected={item.isConnected}
+        serviceName={item.serviceName}
+        data={item.data}
+      />
     );
   };
 
@@ -53,30 +51,39 @@ function Dashboard() {
       <Stack.Screen options={{ title: 'Dashboard' }} />
       <Container>
         <ScrollView
-          className="flex-1 pt-4"
+          className="flex-1"
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 20 }}>
-          {/* Header avec statistiques */}
-          <DashboardHeader data={data} />
-
-          {/* Section Services */}
-          <View className="rounded-lg border-none bg-white shadow-lg">
-            <View className="mb-4 flex-row items-center">
-              <Settings className="mr-3 h-6 w-6 text-primary" />
-              <Text className="text-2xl font-bold">{t('dashboard.card.title')}</Text>
-            </View>
-            <Text className="mb-6 text-base text-muted-foreground">
-              {t('dashboard.card.description')}
-            </Text>
-            {/* Liste des services */}
-            <FlatList
-              data={services}
-              renderItem={renderServiceItem}
-              keyExtractor={(item) => item.id}
-              scrollEnabled={false}
-              showsVerticalScrollIndicator={false}
-            />
+          contentContainerStyle={{ paddingBottom: 24 }}>
+          {/* Header with statistics */}
+          <View className="mb-6">
+            <DashboardHeader data={data} />
           </View>
+
+          {/* Services Section */}
+          <View className="mb-6 gap-4 px-4">
+            <View className="gap-2">
+              <View className="flex-row items-center gap-3">
+                <Settings className="h-6 w-6 text-primary" />
+                <Text className="text-2xl font-bold">{t('dashboard.card.title')}</Text>
+              </View>
+              <Text className="text-base leading-relaxed text-muted-foreground">
+                {t('dashboard.card.description')}
+              </Text>
+            </View>
+
+            {/* Services List */}
+            <View className="gap-3">
+              <FlatList
+                data={services}
+                renderItem={renderServiceItem}
+                keyExtractor={(item) => item.id}
+                scrollEnabled={false}
+                showsVerticalScrollIndicator={false}
+              />
+            </View>
+          </View>
+
+          {/* Workflows Section */}
           <FlowPanel />
         </ScrollView>
       </Container>

@@ -3,7 +3,6 @@ import { areaServices } from '@/services/areaService';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { ServiceType } from '@/types';
-import { useState } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { View, Text, Linking } from 'react-native';
@@ -20,7 +19,6 @@ interface GoogleUrlResponse {
 
 export function ReceiveGoogleEmail({ data: nodeDataProp }: ReceiveEmailProps) {
   const { user, isAuthenticated } = useAuth();
-  const [googleInfo, setGoogleInfo] = useState<{ email: string } | null>(null);
 
   const { data: servicesData } = useQuery({
     queryKey: ['services'],

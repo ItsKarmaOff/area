@@ -68,7 +68,7 @@ export function SignInForm() {
   return (
     <>
       <Stack.Screen options={{ title: 'Connexion' }} />
-      <ScrollView className="my-5" contentContainerClassName="justify-center px-4 pt-6">
+      <ScrollView className="mb-5" contentContainerClassName="justify-center px-4 pt-6">
         <View className="gap-6">
           <Card className="border-border/0 shadow-none sm:border-border sm:shadow-sm sm:shadow-black/5">
             <CardHeader>

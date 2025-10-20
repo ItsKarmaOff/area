@@ -1,14 +1,17 @@
 import { useState } from 'react';
-import { View, Alert, ScrollView } from 'react-native';
-import { Stack, useRouter } from 'expo-router';
-import { Container } from '~/components/Container';
+import { View, ScrollView } from 'react-native';
+import { Stack, useRouter, Link } from 'expo-router';
 import { registerUser, fetchSessionToken } from '~/services/auth';
 import { saveToken } from '~/services/token';
 import { useAuth } from '~/context/auth';
-import { ErrorBox } from '~/components/ErrorBox';
 import { Button } from '~/components/ui/button';
 import { FocusInput } from '~/components/ui/focus-input';
 import { Label } from '~/components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
+import { Text } from '~/components/ui/text';
+import { Separator } from '~/components/ui/separator';
+import { SocialConnections } from '~/components/social-connections';
+import { toast } from '@backpackapp-io/react-native-toast';
 
 interface RegisterData {
   name: string;
@@ -27,7 +30,6 @@ export default function Register() {
     confirmPassword: '',
   });
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<any>(null);
 
   const handleRegister = async () => {
     if (
@@ -36,17 +38,17 @@ export default function Register() {
       !registerData.password ||
       !registerData.confirmPassword
     ) {
-      Alert.alert('Erreur', 'Veuillez remplir tous les champs');
+      toast.error('Error: Please fill all the fields.');
       return;
     }
 
     if (registerData.password !== registerData.confirmPassword) {
-      Alert.alert('Erreur', 'Les mots de passe ne correspondent pas');
+      toast.error('Error: Passwords do not match.');
       return;
     }
 
     if (registerData.password.length < 6) {
-      Alert.alert('Erreur', 'Le mot de passe doit contenir au moins 6 caractères');
+      toast.error('Error: Password must be at least 6 characters.');
       return;
     }
 
@@ -67,7 +69,7 @@ export default function Register() {
         console.warn('Failed to fetch session token:', tokenErr);
       }
 
-      Alert.alert('Succès', 'Inscription réussie !');
+      toast.success('Registration successful!');
       try {
         await refreshUser();
       } catch {}
@@ -76,8 +78,7 @@ export default function Register() {
         router.navigate('/');
       } catch {}
     } catch (err: any) {
-      setError(err ?? { message: String(err) });
-      Alert.alert('Erreur', err?.message || "Échec de l'inscription");
+      toast.error(err?.message || 'Registration failed');
     } finally {
       setIsLoading(false);
     }
@@ -85,73 +86,86 @@ export default function Register() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Inscription' }} />
-      <Container>
-        <ScrollView className="flex-1 pt-4" contentContainerClassName="justify-center px-4 pb-6">
-          {/* Register Form Card */}
-          <View className="mb-6 rounded-lg bg-white p-6 shadow-lg">
-            <View className="space-y-4">
-              <ErrorBox error={error} onClear={() => setError(null)} />
-
-              <View className="gap-1.5">
-                <Label>Name</Label>
-                <FocusInput
-                  label="Name"
-                  value={registerData.name}
-                  onChange={(text) => setRegisterData({ ...registerData, name: text })}
-                  placeholder="Votre nom complet"
-                  helperText="Enter your full name"
-                />
-              </View>
-
-              <View className="gap-1.5">
-                <Label>Email</Label>
-                <FocusInput
-                  label="Email"
-                  value={registerData.email}
-                  onChange={(text) => setRegisterData({ ...registerData, email: text })}
-                  placeholder="m@example.com"
-                  keyboardType="email-address"
-                  helperText="Enter your email address"
-                />
-              </View>
-
-              <View className="gap-1.5">
-                <Label>Mot de passe</Label>
-                <FocusInput
-                  label="Mot de passe"
-                  value={registerData.password}
-                  onChange={(text) => setRegisterData({ ...registerData, password: text })}
-                  placeholder="Au moins 6 caractères"
-                  secureTextEntry
-                  helperText="Password must be at least 6 characters"
-                />
-              </View>
-
-              <View className="gap-1.5">
-                <Label>Confirmer le mot de passe</Label>
-                <FocusInput
-                  label="Confirmer le mot de passe"
-                  value={registerData.confirmPassword}
-                  onChange={(text) => setRegisterData({ ...registerData, confirmPassword: text })}
-                  placeholder="Confirmez votre mot de passe"
-                  secureTextEntry
-                  helperText="Re-enter your password to confirm"
-                />
-              </View>
-
-              <View className="mt-6">
+      <Stack.Screen options={{ title: 'Sign Up' }} />
+      <ScrollView className="mb-5" contentContainerClassName="justify-center px-4 pt-6">
+        <View className="gap-6">
+          <Card className="border-border/0 shadow-none sm:border-border sm:shadow-sm sm:shadow-black/5">
+            <CardHeader>
+              <CardTitle className="text-center text-xl sm:text-left">
+                Create your account
+              </CardTitle>
+              <CardDescription className="text-center sm:text-left">
+                Sign up to start automating your workflows
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="gap-6">
+              <View className="gap-6">
+                <View className="gap-1.5">
+                  <Label htmlFor="name">Full Name</Label>
+                  <FocusInput
+                    label="Full Name"
+                    value={registerData.name}
+                    onChange={(text) => setRegisterData({ ...registerData, name: text })}
+                    placeholder="John Doe"
+                    helperText="Enter your full name"
+                  />
+                </View>
+                <View className="gap-1.5">
+                  <Label htmlFor="email">Email</Label>
+                  <FocusInput
+                    label="Email"
+                    value={registerData.email}
+                    onChange={(text) => setRegisterData({ ...registerData, email: text })}
+                    placeholder="m@example.com"
+                    keyboardType="email-address"
+                    helperText="Enter your email address"
+                  />
+                </View>
+                <View className="gap-1.5">
+                  <Label htmlFor="password">Password</Label>
+                  <FocusInput
+                    label="Password"
+                    value={registerData.password}
+                    onChange={(text) => setRegisterData({ ...registerData, password: text })}
+                    placeholder="At least 6 characters"
+                    secureTextEntry
+                    helperText="Create a strong password"
+                  />
+                </View>
+                <View className="gap-1.5">
+                  <Label htmlFor="confirmPassword">Confirm Password</Label>
+                  <FocusInput
+                    label="Confirm Password"
+                    value={registerData.confirmPassword}
+                    onChange={(text) => setRegisterData({ ...registerData, confirmPassword: text })}
+                    placeholder="Re-enter your password"
+                    secureTextEntry
+                    helperText="Confirm your password"
+                  />
+                </View>
                 <Button
                   onPress={handleRegister}
                   disabled={isLoading}
                   className={`w-full ${isLoading ? 'opacity-50' : ''}`}>
-                  {isLoading ? 'Inscription...' : "S'inscrire"}
+                  {isLoading ? 'Creating account...' : 'Sign up'}
                 </Button>
               </View>
-            </View>
-          </View>
-        </ScrollView>
-      </Container>
+              <Text className="text-center text-sm">
+                Already have an account?{' '}
+                <Link href="/login" asChild>
+                  <Text className="text-sm underline underline-offset-4">Sign in</Text>
+                </Link>
+              </Text>
+              <View className="flex-row items-center">
+                <Separator className="flex-1" />
+                <Text className="px-4 text-sm text-muted-foreground">or</Text>
+                <Separator className="flex-1" />
+              </View>
+              <SocialConnections />
+            </CardContent>
+          </Card>
+        </View>
+      </ScrollView>
     </>
   );
 }

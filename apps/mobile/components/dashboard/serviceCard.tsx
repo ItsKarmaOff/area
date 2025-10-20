@@ -57,12 +57,12 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
 
   return (
     <Card
-      className={`mx-2 mb-4 ${
+      className={`mb-3 ${
         isConnected
           ? 'border-green-200 bg-green-50/50 dark:border-green-800 dark:bg-green-900/20'
-          : 'border-border hover:border-primary/50'
+          : 'border-border/50'
       }`}>
-      <CardContent className="p-4">
+      <CardContent className="gap-4 p-5">
         <ServiceCardHeader
           type={type as ServiceType}
           isConnected={isConnected}
@@ -70,42 +70,39 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
         />
 
         {/* Actions */}
-        <View className="mt-4">
-          {isConnected ? (
-            <View className="flex-row gap-3">
-              <View className="flex-1">
-                <ServiceActionDialog type={type} serviceName={serviceName} />
-              </View>
-              <ServiceDeleteDialog data={data} type={type} serviceName={serviceName} />
+        {isConnected ? (
+          <View className="flex-row gap-3">
+            <View className="flex-1">
+              <ServiceActionDialog type={type} serviceName={serviceName} />
             </View>
-          ) : (
-            <TouchableOpacity
-              className="flex-row items-center justify-center rounded-lg bg-primary px-4 py-3"
-              onPress={async () => {
-                try {
-                  const resp: any = await fetchJSON({
-                    method: Methods.POST,
-                    path: '/services/' + type + '/url',
-                    body: {
-                      type: 'mobile',
-                    },
-                    token: '',
-                  });
-                  const { url } = resp;
-                  Linking.openURL(url);
-                  console.log('Connect to:', url);
-                } catch (error) {
-                  toast.error('Failed to initiate connection: ' + (error as Error).message);
-                  // console.error("Failed to connect service:", (error as Error).message);
-                }
-              }}>
-              <Plus className="mr-2 h-5 w-5 text-primary-foreground" />
-              <Text className="font-medium text-primary-foreground">
-                {t('dashboard.card.service.connect')}
-              </Text>
-            </TouchableOpacity>
-          )}
-        </View>
+            <ServiceDeleteDialog data={data} type={type} serviceName={serviceName} />
+          </View>
+        ) : (
+          <TouchableOpacity
+            className="flex-row items-center justify-center rounded-lg bg-primary px-4 py-3"
+            onPress={async () => {
+              try {
+                const resp: any = await fetchJSON({
+                  method: Methods.POST,
+                  path: '/services/' + type + '/url',
+                  body: {
+                    type: 'mobile',
+                  },
+                  token: '',
+                });
+                const { url } = resp;
+                Linking.openURL(url);
+                console.log('Connect to:', url);
+              } catch (error) {
+                toast.error('Failed to initiate connection: ' + (error as Error).message);
+              }
+            }}>
+            <Plus className="mr-2 h-5 w-5 text-primary-foreground" />
+            <Text className="font-medium text-primary-foreground">
+              {t('dashboard.card.service.connect')}
+            </Text>
+          </TouchableOpacity>
+        )}
       </CardContent>
     </Card>
   );

@@ -411,29 +411,34 @@ function Workflow() {
 
     return (
       <>
-        <TouchableOpacity onPress={() => setOpenNodeDialog(item.id)}>
-          <Card className="mx-2 mb-4 border border-gray-200 bg-white shadow-sm">
-            <CardContent className="p-4">
-              <View className="mb-4 flex-row items-center justify-between">
-                <View className="flex-1 flex-row items-center gap-3">
+        <TouchableOpacity
+          onPress={() => setOpenNodeDialog(item.id)}
+          activeOpacity={0.7}
+          className="mb-4">
+          <Card className="border-border/50 bg-card shadow-sm shadow-black/5">
+            <CardContent className="gap-4 p-5">
+              <View className="flex-row items-start justify-between">
+                <View className="flex-1 flex-row items-start gap-3">
                   {actionInfo &&
                     actionInfo.icon &&
                     React.createElement(actionInfo.icon, {
-                      size: 24,
+                      size: 28,
                       className: 'text-primary',
                     })}
                   <View className="flex-1">
-                    <Text className="font-semibold">{item.data.label}</Text>
-                    <Text className="text-sm text-muted-foreground">ID: {item.id}</Text>
+                    <Text className="text-base font-semibold leading-tight">
+                      {actionInfo?.title || item.data.label}
+                    </Text>
+                    <Text className="mt-1 text-xs text-muted-foreground">ID: {item.id}</Text>
                     {actionInfo && (
-                      <View className="mt-1 flex-row gap-2">
-                        <View className="rounded-full bg-blue-100 px-2 py-1">
+                      <View className="mt-2 flex-row flex-wrap gap-2">
+                        <View className="rounded-full bg-blue-100 px-2.5 py-1">
                           <Text className="text-xs font-medium text-blue-800">
                             {actionInfo.service.toUpperCase()}
                           </Text>
                         </View>
                         <View
-                          className={`rounded-full px-2 py-1 ${
+                          className={`rounded-full px-2.5 py-1 ${
                             actionInfo.type === 0
                               ? 'bg-green-100'
                               : actionInfo.type === 1
@@ -466,138 +471,150 @@ function Workflow() {
                       mutationDeleteNode.mutate({ flowId, nodeId: item.id });
                     }
                   }}
-                  className="p-1">
-                  <X size={24} color={'red'} />
+                  className="p-2">
+                  <X size={20} color={'#ef4444'} />
                 </Button>
               </View>
-              {/* Actions */}
-              <View className="mt-4">
-                <View className="mb-3">
-                  <Text className="mb-2 font-medium">Connected Edges</Text>
+              {/* Connected Edges Section */}
+              <View className="gap-3 border-t border-border/50 pt-4">
+                <View>
+                  <Text className="text-sm font-semibold text-foreground">
+                    Connected Edges
+                  </Text>
                   {connectedEdges.length > 0 ? (
-                    connectedEdges.map((edge) => {
-                      const connectedNodeId = edge.source === item.id ? edge.target : edge.source;
-                      const connectedNode = nodes.find((n) => n.id === connectedNodeId);
-                      return (
-                        <View
-                          key={edge.id}
-                          className="mt-2 flex-row items-center justify-between rounded-lg bg-gray-50 p-3">
-                          <Text className="flex-1 text-sm text-gray-700">
-                            ➜{' '}
-                            {connectedNode
-                              ? `${connectedNode.data.label} (${connectedNodeId})`
-                              : connectedNodeId}
-                          </Text>
-                          <Button
-                            className="min-w-[30px] shrink-0 bg-red-500 px-2 py-1"
-                            onPress={() => {
-                              onEdgesChange([{ type: 'remove', id: edge.id }]);
-                            }}>
-                            <X size={16} color="white" />
-                          </Button>
-                        </View>
-                      );
-                    })
+                    <View className="mt-2 gap-2">
+                      {connectedEdges.map((edge) => {
+                        const connectedNodeId = edge.source === item.id ? edge.target : edge.source;
+                        const connectedNode = nodes.find((n) => n.id === connectedNodeId);
+                        const connectedAction = actions.find(
+                          (action) => action.id === (connectedNode?.type as FlowType)
+                        );
+                        return (
+                          <View
+                            key={edge.id}
+                            className="flex-row items-center justify-between rounded-lg bg-muted/50 p-3">
+                            <View className="flex-1 flex-row items-center gap-2">
+                              <Text className="text-sm text-muted-foreground">→</Text>
+                              <Text className="flex-1 text-sm font-medium" numberOfLines={1}>
+                                {connectedAction?.title || connectedNode?.data.label || connectedNodeId}
+                              </Text>
+                            </View>
+                            <Button
+                              variant="ghost"
+                              className="h-8 w-8 p-0"
+                              onPress={() => {
+                                onEdgesChange([{ type: 'remove', id: edge.id }]);
+                              }}>
+                              <X size={16} color={'#ef4444'} />
+                            </Button>
+                          </View>
+                        );
+                      })}
+                    </View>
                   ) : (
-                    <Text className="text-sm italic text-muted-foreground">No edges yet</Text>
+                    <Text className="mt-2 text-sm text-muted-foreground">
+                      No connections yet
+                    </Text>
                   )}
                 </View>
 
-                {/* Add / Remove Edges UI */}
-                <View className="space-y-3">
-                  <View className="flex-row gap-3">
-                    <View className="flex-1">
-                      <Button
-                        className={`flex-row items-center justify-center rounded-lg px-4 py-3 ${
-                          actionInfo?.type === 1 ? 'bg-gray-400' : 'bg-primary'
-                        }`}
-                        onPress={handleAddEdgeClick}
-                        disabled={actionInfo?.type === 1}>
-                        <Text
-                          className={`font-medium ${
-                            actionInfo?.type === 1 ? 'text-gray-600' : 'text-primary-foreground'
-                          }`}>
-                          {actionInfo?.type === 1 ? 'Reactions cannot create edges' : '+ Add Edge'}
-                        </Text>
-                      </Button>
-                    </View>
-                    {nodeConnectedTargets.length > 0 && (
-                      <View className="flex-1">
-                        <Button
-                          className="flex-row items-center justify-center rounded-lg bg-green-600 px-4 py-3"
-                          onPress={handleSaveEdges}>
-                          <Text className="font-medium text-white">Save</Text>
-                        </Button>
+                {/* Add Edges Section */}
+                <View className="gap-3">
+                  <Button
+                    className={`w-full ${actionInfo?.type === 1 ? 'bg-muted' : 'bg-primary'}`}
+                    onPress={handleAddEdgeClick}
+                    disabled={actionInfo?.type === 1}>
+                    <Text
+                      className={`font-medium ${
+                        actionInfo?.type === 1 ? 'text-muted-foreground' : 'text-primary-foreground'
+                      }`}>
+                      {actionInfo?.type === 1 ? 'Reactions cannot create edges' : '+ Add Connection'}
+                    </Text>
+                  </Button>
+
+                  {nodeConnectedTargets.length > 0 && (
+                    <>
+                      <View className="gap-2">
+                        {nodeConnectedTargets.map((_, index) => (
+                          <View
+                            key={index}
+                            className="flex-row items-center gap-2 rounded-lg bg-muted/50 p-3">
+                            <View className="min-w-0 flex-1">
+                              <Select
+                                value={{
+                                  value: nodeConnectedTargets[index],
+                                  label: nodeConnectedTargets[index]
+                                    ? `${nodes.find((n) => n.id === nodeConnectedTargets[index])?.data.label || nodeConnectedTargets[index]}`
+                                    : '',
+                                }}
+                                onValueChange={(option) =>
+                                  option && handleSelectTarget(index, option.value)
+                                }>
+                                <SelectTrigger className="w-full">
+                                  <SelectValue placeholder="Select target node" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {nodes
+                                    .filter((n) => {
+                                      if (n.id === item.id) return false;
+
+                                      const isAlreadyConnected = connectedEdges.some(
+                                        (edge) =>
+                                          (edge.source === item.id && edge.target === n.id) ||
+                                          (edge.target === item.id && edge.source === n.id)
+                                      );
+                                      if (isAlreadyConnected) return false;
+
+                                      const isAlreadySelected = nodeConnectedTargets.includes(n.id);
+                                      if (isAlreadySelected) return false;
+
+                                      const currentNodeAction = actions.find(
+                                        (action) => action.id === (item.type as FlowType)
+                                      );
+                                      const targetNodeAction = actions.find(
+                                        (action) => action.id === (n.type as FlowType)
+                                      );
+
+                                      if (currentNodeAction?.type === 0) {
+                                        if (targetNodeAction?.type !== 1) {
+                                          return false;
+                                        }
+                                      }
+
+                                      return true;
+                                    })
+                                    .map((n) => {
+                                      const targetAction = actions.find(
+                                        (action) => action.id === (n.type as FlowType)
+                                      );
+                                      return (
+                                        <SelectItem
+                                          key={n.id}
+                                          value={n.id}
+                                          label={targetAction?.title || n.data.label}>
+                                          {targetAction?.title || n.data.label}
+                                        </SelectItem>
+                                      );
+                                    })}
+                                </SelectContent>
+                              </Select>
+                            </View>
+                            <Button
+                              variant="ghost"
+                              className="h-10 w-10 p-0"
+                              onPress={() => handleRemoveEdge(index)}>
+                              <X size={18} color={'#ef4444'} />
+                            </Button>
+                          </View>
+                        ))}
                       </View>
-                    )}
-                  </View>
-
-                  {nodeConnectedTargets.map((_, index) => (
-                    <View
-                      key={index}
-                      className="flex-row items-center gap-2 rounded-lg bg-gray-50 p-3">
-                      <View className="min-w-0 flex-1">
-                        <Select
-                          value={{
-                            value: nodeConnectedTargets[index],
-                            label: nodeConnectedTargets[index]
-                              ? `${nodes.find((n) => n.id === nodeConnectedTargets[index])?.data.label || nodeConnectedTargets[index]} (${nodeConnectedTargets[index]})`
-                              : '',
-                          }}
-                          onValueChange={(option) =>
-                            option && handleSelectTarget(index, option.value)
-                          }>
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select target node" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {nodes
-                              .filter((n) => {
-                                if (n.id === item.id) return false;
-
-                                const isAlreadyConnected = connectedEdges.some(
-                                  (edge) =>
-                                    (edge.source === item.id && edge.target === n.id) ||
-                                    (edge.target === item.id && edge.source === n.id)
-                                );
-                                if (isAlreadyConnected) return false;
-
-                                const isAlreadySelected = nodeConnectedTargets.includes(n.id);
-                                if (isAlreadySelected) return false;
-
-                                const currentNodeAction = actions.find(
-                                  (action) => action.id === (item.type as FlowType)
-                                );
-                                const targetNodeAction = actions.find(
-                                  (action) => action.id === (n.type as FlowType)
-                                );
-
-                                if (currentNodeAction?.type === 0) {
-                                  if (targetNodeAction?.type !== 1) {
-                                    return false;
-                                  }
-                                }
-
-                                return true;
-                              })
-                              .map((n) => (
-                                <SelectItem
-                                  key={n.id}
-                                  value={n.id}
-                                  label={`${n.data.label} (${n.id})`}>
-                                  {`${n.data.label} (${n.id})`}
-                                </SelectItem>
-                              ))}
-                          </SelectContent>
-                        </Select>
-                      </View>
                       <Button
-                        className="min-w-[40px] shrink-0 rounded-lg bg-red-500 px-3 py-2"
-                        onPress={() => handleRemoveEdge(index)}>
-                        <Text className="font-bold text-white">-</Text>
+                        className="w-full bg-green-600"
+                        onPress={handleSaveEdges}>
+                        <Text className="font-semibold text-white">Save Connections</Text>
                       </Button>
-                    </View>
-                  ))}
+                    </>
+                  )}
                 </View>
               </View>
             </CardContent>
@@ -622,33 +639,57 @@ function Workflow() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Workflow' }} />
+      <Stack.Screen options={{ title: flow?.name || 'Workflow' }} />
       <Container>
-        <View className="flex-1 pt-4">
-          <View>
-            <Text>Workflow Screen: {flowId}</Text>
-            <Button className="bg-green-500" onPress={() => setIsSideBarOpen(true)}>
-              ✚ Add Node
-            </Button>
-            <View className="mb-4 mt-2 flex-row items-center">
-              <Text className="mr-3 font-medium">{isActive ? 'Active' : 'Inactive'}</Text>
-              <Switch
-                value={isActive}
-                onValueChange={() => {
-                  setIsActive((prev) => !prev);
-                  mutationToggleWorkflow.mutate();
-                }}
-                thumbColor={isActive ? '#22c55e' : '#f97316'}
-                trackColor={{ false: '#f3f4f6', true: '#bbf7d0' }}
-              />
+        <View className="flex-1">
+          {/* Workflow Header */}
+          <View className="gap-4 border-b border-border/50 bg-card px-4 py-4">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-1">
+                <Text className="text-xl font-bold">{flow?.name || 'Workflow'}</Text>
+                <Text className="mt-1 text-sm text-muted-foreground">
+                  {nodes.length} {nodes.length === 1 ? 'node' : 'nodes'} • {edges.length}{' '}
+                  {edges.length === 1 ? 'connection' : 'connections'}
+                </Text>
+              </View>
+              <View className="flex-row items-center gap-3">
+                <Text className="text-sm font-medium text-muted-foreground">
+                  {isActive ? 'Active' : 'Inactive'}
+                </Text>
+                <Switch
+                  value={isActive}
+                  onValueChange={() => {
+                    setIsActive((prev) => !prev);
+                    mutationToggleWorkflow.mutate();
+                  }}
+                  thumbColor={isActive ? '#22c55e' : '#e2e8f0'}
+                  trackColor={{ false: '#f1f5f9', true: '#bbf7d0' }}
+                />
+              </View>
             </View>
+            <Button
+              className="w-full bg-primary"
+              onPress={() => setIsSideBarOpen(true)}
+              size="default">
+              <Text className="font-semibold text-primary-foreground">+ Add Node</Text>
+            </Button>
           </View>
 
+          {/* Nodes List */}
           <FlatList
             data={nodes}
             renderItem={renderNode}
             keyExtractor={(item) => item.id}
             extraData={edges}
+            contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              <View className="items-center justify-center py-12">
+                <Text className="text-center text-base text-muted-foreground">
+                  No nodes yet. Tap &quot;Add Node&quot; to get started.
+                </Text>
+              </View>
+            }
           />
         </View>
       </Container>
