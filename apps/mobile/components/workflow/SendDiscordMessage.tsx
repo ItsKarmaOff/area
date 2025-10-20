@@ -7,7 +7,7 @@ import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Input } from '../ui/input';
-import { View, Text } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 
 interface Channel {
   id: string;
@@ -79,47 +79,52 @@ export function SendDiscordMessage({
   };
 
   return (
-    <View>
-      <DialogDescription>Configure the channel and message to send</DialogDescription>
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ flexGrow: 1 }}>
+      <View>
+        <DialogDescription>Configure the channel and message to send</DialogDescription>
 
-      <View className="grid gap-4 py-4">
-        {/* Sélection du channel */}
-        <View className="grid gap-2">
-          <Label htmlFor="channel">Discord Channel</Label>
-          {isLoading ? (
-            <Text className="text-sm text-gray-500">Loading channels...</Text>
-          ) : (
-            <Picker
-              selectedValue={channelId}
-              onValueChange={(itemValue) => setChannelId(itemValue)}
-              style={{ backgroundColor: 'white', borderRadius: 8 }}>
-              <Picker.Item label="Select a channel" value="" />
-              {channelsData?.map((channel: Channel) => (
-                <Picker.Item key={channel.id} label={channel.name} value={channel.id} />
-              ))}
-            </Picker>
-          )}
+        <View className="grid gap-4 py-4">
+          {/* Sélection du channel */}
+          <View className="grid gap-2">
+            <Label htmlFor="channel">Discord Channel</Label>
+            {isLoading ? (
+              <Text className="text-sm text-gray-500">Loading channels...</Text>
+            ) : (
+              <Picker
+                selectedValue={channelId}
+                onValueChange={(itemValue) => setChannelId(itemValue)}
+                style={{ backgroundColor: 'white', borderRadius: 8 }}>
+                <Picker.Item label="Select a channel" value="" />
+                {channelsData?.map((channel: Channel) => (
+                  <Picker.Item key={channel.id} label={channel.name} value={channel.id} />
+                ))}
+              </Picker>
+            )}
+          </View>
+
+          {/* Message */}
+          <View className="grid gap-2">
+            <Label htmlFor="message">Message</Label>
+            <Input
+              value={message}
+              onChangeText={setMessage}
+              className="min-h-[100px] w-full rounded border p-2"
+              placeholder="Enter your message here..."
+              multiline
+              textAlignVertical="top"
+            />
+          </View>
         </View>
 
-        {/* Message */}
-        <View className="grid gap-2">
-          <Label htmlFor="message">Message</Label>
-          <Input
-            value={message}
-            onChangeText={setMessage}
-            className="min-h-[100px] w-full rounded border p-2"
-            placeholder="Enter your message here..."
-            multiline
-            textAlignVertical="top"
-          />
+        <View style={{ marginTop: 64 }} className="flex justify-end gap-2">
+          <Button onPress={handleSave} disabled={saveMutation.isPending} className="bg-purple-600">
+            {saveMutation.isPending ? 'Saving...' : 'Save'}
+          </Button>
         </View>
       </View>
-
-      <View style={{ marginTop: 64 }} className="flex justify-end gap-2">
-        <Button onPress={handleSave} disabled={saveMutation.isPending} className="bg-purple-600">
-          {saveMutation.isPending ? 'Saving...' : 'Save'}
-        </Button>
-      </View>
-    </View>
+    </ScrollView>
   );
 }

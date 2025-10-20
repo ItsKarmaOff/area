@@ -6,7 +6,7 @@ import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Input } from '../ui/input';
-import { View, Text } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { DialogDescription } from '../ui/dialog';
 
 interface Repo {
@@ -83,58 +83,63 @@ export function CreateGitlabIssue({ data }: { data: { nodeId: string } }) {
   };
 
   return (
-    <View>
-      <DialogDescription>Create an issue on a GitLab repository</DialogDescription>
-      <View className="grid gap-4 py-4">
-        {/* Sélection du repo */}
-        <View className="grid gap-2">
-          <Label htmlFor="repository">GitLab Repository</Label>
-          {isLoadingRepos ? (
-            <Text className="text-sm text-gray-500">Loading repositories...</Text>
-          ) : (
-            <Picker
-              selectedValue={repository}
-              onValueChange={setRepository}
-              style={{ backgroundColor: 'white', borderRadius: 8 }}>
-              <Picker.Item label="Select a repository" value="" />
-              {reposData?.map((repo: Repo) => (
-                <Picker.Item
-                  key={repo.id}
-                  label={repo.path_with_namespace}
-                  value={repo.path_with_namespace}
-                />
-              ))}
-            </Picker>
-          )}
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ flexGrow: 1 }}>
+      <View>
+        <DialogDescription>Create an issue on a GitLab repository</DialogDescription>
+        <View className="grid gap-4 py-4">
+          {/* Sélection du repo */}
+          <View className="grid gap-2">
+            <Label htmlFor="repository">GitLab Repository</Label>
+            {isLoadingRepos ? (
+              <Text className="text-sm text-gray-500">Loading repositories...</Text>
+            ) : (
+              <Picker
+                selectedValue={repository}
+                onValueChange={setRepository}
+                style={{ backgroundColor: 'white', borderRadius: 8 }}>
+                <Picker.Item label="Select a repository" value="" />
+                {reposData?.map((repo: Repo) => (
+                  <Picker.Item
+                    key={repo.id}
+                    label={repo.path_with_namespace}
+                    value={repo.path_with_namespace}
+                  />
+                ))}
+              </Picker>
+            )}
+          </View>
+          {/* Titre de l'issue */}
+          <View className="grid gap-2">
+            <Label htmlFor="issueTitle">Issue Title</Label>
+            <Input
+              value={issueTitle}
+              onChangeText={setTitle}
+              className="w-full rounded border p-2"
+              placeholder="Enter issue title"
+            />
+          </View>
+          {/* Description de l'issue */}
+          <View className="grid gap-2">
+            <Label htmlFor="issueDescription">Issue Description</Label>
+            <Input
+              value={issueDescription}
+              onChangeText={setDescription}
+              className="min-h-[100px] w-full rounded border p-2"
+              placeholder="Enter issue description (optional)"
+              multiline
+              textAlignVertical="top"
+            />
+          </View>
         </View>
-        {/* Titre de l'issue */}
-        <View className="grid gap-2">
-          <Label htmlFor="issueTitle">Issue Title</Label>
-          <Input
-            value={issueTitle}
-            onChangeText={setTitle}
-            className="w-full rounded border p-2"
-            placeholder="Enter issue title"
-          />
-        </View>
-        {/* Description de l'issue */}
-        <View className="grid gap-2">
-          <Label htmlFor="issueDescription">Issue Description</Label>
-          <Input
-            value={issueDescription}
-            onChangeText={setDescription}
-            className="min-h-[100px] w-full rounded border p-2"
-            placeholder="Enter issue description (optional)"
-            multiline
-            textAlignVertical="top"
-          />
+        <View style={{ marginTop: 64 }} className="flex justify-end gap-2">
+          <Button onPress={handleSave} disabled={saveMutation.isPending} className="bg-orange-600">
+            {saveMutation.isPending ? 'Saving...' : 'Save'}
+          </Button>
         </View>
       </View>
-      <View style={{ marginTop: 64 }} className="flex justify-end gap-2">
-        <Button onPress={handleSave} disabled={saveMutation.isPending} className="bg-orange-600">
-          {saveMutation.isPending ? 'Saving...' : 'Save'}
-        </Button>
-      </View>
-    </View>
+    </ScrollView>
   );
 }

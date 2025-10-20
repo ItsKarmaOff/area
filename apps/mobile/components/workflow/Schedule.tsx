@@ -1,4 +1,3 @@
-import { Handle, Position } from '@xyflow/react';
 import {
   Dialog,
   DialogContent,
@@ -132,7 +131,7 @@ export function ScheduleNode({
           <View className="mb-2 flex items-center gap-2">
             <Clock className="h-4 w-4 text-blue-600" />
             <DialogTrigger className="text-sm font-medium text-gray-700">
-              Schedule Task
+              <Text>Schedule Task</Text>
             </DialogTrigger>
           </View>
           {cronExpression && (
@@ -140,7 +139,6 @@ export function ScheduleNode({
               Every {intervalValue} {intervalType}
             </Text>
           )}
-          <Handle type="source" position={Position.Right} className="h-3 w-3 bg-blue-500" />
         </View>
 
         <DialogContent className="sm:max-w-[500px]">

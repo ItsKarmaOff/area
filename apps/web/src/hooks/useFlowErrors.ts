@@ -34,63 +34,66 @@ export function useFlowErrors(flowId: string) {
       // Create a hash of error data that includes retry counts
       // This ensures we detect changes even when error count stays the same but retry counts increase
       const currentErrorDataHash = JSON.stringify(
-        query.data.nodes.map(n => ({
+        query.data.nodes.map((n) => ({
           nodeId: n.nodeId,
           retryCount: n.error.retryCount,
-          timestamp: n.error.timestamp
+          timestamp: n.error.timestamp,
         }))
       );
 
       // If error data changed (not just count, but also retry counts), perform optimistic update
-      const shouldUpdate = previousErrorDataHashRef.current !== null &&
-                           previousErrorDataHashRef.current !== currentErrorDataHash;
+      const shouldUpdate =
+        previousErrorDataHashRef.current !== null &&
+        previousErrorDataHashRef.current !== currentErrorDataHash;
 
       if (shouldUpdate) {
-
         // OPTIMISTIC UPDATE: Immediately update flow cache with error data
         // This eliminates the delay between ErrorPanel and NodeErrorWrapper updates
-        queryClient.setQueryData(["flows", flowId], (oldFlow: IFlow | undefined) => {
-          if (!oldFlow) return oldFlow;
+        queryClient.setQueryData(
+          ["flows", flowId],
+          (oldFlow: IFlow | undefined) => {
+            if (!oldFlow) return oldFlow;
 
-          // Create a map of errors by nodeId for O(1) lookup
-          const errorsByNodeId = new Map<string, INodeExecutionError>(
-            query.data.nodes.map((errorNode) => {
-              // Convert API timestamp string back to Date object
-              const errorWithDate: INodeExecutionError = {
-                ...errorNode.error,
-                timestamp: new Date(errorNode.error.timestamp),
-              };
-              return [errorNode.nodeId, errorWithDate];
-            })
-          );
+            // Create a map of errors by nodeId for O(1) lookup
+            const errorsByNodeId = new Map<string, INodeExecutionError>(
+              query.data.nodes.map((errorNode) => {
+                // Convert API timestamp string back to Date object
+                const errorWithDate: INodeExecutionError = {
+                  ...errorNode.error,
+                  timestamp: new Date(errorNode.error.timestamp),
+                };
+                return [errorNode.nodeId, errorWithDate];
+              })
+            );
 
-          // Update nodes with new error data
-          const updatedNodes = oldFlow.nodes.map((node) => {
-            // Handle both nodeId and _id for compatibility
-            const nodeIdStr = node.nodeId?.toString() || node._id?.toString();
-            const errorForNode = errorsByNodeId.get(nodeIdStr);
+            // Update nodes with new error data
+            const updatedNodes = oldFlow.nodes.map((node) => {
+              // Handle both nodeId and _id for compatibility
+              const nodeIdStr = node.nodeId?.toString() || node._id?.toString();
+              const errorForNode = errorsByNodeId.get(nodeIdStr);
 
-            if (errorForNode) {
-              // Node has an error - update it
-              return { ...node, lastExecutionError: errorForNode };
-            } else if (node.lastExecutionError) {
-              // Node had an error but it's cleared now - remove it
-              return { ...node, lastExecutionError: null };
-            }
+              if (errorForNode) {
+                // Node has an error - update it
+                return { ...node, lastExecutionError: errorForNode };
+              } else if (node.lastExecutionError) {
+                // Node had an error but it's cleared now - remove it
+                return { ...node, lastExecutionError: null };
+              }
 
-            // No change for this node
-            return node;
-          });
+              // No change for this node
+              return node;
+            });
 
-          return { ...oldFlow, nodes: updatedNodes };
-        });
+            return { ...oldFlow, nodes: updatedNodes };
+          }
+        );
 
         // Invalidate flow query to trigger a server fetch in the background
         // This will confirm our optimistic update with the server's actual state
         // The invalidation happens after the optimistic update is applied,
         // so the UI updates instantly while server confirmation happens in background
         queryClient.invalidateQueries({
-          queryKey: ["flows", flowId]
+          queryKey: ["flows", flowId],
         });
       }
 

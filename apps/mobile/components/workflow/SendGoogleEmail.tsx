@@ -8,7 +8,7 @@ import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { Label } from '@/components/ui/label';
 import { Input } from '../ui/input';
-import { View, Text } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 
 interface SendEmailProps {
   data: {
@@ -98,62 +98,69 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
   };
 
   return (
-    <View className="grid gap-4 py-4">
-      <Text className="mb-2 text-base font-semibold">Configure Google Email</Text>
-      <Text className="mb-4 text-gray-700">Send an email using your Google account.</Text>
-      <View className="grid gap-2">
-        <Label>Google Account</Label>
-        {isGoogleConnected ? (
-          <View className="mb-2 rounded-lg border border-green-200 bg-green-50 p-4">
-            <Text className="mb-2 font-semibold text-green-700">Google Account Connected</Text>
-          </View>
-        ) : (
-          <View className="mb-2 rounded-lg border border-yellow-200 bg-yellow-50 p-4">
-            <Text className="mb-2 font-semibold text-yellow-700">Google Account Not Connected</Text>
-            <Text className="text-yellow-700">
-              Please connect your Google account to use this action.
-            </Text>
-          </View>
-        )}
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ flexGrow: 1 }}>
+      <View className="grid gap-4 py-4">
+        <Text className="mb-2 text-base font-semibold">Configure Google Email</Text>
+        <Text className="mb-4 text-gray-700">Send an email using your Google account.</Text>
+        <View className="grid gap-2">
+          <Label>Google Account</Label>
+          {isGoogleConnected ? (
+            <View className="mb-2 rounded-lg border border-green-200 bg-green-50 p-4">
+              <Text className="mb-2 font-semibold text-green-700">Google Account Connected</Text>
+            </View>
+          ) : (
+            <View className="mb-2 rounded-lg border border-yellow-200 bg-yellow-50 p-4">
+              <Text className="mb-2 font-semibold text-yellow-700">
+                Google Account Not Connected
+              </Text>
+              <Text className="text-yellow-700">
+                Please connect your Google account to use this action.
+              </Text>
+            </View>
+          )}
+        </View>
+        <View className="grid gap-2">
+          <Label htmlFor="to">To</Label>
+          <Input
+            value={to}
+            onChangeText={setTo}
+            className="w-full rounded border p-2"
+            placeholder="Recipient email address"
+          />
+        </View>
+        <View className="grid gap-2">
+          <Label htmlFor="subject">Subject</Label>
+          <Input
+            value={subject}
+            onChangeText={setSubject}
+            className="w-full rounded border p-2"
+            placeholder="Email subject"
+          />
+        </View>
+        <View className="grid gap-2">
+          <Label htmlFor="body">Body</Label>
+          <Input
+            value={body}
+            onChangeText={setBody}
+            className="min-h-[100px] w-full rounded border p-2"
+            placeholder="Email body"
+            multiline
+            textAlignVertical="top"
+          />
+        </View>
+        {error ? <Text className="mb-2 text-sm text-red-600">{error}</Text> : null}
+        <View className="mt-4 flex flex-row justify-end gap-2">
+          <Button
+            onPress={handleSave}
+            disabled={saveMutation.isPending || !isGoogleConnected}
+            className="bg-blue-600">
+            {saveMutation.isPending ? 'Saving...' : 'Send'}
+          </Button>
+        </View>
       </View>
-      <View className="grid gap-2">
-        <Label htmlFor="to">To</Label>
-        <Input
-          value={to}
-          onChangeText={setTo}
-          className="w-full rounded border p-2"
-          placeholder="Recipient email address"
-        />
-      </View>
-      <View className="grid gap-2">
-        <Label htmlFor="subject">Subject</Label>
-        <Input
-          value={subject}
-          onChangeText={setSubject}
-          className="w-full rounded border p-2"
-          placeholder="Email subject"
-        />
-      </View>
-      <View className="grid gap-2">
-        <Label htmlFor="body">Body</Label>
-        <Input
-          value={body}
-          onChangeText={setBody}
-          className="min-h-[100px] w-full rounded border p-2"
-          placeholder="Email body"
-          multiline
-          textAlignVertical="top"
-        />
-      </View>
-      {error ? <Text className="mb-2 text-sm text-red-600">{error}</Text> : null}
-      <View className="mt-4 flex flex-row justify-end gap-2">
-        <Button
-          onPress={handleSave}
-          disabled={saveMutation.isPending || !isGoogleConnected}
-          className="bg-blue-600">
-          {saveMutation.isPending ? 'Saving...' : 'Send'}
-        </Button>
-      </View>
-    </View>
+    </ScrollView>
   );
 }
