@@ -114,6 +114,7 @@ export const githubActions: IAction[] = [
     method: HttpMethod.POST,
     icon: Goal,
     type: ActionType.reaction,
+    variables: [],
   },
   {
     service: ServiceType.github,
@@ -123,6 +124,7 @@ export const githubActions: IAction[] = [
     method: HttpMethod.POST,
     icon: Play,
     type: ActionType.reaction,
+    variables: [],
   },
 ];
 
