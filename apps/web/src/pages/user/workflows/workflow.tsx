@@ -330,7 +330,7 @@ function Workflow() {
         </div>
       </div>
 
-      <div className="absolute inset-0 z-20 flex justify-center items-end mb-32 pointer-events-none">
+      <div className="absolute inset-0 z-20 flex justify-center items-end mb-16 pointer-events-none">
         <div className="flex items-center gap-2 bg-white border border-gray-300 rounded-lg px-4 py-2 shadow-sm pointer-events-auto">
           <span className="text-sm font-medium">
             {flow?.isActive ? "Active" : "Inactive"}
