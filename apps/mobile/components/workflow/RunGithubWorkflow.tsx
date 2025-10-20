@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Input } from '../ui/input';
+import { FocusInput } from '~/components/ui/focus-input';
 import { View, Text, ScrollView } from 'react-native';
 import { DialogDescription } from '../ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -181,22 +181,19 @@ export function RunGithubWorkflow({ data }: { data: { nodeId: string } }) {
             <Label htmlFor="repository">
               {t('workflow.github.runWorkflow.repositoryLabel', 'GitHub Repository')}
             </Label>
-            <Input
-              id="repository"
+            <FocusInput
+              label={t('workflow.github.runWorkflow.repositoryLabel', 'GitHub Repository')}
               value={repository}
-              onChangeText={setRepository}
-              className="w-full rounded border p-2"
+              onChange={setRepository}
               placeholder={t(
                 'workflow.github.runWorkflow.repositoryPlaceholder',
                 'owner/repository (e.g., octocat/hello-world)'
               )}
-            />
-            <Text className="text-xs text-gray-500">
-              {t(
+              helperText={t(
                 'workflow.github.runWorkflow.repositoryHint',
                 'Enter the repository in the format: owner/repo'
               )}
-            </Text>
+            />
           </View>
 
           {/* Workflow Selection */}
@@ -257,19 +254,16 @@ export function RunGithubWorkflow({ data }: { data: { nodeId: string } }) {
             <Label htmlFor="ref">
               {t('workflow.github.runWorkflow.refLabel', 'Branch or Tag')}
             </Label>
-            <Input
-              id="ref"
+            <FocusInput
+              label={t('workflow.github.runWorkflow.refLabel', 'Branch or Tag')}
               value={ref}
-              onChangeText={setRef}
-              className="w-full rounded border p-2"
+              onChange={setRef}
               placeholder={t('workflow.github.runWorkflow.refPlaceholder', 'main')}
-            />
-            <Text className="text-xs text-gray-500">
-              {t(
+              helperText={t(
                 'workflow.github.runWorkflow.refHint',
                 'The branch, tag, or commit SHA to run the workflow on'
               )}
-            </Text>
+            />
           </View>
 
           {/* Inputs (Optional JSON) */}
@@ -277,28 +271,21 @@ export function RunGithubWorkflow({ data }: { data: { nodeId: string } }) {
             <Label htmlFor="inputs">
               {t('workflow.github.runWorkflow.inputsLabel', 'Workflow Inputs (optional)')}
             </Label>
-            <Input
-              id="inputs"
+            <FocusInput
+              label={t('workflow.github.runWorkflow.inputsLabel', 'Workflow Inputs (optional)')}
               value={inputs}
-              onChangeText={setInputs}
-              className="min-h-[120px] w-full rounded border p-2 font-mono text-sm"
+              onChange={setInputs}
               placeholder={t(
                 'workflow.github.runWorkflow.inputsPlaceholder',
                 '{\n  "key": "value",\n  "debug": true\n}'
               )}
               multiline
-              textAlignVertical="top"
+              helperText={t(
+                'workflow.github.runWorkflow.inputsHint',
+                'Enter workflow inputs as JSON. Leave empty if workflow has no inputs.'
+              )}
             />
-            {inputsError ? (
-              <Text className="text-sm text-red-600">{inputsError}</Text>
-            ) : (
-              <Text className="text-xs text-gray-500">
-                {t(
-                  'workflow.github.runWorkflow.inputsHint',
-                  'Enter workflow inputs as JSON. Leave empty if workflow has no inputs.'
-                )}
-              </Text>
-            )}
+            {inputsError ? <Text className="text-sm text-red-600">{inputsError}</Text> : null}
           </View>
         </View>
 

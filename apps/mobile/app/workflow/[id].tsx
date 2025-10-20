@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { KeyboardAvoidingView, View, TouchableOpacity, Text, Switch } from 'react-native';
+import { View, TouchableOpacity, Text, Switch } from 'react-native';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '~/components/ui/dialog';
 import {
   toggleFlowActive,
@@ -34,7 +34,6 @@ import { toast } from '@backpackapp-io/react-native-toast';
 import { Types } from 'mongoose';
 import { Button } from '~/components/ui/button';
 import { Container } from '~/components/Container';
-import { ScreenContent } from '~/components/ScreenContent';
 import { FlatList } from 'react-native-gesture-handler';
 import { Card, CardContent } from '~/components/ui/card';
 import {
@@ -622,43 +621,41 @@ function Workflow() {
   return (
     <>
       <Stack.Screen options={{ title: 'Workflow' }} />
-      <KeyboardAvoidingView className="flex-1" behavior="padding">
-        <Container>
-          <ScreenContent title="Workflow">
-            <View>
-              <Text>Workflow Screen: {flowId}</Text>
-              <Button className="bg-green-500" onPress={() => setIsSideBarOpen(true)}>
-                ✚ Add Node
-              </Button>
-              <View className="mb-4 mt-2 flex-row items-center">
-                <Text className="mr-3 font-medium">{isActive ? 'Active' : 'Inactive'}</Text>
-                <Switch
-                  value={isActive}
-                  onValueChange={() => {
-                    setIsActive((prev) => !prev);
-                    mutationToggleWorkflow.mutate();
-                  }}
-                  thumbColor={isActive ? '#22c55e' : '#f97316'}
-                  trackColor={{ false: '#f3f4f6', true: '#bbf7d0' }}
-                />
-              </View>
+      <Container>
+        <View className="flex-1 pt-4">
+          <View>
+            <Text>Workflow Screen: {flowId}</Text>
+            <Button className="bg-green-500" onPress={() => setIsSideBarOpen(true)}>
+              ✚ Add Node
+            </Button>
+            <View className="mb-4 mt-2 flex-row items-center">
+              <Text className="mr-3 font-medium">{isActive ? 'Active' : 'Inactive'}</Text>
+              <Switch
+                value={isActive}
+                onValueChange={() => {
+                  setIsActive((prev) => !prev);
+                  mutationToggleWorkflow.mutate();
+                }}
+                thumbColor={isActive ? '#22c55e' : '#f97316'}
+                trackColor={{ false: '#f3f4f6', true: '#bbf7d0' }}
+              />
             </View>
+          </View>
 
-            <FlatList
-              data={nodes}
-              renderItem={renderNode}
-              keyExtractor={(item) => item.id}
-              extraData={edges}
-            />
-          </ScreenContent>
-        </Container>
+          <FlatList
+            data={nodes}
+            renderItem={renderNode}
+            keyExtractor={(item) => item.id}
+            extraData={edges}
+          />
+        </View>
+      </Container>
 
-        <SideBar
-          isOpen={isSideBarOpen}
-          onClose={() => setIsSideBarOpen(false)}
-          handleNewNodes={handleNewNodes}
-        />
-      </KeyboardAvoidingView>
+      <SideBar
+        isOpen={isSideBarOpen}
+        onClose={() => setIsSideBarOpen(false)}
+        handleNewNodes={handleNewNodes}
+      />
     </>
   );
 }

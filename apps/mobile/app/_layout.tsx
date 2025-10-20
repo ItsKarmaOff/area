@@ -1,10 +1,10 @@
-import { KeyboardProvider } from 'react-native-keyboard-controller';
 import '../global.css';
 
 import '~/translation';
 
 import { Stack } from 'expo-router';
 import { AuthProvider } from '~/context/auth';
+import { InputFocusProvider } from '~/context/input-focus';
 import { PortalHost } from '@rn-primitives/portal';
 import { ThemeProvider as NavigationThemeProvider } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -18,9 +18,9 @@ const queryClient = new QueryClient();
 
 export default function Layout() {
   return (
-    <SafeAreaProvider>
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <KeyboardProvider>
+    <InputFocusProvider>
+      <SafeAreaProvider>
+        <GestureHandlerRootView style={{ flex: 1 }}>
           <QueryClientProvider client={queryClient}>
             <AuthProvider>
               <NavigationThemeProvider value={NAV_THEME.light}>
@@ -30,8 +30,8 @@ export default function Layout() {
               </NavigationThemeProvider>
             </AuthProvider>
           </QueryClientProvider>
-        </KeyboardProvider>
-      </GestureHandlerRootView>
-    </SafeAreaProvider>
+        </GestureHandlerRootView>
+      </SafeAreaProvider>
+    </InputFocusProvider>
   );
 }

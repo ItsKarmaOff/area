@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Input } from '../ui/input';
+import { FocusInput } from '~/components/ui/focus-input';
 import { View, Text, ScrollView } from 'react-native';
 
 interface Channel {
@@ -108,13 +108,13 @@ export function SendDiscordMessage({
           {/* Message */}
           <View className="grid gap-2">
             <Label htmlFor="message">Message</Label>
-            <Input
+            <FocusInput
+              label="Message"
               value={message}
-              onChangeText={setMessage}
-              className="min-h-[100px] w-full rounded border p-2"
+              onChange={setMessage}
               placeholder="Enter your message here..."
               multiline
-              textAlignVertical="top"
+              helperText="Enter the message to send to the Discord channel"
             />
           </View>
         </View>

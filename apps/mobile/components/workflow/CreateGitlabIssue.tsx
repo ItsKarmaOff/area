@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Input } from '../ui/input';
+import { FocusInput } from '~/components/ui/focus-input';
 import { View, Text, ScrollView } from 'react-native';
 import { DialogDescription } from '../ui/dialog';
 
@@ -114,23 +114,24 @@ export function CreateGitlabIssue({ data }: { data: { nodeId: string } }) {
           {/* Titre de l'issue */}
           <View className="grid gap-2">
             <Label htmlFor="issueTitle">Issue Title</Label>
-            <Input
+            <FocusInput
+              label="Issue Title"
               value={issueTitle}
-              onChangeText={setTitle}
-              className="w-full rounded border p-2"
+              onChange={setTitle}
               placeholder="Enter issue title"
+              helperText="Enter a descriptive title for the GitLab issue"
             />
           </View>
           {/* Description de l'issue */}
           <View className="grid gap-2">
             <Label htmlFor="issueDescription">Issue Description</Label>
-            <Input
+            <FocusInput
+              label="Issue Description"
               value={issueDescription}
-              onChangeText={setDescription}
-              className="min-h-[100px] w-full rounded border p-2"
+              onChange={setDescription}
               placeholder="Enter issue description (optional)"
               multiline
-              textAlignVertical="top"
+              helperText="Enter a detailed description for the GitLab issue (optional)"
             />
           </View>
         </View>

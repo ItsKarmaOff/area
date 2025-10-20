@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Input } from '../ui/input';
-import { View, Text, ScrollView } from 'react-native';
+import { FocusInput } from '~/components/ui/focus-input';
+import { View, ScrollView } from 'react-native';
 import { DialogDescription } from '../ui/dialog';
 import { Label } from '@/components/ui/label';
 
@@ -81,36 +81,31 @@ export function CreateGithubFork({ data }: { data: { nodeId: string } }) {
           {/* Repository */}
           <View className="grid gap-2">
             <Label htmlFor="repository">Github Repository</Label>
-            <Input
-              id="repository"
+            <FocusInput
+              label="Github Repository"
               value={repository}
-              onChangeText={setRepository}
-              className="w-full rounded border p-2"
+              onChange={setRepository}
               placeholder="owner/repository (e.g., facebook/react)"
+              helperText="Enter the repository in the format: owner/repo"
             />
-            <Text className="text-xs text-gray-500">
-              Enter the repository in the format: owner/repo
-            </Text>
           </View>
           {/* Organization */}
           <View className="grid gap-2">
             <Label htmlFor="organization">Target Organization (optional)</Label>
-            <Input
-              id="organization"
+            <FocusInput
+              label="Target Organization (optional)"
               value={organization}
-              onChangeText={setOrganization}
-              className="w-full rounded border p-2"
+              onChange={setOrganization}
               placeholder="organization (leave empty for user account)"
             />
           </View>
           {/* Name */}
           <View className="grid gap-2">
             <Label htmlFor="name">Target Repository Name (optional)</Label>
-            <Input
-              id="name"
+            <FocusInput
+              label="Target Repository Name (optional)"
               value={name}
-              onChangeText={setName}
-              className="w-full rounded border p-2"
+              onChange={setName}
               placeholder="target repo name (default: repo-fork)"
             />
           </View>

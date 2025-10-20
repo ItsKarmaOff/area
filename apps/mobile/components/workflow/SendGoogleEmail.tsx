@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { Label } from '@/components/ui/label';
-import { Input } from '../ui/input';
+import { FocusInput } from '~/components/ui/focus-input';
 import { View, Text, ScrollView } from 'react-native';
 
 interface SendEmailProps {
@@ -124,31 +124,34 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
         </View>
         <View className="grid gap-2">
           <Label htmlFor="to">To</Label>
-          <Input
+          <FocusInput
+            label="To"
             value={to}
-            onChangeText={setTo}
-            className="w-full rounded border p-2"
+            onChange={setTo}
             placeholder="Recipient email address"
+            keyboardType="email-address"
+            helperText="Enter the recipient's email address"
           />
         </View>
         <View className="grid gap-2">
           <Label htmlFor="subject">Subject</Label>
-          <Input
+          <FocusInput
+            label="Subject"
             value={subject}
-            onChangeText={setSubject}
-            className="w-full rounded border p-2"
+            onChange={setSubject}
             placeholder="Email subject"
+            helperText="Enter the email subject line"
           />
         </View>
         <View className="grid gap-2">
           <Label htmlFor="body">Body</Label>
-          <Input
+          <FocusInput
+            label="Body"
             value={body}
-            onChangeText={setBody}
-            className="min-h-[100px] w-full rounded border p-2"
+            onChange={setBody}
             placeholder="Email body"
             multiline
-            textAlignVertical="top"
+            helperText="Enter the email message content"
           />
         </View>
         {error ? <Text className="mb-2 text-sm text-red-600">{error}</Text> : null}

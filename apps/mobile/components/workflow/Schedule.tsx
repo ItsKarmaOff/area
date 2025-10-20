@@ -1,41 +1,22 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogClose,
-} from '@/components/ui/dialog';
+import { DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { FocusInput } from '~/components/ui/focus-input';
 import { useEffect, useState } from 'react';
-import { Clock, Calendar, Timer } from 'lucide-react-native';
+import { Calendar } from 'lucide-react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getNodeCron, updateNodeCronValue } from '@/services/triggers/cron';
 import { ICronConfig, IntervalType } from '@/types';
-import { View, Text } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
+import { Picker } from '@react-native-picker/picker';
 
-export function ScheduleNode({
-  ...props
-}: React.ComponentProps<'div'> & { data: { nodeId: string } }) {
-  const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
-
+export function ScheduleNode({ data }: { data: { nodeId: string } }) {
   const queryClient = useQueryClient();
 
   const { data: nodeCron } = useQuery({
-    queryKey: ['nodeCron', props.data.nodeId],
+    queryKey: ['nodeCron', data.nodeId],
     queryFn: async () => {
-      return await getNodeCron(props.data.nodeId);
+      return await getNodeCron(data.nodeId);
     },
   });
 
@@ -104,12 +85,11 @@ export function ScheduleNode({
   /* const constraints = getInputConstraints(intervalType); */
 
   const mutationUpdateCronValue = useMutation({
-    mutationKey: ['updateCron', props.data.nodeId],
+    mutationKey: ['updateCron', data.nodeId],
     mutationFn: async (updateCronValue: { cronId: string; body: ICronConfig }) =>
       await updateNodeCronValue(updateCronValue),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['nodeCron', props.data.nodeId] });
-      setIsDialogOpen(false);
+      await queryClient.invalidateQueries({ queryKey: ['nodeCron', data.nodeId] });
     },
   });
 
@@ -120,116 +100,72 @@ export function ScheduleNode({
       cronExpression,
     };
     mutationUpdateCronValue.mutate({
-      cronId: props.data.nodeId,
+      cronId: data.nodeId,
       body: config,
     });
   };
+
   return (
-    <>
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <View className="rounded-lg border border-gray-300 bg-white p-4 shadow-sm transition-shadow">
-          <View className="mb-2 flex items-center gap-2">
-            <Clock className="h-4 w-4 text-blue-600" />
-            <DialogTrigger className="text-sm font-medium text-gray-700">
-              <Text>Schedule Task</Text>
-            </DialogTrigger>
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ flexGrow: 1 }}>
+      <View>
+        <DialogDescription>Configure when this task should run automatically</DialogDescription>
+
+        <View className="grid gap-6 py-4">
+          <View className="grid gap-3">
+            <Label htmlFor="interval-type" className="text-sm font-medium">
+              Time Interval
+            </Label>
+            <Picker
+              selectedValue={intervalType}
+              onValueChange={(itemValue) => handleIntervalChange(itemValue as IntervalType)}
+              itemStyle={{ color: 'black' }}
+              style={{ backgroundColor: 'white', borderRadius: 8 }}>
+              <Picker.Item label="Seconds" value="seconds" />
+              <Picker.Item label="Minutes" value="minutes" />
+              <Picker.Item label="Hours" value="hours" />
+              <Picker.Item label="Days" value="days" />
+              <Picker.Item label="Weeks" value="weeks" />
+              <Picker.Item label="Months" value="months" />
+            </Picker>
           </View>
-          {cronExpression && (
-            <Text className="rounded bg-gray-50 px-2 py-1 font-mono text-xs text-gray-500">
+
+          {/* Interval Value Input */}
+          <View className="grid gap-3">
+            <Label htmlFor="interval-value" className="text-sm font-medium">
               Every {intervalValue} {intervalType}
-            </Text>
-          )}
+            </Label>
+            <FocusInput
+              label={`Every ${intervalValue} ${intervalType}`}
+              value={intervalValue.toString()}
+              onChange={(text) => handleValueChange(Number(text) || 1)}
+              placeholder="Enter number"
+              keyboardType="numeric"
+              helperText={`This task will run every ${intervalValue} ${intervalType}`}
+            />
+          </View>
+
+          {/* Cron Expression Preview */}
+          <View className="grid gap-3">
+            <Label className="text-sm font-medium">Cron Expression</Label>
+            <View className="rounded-lg border bg-gray-50 p-3">
+              <Text className="font-mono text-sm text-gray-800">{cronExpression}</Text>
+              <Text className="mt-1 text-xs text-gray-500">
+                This task will run every {intervalValue} {intervalType}
+              </Text>
+            </View>
+          </View>
         </View>
 
-        <DialogContent className="sm:max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Timer className="h-5 w-5 text-blue-600" />
-              Create a Schedule
-            </DialogTitle>
-            <DialogDescription>Configure when this task should run automatically</DialogDescription>
-          </DialogHeader>
-
-          <View className="grid gap-6 py-4">
-            <View className="grid gap-3">
-              <Label htmlFor="interval-type" className="text-sm font-medium">
-                Time Interval
-              </Label>
-              <Select
-                value={{ value: intervalType, label: intervalType }}
-                onValueChange={(option) =>
-                  option && handleIntervalChange(option.value as IntervalType)
-                }>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select interval type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="seconds" label={'Seconds'}>
-                    Seconds
-                  </SelectItem>
-                  <SelectItem value="minutes" label={'Minutes'}>
-                    Minutes
-                  </SelectItem>
-                  <SelectItem value="hours" label={'Hours'}>
-                    Hours
-                  </SelectItem>
-                  <SelectItem value="days" label={'Days'}>
-                    Days
-                  </SelectItem>
-                  <SelectItem value="weeks" label={'Weeks'}>
-                    Weeks
-                  </SelectItem>
-                  <SelectItem value="months" label={'Months'}>
-                    Months
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </View>
-
-            {/* Interval Value Input */}
-            <View className="grid gap-3">
-              <Label htmlFor="interval-value" className="text-sm font-medium">
-                Every {intervalValue} {intervalType}
-              </Label>
-              <View className="relative">
-                <Input
-                  id="interval-value"
-                  keyboardType="numeric"
-                  value={intervalValue.toString()}
-                  onChangeText={(text) => handleValueChange(Number(text) || 1)}
-                  className="text-center text-lg font-semibold"
-                  placeholder="Enter number"
-                />
-                <View className="absolute inset-y-0 right-3 flex items-center text-sm text-gray-500">
-                  <Text>{intervalType}</Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Cron Expression Preview */}
-            <View className="grid gap-3">
-              <Label className="text-sm font-medium">Cron Expression</Label>
-              <View className="rounded-lg border bg-gray-50 p-3">
-                <Text className="font-mono text-sm text-gray-800">{cronExpression}</Text>
-                <Text className="mt-1 text-xs text-gray-500">
-                  This task will run every {intervalValue} {intervalType}
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          <DialogFooter className="gap-2">
-            <DialogClose asChild>
-              <Button variant="outline">Cancel</Button>
-            </DialogClose>
-
-            <Button onPress={handleSubmit} className="bg-blue-600">
-              <Calendar className="mr-2 h-4 w-4" />
-              Create Schedule
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+        <View className="mt-4 flex justify-end gap-2">
+          <Button onPress={handleSubmit} className="bg-blue-600">
+            <Calendar className="mr-2 h-4 w-4" />
+            <Text>Create Schedule</Text>
+          </Button>
+        </View>
+      </View>
+    </ScrollView>
   );
 }

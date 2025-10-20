@@ -1,7 +1,8 @@
-import { Text, TextInput, View, Alert } from 'react-native';
+import { View, Alert } from 'react-native';
 
 import { setApi, getApi, getApiSync } from '~/services/config';
 import { Button } from './ui/button';
+import { FocusInput } from './ui/focus-input';
 import { useState, useEffect } from 'react';
 import { useAuth } from '~/context/auth';
 
@@ -36,18 +37,18 @@ export const APIConfigurator = () => {
 
   return (
     <View className="m-4 flex-col items-center">
-      <Text className="mb-2 text-sm text-gray-700">API URL (dev)</Text>
-      <TextInput
+      <FocusInput
+        label="API URL (dev)"
         value={api}
-        onChangeText={setApiState}
-        className="mb-2 w-4/5 rounded-md border border-gray-300 px-3 py-2"
+        onChange={setApiState}
         placeholder="http://192.168.x.x:8080"
-        autoCapitalize="none"
+        keyboardType="url"
+        helperText="Enter the API URL for development (e.g., http://192.168.x.x:8080)"
       />
       <Button
         onPress={handleSetApi}
         disabled={isLoading}
-        className={`w-full ${isLoading ? 'opacity-50' : ''}`}>
+        className={`mt-2 w-full ${isLoading ? 'opacity-50' : ''}`}>
         {isLoading ? 'Mise à jour...' : 'Set API'}
       </Button>
     </View>

@@ -339,7 +339,10 @@ export default function RunGithubWorkflow({
                     value={inputsJson}
                     onChange={(e) => setInputsJson(e.target.value)}
                     className="border rounded p-2 font-mono text-sm min-h-[120px] resize-y"
-                    placeholder='{\n  "environment": "production",\n  "debug": true\n}'
+                    placeholder={`{
+  "environment": "production",
+  "debug": true
+}`}
                   />
                   <p className="text-xs text-gray-500">
                     JSON object with workflow input parameters. Leave empty if

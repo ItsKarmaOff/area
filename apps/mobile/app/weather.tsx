@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, FlatList } from 'react-native';
 import { Stack } from 'expo-router';
 import { Container } from '~/components/Container';
-import { ScreenContent } from '~/components/ScreenContent';
 
 type HourItem = {
   time: string;
@@ -62,7 +61,7 @@ export default function Weather() {
     <>
       <Stack.Screen options={{ title: 'Weather' }} />
       <Container>
-        <ScreenContent title="Weather">
+        <View className="flex-1 pt-4">
           <View className="my-4">
             <Text className="mb-2">Choose a city</Text>
             <View className="flex-row space-x-2">
@@ -104,7 +103,7 @@ export default function Weather() {
           )}
 
           {!loading && !city && <Text>Select a city to see forecast.</Text>}
-        </ScreenContent>
+        </View>
       </Container>
     </>
   );

@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { Label } from '@/components/ui/label';
-import { Input } from '../ui/input';
+import { FocusInput } from '~/components/ui/focus-input';
 import { View, Text } from 'react-native';
 import { DialogDescription } from '~/components/ui/dialog';
 
@@ -101,11 +101,12 @@ export function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
       </View>
       <View className="grid gap-2">
         <Label htmlFor="repository">Github Repository</Label>
-        <Input
+        <FocusInput
+          label="Github Repository"
           value={repository}
-          onChangeText={setRepository}
-          className="w-full rounded border p-2"
+          onChange={setRepository}
           placeholder="Enter repository (owner/repo)"
+          helperText="Format: owner/repo (e.g., facebook/react)"
         />
       </View>
       {error ? <Text className="mb-2 text-sm text-red-600">{error}</Text> : null}

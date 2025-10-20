@@ -1,12 +1,13 @@
 import { Key, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { View, Text, TouchableOpacity, TextInput, Modal, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, ScrollView } from 'react-native';
 import { Plus, Settings, Zap } from 'lucide-react-native';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { useTranslation } from 'react-i18next';
 import { getFlows, createFlow, deleteFlow } from '@/services/flows/flows';
 import FlowCard from './FlowCard';
 import { IFlow } from '@/types';
+import { FocusInput } from '~/components/ui/focus-input';
 
 import { useRouter } from 'expo-router';
 
@@ -98,17 +99,14 @@ export default function FlowsPanel() {
 
                 <View className="space-y-4">
                   <View className="gap-2">
-                    <Text className="text-sm font-medium">
-                      {t('flows.dialog.label') || 'Flow name'}
-                    </Text>
-                    <TextInput
-                      className="rounded-md border border-gray-300 px-3 py-2"
+                    <FocusInput
+                      label={t('flows.dialog.label') || 'Flow name'}
                       placeholder={
                         t('flows.dialog.placeholder') || 'ex: Send mail every 10 seconds'
                       }
                       value={flowName}
-                      onChangeText={setFlowName}
-                      editable={!createFlowMutation.isPending}
+                      onChange={setFlowName}
+                      helperText="Enter a descriptive name for your automation workflow"
                     />
                   </View>
                   <View className="flex-row justify-end gap-2">

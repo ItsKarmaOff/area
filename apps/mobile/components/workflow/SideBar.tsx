@@ -1,4 +1,4 @@
-import { Input } from '../ui/input';
+import { FocusInput } from '~/components/ui/focus-input';
 import React, { useMemo, useState } from 'react';
 import { IAction } from '@/types';
 import { actions } from '~/actions/actions';
@@ -51,11 +51,12 @@ export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
         </DialogHeader>
 
         <View className="flex-1 space-y-4">
-          <Input
+          <FocusInput
+            label="Search nodes"
             value={q}
-            onChangeText={setQ}
+            onChange={setQ}
             placeholder="Search nodes..."
-            className="w-full text-base"
+            helperText="Search by name, description, or service"
           />
 
           <Text className="px-1 text-sm text-gray-500">

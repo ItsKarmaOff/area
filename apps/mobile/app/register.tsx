@@ -1,16 +1,14 @@
-import { useState, useEffect } from 'react';
-import { View, Alert, Keyboard } from 'react-native';
+import { useState } from 'react';
+import { View, Alert, ScrollView } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { Container } from '~/components/Container';
-import { ScreenContent } from '~/components/ScreenContent';
 import { registerUser, fetchSessionToken } from '~/services/auth';
 import { saveToken } from '~/services/token';
 import { useAuth } from '~/context/auth';
 import { ErrorBox } from '~/components/ErrorBox';
-import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Button } from '~/components/ui/button';
-import { Input } from '~/components/ui/input';
-import { Text } from '~/components/ui/text';
+import { FocusInput } from '~/components/ui/focus-input';
+import { Label } from '~/components/ui/label';
 
 interface RegisterData {
   name: string;
@@ -30,21 +28,6 @@ export default function Register() {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<any>(null);
-  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
-
-  useEffect(() => {
-    const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
-      setIsKeyboardVisible(true);
-    });
-    const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
-      setIsKeyboardVisible(false);
-    });
-
-    return () => {
-      keyboardDidShowListener?.remove();
-      keyboardDidHideListener?.remove();
-    };
-  }, []);
 
   const handleRegister = async () => {
     if (
@@ -103,72 +86,72 @@ export default function Register() {
   return (
     <>
       <Stack.Screen options={{ title: 'Inscription' }} />
-      <KeyboardAvoidingView className="flex-1" behavior="padding">
-        <Container>
-          <ScreenContent title="Inscription">
-            <KeyboardAwareScrollView
-              className="my-5"
-              contentContainerClassName={`justify-center px-4 pt-6 ${!isKeyboardVisible ? 'flex-1' : ''}`}>
-              {/* Register Form Card */}
-              <View className="mb-6 rounded-lg bg-white p-6 shadow-lg">
-                <View className="space-y-4">
-                  <ErrorBox error={error} onClear={() => setError(null)} />
-                  <Text>Name</Text>
-                  <Input
-                    value={registerData.name}
-                    onChangeText={(text) => setRegisterData({ ...registerData, name: text })}
-                    placeholder="Votre nom complet"
-                    autoComplete="name"
-                    textContentType="name"
-                  />
+      <Container>
+        <ScrollView className="flex-1 pt-4" contentContainerClassName="justify-center px-4 pb-6">
+          {/* Register Form Card */}
+          <View className="mb-6 rounded-lg bg-white p-6 shadow-lg">
+            <View className="space-y-4">
+              <ErrorBox error={error} onClear={() => setError(null)} />
 
-                  <Text>Email</Text>
-                  <Input
-                    value={registerData.email}
-                    onChangeText={(text) => setRegisterData({ ...registerData, email: text })}
-                    placeholder="m@example.com"
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    autoComplete="email"
-                    textContentType="emailAddress"
-                  />
-
-                  <Text>Mot de passe</Text>
-                  <Input
-                    value={registerData.password}
-                    onChangeText={(text) => setRegisterData({ ...registerData, password: text })}
-                    placeholder="Au moins 6 caractères"
-                    secureTextEntry
-                    autoComplete="new-password"
-                    textContentType="newPassword"
-                  />
-
-                  <Text>Confirmer le mot de passe</Text>
-                  <Input
-                    value={registerData.confirmPassword}
-                    onChangeText={(text) =>
-                      setRegisterData({ ...registerData, confirmPassword: text })
-                    }
-                    placeholder="Confirmez votre mot de passe"
-                    secureTextEntry
-                    autoComplete="new-password"
-                    textContentType="newPassword"
-                  />
-
-                  <View className="mt-6">
-                    <Button
-                      onPress={handleRegister}
-                      disabled={isLoading}
-                      className={`w-full ${isLoading ? 'opacity-50' : ''}`}>
-                      {isLoading ? 'Inscription...' : "S'inscrire"}
-                    </Button>
-                  </View>
-                </View>
+              <View className="gap-1.5">
+                <Label>Name</Label>
+                <FocusInput
+                  label="Name"
+                  value={registerData.name}
+                  onChange={(text) => setRegisterData({ ...registerData, name: text })}
+                  placeholder="Votre nom complet"
+                  helperText="Enter your full name"
+                />
               </View>
-            </KeyboardAwareScrollView>
-          </ScreenContent>
-        </Container>
-      </KeyboardAvoidingView>
+
+              <View className="gap-1.5">
+                <Label>Email</Label>
+                <FocusInput
+                  label="Email"
+                  value={registerData.email}
+                  onChange={(text) => setRegisterData({ ...registerData, email: text })}
+                  placeholder="m@example.com"
+                  keyboardType="email-address"
+                  helperText="Enter your email address"
+                />
+              </View>
+
+              <View className="gap-1.5">
+                <Label>Mot de passe</Label>
+                <FocusInput
+                  label="Mot de passe"
+                  value={registerData.password}
+                  onChange={(text) => setRegisterData({ ...registerData, password: text })}
+                  placeholder="Au moins 6 caractères"
+                  secureTextEntry
+                  helperText="Password must be at least 6 characters"
+                />
+              </View>
+
+              <View className="gap-1.5">
+                <Label>Confirmer le mot de passe</Label>
+                <FocusInput
+                  label="Confirmer le mot de passe"
+                  value={registerData.confirmPassword}
+                  onChange={(text) => setRegisterData({ ...registerData, confirmPassword: text })}
+                  placeholder="Confirmez votre mot de passe"
+                  secureTextEntry
+                  helperText="Re-enter your password to confirm"
+                />
+              </View>
+
+              <View className="mt-6">
+                <Button
+                  onPress={handleRegister}
+                  disabled={isLoading}
+                  className={`w-full ${isLoading ? 'opacity-50' : ''}`}>
+                  {isLoading ? 'Inscription...' : "S'inscrire"}
+                </Button>
+              </View>
+            </View>
+          </View>
+        </ScrollView>
+      </Container>
     </>
   );
 }
