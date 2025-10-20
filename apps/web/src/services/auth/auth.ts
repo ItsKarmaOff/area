@@ -22,6 +22,35 @@ export async function registerUser(body: IRegister) {
   return response;
 }
 
+export async function forgotAuthPassword(email: string) {
+  const response = await fetchJSON({
+    method: Methods.POST,
+    path: "/auth/forgot-password",
+    body: { email },
+    token: "",
+  });
+  return response;
+}
+
+export async function resetAuthPassword(token: string, newPassword: string) {
+  const response = await fetchJSON({
+    method: Methods.POST,
+    path: "/auth/reset-password",
+    body: { token, newPassword },
+    token: "",
+  });
+  return response;
+}
+
+export async function verifyResetToken(token: string) {
+  const response = await fetchJSON({
+    method: Methods.GET,
+    path: `/auth/verify-reset-token?token=${token}`,
+    token: "",
+  });
+  return response;
+}
+
 export async function updateGoogleToken({
   credential,
 }: {
