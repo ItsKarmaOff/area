@@ -15,11 +15,14 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { fetchJSON, Methods } from "@/services/fetch";
 import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
+import { INodeExecutionError } from "@repo/types";
+import { NodeErrorWrapper } from "./NodeErrorWrapper";
+
 
 export function SendGoogleEmail({
   ...props
 }: React.ComponentProps<"div"> & {
-  data: { nodeId: string };
+  data: { nodeId: string; lastExecutionError?: INodeExecutionError | null; onErrorClick?: (nodeId: string) => void };
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [to, setTo] = useState("");
@@ -75,6 +78,11 @@ export function SendGoogleEmail({
   return (
     <div>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <NodeErrorWrapper
+          nodeId={props.data.nodeId}
+          error={props.data.lastExecutionError}
+          onErrorClick={props.data.onErrorClick}
+        >
         <div className="border border-red-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
           <DialogTrigger className="text-sm font-medium text-gray-700 hover:text-red-600">
             Send Gmail
@@ -88,6 +96,7 @@ export function SendGoogleEmail({
             className="w-3 h-3 bg-red-500"
           />
         </div>
+      </NodeErrorWrapper>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle>Gmail - Send Email</DialogTitle>
