@@ -26,6 +26,20 @@ export function ErrorPanel({ flowId, highlightedNodeId }: ErrorPanelProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const hasErrorsAppearedRef = useRef(false);
 
+  // Debug log to see what ErrorPanel receives
+  useEffect(() => {
+    console.log("📊 [ErrorPanel] Data received", {
+      errorCount: errorData?.errorCount,
+      nodesWithErrors: errorData?.nodes.length,
+      errorDetails: errorData?.nodes.map(n => ({
+        nodeId: n.nodeId,
+        type: n.type,
+        retryCount: n.error.retryCount,
+        message: n.error.message.substring(0, 50)
+      }))
+    });
+  }, [errorData]);
+
   // When errors first appear, always default to collapsed (ignore localStorage)
   // After that, load from localStorage for user preference
   useEffect(() => {
