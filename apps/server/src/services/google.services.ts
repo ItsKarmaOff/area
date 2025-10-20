@@ -5,13 +5,13 @@ import { Flow } from "../schemas/flows.schema";
 import { POLL_INTERVAL } from "@repo/actions";
 import { AreaService } from "../schemas/areaServices.schema";
 import { google } from "googleapis";
-
-interface MessageHandler {
-  (message: Message): Promise<void>;
-}
+import { IGoogleSchema } from "../schemas/triggers.schema";
+import { executeFlowFromTrigger } from "./flows.services";
 
 interface Message {
   ack(): void;
+  id: string;
+  data: any;
 }
 
 const pubSubClient = new PubSub({
@@ -19,25 +19,19 @@ const pubSubClient = new PubSub({
   keyFilename: `${process.cwd()}/area-google_services.json`,
 });
 
-async function publishMessage(topicNameOrId: string, data: string) {
-  const dataBuffer = Buffer.from(data);
-
-  const topic = pubSubClient.topic(topicNameOrId);
-  try {
-    const messageId = await topic.publishMessage({ data: dataBuffer });
-    console.log(`Message ${messageId} published.`);
-  } catch (error) {
-    console.error(
-      `Received error while publishing: ${(error as Error).message}`
-    );
-    process.exitCode = 1;
-  }
-}
+const processedMessageIds = new Set<string>();
+let lastProcessedHistoryId: string | null = null;
 
 export async function sendGoogleEmail({
+  to,
+  subject,
+  body,
   accessToken,
   refreshToken,
 }: {
+  to: string;
+  subject: string;
+  body: string;
   accessToken: string;
   refreshToken: string;
 }) {
@@ -56,14 +50,13 @@ export async function sendGoogleEmail({
       },
     });
 
-    const info = await transporter.sendMail({
+    await transporter.sendMail({
       from: "killian.pluenet@gmail.com",
-      to: "killian.pluenet@gmail.com",
-      subject: "Test Gmail OAuth2",
-      text: "Hello depuis Nodemailer via Gmail OAuth2",
+      to: to || "killian.pluenet@gmail.com",
+      subject: subject || "Test Gmail OAuth2",
+      text: body || "Hello depuis Nodemailer via Gmail OAuth2",
     });
-    await publishMessage("gmail-events", "send_email");
-    console.log("Email envoyé:", info.messageId);
+    console.log("✅ Email envoyé avec succès");
   } catch (err) {
     console.error("Erreur d'envoi:", err);
   }
@@ -99,27 +92,134 @@ async function setupGmailWatch({
   return res.data.historyId;
 }
 
-export async function listenGoogleMessage({
+async function pullAndProcessMessages({
   subscriptionName,
   accessToken,
   refreshToken,
+  googleService,
 }: {
   subscriptionName: string;
   accessToken: string;
   refreshToken: string;
+  googleService: IGoogleSchema;
 }) {
-  const historyId = await setupGmailWatch({ accessToken, refreshToken });
-  console.log("✅ Gmail watch activé avec historyId:", historyId);
+  try {
+    const subscription = pubSubClient.subscription(subscriptionName);
 
-  const subscription = pubSubClient.subscription(subscriptionName);
+    const timeout = 5000;
+    let messageCount = 0;
 
-  const messageHandler: MessageHandler = async (message: Message) => {
-    await sendGoogleEmail({ accessToken, refreshToken });
-    message.ack();
-  };
+    return new Promise<void>((resolve) => {
+      const messageHandler = async (message: any) => {
+        try {
+          messageCount++;
 
-  subscription.on("message", messageHandler);
-  console.log(`Listen: ${subscriptionName}`);
+          const data = message.data
+            ? JSON.parse(Buffer.from(message.data, "base64").toString())
+            : {};
+
+          const messageId = message.id;
+          const historyId = data.historyId;
+
+          if (processedMessageIds.has(messageId)) {
+            message.ack();
+            return;
+          }
+
+          if (!historyId) {
+            message.ack();
+            return;
+          }
+
+          if (
+            lastProcessedHistoryId &&
+            Number(historyId) <= Number(lastProcessedHistoryId)
+          ) {
+            message.ack();
+            return;
+          }
+
+          const oAuth2Client = new google.auth.OAuth2(
+            process.env.VITE_GOOGLE_CLIENT_ID,
+            process.env.VITE_GOOGLE_SERVER_SECRET
+          );
+
+          oAuth2Client.setCredentials({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+
+          const gmail = google.gmail({ version: "v1", auth: oAuth2Client });
+
+          const history = await gmail.users.history.list({
+            userId: "me",
+            startHistoryId:
+              lastProcessedHistoryId || String(Number(historyId) - 1),
+            historyTypes: ["messageAdded"],
+          });
+
+          let hasNewReceivedMessage = false;
+
+          if (history.data.history) {
+            for (const h of history.data.history) {
+              if (h.messagesAdded) {
+                for (const msgAdded of h.messagesAdded) {
+                  const labelIds = msgAdded.message?.labelIds || [];
+
+                  if (
+                    labelIds.includes("INBOX") &&
+                    !labelIds.includes("SENT")
+                  ) {
+                    hasNewReceivedMessage = true;
+                    console.log(msgAdded.message?.id);
+                    break;
+                  }
+                }
+              }
+              if (hasNewReceivedMessage) break;
+            }
+          }
+
+          if (!hasNewReceivedMessage) {
+            message.ack();
+            return;
+          }
+
+          processedMessageIds.add(messageId);
+          lastProcessedHistoryId = String(historyId);
+
+          setTimeout(
+            () => {
+              processedMessageIds.delete(messageId);
+            },
+            60 * 60 * 1000
+          );
+
+          await executeFlowFromTrigger(FlowType.receiveGoogleEmail, {
+            to: googleService.email,
+            subject: "Nouveau message Gmail",
+            body: "Vous avez reçu un nouveau message Gmail.",
+          });
+
+          message.ack();
+          console.log(`✅ Message ${messageId} traité et supprimé`);
+        } catch (error) {
+          console.error("❌ Erreur lors du traitement du message:", error);
+          message.ack();
+        }
+      };
+
+      subscription.on("message", messageHandler);
+
+      setTimeout(() => {
+        subscription.removeListener("message", messageHandler);
+        console.log(`📭 Pull terminé, ${messageCount} message(s) traité(s)`);
+        resolve();
+      }, timeout);
+    });
+  } catch (error) {
+    console.error("❌ Erreur lors du pull des messages:", error);
+  }
 }
 
 export function startGooglePolling() {
@@ -130,48 +230,61 @@ export function startGooglePolling() {
 }
 
 async function pollGoogleJobs() {
-  const flowsWithGoogle = await Flow.find({
-    "nodes.type": FlowType.receiveGoogleEmail,
-    isActive: true,
-  });
-  console.log("flowsWithGoogle: ", flowsWithGoogle);
-  if (flowsWithGoogle.length === 0) {
-    return;
-  }
-  const googleServices = await AreaService.aggregate([
-    {
-      $lookup: {
-        from: "users",
-        localField: "userId",
-        foreignField: "_id",
-        as: "user",
+  try {
+    const flowsWithGoogle = await Flow.find({
+      "nodes.type": FlowType.receiveGoogleEmail,
+      isActive: true,
+    });
+
+    if (flowsWithGoogle.length === 0) {
+      return;
+    }
+
+    const googleServices = await AreaService.aggregate([
+      {
+        $lookup: {
+          from: "users",
+          localField: "userId",
+          foreignField: "_id",
+          as: "user",
+        },
       },
-    },
-    { $unwind: "$user" },
-    { $match: { "user.email": flowsWithGoogle[0].email } },
-  ]);
-  if (googleServices.length === 0) {
-    console.log("Google services not found!");
-    return;
+      { $unwind: "$user" },
+      { $match: { "user.email": flowsWithGoogle[0].email } },
+    ]);
+
+    if (googleServices.length === 0) {
+      console.log("Google services not found!");
+      return;
+    }
+
+    const googleService = googleServices[0];
+
+    if (
+      !googleService ||
+      !googleService.accessToken ||
+      !googleService.refreshToken
+    ) {
+      console.log("Google service not found");
+      return;
+    }
+
+    if (!lastProcessedHistoryId) {
+      const historyId = await setupGmailWatch({
+        accessToken: googleService.accessToken,
+        refreshToken: googleService.refreshToken,
+      });
+      lastProcessedHistoryId = historyId!;
+      console.log("✅ Gmail watch activé avec historyId:", historyId);
+    }
+
+    await pullAndProcessMessages({
+      subscriptionName: "receive_emails",
+      accessToken: googleService.accessToken,
+      refreshToken: googleService.refreshToken,
+      googleService,
+    });
+  } catch (error) {
+    console.error("❌ Erreur dans pollGoogleJobs:", error);
   }
-  const googleService = googleServices[0];
-
-  if (
-    !googleService ||
-    !googleService.accessToken ||
-    !googleService.refreshToken
-  ) {
-    console.log("Google service not found");
-    return;
-  }
-
-  await listenGoogleMessage({
-    subscriptionName: "receive_emails",
-    accessToken: googleService.accessToken,
-    refreshToken: googleService.refreshToken,
-  });
-
-  console.log(
-    `Found ${flowsWithGoogle.length} active flow(s) with Google trigger`
-  );
 }
