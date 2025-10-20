@@ -18,11 +18,14 @@ import { useEffect, useState } from "react";
 import { INodeExecutionError } from "@repo/types";
 import { NodeErrorWrapper } from "./NodeErrorWrapper";
 
-
 export function SendGoogleEmail({
   ...props
 }: React.ComponentProps<"div"> & {
-  data: { nodeId: string; lastExecutionError?: INodeExecutionError | null; onErrorClick?: (nodeId: string) => void };
+  data: {
+    nodeId: string;
+    lastExecutionError?: INodeExecutionError | null;
+    onErrorClick?: (nodeId: string) => void;
+  };
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [to, setTo] = useState("");
@@ -83,20 +86,22 @@ export function SendGoogleEmail({
           error={props.data.lastExecutionError}
           onErrorClick={props.data.onErrorClick}
         >
-        <div className="border border-red-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
-          <DialogTrigger className="text-sm font-medium text-gray-700 hover:text-red-600">
-            Send Gmail
-          </DialogTrigger>
-          {to && (
-            <div className="text-xs text-gray-500 mt-1 truncate">To: {to}</div>
-          )}
-          <Handle
-            type="target"
-            position={Position.Left}
-            className="w-3 h-3 bg-red-500"
-          />
-        </div>
-      </NodeErrorWrapper>
+          <div className="border border-red-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
+            <DialogTrigger className="text-sm font-medium text-gray-700 hover:text-red-600">
+              Send Gmail
+            </DialogTrigger>
+            {to && (
+              <div className="text-xs text-gray-500 mt-1 truncate">
+                To: {to}
+              </div>
+            )}
+            <Handle
+              type="target"
+              position={Position.Left}
+              className="w-3 h-3 bg-red-500"
+            />
+          </div>
+        </NodeErrorWrapper>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle>Gmail - Send Email</DialogTitle>

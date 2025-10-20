@@ -170,11 +170,11 @@ export async function reloadCronNode(nodeId: string, runOnce = true) {
           return;
         }
         const node: INodeCron = {
-            _id: new Types.ObjectId(nodeIdStr),
-            flowId: new Types.ObjectId(String(cronConfig.flowId)),
-            email: cronConfig.email,
-            cronConfig: cronConfig.cronConfig,
-          };
+          _id: new Types.ObjectId(nodeIdStr),
+          flowId: new Types.ObjectId(String(cronConfig.flowId)),
+          email: cronConfig.email,
+          cronConfig: cronConfig.cronConfig,
+        };
         await executeFlowFromTrigger(FlowType.triggerSchedule, node, {});
       });
 
