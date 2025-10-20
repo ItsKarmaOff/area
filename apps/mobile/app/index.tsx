@@ -1,6 +1,6 @@
 import { Stack, Link } from 'expo-router';
 import { Container } from '~/components/Container';
-import { InternalizationExample } from 'components/InternalizationExample';
+import { InternalizationExample } from '~/components/InternalizationExample';
 import { Ping } from '~/components/Ping';
 import { View, ScrollView } from 'react-native';
 import { APIConfigurator } from '~/components/APIConfigurator';
@@ -9,7 +9,7 @@ import { Button } from '~/components/ui/button';
 import { Text } from '~/components/ui/text';
 import { useAuth } from '~/context/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
-import { Workflow, Cloud, Settings } from 'lucide-react-native';
+import { Workflow, Settings } from 'lucide-react-native';
 
 export default function Home() {
   const { user } = useAuth();
@@ -59,17 +59,6 @@ export default function Home() {
                       <Text className="text-sm text-primary-foreground/80">
                         View your workflows and services
                       </Text>
-                    </View>
-                  </Button>
-                </Link>
-                <Link href="/weather" asChild>
-                  <Button
-                    variant="outline"
-                    className="h-auto flex-row items-center justify-start gap-3 px-4 py-4">
-                    <Cloud size={24} color="#6366f1" />
-                    <View className="flex-1">
-                      <Text className="text-base font-semibold">Weather</Text>
-                      <Text className="text-sm text-muted-foreground">Check weather information</Text>
                     </View>
                   </Button>
                 </Link>

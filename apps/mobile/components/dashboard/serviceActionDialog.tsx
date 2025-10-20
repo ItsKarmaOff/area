@@ -13,7 +13,7 @@ import { View, ScrollView } from 'react-native';
 import { Text } from '~/components/ui/text';
 import { getServiceActions } from './const';
 import { useTranslation } from 'react-i18next';
-import ServiceIcon from './serviceIcon';
+import { ServiceCardHeader } from './serviceCardHeader';
 
 interface ServiceActionDialogProps {
   type: string;
@@ -32,9 +32,12 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
       </DialogTrigger>
       <DialogContent className="mx-4 max-h-[90vh] max-w-full">
         <DialogHeader>
-          <DialogTitle className="mb-2 flex items-center gap-3">
-            <ServiceIcon type={type as ServiceType} isConnected={true} serviceName={serviceName} />
-            <Text className="text-lg font-semibold">{serviceName} Actions</Text>
+          <DialogTitle className="w-full">
+            <ServiceCardHeader
+              isConnected={true}
+              type={type as ServiceType}
+              serviceName={serviceName}
+            />
           </DialogTitle>
           <DialogDescription>
             <Text className="text-sm text-muted-foreground">
