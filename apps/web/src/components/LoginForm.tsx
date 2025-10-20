@@ -50,22 +50,6 @@ export function LoginForm({
     });
   };
 
-  const handleResetPasswordMutation = useMutation({
-    mutationFn: (email: string) => {
-      return forgotAuthPassword(email);
-    },
-    onSuccess: () => {
-      toast.success("Password reset instructions sent to your email");
-      navigate("/forgotPassword");
-    },
-    onError: (e) => {
-      console.log("e: ", e)
-      toast.error(
-        `Failed to send reset password instructions. Please try again. ${e.message}`
-      );
-    },
-  });
-
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
