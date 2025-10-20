@@ -194,17 +194,10 @@ async function pollEventsForUserAndRepo(
             email: "",
             repository: repository,
           };
-          await executeFlowFromTrigger(FlowType.newGithubPush, node, {});
-          /*TODO-NICO await executeFlowFromTrigger(FlowType.newDiscordMessage, {
+          await executeFlowFromTrigger(FlowType.newGithubPush, node, {
             repository: repository,
-            pusher: activity.actor.login,
-            ref: activity.ref,
-            before: activity.before,
-            after: activity.after,
-            timestamp: activity.timestamp,
-            activityId: activity.id,
-            userId, // Pour filtrer les flows de cet utilisateur
-          */
+            author: activity.actor.login,
+          });
         }
       }
 

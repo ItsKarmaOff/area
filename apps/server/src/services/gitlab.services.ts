@@ -69,6 +69,7 @@ export async function processGitlabWebhook(
     };
     console.log("commitsInfo", commitsInfo);
     await executeFlowFromTrigger(FlowType.newGitlabPush, node, {
+      repository: payload.project.path_with_namespace,
       commits: commitsInfo,
     });
     return {
@@ -87,6 +88,7 @@ export async function processGitlabWebhook(
       repository: payload.project.path_with_namespace,
     };
     await executeFlowFromTrigger(FlowType.newGitlabIssue, node, {
+      repository: payload.project.path_with_namespace,
       issue_id: payload.object_attributes.iid,
       issue_title: payload.object_attributes.title,
       issue_description: payload.object_attributes.description,
