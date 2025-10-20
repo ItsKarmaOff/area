@@ -143,7 +143,6 @@ export async function resetPassword(req: Request, res: Response) {
   }
 }
 
-// Vérifier si un token est valide (optionnel, pour UX)
 export async function verifyResetToken(req: Request, res: Response) {
   try {
     const { token } = req.query;
