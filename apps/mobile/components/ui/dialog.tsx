@@ -55,16 +55,18 @@ function DialogContent({
   className,
   portalHost,
   children,
+  maxHeight = MAX_MODAL_HEIGHT,
   ...props
 }: DialogPrimitive.ContentProps &
   React.RefAttributes<DialogPrimitive.ContentRef> & {
     portalHost?: string;
+    maxHeight?: number;
   }) {
   return (
     <DialogPortal hostName={portalHost}>
       <DialogOverlay>
         <DialogPrimitive.Content
-          style={{ maxHeight: MAX_MODAL_HEIGHT }}
+          style={{ maxHeight }}
           className={cn(
             'z-50 mx-auto flex w-full max-w-[calc(100%-2rem)] flex-col gap-4 rounded-lg border border-border bg-background p-6 shadow-lg shadow-black/5 sm:max-w-lg',
             Platform.select({

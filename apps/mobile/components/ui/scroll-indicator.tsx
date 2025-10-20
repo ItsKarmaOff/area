@@ -162,8 +162,8 @@ export const useScrollIndicator = (): UseScrollIndicatorReturn => {
     setVisibleHeight(event.nativeEvent.layout.height);
   };
 
-  // Add threshold of 50px to avoid false positives from flexGrow or padding
-  const isScrollable = contentHeight > visibleHeight + 50 && visibleHeight > 0;
+  // Add threshold of 5px to avoid false positives from flexGrow or padding
+  const isScrollable = contentHeight > visibleHeight + 5 && visibleHeight > 0;
 
   return {
     isScrollable,
