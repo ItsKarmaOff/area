@@ -1,9 +1,10 @@
 import * as cron from "node-cron";
 import { executeFlowFromTrigger } from "./flows.services";
-import { FlowType } from "@repo/types";
+import { FlowType, INodeCron } from "@repo/types";
 import { Flow } from "../schemas/flows.schema";
 import { Cron } from "../schemas/triggers.schema";
 import { POLL_INTERVAL } from "@repo/actions";
+import { Types } from "mongoose";
 
 // Map pour stocker les tâches cron actives par nodeId
 const activeCronTasks = new Map<string, cron.ScheduledTask>();
@@ -84,13 +85,13 @@ async function pollCronJobs() {
             `Cron trigger fired for node ${nodeIdStr} (${cronExpression})`
           );
 
-          await executeFlowFromTrigger(FlowType.triggerSchedule, {
-            nodeId: nodeIdStr,
-            flowId: String(flow._id),
-            email: flow.email,
-            cronExpression,
-            triggeredAt: new Date().toISOString(),
-          });
+          const node: INodeCron = {
+            _id: new Types.ObjectId(),
+            flowId: new Types.ObjectId(),
+            email: "",
+            cronConfig: cronConfig.cronConfig,
+          };
+          await executeFlowFromTrigger(FlowType.triggerSchedule, node, {});
         });
 
         activeCronTasks.set(nodeIdStr, task);
