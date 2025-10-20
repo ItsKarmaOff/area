@@ -397,10 +397,8 @@ async function executeNodeAction(
       }
 
       /* Actions */
-      case FlowType.triggerSchedule: {
-        console.log("trigger Schedule");
+      case FlowType.triggerSchedule:
         break;
-      }
       case FlowType.newDiscordMessage:
         break;
       case FlowType.newOutlookMail:
