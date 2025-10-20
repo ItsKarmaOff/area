@@ -24,33 +24,36 @@ export function replaceVariable(
       for (let i = 0; i < parts.length; i++) {
         const part = parts[i];
 
-        // 🟢 Cas d’un tableau avec wildcard : commits[*].message
-        if (Array.isArray(value) && part === "*") {
+        const arrayStarMatch = part.match(/^(\w+)\[\*\|?(.*)?\]$/);
+        if (arrayStarMatch) {
+          const [, arrayKey, sepRaw] = arrayStarMatch;
+          const separator = sepRaw
+            ? sepRaw.replace(/\\n/g, "\n").replace(/\\t/g, "\t")
+            : ", ";
+
+          const arrayValue = (value as Record<string, VariableValue>)[arrayKey];
+          if (!Array.isArray(arrayValue)) return "";
+
           const rest = parts.slice(i + 1).join(".");
-          const results = value.map((item) => {
-            if (typeof item === "object" && item !== null) {
+          const results = arrayValue.map((item) => {
+            if (rest)
               return replaceVariable("${" + rest + "}", item as IFlowVariables) ?? "";
-            }
-            return String(item);
+            return typeof item === "object" ? JSON.stringify(item, null, 2) : String(item);
           });
-          return results.join(", ");
+          return results.join(separator);
         }
 
-        // 🟢 Cas d’un index numérique : commits[0]
-        const arrayMatch = part.match(/^(\w+)\[(\d+)\]$/);
-        if (arrayMatch) {
-          const [, arrayKey, indexStr] = arrayMatch;
+        const arrayIndexMatch = part.match(/^(\w+)\[(\d+)\]$/);
+        if (arrayIndexMatch) {
+          const [, arrayKey, indexStr] = arrayIndexMatch;
           const index = Number(indexStr);
           const arrayValue: VariableValue = (value as Record<string, VariableValue>)[arrayKey];
           if (Array.isArray(arrayValue)) {
             value = arrayValue[index];
             continue;
-          } else {
-            return "";
-          }
+          } else return "";
         }
 
-        // 🟢 Navigation normale dans un objet
         if (typeof value === "object" && value !== null) {
           value = (value as Record<string, VariableValue>)[part];
         } else {
@@ -60,9 +63,7 @@ export function replaceVariable(
         if (value === undefined || value === null) return "";
       }
 
-      // 🟢 Rendu final
       if (Array.isArray(value)) {
-        // Si c’est un tableau → on fait un résumé lisible
         return value
           .map((v) =>
             typeof v === "object" ? JSON.stringify(v, null, 2) : String(v)
@@ -71,7 +72,6 @@ export function replaceVariable(
       }
 
       if (typeof value === "object") {
-        // Si c’est un objet → JSON stringifié proprement
         return JSON.stringify(value, null, 2);
       }
 
