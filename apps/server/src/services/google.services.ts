@@ -35,7 +35,10 @@ export async function sendGoogleEmail({
   refreshToken: string;
 }) {
   try {
-    if (!accessToken) return;
+    if (!accessToken)
+      throw new Error(
+        "Access token is required to send email via Gmail OAuth2"
+      );
     const clientId = process.env.VITE_GOOGLE_CLIENT_ID;
     const transporter = nodemailer.createTransport({
       service: "gmail",
@@ -57,7 +60,7 @@ export async function sendGoogleEmail({
     });
     console.log("✅ Email envoyé avec succès");
   } catch (err) {
-    console.error("Erreur d'envoi:", err);
+    throw new Error("Erreur d'envoi de l'email via Gmail OAuth2");
   }
 }
 
@@ -209,8 +212,7 @@ async function pullAndProcessMessages({
           message.ack();
           console.log(`✅ Message ${messageId} traité et supprimé`);
         } catch (error) {
-          console.error("❌ Erreur lors du traitement du message:", error);
-          message.ack();
+          throw new Error("Erreur lors du traitement du message");
         }
       };
 
@@ -223,7 +225,7 @@ async function pullAndProcessMessages({
       }, timeout);
     });
   } catch (error) {
-    console.error("❌ Erreur lors du pull des messages:", error);
+    throw new Error("Erreur lors du pull des messages");
   }
 }
 
@@ -290,6 +292,6 @@ async function pollGoogleJobs() {
       googleService,
     });
   } catch (error) {
-    console.error("❌ Erreur dans pollGoogleJobs:", error);
+    throw new Error("Erreur lors du polling des jobs Google");
   }
 }

@@ -1,7 +1,9 @@
 import { Request, Response } from "express";
 import * as u_srvc from "../services/users.services";
+import * as u_google from "../services/google.services";
+import { AreaService } from "../schemas/areaServices.schema";
 import { errorF } from "../utils/send";
-import { IRegister, ILogin, UserRole } from "@repo/types";
+import { IRegister, ILogin, UserRole, ServiceType } from "@repo/types";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { generateAccessToken } from "../utils/token";
@@ -139,6 +141,44 @@ export async function loginGoogle(req: Request, res: Response) {
       .status(user ? 200 : 201)
       .json({ message: "User connected with Google" });
   }
+}
+
+export async function forgotPassword(req: Request, res: Response) {
+  const { email } = req.body;
+
+  const user = await u_srvc.findUsersByEmail(email);
+
+  if (!user) return res.status(404).json(errorF("Email not found"));
+
+  const googleService = await AreaService.findOne({
+    userId: user._id,
+    type: ServiceType.google,
+  });
+  if (
+    !googleService ||
+    !googleService.refreshToken ||
+    !googleService.accessToken
+  ) {
+    return res
+      .status(400)
+      .json(
+        errorF(
+          "No Google service linked to this account. Cannot send reset email."
+        )
+      );
+  }
+  await u_google.sendGoogleEmail({
+    to: email,
+    subject: "Password Reset Request",
+    body: `Hello ${user.name},\n\nTo reset your password, please click the following link: http://localhost:8081/forgotPassword?email=${encodeURIComponent(
+      email
+    )}\n\nIf you did not request a password reset, please ignore this email.\n\nBest regards,\nYour App Team`,
+    accessToken: googleService.accessToken,
+    refreshToken: googleService.refreshToken,
+  });
+  return res
+    .status(200)
+    .json({ message: "Password reset instructions sent to your email" });
 }
 
 export async function getMe(req: AuthenticatedRequest, res: Response) {
