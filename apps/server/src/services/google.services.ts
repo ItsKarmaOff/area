@@ -1,4 +1,4 @@
-import { PubSub } from "@google-cloud/pubsub";
+import { ClientConfig, PubSub, Message as PubSubMessage } from "@google-cloud/pubsub";
 import { FlowType } from "@repo/types";
 import nodemailer from "nodemailer";
 import { Flow } from "../schemas/flows.schema";
@@ -8,16 +8,10 @@ import { google } from "googleapis";
 import { IGoogleSchema } from "../schemas/triggers.schema";
 import { executeFlowFromTrigger } from "./flows.services";
 
-interface Message {
-  ack(): void;
-  id: string;
-  data: any;
-}
-
 const pubSubClient = new PubSub({
   projectId: process.env.VITE_PROJECT_ID,
   keyFilename: `${process.cwd()}/area-google_services.json`,
-});
+} as ClientConfig & { projectId: string });
 
 const processedMessageIds = new Set<string>();
 let lastProcessedHistoryId: string | null = null;
@@ -110,12 +104,12 @@ async function pullAndProcessMessages({
     let messageCount = 0;
 
     return new Promise<void>((resolve) => {
-      const messageHandler = async (message: any) => {
+      const messageHandler = async (message: PubSubMessage) => {
         try {
           messageCount++;
 
           const data = message.data
-            ? JSON.parse(Buffer.from(message.data, "base64").toString())
+            ? JSON.parse(message.data.toString())
             : {};
 
           const messageId = message.id;

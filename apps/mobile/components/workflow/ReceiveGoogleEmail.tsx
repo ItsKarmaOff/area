@@ -14,6 +14,10 @@ interface ReceiveEmailProps {
   };
 }
 
+interface GoogleUrlResponse {
+  url: string;
+}
+
 export function ReceiveGoogleEmail({ data: nodeDataProp }: ReceiveEmailProps) {
   const { user, isAuthenticated } = useAuth();
   const [googleInfo, setGoogleInfo] = useState<{ email: string } | null>(null);
@@ -28,13 +32,13 @@ export function ReceiveGoogleEmail({ data: nodeDataProp }: ReceiveEmailProps) {
 
   const handleConnectGoogle = async () => {
     try {
-      const resp = await fetchJSON({
+      const resp = (await fetchJSON({
         method: Methods.POST,
         path: '/services/google/url',
         token: '',
-      });
-      // const { url } = resp; // à régler avec le nouveau système de Chris
-      // await Linking.openURL(url); // à régler avec le nouveau système de Chris
+      })) as GoogleUrlResponse;
+      const { url } = resp;
+      await Linking.openURL(url);
     } catch (error) {
       toast.error('Failed to connect service: ' + (error as Error).message);
     }

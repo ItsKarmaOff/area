@@ -1,10 +1,6 @@
 import { Request, Response } from "express";
 import { errorF } from "../utils/send";
-import axios from "axios";
 import { Google } from "../schemas/triggers.schema";
-import { AreaService } from "../schemas/areaServices.schema";
-import { User } from "../schemas/users.schema";
-import { ServiceType } from "@repo/types";
 
 /* Controller for Google nodes */
 
