@@ -180,7 +180,7 @@ export const InputFocusModal = () => {
 
               {/* Done Button */}
               <View className="mt-4 px-6">
-                <Button onPress={handleDone} className="w-full py-4">
+                <Button onPress={handleDone} className="w-full">
                   <Text className="text-center text-base font-semibold text-white">Done</Text>
                 </Button>
               </View>
