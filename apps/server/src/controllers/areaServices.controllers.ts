@@ -100,7 +100,6 @@ async function consentToMicrosoft(req: AuthenticatedRequest, res: Response) {
         expiresIn: "10m",
       }
     );
-    console.log("Microsoft redirect URI:", redirect_uri);
     const params = new URLSearchParams({
       client_id: process.env.VITE_MICROSOFT_CLIENT_ID!,
       redirect_uri: redirect_uri,
@@ -409,12 +408,6 @@ async function linkMicrosoftService(req: Request, res: Response) {
   }
   const user_id = (payload as jwt.JwtPayload).userId;
   const type = (payload as jwt.JwtPayload).type;
-  console.log(
-    "Microsoft OAuth callback for user:",
-    user_id,
-    "with type:",
-    type
-  );
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json(errorF("User in payload doesn't exist."));
   }
@@ -573,7 +566,6 @@ async function linkGithubService(req: Request, res: Response) {
     console.error("GitHub token error:", tokens);
     return res.status(400).json(errorF(tokens.error_description));
   }
-  console.log("GitHub tokens:", tokens);
   try {
     await srvc.createService({
       userId: user_id,
@@ -859,7 +851,6 @@ async function getMicrosoftUser(accessToken: string) {
 
 export async function thirdServiceInformations(req: Request, res: Response) {
   const { provider } = req.params;
-  console.log(`Getting service information for provider: ${provider}`);
 
   if (!provider) {
     return res.status(400).json(errorF("No provider provided."));
@@ -915,6 +906,30 @@ export async function thirdServiceInformations(req: Request, res: Response) {
     }
   }
 
+  if (provider == "google") {
+    const google_service = services.filter(
+      (ser) => ser.type == ServiceType.google
+    );
+    if (google_service.length == 0) {
+      return res
+        .status(401)
+        .json(errorF("No google services linked to the user."));
+    }
+    try {
+      const findUserInfo = await getGoogleUser(google_service[0].accessToken);
+      if (findUserInfo.error) {
+        const userInfo = await updateUserNewServiceToken(google_service[0]);
+        return res.status(200).json(userInfo);
+      }
+      return res.status(200).json(findUserInfo);
+    } catch (error) {
+      console.error("Error fetching Google user info:", error);
+      return res
+        .status(500)
+        .json(errorF("Failed to fetch Google user information"));
+    }
+  }
+
   return res.status(400).json(errorF(`Provider ${provider} not supported`));
 }
 
@@ -929,4 +944,36 @@ async function getDiscordUser(accessToken: string) {
     throw new Error("Token invalide ou expiré");
   }
   return response.json();
+}
+
+async function getGoogleUser(accessToken: string) {
+  const response = await fetch(
+    "https://www.googleapis.com/oauth2/v1/userinfo?alt=json",
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    }
+  );
+  return response.json();
+}
+
+async function updateUserNewServiceToken(service: IAreaService) {
+  if (service.type === ServiceType.google) {
+    const oAuth2Client = new OAuth2Client(
+      process.env.VITE_GOOGLE_CLIENT_ID!,
+      process.env.VITE_GOOGLE_SERVER_SECRET!
+    );
+    oAuth2Client.setCredentials({
+      refresh_token: service.refreshToken!,
+    });
+    const { token } = await oAuth2Client.getAccessToken();
+    if (token)
+      await srvc.updateServiceById(service._id.toString(), {
+        accessToken: token,
+      });
+    const userInfo = await getGoogleUser(token!);
+    return userInfo;
+  }
+  throw new Error("Service type not supported for token refresh");
 }

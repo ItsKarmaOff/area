@@ -204,7 +204,6 @@ export async function executeFlowFromTrigger(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   triggerData?: any // @TEMP -> Type IMicrosoftInfo | IDiscordInfo |
 ): Promise<void> {
-  console.log("triggerType: ", triggerType);
   try {
     const flows = await Flow.find({
       "nodes.type": triggerType,
@@ -212,7 +211,6 @@ export async function executeFlowFromTrigger(
     });
 
     console.log(`Found ${flows.length} flows with trigger ${triggerType}`);
-
     for (const flow of flows) {
       const triggerNodes = flow.nodes.filter(
         (node) => node.type === triggerType
@@ -293,6 +291,7 @@ async function executeNodeAction(
           console.log("Google node not configured, skipping");
           return;
         }
+        console.log("SEND GOOGLE EMAIL: ", googleNode);
         const user = await User.findOne({ email: googleNode.email });
         if (!user) {
           console.log("user not found");
@@ -311,10 +310,12 @@ async function executeNodeAction(
           return;
         }
         await sendGoogleEmail({
+          to: googleNode.to || "",
+          subject: googleNode.subject || "",
+          body: googleNode.message || "",
           accessToken: googleService.accessToken,
           refreshToken: googleService.refreshToken,
         });
-        console.log("Send Google email - not implemented yet");
         break;
       }
 
