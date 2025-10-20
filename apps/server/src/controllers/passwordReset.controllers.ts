@@ -6,13 +6,10 @@ import {
   findUsersById,
   updateUserByEmail,
 } from "../services/users.services";
-import {
-  IPasswordResetSchema,
-  PasswordReset,
-} from "../schemas/passwordReset.schema";
+import { PasswordReset } from "../schemas/passwordReset.schema";
 import * as u_google from "../services/google.services";
 import { AreaService } from "../schemas/areaServices.schema";
-import { IUser, ServiceType } from "@repo/types";
+import { ServiceType } from "@repo/types";
 
 import bcrypt from "bcrypt";
 import crypto from "crypto";

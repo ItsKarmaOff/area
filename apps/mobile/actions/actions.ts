@@ -45,7 +45,7 @@ export const receiveGoogleActions: IAction[] = [
     method: HttpMethod.POST,
     icon: Mail,
     type: ActionType.action,
-    variables: [],
+    variables: ['triggered_at'],
   },
 ];
 

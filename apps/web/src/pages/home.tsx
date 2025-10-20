@@ -1,4 +1,3 @@
-import { useAuth } from "@/context/auth/auth";
 import {
   ArrowRight,
   Zap,

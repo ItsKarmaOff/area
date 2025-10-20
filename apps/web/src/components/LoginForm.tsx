@@ -11,12 +11,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ILogin } from "@repo/types";
 import { Dispatch, SetStateAction } from "react";
-import { useMutation, UseMutationResult } from "@tanstack/react-query";
+import { UseMutationResult } from "@tanstack/react-query";
 import { CredentialResponse, GoogleLogin } from "@react-oauth/google";
 import toast from "react-hot-toast";
 
-import { Link, useNavigate } from "react-router-dom";
-import { forgotAuthPassword } from "@/services/auth/auth";
+import { Link } from "react-router-dom";
 
 export function LoginForm({
   className,
@@ -38,8 +37,6 @@ export function LoginForm({
     unknown
   >;
 }) {
-  const navigate = useNavigate();
-
   const responseMessage = (response: CredentialResponse) => {
     if (!response.credential) {
       toast.error("An error occurred");
