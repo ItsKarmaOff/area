@@ -135,7 +135,6 @@ export function ScheduleNode({
       value: intervalValue,
       interval: intervalType,
       cronExpression,
-      triggeredAt: new Date().toISOString(),
     };
     mutationUpdateCronValue.mutate({
       cronId: props.data.nodeId,

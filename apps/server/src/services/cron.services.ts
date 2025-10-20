@@ -53,57 +53,62 @@ async function pollCronJobs() {
 
     // Pour chaque flow, configurer ou mettre à jour les cron jobs
     for (const flow of flowsWithCron) {
-      const cronNode = flow.nodes.find(
+      const cronNodes = flow.nodes.filter(
         (node) => node.type === FlowType.triggerSchedule
       );
-      if (!cronNode) continue;
+      if (!cronNodes.length) continue;
 
-      const nodeIdStr = String(cronNode.nodeId);
-      activeNodeIds.add(nodeIdStr);
+      cronNodes.forEach(async (cronNode) => {
+        const nodeIdStr = String(cronNode.nodeId);
+        activeNodeIds.add(nodeIdStr);
 
-      // Récupérer la configuration du noeud Cron
-      const cronConfig = await Cron.findById(cronNode.nodeId);
+        // Récupérer la configuration du noeud Cron
+        const cronConfig = await Cron.findById(cronNode.nodeId);
 
-      if (!cronConfig || !cronConfig.cronConfig?.cronExpression) {
-        console.warn(`Cron node ${nodeIdStr} has no valid configuration`);
-        continue;
-      }
+        if (!cronConfig || !cronConfig.cronConfig?.cronExpression) {
+          console.warn(`Cron node ${nodeIdStr} has no valid configuration`);
+          return;
+        }
 
-      const cronExpression = cronConfig.cronConfig.cronExpression;
-      const existingTask = activeCronTasks.get(nodeIdStr);
+        const cronExpression = cronConfig.cronConfig.cronExpression;
+        const existingTask = activeCronTasks.get(nodeIdStr);
 
-      // Si une tâche existe déjà, vérifier si la config a changé
-      if (existingTask) {
-        existingTask.stop();
-        activeCronTasks.delete(nodeIdStr);
-      }
+        // Si une tâche existe déjà, vérifier si la config a changé
+        if (existingTask) {
+          existingTask.stop();
+          activeCronTasks.delete(nodeIdStr);
+        }
 
-      // Créer une nouvelle tâche cron
-      try {
-        const task = cron.schedule(cronExpression, async () => {
+        // Créer une nouvelle tâche cron
+        try {
           console.log(
-            `Cron trigger fired for node ${nodeIdStr} (${cronExpression})`
+            `\n\nSetting up cron task for node ${nodeIdStr} with expression: ${cronExpression}`
           );
+          const task = cron.schedule(cronExpression, async () => {
+            console.log(
+              `Cron trigger fired for node ${nodeIdStr} (${cronExpression})`
+            );
 
-          const node: INodeCron = {
-            _id: new Types.ObjectId(),
-            flowId: new Types.ObjectId(),
-            email: "",
-            cronConfig: cronConfig.cronConfig,
-          };
-          await executeFlowFromTrigger(FlowType.triggerSchedule, node, {});
-        });
+            const node: INodeCron = {
+              _id: new Types.ObjectId(nodeIdStr),
+              flowId: new Types.ObjectId(String(cronConfig.flowId)),
+              email: cronConfig.email,
+              cronConfig: cronConfig.cronConfig,
+            };
+            await executeFlowFromTrigger(FlowType.triggerSchedule, node, {});
+          });
 
-        activeCronTasks.set(nodeIdStr, task);
-        console.log(
-          `Cron task initialized for node ${nodeIdStr} with expression: ${cronExpression}`
-        );
-      } catch (error) {
-        console.error(
-          `Failed to create cron task for node ${nodeIdStr}:`,
-          error
-        );
-      }
+          activeCronTasks.set(nodeIdStr, task);
+          console.log(
+            `Cron task initialized for node ${nodeIdStr} with expression: ${cronExpression}`
+          );
+        } catch (error) {
+          console.error(
+            `Failed to create cron task for node ${nodeIdStr}:`,
+            error
+          );
+        }
+      });
     }
 
     // Arrêter les tâches cron pour les nodes qui n'existent plus
@@ -184,15 +189,11 @@ export async function reloadCronNode(nodeId: string, runOnce = true) {
           `Running cron node ${nodeIdStr} once immediately (runOnce=true)`
         );
         const node: INodeCron = {
-          _id: new Types.ObjectId(nodeIdStr),
-          flowId: new Types.ObjectId(String(cronConfig.flowId)),
-          email: cronConfig.email,
-          cronConfig: {
-            ...cronConfig.cronConfig,
-            cronExpression,
-            triggeredAt: new Date().toISOString(),
-          },
-        };
+            _id: new Types.ObjectId(nodeIdStr),
+            flowId: new Types.ObjectId(String(cronConfig.flowId)),
+            email: cronConfig.email,
+            cronConfig: { ...cronConfig.cronConfig, cronExpression },
+          };
         await executeFlowFromTrigger(FlowType.triggerSchedule, node, {});
       }
 

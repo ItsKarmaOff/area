@@ -304,28 +304,6 @@ function categorizeError(
   return { message, type: "unknown" };
 }
 
-const ignoredKeys = ["_id", "flowId", "email"];
-
-function nodesMatch(
-  nodeInformations: AnyNodeDocument,
-  node: AnyNodeDocument
-): boolean {
-  const keys = Object.keys(nodeInformations).filter(
-    (key) => !ignoredKeys.includes(key)
-  ) as (keyof typeof nodeInformations)[];
-
-  for (const key of keys) {
-    const valueInformations = nodeInformations[key];
-    const valueNode = node[key];
-
-    if (valueInformations !== undefined && valueInformations !== valueNode) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
 export async function executeFlowFromTrigger(
   triggerType: string,
   nodeInformations: AnyNodeDocument,
@@ -338,7 +316,7 @@ export async function executeFlowFromTrigger(
       isActive: true,
     });
 
-    console.log(`Found ${flows.length} flows with trigger ${triggerType}`);
+    console.log(`\n\nFound ${flows.length} flows with trigger ${triggerType}`);
     for (const flow of flows) {
       const nodes = flow.nodes.filter((node) => node.type === triggerType);
       if (nodes.length === 0) continue;
@@ -347,7 +325,8 @@ export async function executeFlowFromTrigger(
         const model = nodeModelMap[node.type as FlowType];
         if (!model) continue;
         const realNode = await model.findById(node.nodeId);
-        if (!realNode || !nodesMatch(nodeInformations, realNode)) continue;
+        console.log(`Trigger node: ${nodeInformations._id} vs Real node: ${realNode?._id}`);
+        if (!realNode || nodeInformations._id.toString() !== realNode._id.toString()) continue;
 
         console.log(
           `Executing flow: ${flow.name} (${flow._id}) with trigger ${node._id}`
