@@ -105,16 +105,11 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
         )}
       </View>
       <View className="grid gap-2">
-        <FocusInput
-          label='to'
-          value={to}
-          onChange={setTo}
-          placeholder="recipient@example.com"
-        />
+        <FocusInput label="to" value={to} onChange={setTo} placeholder="recipient@example.com" />
       </View>
       <View className="grid gap-2">
         <FocusInput
-          label='subject'
+          label="subject"
           value={subject}
           onChange={setSubject}
           placeholder="Enter subject"
@@ -122,7 +117,7 @@ export function SendGoogleEmail({ data: nodeDataProp }: SendEmailProps) {
       </View>
       <View className="grid gap-2">
         <FocusInput
-        label='message'
+          label="message"
           value={message}
           onChange={setMessage}
           placeholder="Type your message here..."

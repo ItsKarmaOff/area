@@ -165,11 +165,11 @@ export async function reloadCronNode(nodeId: string, runOnce = true) {
           return;
         }
         const node: INodeCron = {
-            _id: new Types.ObjectId(nodeIdStr),
-            flowId: new Types.ObjectId(String(cronConfig.flowId)),
-            email: cronConfig.email,
-            cronConfig: cronConfig.cronConfig,
-          };
+          _id: new Types.ObjectId(nodeIdStr),
+          flowId: new Types.ObjectId(String(cronConfig.flowId)),
+          email: cronConfig.email,
+          cronConfig: cronConfig.cronConfig,
+        };
         await executeFlowFromTrigger(FlowType.triggerSchedule, node, {});
       });
 
@@ -184,11 +184,15 @@ export async function reloadCronNode(nodeId: string, runOnce = true) {
           `Running cron node ${nodeIdStr} once immediately (runOnce=true)`
         );
         const node: INodeCron = {
-            _id: new Types.ObjectId(nodeIdStr),
-            flowId: new Types.ObjectId(String(cronConfig.flowId)),
-            email: cronConfig.email,
-            cronConfig: { ...cronConfig.cronConfig, cronExpression, triggeredAt: new Date().toISOString() },
-          };
+          _id: new Types.ObjectId(nodeIdStr),
+          flowId: new Types.ObjectId(String(cronConfig.flowId)),
+          email: cronConfig.email,
+          cronConfig: {
+            ...cronConfig.cronConfig,
+            cronExpression,
+            triggeredAt: new Date().toISOString(),
+          },
+        };
         await executeFlowFromTrigger(FlowType.triggerSchedule, node, {});
       }
 
