@@ -69,7 +69,9 @@ export default function Home() {
                     <Cloud size={24} color="#6366f1" />
                     <View className="flex-1">
                       <Text className="text-base font-semibold">Weather</Text>
-                      <Text className="text-sm text-muted-foreground">Check weather information</Text>
+                      <Text className="text-sm text-muted-foreground">
+                        Check weather information
+                      </Text>
                     </View>
                   </Button>
                 </Link>
