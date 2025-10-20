@@ -87,15 +87,20 @@ export async function deleteServiceById(req: Request, res: Response) {
 async function consentToMicrosoft(req: AuthenticatedRequest, res: Response) {
   try {
     const user = req.user;
-    const redirect_uri = `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/microsoft/callback`;
+    const redirect_uri = `${process.env.SERVER_PUBLIC_URL}/services/microsoft/callback`;
 
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
       return res.status(500).json(errorF("Server configuration error"));
     }
-    const state = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "10m",
-    });
+    const state = jwt.sign(
+      { userId: user._id, type: req.body.type },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "10m",
+      }
+    );
+    console.log("Microsoft redirect URI:", redirect_uri);
     const params = new URLSearchParams({
       client_id: process.env.VITE_MICROSOFT_CLIENT_ID!,
       redirect_uri: redirect_uri,
@@ -118,16 +123,20 @@ async function consentToMicrosoft(req: AuthenticatedRequest, res: Response) {
 async function consentToLinkedIn(req: AuthenticatedRequest, res: Response) {
   try {
     const user: IUser = req.user;
-    const redirect_uri = `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/linkedin/callback`;
+    const redirect_uri = `${process.env.SERVER_PUBLIC_URL}/services/linkedin/callback`;
 
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
       return res.status(500).json(errorF("Server configuration error"));
     }
 
-    const state = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "10m",
-    });
+    const state = jwt.sign(
+      { userId: user._id, type: req.body.type },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "10m",
+      }
+    );
 
     const params = new URLSearchParams({
       response_type: "code",
@@ -150,7 +159,7 @@ async function consentToLinkedIn(req: AuthenticatedRequest, res: Response) {
 async function consentToGoogle(req: AuthenticatedRequest, res: Response) {
   try {
     const user = req.user;
-    const redirect_uri = `http://localhost:${process.env.SERVER_PORT}/services/google/callback`;
+    const redirect_uri = `${process.env.SERVER_PUBLIC_URL}/services/google/callback`;
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
       return res.status(500).json(errorF("Server configuration error"));
@@ -162,9 +171,13 @@ async function consentToGoogle(req: AuthenticatedRequest, res: Response) {
       redirect_uri
     );
 
-    const state = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "10m",
-    });
+    const state = jwt.sign(
+      { userId: user._id, type: req.body.type },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "10m",
+      }
+    );
 
     const scopes = ["https://mail.google.com/", "openid", "email", "profile"];
 
@@ -186,16 +199,20 @@ async function consentToGoogle(req: AuthenticatedRequest, res: Response) {
 async function consentToGithub(req: AuthenticatedRequest, res: Response) {
   try {
     const user: IUser = req.user;
-    const redirect_uri = `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/github/callback`;
+    const redirect_uri = `${process.env.SERVER_PUBLIC_URL}/services/github/callback`;
 
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
       return res.status(500).json(errorF("Server configuration error"));
     }
 
-    const state = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "10m",
-    });
+    const state = jwt.sign(
+      { userId: user._id, type: req.body.type },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "10m",
+      }
+    );
 
     const scopes = [
       "repo",
@@ -235,7 +252,7 @@ async function consentToGithub(req: AuthenticatedRequest, res: Response) {
 async function consentToX(req: AuthenticatedRequest, res: Response) {
   try {
     const user: IUser = req.user;
-    const redirect_uri = `http://localhost:${process.env.SERVER_PORTPORT}/services/x/callback`;
+    const redirect_uri = `${process.env.SERVER_PUBLIC_URL}/services/x/callback`;
 
     if (!process.env.JWT_SECRET || !process.env.VITE_X_CLIENT_ID) {
       console.error(
@@ -244,9 +261,13 @@ async function consentToX(req: AuthenticatedRequest, res: Response) {
       return res.status(500).json(errorF("Server configuration error"));
     }
 
-    const state = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "10m",
-    });
+    const state = jwt.sign(
+      { userId: user._id, type: req.body.type },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "10m",
+      }
+    );
 
     const params = new URLSearchParams({
       response_type: "code",
@@ -271,16 +292,20 @@ async function consentToX(req: AuthenticatedRequest, res: Response) {
 async function consentToDiscord(req: AuthenticatedRequest, res: Response) {
   try {
     const user: IUser = req.user;
-    const redirect_uri = `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/discord/callback`;
+    const redirect_uri = `${process.env.SERVER_PUBLIC_URL}/services/discord/callback`;
 
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
       return res.status(500).json(errorF("Server configuration error"));
     }
 
-    const state = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "10m",
-    });
+    const state = jwt.sign(
+      { userId: user._id, type: req.body.type },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "10m",
+      }
+    );
 
     const params = new URLSearchParams({
       client_id: process.env.VITE_DISCORD_CLIENT_ID!,
@@ -304,16 +329,20 @@ async function consentToDiscord(req: AuthenticatedRequest, res: Response) {
 async function consentToGitLab(req: AuthenticatedRequest, res: Response) {
   try {
     const user: IUser = req.user;
-    const redirect_uri = `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/gitlab/callback`;
+    const redirect_uri = `${process.env.SERVER_PUBLIC_URL}/services/gitlab/callback`;
 
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
       return res.status(500).json(errorF("Server configuration error"));
     }
 
-    const state = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "10m",
-    });
+    const state = jwt.sign(
+      { userId: user._id, type: req.body.type },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "10m",
+      }
+    );
 
     const params = new URLSearchParams({
       client_id: process.env.VITE_GITLAB_CLIENT_ID!,
@@ -379,6 +408,13 @@ async function linkMicrosoftService(req: Request, res: Response) {
     return res.status(400).json(errorF("Invalid state"));
   }
   const user_id = (payload as jwt.JwtPayload).userId;
+  const type = (payload as jwt.JwtPayload).type;
+  console.log(
+    "Microsoft OAuth callback for user:",
+    user_id,
+    "with type:",
+    type
+  );
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json(errorF("User in payload doesn't exist."));
   }
@@ -388,7 +424,7 @@ async function linkMicrosoftService(req: Request, res: Response) {
     client_secret: process.env.VITE_MICROSOFT_CLIENT_SECRET_VALUE!,
     grant_type: "authorization_code",
     code,
-    redirect_uri: `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/microsoft/callback`,
+    redirect_uri: `${process.env.SERVER_PUBLIC_URL}/services/microsoft/callback`,
     scope: [
       "openid",
       "profile",
@@ -421,7 +457,11 @@ async function linkMicrosoftService(req: Request, res: Response) {
     expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
   });
 
-  return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
+  if (type === "mobile") {
+    return res.redirect("mobile2://dashboard?connected=microsoft");
+  } else {
+    return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
+  }
 }
 
 async function linkLinkedInService(req: Request, res: Response) {
@@ -440,6 +480,7 @@ async function linkLinkedInService(req: Request, res: Response) {
   }
 
   const user_id = (payload as jwt.JwtPayload).userId;
+  const type = (payload as jwt.JwtPayload).type;
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json(errorF("User in payload doesn't exist."));
   }
@@ -449,7 +490,7 @@ async function linkLinkedInService(req: Request, res: Response) {
     code,
     client_id: process.env.VITE_LINKEDIN_CLIENT_ID!,
     client_secret: process.env.VITE_LINKEDIN_CLIENT_SECRET!,
-    redirect_uri: `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/linkedin/callback`,
+    redirect_uri: `${process.env.SERVER_PUBLIC_URL}/services/linkedin/callback`,
   });
 
   try {
@@ -479,6 +520,9 @@ async function linkLinkedInService(req: Request, res: Response) {
       expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
     });
 
+    if (type === "mobile") {
+      return res.redirect("mobile2://dashboard?connected=linkedin");
+    }
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   } catch (error) {
     console.error("LinkedIn OAuth error:", error);
@@ -499,6 +543,7 @@ async function linkGithubService(req: Request, res: Response) {
     return res.status(400).json(errorF("Invalid state"));
   }
   const user_id = (payload as jwt.JwtPayload).userId;
+  const type = (payload as jwt.JwtPayload).type;
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json(errorF("User in payload doesn't exist."));
   }
@@ -507,7 +552,7 @@ async function linkGithubService(req: Request, res: Response) {
     client_id: process.env.VITE_GITHUB_CLIENT_ID!,
     client_secret: process.env.VITE_GITHUB_CLIENT_SECRET!,
     code,
-    redirect_uri: `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/github/callback`,
+    redirect_uri: `${process.env.SERVER_PUBLIC_URL}/services/github/callback`,
     state,
   });
   const response = await fetch(`https://github.com/login/oauth/access_token`, {
@@ -541,6 +586,9 @@ async function linkGithubService(req: Request, res: Response) {
       ),
     });
 
+    if (type === "mobile") {
+      return res.redirect("mobile2://dashboard?connected=github");
+    }
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   } catch (error) {
     console.error("GitHub OAuth error:", error);
@@ -561,11 +609,12 @@ async function linkGoogleService(req: Request, res: Response) {
     return res.status(400).json({ error: "Invalid state" });
   }
   const user_id = (payload as jwt.JwtPayload).userId;
+  const type = (payload as jwt.JwtPayload).type;
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json("User in payload doesn't exist.");
   }
 
-  const redirect_uri = `http://localhost:${process.env.SERVER_PORT}/services/google/callback`;
+  const redirect_uri = `${process.env.SERVER_PUBLIC_URL}/services/google/callback`;
 
   const oAuth2Client = new OAuth2Client(
     process.env.VITE_GOOGLE_CLIENT_ID!,
@@ -585,6 +634,9 @@ async function linkGoogleService(req: Request, res: Response) {
       expiresIn: new Date(Date.now() + tokens.expiry_date! * 1000),
     });
 
+    if (type === "mobile") {
+      return res.redirect("mobile2://dashboard?connected=google");
+    }
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   } catch (error) {
     console.error("Google OAuth error:", error);
@@ -605,6 +657,7 @@ async function linkXService(req: Request, res: Response) {
     return res.status(400).json({ error: "Invalid state" });
   }
   const user_id = (payload as jwt.JwtPayload).userId;
+  const type = (payload as jwt.JwtPayload).type;
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json("User in payload doesn't exist.");
   }
@@ -613,7 +666,7 @@ async function linkXService(req: Request, res: Response) {
     client_id: process.env.VITE_X_CLIENT_ID!,
     client_secret: process.env.VITE_X_CLIENT_SECRET!,
     code,
-    redirect_uri: `http://localhost:${process.env.SERVER_PORT}/services/x/callback`,
+    redirect_uri: `${process.env.SERVER_PUBLIC_URL}/services/x/callback`,
     state,
     code_verifier: "challenge",
     grant_type: "authorization_code",
@@ -635,6 +688,9 @@ async function linkXService(req: Request, res: Response) {
       refreshToken: tokens.refresh_token || null,
     });
 
+    if (type === "mobile") {
+      return res.redirect("mobile2://dashboard?connected=x");
+    }
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   } catch (error) {
     console.error("X OAuth error:", error);
@@ -655,6 +711,7 @@ async function linkDiscordService(req: Request, res: Response) {
     return res.status(400).json(errorF("Invalid state"));
   }
   const user_id = (payload as jwt.JwtPayload).userId;
+  const type = (payload as jwt.JwtPayload).type;
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json(errorF("User in payload doesn't exist."));
   }
@@ -664,7 +721,7 @@ async function linkDiscordService(req: Request, res: Response) {
     client_secret: process.env.VITE_DISCORD_CLIENT_SECRET!,
     grant_type: "authorization_code",
     code,
-    redirect_uri: `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/discord/callback`,
+    redirect_uri: `${process.env.SERVER_PUBLIC_URL}/services/discord/callback`,
     scope: "identify email",
   });
   const response = await fetch(`https://discord.com/api/oauth2/token`, {
@@ -690,6 +747,9 @@ async function linkDiscordService(req: Request, res: Response) {
       expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
     });
 
+    if (type === "mobile") {
+      return res.redirect("mobile2://dashboard?connected=discord");
+    }
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   } catch (error) {
     console.error("Discord OAuth error:", error);
@@ -710,6 +770,7 @@ async function linkGitLabService(req: Request, res: Response) {
     return res.status(400).json(errorF("Invalid state"));
   }
   const user_id = (payload as jwt.JwtPayload).userId;
+  const type = (payload as jwt.JwtPayload).type;
   if (!(await u_srvc.findUsersById(user_id))) {
     return res.status(400).json("User in payload doesn't exist.");
   }
@@ -719,7 +780,7 @@ async function linkGitLabService(req: Request, res: Response) {
     client_secret: process.env.VITE_GITLAB_CLIENT_SECRET!,
     grant_type: "authorization_code",
     code,
-    redirect_uri: `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/services/gitlab/callback`,
+    redirect_uri: `${process.env.SERVER_PUBLIC_URL}/services/gitlab/callback`,
     state,
   });
   const response = await fetch(`https://gitlab.com/oauth/token`, {
@@ -746,6 +807,9 @@ async function linkGitLabService(req: Request, res: Response) {
       expiresIn: new Date(Date.now() + tokens.expires_in! * 100000),
     });
 
+    if (type === "mobile") {
+      return res.redirect("mobile2://dashboard?connected=gitlab");
+    }
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   } catch (error) {
     console.error("GitLab OAuth error:", error);
@@ -773,146 +837,6 @@ export async function thirdServicesCallback(req: Request, res: Response) {
     return linkDiscordService(req, res);
   } else if (provider == "gitlab") {
     return linkGitLabService(req, res);
-  } else {
-    return res
-      .status(500)
-      .json("This provider is not yet supported on back-end.");
-  }
-}
-
-// ---------------- MOBILE -----------------
-
-async function linkMicrosoftServiceMobile(req: Request, res: Response) {
-  const { code, state, redirect_uri } = req.body;
-  if (!code || !state) {
-    return res.status(400).json(errorF("code or state is missing."));
-  }
-
-  let payload;
-  try {
-    payload = jwt.verify(state, process.env.JWT_SECRET!);
-  } catch (err) {
-    return res.status(400).json(errorF("Invalid state"));
-  }
-
-  const user_id = (payload as jwt.JwtPayload).userId;
-  if (!(await u_srvc.findUsersById(user_id))) {
-    return res.status(400).json("User in payload doesn't exist.");
-  }
-
-  const params = new URLSearchParams({
-    client_id: process.env.VITE_MICROSOFT_CLIENT_ID!,
-    client_secret: process.env.VITE_MICROSOFT_CLIENT_SECRET_VALUE!,
-    grant_type: "authorization_code",
-    code,
-    redirect_uri,
-    scope: [
-      "openid",
-      "profile",
-      "email",
-      "offline_access",
-      "User.Read",
-      "Calendars.ReadWrite",
-    ].join(" "),
-  });
-
-  const response = await fetch(
-    `https://login.microsoftonline.com/common/oauth2/v2.0/token`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: params,
-    }
-  );
-  const tokens: ITokenResponse = await response.json();
-
-  if ("error" in tokens) {
-    console.error("Microsoft token error:", tokens);
-    return res.status(400).json(errorF(tokens.error_description));
-  }
-
-  await srvc.createService({
-    userId: user_id,
-    type: ServiceType.microsoft,
-    accessToken: tokens.access_token,
-    refreshToken: tokens.refresh_token || null,
-    expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
-  });
-
-  return res.json({ success: true });
-}
-
-async function linkLinkedInServiceMobile(req: Request, res: Response) {
-  const { code, state, redirect_uri } = req.body;
-
-  if (!code || !state) {
-    return res.status(400).json(errorF("code or state is missing."));
-  }
-
-  let payload;
-  try {
-    payload = jwt.verify(state, process.env.JWT_SECRET!);
-  } catch (err) {
-    return res.status(400).json(errorF("Invalid state"));
-  }
-
-  const user_id = (payload as jwt.JwtPayload).userId;
-  if (!(await u_srvc.findUsersById(user_id))) {
-    return res.status(400).json("User in payload doesn't exist.");
-  }
-
-  const tokenParams = new URLSearchParams({
-    grant_type: "authorization_code",
-    code,
-    client_id: process.env.VITE_LINKEDIN_CLIENT_ID!,
-    client_secret: process.env.VITE_LINKEDIN_CLIENT_SECRET!,
-    redirect_uri,
-  });
-
-  try {
-    const response = await fetch(
-      "https://www.linkedin.com/oauth/v2/accessToken",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: tokenParams,
-      }
-    );
-
-    const tokens: ITokenResponse = await response.json();
-
-    if ("error" in tokens) {
-      console.error("LinkedIn token error:", tokens);
-      return res.status(400).json(errorF(tokens.error_description));
-    }
-
-    await srvc.createService({
-      userId: user_id,
-      type: ServiceType.linkedin,
-      accessToken: tokens.access_token,
-      refreshToken: tokens.refresh_token || null,
-      expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
-    });
-
-    return res.json({ success: true });
-  } catch (error) {
-    console.error("LinkedIn OAuth error:", error);
-    return res.status(500).json(errorF("Failed to exchange code for tokens"));
-  }
-}
-
-export async function thirdServicesCallbackMobile(req: Request, res: Response) {
-  const { provider } = req.params;
-  if (!provider) {
-    return res.status(400).json(errorF("No provider provided."));
-  }
-
-  if (provider == "microsoft") {
-    return linkMicrosoftServiceMobile(req, res);
-  } else if (provider == "linkedin") {
-    return linkLinkedInServiceMobile(req, res); // même adaptation
   } else {
     return res
       .status(500)
