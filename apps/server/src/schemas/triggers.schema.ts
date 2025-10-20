@@ -177,6 +177,12 @@ export const nodeModelMap: Record<
   [FlowType.createGithubFork]: GithubFork as unknown as mongoose.Model<
     AnyNodeDocument & Document
   >,
+  [FlowType.createGithubIssue]: GithubCreateIssue as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.runGithubWorkflow]: GithubRunWorkflow as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
   [FlowType.newGitlabPush]: Gitlab as unknown as mongoose.Model<
     AnyNodeDocument & Document
   >,

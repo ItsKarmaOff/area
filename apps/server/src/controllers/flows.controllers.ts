@@ -74,6 +74,7 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
         cronExpression: "* * * * *",
         interval: IntervalType.minutes,
         value: 1,
+        triggeredAt: '',
       },
       email: user.email,
       flowId: new mongoose.Types.ObjectId(id),

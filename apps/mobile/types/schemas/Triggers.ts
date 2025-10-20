@@ -14,6 +14,7 @@ export interface ICronConfig {
   value: number;
   interval: IntervalType;
   cronExpression: string;
+  triggeredAt: string;
 }
 
 export interface INodeCron {

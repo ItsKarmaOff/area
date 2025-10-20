@@ -158,14 +158,19 @@ export async function reloadCronNode(nodeId: string, runOnce = true) {
         console.log(
           `Cron trigger fired for node ${nodeIdStr} (${cronExpression}) [reload-initialized]`
         );
-
-        await executeFlowFromTrigger(FlowType.triggerSchedule, {
-          nodeId: nodeIdStr,
-          flowId: String(cronConfig.flowId),
-          email: cronConfig.email,
-          cronExpression,
-          triggeredAt: new Date().toISOString(),
-        });
+        if (!cronConfig) {
+          console.error(
+            `Cron config missing for node ${nodeIdStr} during execution`
+          );
+          return;
+        }
+        const node: INodeCron = {
+            _id: new Types.ObjectId(nodeIdStr),
+            flowId: new Types.ObjectId(String(cronConfig.flowId)),
+            email: cronConfig.email,
+            cronConfig: cronConfig.cronConfig,
+          };
+        await executeFlowFromTrigger(FlowType.triggerSchedule, node, {});
       });
 
       activeCronTasks.set(nodeIdStr, task);
@@ -178,13 +183,13 @@ export async function reloadCronNode(nodeId: string, runOnce = true) {
         console.log(
           `Running cron node ${nodeIdStr} once immediately (runOnce=true)`
         );
-        await executeFlowFromTrigger(FlowType.triggerSchedule, {
-          nodeId: nodeIdStr,
-          flowId: String(cronConfig.flowId),
-          email: cronConfig.email,
-          cronExpression,
-          triggeredAt: new Date().toISOString(),
-        });
+        const node: INodeCron = {
+            _id: new Types.ObjectId(nodeIdStr),
+            flowId: new Types.ObjectId(String(cronConfig.flowId)),
+            email: cronConfig.email,
+            cronConfig: { ...cronConfig.cronConfig, cronExpression, triggeredAt: new Date().toISOString() },
+          };
+        await executeFlowFromTrigger(FlowType.triggerSchedule, node, {});
       }
 
       return { ok: true };
