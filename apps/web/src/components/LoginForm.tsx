@@ -11,11 +11,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ILogin } from "@repo/types";
 import { Dispatch, SetStateAction } from "react";
-import { UseMutationResult } from "@tanstack/react-query";
+import { useMutation, UseMutationResult } from "@tanstack/react-query";
 import { CredentialResponse, GoogleLogin } from "@react-oauth/google";
 import toast from "react-hot-toast";
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { forgotAuthPassword } from "@/services/auth/auth";
 
 export function LoginForm({
   className,
@@ -37,6 +38,8 @@ export function LoginForm({
     unknown
   >;
 }) {
+  const navigate = useNavigate();
+
   const responseMessage = (response: CredentialResponse) => {
     if (!response.credential) {
       toast.error("An error occurred");
@@ -46,6 +49,22 @@ export function LoginForm({
       credential: response.credential,
     });
   };
+
+  const handleResetPasswordMutation = useMutation({
+    mutationFn: (email: string) => {
+      return forgotAuthPassword(email);
+    },
+    onSuccess: () => {
+      toast.success("Password reset instructions sent to your email");
+      navigate("/forgotPassword");
+    },
+    onError: (e) => {
+      console.log("e: ", e)
+      toast.error(
+        `Failed to send reset password instructions. Please try again. ${e.message}`
+      );
+    },
+  });
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
@@ -93,8 +112,14 @@ export function LoginForm({
                   />
                 </div>
                 <div className="grid gap-3">
-                  <div className="flex items-center">
+                  <div className="flex items-center justify-between">
                     <Label htmlFor="password">Password</Label>
+                    <Link
+                      to='/forgotPassword'
+                      className="text-xs text-muted-foreground hover:text-primary underline underline-offset-4 transition-colors cursor-pointer"
+                    >
+                      Forgot password?
+                    </Link>
                   </div>
                   <Input
                     onChange={(e) =>
