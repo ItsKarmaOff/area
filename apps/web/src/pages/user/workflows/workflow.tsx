@@ -286,7 +286,7 @@ function Workflow() {
           className="flex flex-col items-center z-10 pointer-events-auto"
           onClick={() => setIsSideBarOpen((v) => !v)}
         >
-          <div className="flex w-[45px] h-[45px] justify-center items-center cursor-pointer border border-black">
+          <div className="flex w-[45px] h-[45px] justify-center items-center cursor-pointer border border-black mt-12">
             <Plus />
           </div>
         </div>
