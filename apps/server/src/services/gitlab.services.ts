@@ -67,8 +67,10 @@ export async function processGitlabWebhook(
       email: "",
       repository: payload.project.path_with_namespace,
     };
-    await executeFlowFromTrigger(FlowType.newGitlabPush, node, {});
-    /*TODO-NICO*/
+    console.log("commitsInfo", commitsInfo);
+    await executeFlowFromTrigger(FlowType.newGitlabPush, node, {
+      commits: commitsInfo,
+    });
     return {
       repository: payload.project.path_with_namespace,
       commits: commitsInfo,

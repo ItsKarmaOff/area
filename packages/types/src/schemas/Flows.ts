@@ -61,13 +61,13 @@ export interface IFlowVariables {
 
   repository?: string; // GitHub and GitLab
 
-  /*commits?: {
+  commits?: {
     id: string;
     message: string;
     author: { name: string; email?: string };
     timestamp: string;
     url: string;
-  }[],*/
+  }[],
 
   issue_id?: number; // GitLab
   issue_title?: string; // GitLab
