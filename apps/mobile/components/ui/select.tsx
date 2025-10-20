@@ -5,9 +5,13 @@ import { cn } from '@/lib/utils';
 import * as SelectPrimitive from '@rn-primitives/select';
 import { Check, ChevronDown, ChevronDownIcon, ChevronUpIcon } from 'lucide-react-native';
 import * as React from 'react';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View, Dimensions } from 'react-native';
 import { FadeIn, FadeOut } from 'react-native-reanimated';
 import { FullWindowOverlay as RNFullWindowOverlay } from 'react-native-screens';
+import { ScrollIndicator, useScrollIndicator } from '@/components/ui/scroll-indicator';
+
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
+const MAX_MODAL_HEIGHT = SCREEN_HEIGHT * 0.5;
 
 type Option = SelectPrimitive.Option;
 
@@ -87,6 +91,7 @@ function SelectContent({
           <TextClassContext.Provider value="text-popover-foreground">
             <NativeOnlyAnimatedView className="z-50" entering={FadeIn} exiting={FadeOut}>
               <SelectPrimitive.Content
+                style={{ maxHeight: MAX_MODAL_HEIGHT }}
                 className={cn(
                   'relative z-50 min-w-[8rem] rounded-md border border-border bg-popover shadow-md shadow-black/5',
                   Platform.select({
@@ -229,12 +234,27 @@ function SelectScrollDownButton({
 /**
  * @platform Native only
  * Returns the children on the web
+ * Enhanced with scroll indicator support
  */
 function NativeSelectScrollView({ className, ...props }: React.ComponentProps<typeof ScrollView>) {
+  const { isScrollable, onContentSizeChange, onLayout } = useScrollIndicator();
+
   if (Platform.OS === 'web') {
     return <>{props.children}</>;
   }
-  return <ScrollView className={cn('max-h-52', className)} {...props} />;
+
+  return (
+    <View className="relative">
+      <ScrollView
+        className={cn('max-h-52', className)}
+        showsVerticalScrollIndicator={true}
+        onContentSizeChange={onContentSizeChange}
+        onLayout={onLayout}
+        {...props}
+      />
+      <ScrollIndicator isScrollable={isScrollable} className="bottom-2" />
+    </View>
+  );
 }
 
 export {

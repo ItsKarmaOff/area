@@ -14,6 +14,7 @@ import { Text } from '~/components/ui/text';
 import { getServiceActions } from './const';
 import { useTranslation } from 'react-i18next';
 import { ServiceCardHeader } from './serviceCardHeader';
+import { ScrollIndicator, useScrollIndicator } from '~/components/ui/scroll-indicator';
 
 interface ServiceActionDialogProps {
   type: string;
@@ -22,6 +23,7 @@ interface ServiceActionDialogProps {
 
 function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
   const { t } = useTranslation();
+  const { isScrollable, onContentSizeChange, onLayout } = useScrollIndicator();
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -30,7 +32,7 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
           <Text>{t('dashboard.card.service.configure')}</Text>
         </Button>
       </DialogTrigger>
-      <DialogContent className="mx-4 max-h-[90vh] max-w-full">
+      <DialogContent className="mx-4 max-w-full">
         <DialogHeader>
           <DialogTitle className="w-full">
             <ServiceCardHeader
@@ -45,7 +47,11 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
             </Text>
           </DialogDescription>
         </DialogHeader>
-        <ScrollView className="mt-4 max-h-[60vh]" showsVerticalScrollIndicator={false}>
+        <ScrollView
+          className="mt-4"
+          showsVerticalScrollIndicator={true}
+          onContentSizeChange={onContentSizeChange}
+          onLayout={onLayout}>
           {getServiceActions(type as ServiceType).length > 0 ? (
             <View className="space-y-3">
               {getServiceActions(type as ServiceType).map((action: IAction, index: number) => (
@@ -109,6 +115,7 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
             </View>
           )}
         </ScrollView>
+        <ScrollIndicator isScrollable={isScrollable} />
       </DialogContent>
     </Dialog>
   );

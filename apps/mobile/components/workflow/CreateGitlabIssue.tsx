@@ -8,6 +8,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { FocusInput } from '~/components/ui/focus-input';
 import { View, Text, ScrollView } from 'react-native';
 import { DialogDescription } from '../ui/dialog';
+import { ScrollIndicator, useScrollIndicator } from '../ui/scroll-indicator';
 
 interface Repo {
   id: number;
@@ -19,6 +20,7 @@ export function CreateGitlabIssue({ data }: { data: { nodeId: string } }) {
   const [repository, setRepository] = useState('');
   const [issueTitle, setTitle] = useState('');
   const [issueDescription, setDescription] = useState('');
+  const { isScrollable, onContentSizeChange, onLayout } = useScrollIndicator();
 
   const { data: reposData, isLoading: isLoadingRepos } = useQuery({
     queryKey: ['gitlabRepos'],
@@ -83,10 +85,12 @@ export function CreateGitlabIssue({ data }: { data: { nodeId: string } }) {
   };
 
   return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ flexGrow: 1 }}>
+    <>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={true}
+        onContentSizeChange={onContentSizeChange}
+        onLayout={onLayout}>
       <View>
         <DialogDescription>Create an issue on a GitLab repository</DialogDescription>
         <View className="grid gap-4 py-4">
@@ -142,5 +146,7 @@ export function CreateGitlabIssue({ data }: { data: { nodeId: string } }) {
         </View>
       </View>
     </ScrollView>
+    <ScrollIndicator isScrollable={isScrollable} />
+    </>
   );
 }

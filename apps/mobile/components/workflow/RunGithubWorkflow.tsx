@@ -9,6 +9,7 @@ import { DialogDescription } from '../ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Picker } from '@react-native-picker/picker';
 import { useTranslation } from 'react-i18next';
+import { ScrollIndicator, useScrollIndicator } from '../ui/scroll-indicator';
 
 interface Workflow {
   id: number;
@@ -25,6 +26,7 @@ export function RunGithubWorkflow({ data }: { data: { nodeId: string } }) {
   const [inputs, setInputs] = useState('');
   const [inputsError, setInputsError] = useState('');
   const initialValuesLoadedRef = useRef(false);
+  const { isScrollable, onContentSizeChange, onLayout } = useScrollIndicator();
 
   // Fetch existing node configuration
   const { data: nodeData } = useQuery({
@@ -164,10 +166,12 @@ export function RunGithubWorkflow({ data }: { data: { nodeId: string } }) {
   };
 
   return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ flexGrow: 1 }}>
+    <>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={true}
+        onContentSizeChange={onContentSizeChange}
+        onLayout={onLayout}>
       <View>
         <DialogDescription>
           {t(
@@ -297,5 +301,7 @@ export function RunGithubWorkflow({ data }: { data: { nodeId: string } }) {
         </View>
       </View>
     </ScrollView>
+    <ScrollIndicator isScrollable={isScrollable} />
+    </>
   );
 }

@@ -7,11 +7,13 @@ import { FocusInput } from '~/components/ui/focus-input';
 import { View, ScrollView } from 'react-native';
 import { DialogDescription } from '../ui/dialog';
 import { Label } from '@/components/ui/label';
+import { ScrollIndicator, useScrollIndicator } from '../ui/scroll-indicator';
 
 export function CreateGithubFork({ data }: { data: { nodeId: string } }) {
   const [repository, setRepository] = useState('');
   const [organization, setOrganization] = useState('');
   const [name, setName] = useState('');
+  const { isScrollable, onContentSizeChange, onLayout } = useScrollIndicator();
 
   const { data: nodeData } = useQuery({
     queryKey: ['githubNode', data.nodeId],
@@ -69,10 +71,12 @@ export function CreateGithubFork({ data }: { data: { nodeId: string } }) {
   };
 
   return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ flexGrow: 1 }}>
+    <>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={true}
+        onContentSizeChange={onContentSizeChange}
+        onLayout={onLayout}>
       <View>
         <DialogDescription>
           Create a fork of a GitHub repository into your account or organization
@@ -117,5 +121,7 @@ export function CreateGithubFork({ data }: { data: { nodeId: string } }) {
         </View>
       </View>
     </ScrollView>
+    <ScrollIndicator isScrollable={isScrollable} />
+    </>
   );
 }

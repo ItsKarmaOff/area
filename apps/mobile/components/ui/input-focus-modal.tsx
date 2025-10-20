@@ -20,13 +20,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 import { useInputFocus } from '~/context/input-focus';
 import { Button } from '~/components/ui/button';
+import { ScrollIndicator, useScrollIndicator } from '~/components/ui/scroll-indicator';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
+const MAX_MODAL_HEIGHT = SCREEN_HEIGHT * 0.5;
 
 export const InputFocusModal = () => {
   const { currentField, closeField } = useInputFocus();
   const insets = useSafeAreaInsets();
   const inputRef = useRef<TextInput>(null);
+  const { isScrollable, onContentSizeChange, onLayout } = useScrollIndicator();
 
   const translateY = useSharedValue(SCREEN_HEIGHT);
   const backdropOpacity = useSharedValue(0);
@@ -114,7 +117,7 @@ export const InputFocusModal = () => {
               bottom: 0,
               left: 0,
               right: 0,
-              maxHeight: SCREEN_HEIGHT,
+              maxHeight: MAX_MODAL_HEIGHT,
               backgroundColor: '#fff',
               borderTopLeftRadius: 20,
               borderTopRightRadius: 20,
@@ -126,6 +129,9 @@ export const InputFocusModal = () => {
             style={{ flex: 1 }}>
             <ScrollView
               keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={true}
+              onContentSizeChange={onContentSizeChange}
+              onLayout={onLayout}
               contentContainerStyle={{
                 paddingTop: insets.top + 20,
                 paddingBottom: Platform.OS === 'ios' ? insets.bottom + 20 : 20,
@@ -179,6 +185,7 @@ export const InputFocusModal = () => {
                 </Button>
               </View>
             </ScrollView>
+            <ScrollIndicator isScrollable={isScrollable} />
           </KeyboardAvoidingView>
         </Animated.View>
       </View>

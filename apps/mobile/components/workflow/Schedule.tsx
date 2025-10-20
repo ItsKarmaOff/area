@@ -9,9 +9,11 @@ import { getNodeCron, updateNodeCronValue } from '@/services/triggers/cron';
 import { ICronConfig, IntervalType } from '@/types';
 import { View, Text, ScrollView } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
+import { ScrollIndicator, useScrollIndicator } from '../ui/scroll-indicator';
 
 export function ScheduleNode({ data }: { data: { nodeId: string } }) {
   const queryClient = useQueryClient();
+  const { isScrollable, onContentSizeChange, onLayout } = useScrollIndicator();
 
   const { data: nodeCron } = useQuery({
     queryKey: ['nodeCron', data.nodeId],
@@ -106,10 +108,12 @@ export function ScheduleNode({ data }: { data: { nodeId: string } }) {
   };
 
   return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ flexGrow: 1 }}>
+    <>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={true}
+        onContentSizeChange={onContentSizeChange}
+        onLayout={onLayout}>
       <View>
         <DialogDescription>Configure when this task should run automatically</DialogDescription>
 
@@ -167,5 +171,7 @@ export function ScheduleNode({ data }: { data: { nodeId: string } }) {
         </View>
       </View>
     </ScrollView>
+    <ScrollIndicator isScrollable={isScrollable} />
+    </>
   );
 }

@@ -8,6 +8,7 @@ import { toast } from '@backpackapp-io/react-native-toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { FocusInput } from '~/components/ui/focus-input';
 import { View, Text, ScrollView } from 'react-native';
+import { ScrollIndicator, useScrollIndicator } from '../ui/scroll-indicator';
 
 interface Channel {
   id: string;
@@ -20,6 +21,7 @@ export function SendDiscordMessage({
 }: React.ComponentProps<'div'> & { data: { nodeId: string } }) {
   const [channelId, setChannelId] = useState('');
   const [message, setMessage] = useState('');
+  const { isScrollable, onContentSizeChange, onLayout } = useScrollIndicator();
 
   const { data: channelsData, isLoading } = useQuery({
     queryKey: ['discordChannels'],
@@ -79,10 +81,12 @@ export function SendDiscordMessage({
   };
 
   return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ flexGrow: 1 }}>
+    <>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={true}
+        onContentSizeChange={onContentSizeChange}
+        onLayout={onLayout}>
       <View>
         <DialogDescription>Configure the channel and message to send</DialogDescription>
 
@@ -126,5 +130,7 @@ export function SendDiscordMessage({
         </View>
       </View>
     </ScrollView>
+    <ScrollIndicator isScrollable={isScrollable} />
+    </>
   );
 }

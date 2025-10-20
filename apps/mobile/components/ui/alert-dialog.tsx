@@ -4,9 +4,13 @@ import { TextClassContext } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 import * as AlertDialogPrimitive from '@rn-primitives/alert-dialog';
 import * as React from 'react';
-import { Platform, View, type ViewProps } from 'react-native';
+import { Platform, View, type ViewProps, Dimensions, ScrollView } from 'react-native';
 import { FadeIn, FadeOut } from 'react-native-reanimated';
 import { FullWindowOverlay as RNFullWindowOverlay } from 'react-native-screens';
+import { ScrollIndicator, useScrollIndicator } from '@/components/ui/scroll-indicator';
+
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
+const MAX_MODAL_HEIGHT = SCREEN_HEIGHT * 0.5;
 
 const AlertDialog = AlertDialogPrimitive.Root;
 
@@ -57,6 +61,7 @@ function AlertDialogContent({
     <AlertDialogPortal hostName={portalHost}>
       <AlertDialogOverlay>
         <AlertDialogPrimitive.Content
+          style={{ maxHeight: MAX_MODAL_HEIGHT }}
           className={cn(
             'z-50 flex w-full max-w-[calc(100%-2rem)] flex-col gap-4 rounded-lg border border-border bg-background p-6 shadow-lg shadow-black/5 sm:max-w-lg',
             Platform.select({
@@ -138,6 +143,63 @@ function AlertDialogCancel({
   );
 }
 
+/**
+ * Enhanced AlertDialogContent wrapper with scroll indicator support.
+ * Use this when you need a ScrollView inside AlertDialogContent.
+ *
+ * @example
+ * ```tsx
+ * <AlertDialog>
+ *   <AlertDialogTrigger>...</AlertDialogTrigger>
+ *   <ScrollableAlertDialogContent>
+ *     <AlertDialogHeader>...</AlertDialogHeader>
+ *
+ *     <View>...</View>
+ *   </ScrollableAlertDialogContent>
+ * </AlertDialog>
+ * ```
+ */
+function ScrollableAlertDialogContent({
+  className,
+  portalHost,
+  children,
+  scrollViewClassName,
+  ...props
+}: AlertDialogPrimitive.ContentProps &
+  React.RefAttributes<AlertDialogPrimitive.ContentRef> & {
+    portalHost?: string;
+    scrollViewClassName?: string;
+  }) {
+  const { isScrollable, onContentSizeChange, onLayout } = useScrollIndicator();
+
+  return (
+    <AlertDialogPortal hostName={portalHost}>
+      <AlertDialogOverlay>
+        <AlertDialogPrimitive.Content
+          style={{ maxHeight: MAX_MODAL_HEIGHT }}
+          className={cn(
+            'z-50 flex w-full max-w-[calc(100%-2rem)] flex-col rounded-lg border border-border bg-background shadow-lg shadow-black/5 sm:max-w-lg',
+            Platform.select({
+              web: 'duration-200 animate-in fade-in-0 zoom-in-95',
+            }),
+            className
+          )}
+          {...props}>
+          <ScrollView
+            showsVerticalScrollIndicator={true}
+            onContentSizeChange={onContentSizeChange}
+            onLayout={onLayout}
+            className={cn('flex-1', scrollViewClassName)}
+            contentContainerStyle={{ padding: 24, gap: 16 }}>
+            <>{children}</>
+          </ScrollView>
+          <ScrollIndicator isScrollable={isScrollable} className="bottom-2" />
+        </AlertDialogPrimitive.Content>
+      </AlertDialogOverlay>
+    </AlertDialogPortal>
+  );
+}
+
 export {
   AlertDialog,
   AlertDialogAction,
@@ -150,4 +212,5 @@ export {
   AlertDialogPortal,
   AlertDialogTitle,
   AlertDialogTrigger,
+  ScrollableAlertDialogContent,
 };
