@@ -325,8 +325,14 @@ export async function executeFlowFromTrigger(
         const model = nodeModelMap[node.type as FlowType];
         if (!model) continue;
         const realNode = await model.findById(node.nodeId);
-        console.log(`Trigger node: ${nodeInformations._id} vs Real node: ${realNode?._id}`);
-        if (!realNode || nodeInformations._id.toString() !== realNode._id.toString()) continue;
+        console.log(
+          `Trigger node: ${nodeInformations._id} vs Real node: ${realNode?._id}`
+        );
+        if (
+          !realNode ||
+          nodeInformations._id.toString() !== realNode._id.toString()
+        )
+          continue;
 
         console.log(
           `Executing flow: ${flow.name} (${flow._id}) with trigger ${node._id}`
