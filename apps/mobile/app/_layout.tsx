@@ -5,6 +5,7 @@ import '~/translation';
 import { router, Stack } from 'expo-router';
 import { AuthProvider } from '~/context/auth';
 import { InputFocusProvider } from '~/context/input-focus';
+import { InputFocusModal } from '~/components/ui/input-focus-modal';
 import { PortalHost } from '@rn-primitives/portal';
 import { ThemeProvider as NavigationThemeProvider } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -56,6 +57,7 @@ export default function Layout() {
           </QueryClientProvider>
         </GestureHandlerRootView>
       </SafeAreaProvider>
+      <InputFocusModal />
     </InputFocusProvider>
   );
 }

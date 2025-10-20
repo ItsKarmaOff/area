@@ -292,6 +292,6 @@ async function pollGoogleJobs() {
       googleService,
     });
   } catch (error) {
-    throw new Error("Erreur lors du polling des jobs Google");
+    console.error("Erreur lors du polling Google:", error);
   }
 }

@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { KeyboardTypeOptions } from 'react-native';
-import { InputFocusModal } from '~/components/ui/input-focus-modal';
 
 export interface FieldMetadata {
   label: string;
@@ -36,7 +35,6 @@ export const InputFocusProvider = ({ children }: { children: ReactNode }) => {
   return (
     <InputFocusContext.Provider value={{ currentField, openField, closeField }}>
       {children}
-      <InputFocusModal />
     </InputFocusContext.Provider>
   );
 };

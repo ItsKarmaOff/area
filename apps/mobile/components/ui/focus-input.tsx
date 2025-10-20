@@ -49,7 +49,7 @@ export const FocusInput: React.FC<FocusInputProps> = ({
   return (
     <Pressable
       onPress={handlePress}
-      className="rounded-lg border-2 border-dashed border-slate-400 bg-slate-50 p-3"
+      className="w-full rounded-lg border-2 border-dashed border-slate-400 bg-slate-50 p-3"
       style={{
         borderWidth: 2,
         borderStyle: 'dashed',
@@ -61,7 +61,6 @@ export const FocusInput: React.FC<FocusInputProps> = ({
       <View className="flex-row items-center justify-between">
         <View className="mr-3 flex-1">
           <Text
-            className={`text-base ${isPlaceholder ? 'text-slate-400' : 'text-slate-900'}`}
             style={{
               color: isPlaceholder ? '#94A3B8' : '#0F172A',
               fontSize: 16,
