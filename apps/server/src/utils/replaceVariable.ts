@@ -7,8 +7,14 @@ type VariableValue =
   | VariableValue[]
   | { [key: string]: VariableValue };
 
-export function replaceVariable(template: string, variables: IFlowVariables): string;
-export function replaceVariable(template: string | undefined, variables: IFlowVariables): string | undefined;
+export function replaceVariable(
+  template: string,
+  variables: IFlowVariables
+): string;
+export function replaceVariable(
+  template: string | undefined,
+  variables: IFlowVariables
+): string | undefined;
 
 export function replaceVariable(
   template: string | undefined,
@@ -37,8 +43,12 @@ export function replaceVariable(
           const rest = parts.slice(i + 1).join(".");
           const results = arrayValue.map((item) => {
             if (rest)
-              return replaceVariable("${" + rest + "}", item as IFlowVariables) ?? "";
-            return typeof item === "object" ? JSON.stringify(item, null, 2) : String(item);
+              return (
+                replaceVariable("${" + rest + "}", item as IFlowVariables) ?? ""
+              );
+            return typeof item === "object"
+              ? JSON.stringify(item, null, 2)
+              : String(item);
           });
           return results.join(separator);
         }
@@ -47,7 +57,9 @@ export function replaceVariable(
         if (arrayIndexMatch) {
           const [, arrayKey, indexStr] = arrayIndexMatch;
           const index = Number(indexStr);
-          const arrayValue: VariableValue = (value as Record<string, VariableValue>)[arrayKey];
+          const arrayValue: VariableValue = (
+            value as Record<string, VariableValue>
+          )[arrayKey];
           if (Array.isArray(arrayValue)) {
             value = arrayValue[index];
             continue;

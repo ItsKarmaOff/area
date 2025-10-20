@@ -42,7 +42,7 @@ export async function setupDiscordBot() {
         guildId: message.guildId,
       });
 
-      let guildName: string | null  = message.guildId;
+      let guildName: string | null = message.guildId;
       let channelName: string | null = message.channelId;
 
       try {
