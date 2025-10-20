@@ -1,4 +1,8 @@
-import { ClientConfig, PubSub, Message as PubSubMessage } from "@google-cloud/pubsub";
+import {
+  ClientConfig,
+  PubSub,
+  Message as PubSubMessage,
+} from "@google-cloud/pubsub";
 import { FlowType } from "@repo/types";
 import nodemailer from "nodemailer";
 import { Flow } from "../schemas/flows.schema";
@@ -108,9 +112,7 @@ async function pullAndProcessMessages({
         try {
           messageCount++;
 
-          const data = message.data
-            ? JSON.parse(message.data.toString())
-            : {};
+          const data = message.data ? JSON.parse(message.data.toString()) : {};
 
           const messageId = message.id;
           const historyId = data.historyId;
