@@ -178,144 +178,147 @@ export function RunGithubWorkflow({ data }: { data: { nodeId: string } }) {
         showsVerticalScrollIndicator={true}
         onContentSizeChange={onContentSizeChange}
         onLayout={onLayout}>
-      <View>
-        <DialogDescription>
-          {t(
-            'workflow.github.runWorkflow.description',
-            'Trigger a GitHub Actions workflow in the specified repository'
-          )}
-        </DialogDescription>
-        <View className="grid gap-4 py-4">
-          {/* Repository Input */}
-          <View className="grid gap-2">
-            <Label htmlFor="repository">
-              {t('workflow.github.runWorkflow.repositoryLabel', 'GitHub Repository')}
-            </Label>
-            <FocusInput
-              label={t('workflow.github.runWorkflow.repositoryLabel', 'GitHub Repository')}
-              value={repository}
-              onChange={setRepository}
-              placeholder={t(
-                'workflow.github.runWorkflow.repositoryPlaceholder',
-                'owner/repository (e.g., octocat/hello-world)'
-              )}
-              helperText={t(
-                'workflow.github.runWorkflow.repositoryHint',
-                'Enter the repository in the format: owner/repo'
-              )}
-            />
-          </View>
-
-          {/* Workflow Selection */}
-          <View className="grid gap-2">
-            <Label htmlFor="workflow">
-              {t('workflow.github.runWorkflow.workflowLabel', 'Workflow')}
-            </Label>
-            {isLoadingWorkflows ? (
-              <View className="rounded-md border border-input bg-gray-50 px-3 py-2">
-                <Text className="text-sm text-muted-foreground">
-                  {t('workflow.github.runWorkflow.loadingWorkflows', 'Loading workflows...')}
-                </Text>
-              </View>
-            ) : workflowsData && workflowsData.length > 0 ? (
-              <Select
-                value={{
-                  value: workflowId,
-                  label: workflowsData.find((w: Workflow) => w.id.toString() === workflowId)
-                    ? `${workflowsData.find((w: Workflow) => w.id.toString() === workflowId)?.name} (${workflowsData.find((w: Workflow) => w.id.toString() === workflowId)?.path})`
-                    : '',
-                }}
-                onValueChange={(option) => option && setWorkflowId(option.value)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue
-                    placeholder={t(
-                      'workflow.github.runWorkflow.selectWorkflow',
-                      'Select a workflow'
-                    )}
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  {workflowsData.map((workflow: Workflow) => (
-                    <SelectItem
-                      key={workflow.id}
-                      value={workflow.id.toString()}
-                      label={`${workflow.name} (${workflow.path})`}>
-                      {`${workflow.name} (${workflow.path})`}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : (
-              <View className="rounded-md border border-input bg-gray-50 px-3 py-2">
-                <Text className="text-sm text-muted-foreground">
-                  {t('workflow.github.runWorkflow.selectWorkflow', 'No workflows found')}
-                </Text>
-              </View>
+        <View>
+          <DialogDescription>
+            {t(
+              'workflow.github.runWorkflow.description',
+              'Trigger a GitHub Actions workflow in the specified repository'
             )}
-            <Text className="text-xs text-gray-500">
-              {isLoadingWorkflows
-                ? t('workflow.github.runWorkflow.loadingWorkflows', 'Loading workflows...')
-                : workflowsData && workflowsData.length > 0
-                  ? t(
-                      'workflow.github.runWorkflow.workflowHint',
-                      'Select a workflow from your repository. Make sure it has a workflow_dispatch trigger.'
-                    )
-                  : t(
-                      'workflow.github.runWorkflow.noWorkflowsHint',
-                      'No workflows found. Make sure the repository has GitHub Actions workflows with workflow_dispatch trigger.'
-                    )}
-            </Text>
+          </DialogDescription>
+          <View className="grid gap-4 py-4">
+            {/* Repository Input */}
+            <View className="grid gap-2">
+              <Label htmlFor="repository">
+                {t('workflow.github.runWorkflow.repositoryLabel', 'GitHub Repository')}
+              </Label>
+              <FocusInput
+                label={t('workflow.github.runWorkflow.repositoryLabel', 'GitHub Repository')}
+                value={repository}
+                onChange={setRepository}
+                placeholder={t(
+                  'workflow.github.runWorkflow.repositoryPlaceholder',
+                  'owner/repository (e.g., octocat/hello-world)'
+                )}
+                helperText={t(
+                  'workflow.github.runWorkflow.repositoryHint',
+                  'Enter the repository in the format: owner/repo'
+                )}
+              />
+            </View>
+
+            {/* Workflow Selection */}
+            <View className="grid gap-2">
+              <Label htmlFor="workflow">
+                {t('workflow.github.runWorkflow.workflowLabel', 'Workflow')}
+              </Label>
+              {isLoadingWorkflows ? (
+                <View className="rounded-md border border-input bg-gray-50 px-3 py-2">
+                  <Text className="text-sm text-muted-foreground">
+                    {t('workflow.github.runWorkflow.loadingWorkflows', 'Loading workflows...')}
+                  </Text>
+                </View>
+              ) : workflowsData && workflowsData.length > 0 ? (
+                <Select
+                  value={{
+                    value: workflowId,
+                    label: workflowsData.find((w: Workflow) => w.id.toString() === workflowId)
+                      ? `${workflowsData.find((w: Workflow) => w.id.toString() === workflowId)?.name} (${workflowsData.find((w: Workflow) => w.id.toString() === workflowId)?.path})`
+                      : '',
+                  }}
+                  onValueChange={(option) => option && setWorkflowId(option.value)}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue
+                      placeholder={t(
+                        'workflow.github.runWorkflow.selectWorkflow',
+                        'Select a workflow'
+                      )}
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {workflowsData.map((workflow: Workflow) => (
+                      <SelectItem
+                        key={workflow.id}
+                        value={workflow.id.toString()}
+                        label={`${workflow.name} (${workflow.path})`}>
+                        {`${workflow.name} (${workflow.path})`}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <View className="rounded-md border border-input bg-gray-50 px-3 py-2">
+                  <Text className="text-sm text-muted-foreground">
+                    {t('workflow.github.runWorkflow.selectWorkflow', 'No workflows found')}
+                  </Text>
+                </View>
+              )}
+              <Text className="text-xs text-gray-500">
+                {isLoadingWorkflows
+                  ? t('workflow.github.runWorkflow.loadingWorkflows', 'Loading workflows...')
+                  : workflowsData && workflowsData.length > 0
+                    ? t(
+                        'workflow.github.runWorkflow.workflowHint',
+                        'Select a workflow from your repository. Make sure it has a workflow_dispatch trigger.'
+                      )
+                    : t(
+                        'workflow.github.runWorkflow.noWorkflowsHint',
+                        'No workflows found. Make sure the repository has GitHub Actions workflows with workflow_dispatch trigger.'
+                      )}
+              </Text>
+            </View>
+
+            {/* Ref (Branch/Tag) Input */}
+            <View className="grid gap-2">
+              <Label htmlFor="ref">
+                {t('workflow.github.runWorkflow.refLabel', 'Branch or Tag')}
+              </Label>
+              <FocusInput
+                label={t('workflow.github.runWorkflow.refLabel', 'Branch or Tag')}
+                value={ref}
+                onChange={setRef}
+                placeholder={t('workflow.github.runWorkflow.refPlaceholder', 'main')}
+                helperText={t(
+                  'workflow.github.runWorkflow.refHint',
+                  'The branch, tag, or commit SHA to run the workflow on'
+                )}
+              />
+            </View>
+
+            {/* Inputs (Optional JSON) */}
+            <View className="grid gap-2">
+              <Label htmlFor="inputs">
+                {t('workflow.github.runWorkflow.inputsLabel', 'Workflow Inputs (optional)')}
+              </Label>
+              <FocusInput
+                label={t('workflow.github.runWorkflow.inputsLabel', 'Workflow Inputs (optional)')}
+                value={inputs}
+                onChange={setInputs}
+                placeholder={t(
+                  'workflow.github.runWorkflow.inputsPlaceholder',
+                  '{\n  "key": "value",\n  "debug": true\n}'
+                )}
+                multiline
+                helperText={t(
+                  'workflow.github.runWorkflow.inputsHint',
+                  'Enter workflow inputs as JSON. Leave empty if workflow has no inputs.'
+                )}
+              />
+              {inputsError ? <Text className="text-sm text-red-600">{inputsError}</Text> : null}
+            </View>
           </View>
 
-          {/* Ref (Branch/Tag) Input */}
-          <View className="grid gap-2">
-            <Label htmlFor="ref">
-              {t('workflow.github.runWorkflow.refLabel', 'Branch or Tag')}
-            </Label>
-            <FocusInput
-              label={t('workflow.github.runWorkflow.refLabel', 'Branch or Tag')}
-              value={ref}
-              onChange={setRef}
-              placeholder={t('workflow.github.runWorkflow.refPlaceholder', 'main')}
-              helperText={t(
-                'workflow.github.runWorkflow.refHint',
-                'The branch, tag, or commit SHA to run the workflow on'
-              )}
-            />
-          </View>
-
-          {/* Inputs (Optional JSON) */}
-          <View className="grid gap-2">
-            <Label htmlFor="inputs">
-              {t('workflow.github.runWorkflow.inputsLabel', 'Workflow Inputs (optional)')}
-            </Label>
-            <FocusInput
-              label={t('workflow.github.runWorkflow.inputsLabel', 'Workflow Inputs (optional)')}
-              value={inputs}
-              onChange={setInputs}
-              placeholder={t(
-                'workflow.github.runWorkflow.inputsPlaceholder',
-                '{\n  "key": "value",\n  "debug": true\n}'
-              )}
-              multiline
-              helperText={t(
-                'workflow.github.runWorkflow.inputsHint',
-                'Enter workflow inputs as JSON. Leave empty if workflow has no inputs.'
-              )}
-            />
-            {inputsError ? <Text className="text-sm text-red-600">{inputsError}</Text> : null}
+          {/* Save Button */}
+          <View className="flex justify-end gap-2">
+            <Button
+              onPress={handleSave}
+              disabled={saveMutation.isPending}
+              className="bg-orange-600">
+              {saveMutation.isPending ? t('common.saving', 'Saving...') : t('common.save', 'Save')}
+            </Button>
           </View>
         </View>
-
-        {/* Save Button */}
-        <View className="flex justify-end gap-2">
-          <Button onPress={handleSave} disabled={saveMutation.isPending} className="bg-orange-600">
-            {saveMutation.isPending ? t('common.saving', 'Saving...') : t('common.save', 'Save')}
-          </Button>
-        </View>
-      </View>
-    </ScrollView>
-    <ScrollIndicator isScrollable={isScrollable} />
+      </ScrollView>
+      <ScrollIndicator isScrollable={isScrollable} />
     </>
   );
 }

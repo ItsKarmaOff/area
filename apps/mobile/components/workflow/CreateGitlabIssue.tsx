@@ -97,70 +97,74 @@ export function CreateGitlabIssue({ data }: { data: { nodeId: string } }) {
         showsVerticalScrollIndicator={true}
         onContentSizeChange={onContentSizeChange}
         onLayout={onLayout}>
-      <View>
-        <DialogDescription>Create an issue on a GitLab repository</DialogDescription>
-        <View className="grid gap-4 py-4">
-          {/* Sélection du repo */}
-          <View className="grid gap-2">
-            <Label htmlFor="repository">GitLab Repository</Label>
-            {isLoadingRepos ? (
-              <Text className="text-sm text-gray-500">Loading repositories...</Text>
-            ) : (
-              <Select
-                value={{
-                  value: repository,
-                  label: reposData?.find((r: Repo) => r.path_with_namespace === repository)
-                    ?.path_with_namespace || '',
-                }}
-                onValueChange={(option) => option && setRepository(option.value)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a repository" />
-                </SelectTrigger>
-                <SelectContent>
-                  {reposData?.map((repo: Repo) => (
-                    <SelectItem
-                      key={repo.id}
-                      value={repo.path_with_namespace}
-                      label={repo.path_with_namespace}>
-                      {repo.path_with_namespace}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
+        <View>
+          <DialogDescription>Create an issue on a GitLab repository</DialogDescription>
+          <View className="grid gap-4 py-4">
+            {/* Sélection du repo */}
+            <View className="grid gap-2">
+              <Label htmlFor="repository">GitLab Repository</Label>
+              {isLoadingRepos ? (
+                <Text className="text-sm text-gray-500">Loading repositories...</Text>
+              ) : (
+                <Select
+                  value={{
+                    value: repository,
+                    label:
+                      reposData?.find((r: Repo) => r.path_with_namespace === repository)
+                        ?.path_with_namespace || '',
+                  }}
+                  onValueChange={(option) => option && setRepository(option.value)}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select a repository" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {reposData?.map((repo: Repo) => (
+                      <SelectItem
+                        key={repo.id}
+                        value={repo.path_with_namespace}
+                        label={repo.path_with_namespace}>
+                        {repo.path_with_namespace}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </View>
+            {/* Titre de l'issue */}
+            <View className="grid gap-2">
+              <Label htmlFor="issueTitle">Issue Title</Label>
+              <FocusInput
+                label="Issue Title"
+                value={issueTitle}
+                onChange={setTitle}
+                placeholder="Enter issue title"
+                helperText="Enter a descriptive title for the GitLab issue"
+              />
+            </View>
+            {/* Description de l'issue */}
+            <View className="grid gap-2">
+              <Label htmlFor="issueDescription">Issue Description</Label>
+              <FocusInput
+                label="Issue Description"
+                value={issueDescription}
+                onChange={setDescription}
+                placeholder="Enter issue description (optional)"
+                multiline
+                helperText="Enter a detailed description for the GitLab issue (optional)"
+              />
+            </View>
           </View>
-          {/* Titre de l'issue */}
-          <View className="grid gap-2">
-            <Label htmlFor="issueTitle">Issue Title</Label>
-            <FocusInput
-              label="Issue Title"
-              value={issueTitle}
-              onChange={setTitle}
-              placeholder="Enter issue title"
-              helperText="Enter a descriptive title for the GitLab issue"
-            />
-          </View>
-          {/* Description de l'issue */}
-          <View className="grid gap-2">
-            <Label htmlFor="issueDescription">Issue Description</Label>
-            <FocusInput
-              label="Issue Description"
-              value={issueDescription}
-              onChange={setDescription}
-              placeholder="Enter issue description (optional)"
-              multiline
-              helperText="Enter a detailed description for the GitLab issue (optional)"
-            />
+          <View style={{ marginTop: 64 }} className="flex justify-end gap-2">
+            <Button
+              onPress={handleSave}
+              disabled={saveMutation.isPending}
+              className="bg-orange-600">
+              {saveMutation.isPending ? 'Saving...' : 'Save'}
+            </Button>
           </View>
         </View>
-        <View style={{ marginTop: 64 }} className="flex justify-end gap-2">
-          <Button onPress={handleSave} disabled={saveMutation.isPending} className="bg-orange-600">
-            {saveMutation.isPending ? 'Saving...' : 'Save'}
-          </Button>
-        </View>
-      </View>
-    </ScrollView>
-    <ScrollIndicator isScrollable={isScrollable} />
+      </ScrollView>
+      <ScrollIndicator isScrollable={isScrollable} />
     </>
   );
 }

@@ -70,9 +70,7 @@ export default function Home() {
 
           {/* Features Section */}
           <View className="mb-6">
-            <Text className="mb-4 text-center text-2xl font-bold">
-              {t('home.features.title')}
-            </Text>
+            <Text className="mb-4 text-center text-2xl font-bold">{t('home.features.title')}</Text>
             <View className="gap-4">
               {/* Feature 1: Connect Services */}
               <Card className="border-border/50">

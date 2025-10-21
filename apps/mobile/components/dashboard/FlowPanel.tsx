@@ -70,7 +70,7 @@ export default function FlowsPanel() {
                 {t('flows.card.title') || 'Create a workflow'}
               </Text>
             </View>
-            <Text className="mt-2 text-base text-gray-600 mt-4 mb-2">
+            <Text className="mb-2 mt-2 mt-4 text-base text-gray-600">
               {t('flows.card.description') || 'Create and manage your flows'}
             </Text>
             <TouchableOpacity
@@ -109,7 +109,7 @@ export default function FlowsPanel() {
                       helperText="Enter a descriptive name for your automation workflow"
                     />
                   </View>
-                  <View className="flex-row justify-end gap-2 mt-4">
+                  <View className="mt-4 flex-row justify-end gap-2">
                     <TouchableOpacity
                       onPress={() => setOpenCreate(false)}
                       disabled={createFlowMutation.isPending}

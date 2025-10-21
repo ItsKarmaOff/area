@@ -478,9 +478,7 @@ function Workflow() {
               {/* Connected Edges Section */}
               <View className="gap-3 border-t border-border/50 pt-4">
                 <View>
-                  <Text className="text-sm font-semibold text-foreground">
-                    Connected Edges
-                  </Text>
+                  <Text className="text-sm font-semibold text-foreground">Connected Edges</Text>
                   {connectedEdges.length > 0 ? (
                     <View className="mt-2 gap-2">
                       {connectedEdges.map((edge) => {
@@ -496,7 +494,9 @@ function Workflow() {
                             <View className="flex-1 flex-row items-center gap-2">
                               <Text className="text-sm text-muted-foreground">→</Text>
                               <Text className="flex-1 text-sm font-medium" numberOfLines={1}>
-                                {connectedAction?.title || connectedNode?.data.label || connectedNodeId}
+                                {connectedAction?.title ||
+                                  connectedNode?.data.label ||
+                                  connectedNodeId}
                               </Text>
                             </View>
                             <Button
@@ -512,9 +512,7 @@ function Workflow() {
                       })}
                     </View>
                   ) : (
-                    <Text className="mt-2 text-sm text-muted-foreground">
-                      No connections yet
-                    </Text>
+                    <Text className="mt-2 text-sm text-muted-foreground">No connections yet</Text>
                   )}
                 </View>
 
@@ -528,7 +526,9 @@ function Workflow() {
                       className={`font-medium ${
                         actionInfo?.type === 1 ? 'text-muted-foreground' : 'text-primary-foreground'
                       }`}>
-                      {actionInfo?.type === 1 ? 'Reactions cannot create edges' : '+ Add Connection'}
+                      {actionInfo?.type === 1
+                        ? 'Reactions cannot create edges'
+                        : '+ Add Connection'}
                     </Text>
                   </Button>
 
@@ -608,9 +608,7 @@ function Workflow() {
                           </View>
                         ))}
                       </View>
-                      <Button
-                        className="w-full bg-green-600"
-                        onPress={handleSaveEdges}>
+                      <Button className="w-full bg-green-600" onPress={handleSaveEdges}>
                         <Text className="font-semibold text-white">Save Connections</Text>
                       </Button>
                     </>

@@ -93,58 +93,61 @@ export function SendDiscordMessage({
         showsVerticalScrollIndicator={true}
         onContentSizeChange={onContentSizeChange}
         onLayout={onLayout}>
-      <View>
-        <DialogDescription>Configure the channel and message to send</DialogDescription>
+        <View>
+          <DialogDescription>Configure the channel and message to send</DialogDescription>
 
-        <View className="grid gap-4 py-4">
-          {/* Sélection du channel */}
-          <View className="grid gap-2">
-            <Label htmlFor="channel">Discord Channel</Label>
-            {isLoading ? (
-              <Text className="text-sm text-gray-500">Loading channels...</Text>
-            ) : (
-              <Select
-                value={{
-                  value: channelId,
-                  label: channelsData?.find((c: Channel) => c.id === channelId)?.name || '',
-                }}
-                onValueChange={(option) => option && setChannelId(option.value)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a channel" />
-                </SelectTrigger>
-                <SelectContent>
-                  {channelsData?.map((channel: Channel) => (
-                    <SelectItem key={channel.id} value={channel.id} label={channel.name}>
-                      {channel.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
+          <View className="grid gap-4 py-4">
+            {/* Sélection du channel */}
+            <View className="grid gap-2">
+              <Label htmlFor="channel">Discord Channel</Label>
+              {isLoading ? (
+                <Text className="text-sm text-gray-500">Loading channels...</Text>
+              ) : (
+                <Select
+                  value={{
+                    value: channelId,
+                    label: channelsData?.find((c: Channel) => c.id === channelId)?.name || '',
+                  }}
+                  onValueChange={(option) => option && setChannelId(option.value)}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select a channel" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {channelsData?.map((channel: Channel) => (
+                      <SelectItem key={channel.id} value={channel.id} label={channel.name}>
+                        {channel.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </View>
+
+            {/* Message */}
+            <View className="grid gap-2">
+              <Label htmlFor="message">Message</Label>
+              <FocusInput
+                label="Message"
+                value={message}
+                onChange={setMessage}
+                placeholder="Enter your message here..."
+                multiline
+                helperText="Enter the message to send to the Discord channel"
+              />
+            </View>
           </View>
 
-          {/* Message */}
-          <View className="grid gap-2">
-            <Label htmlFor="message">Message</Label>
-            <FocusInput
-              label="Message"
-              value={message}
-              onChange={setMessage}
-              placeholder="Enter your message here..."
-              multiline
-              helperText="Enter the message to send to the Discord channel"
-            />
+          <View style={{ marginTop: 64 }} className="flex justify-end gap-2">
+            <Button
+              onPress={handleSave}
+              disabled={saveMutation.isPending}
+              className="bg-purple-600">
+              {saveMutation.isPending ? 'Saving...' : 'Save'}
+            </Button>
           </View>
         </View>
-
-        <View style={{ marginTop: 64 }} className="flex justify-end gap-2">
-          <Button onPress={handleSave} disabled={saveMutation.isPending} className="bg-purple-600">
-            {saveMutation.isPending ? 'Saving...' : 'Save'}
-          </Button>
-        </View>
-      </View>
-    </ScrollView>
-    <ScrollIndicator isScrollable={isScrollable} />
+      </ScrollView>
+      <ScrollIndicator isScrollable={isScrollable} />
     </>
   );
 }

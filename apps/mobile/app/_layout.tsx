@@ -40,7 +40,7 @@ function StackNavigation() {
     <Stack
       screenOptions={{
         headerRight: () => (
-          <View className="flex-row items-center gap-2 mr-4">
+          <View className="mr-4 flex-row items-center gap-2">
             <TouchableOpacity
               onPress={handleAuthButtonPress}
               className="p-2"

@@ -112,8 +112,9 @@ export function GitlabAction({ data }: { data: { label: string; nodeId: string }
             <Select
               value={{
                 value: repository,
-                label: reposData?.find((r: Repo) => r.path_with_namespace === repository)
-                  ?.path_with_namespace || '',
+                label:
+                  reposData?.find((r: Repo) => r.path_with_namespace === repository)
+                    ?.path_with_namespace || '',
               }}
               onValueChange={(option) => option && setRepository(option.value)}>
               <SelectTrigger className="w-full">
