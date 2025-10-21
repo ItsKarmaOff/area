@@ -1,6 +1,5 @@
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Picker } from '@react-native-picker/picker';
 import { useEffect, useState } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
@@ -9,6 +8,13 @@ import { FocusInput } from '~/components/ui/focus-input';
 import { View, Text, ScrollView } from 'react-native';
 import { DialogDescription } from '../ui/dialog';
 import { ScrollIndicator, useScrollIndicator } from '../ui/scroll-indicator';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '~/components/ui/select';
 
 interface Repo {
   id: number;
@@ -100,19 +106,27 @@ export function CreateGitlabIssue({ data }: { data: { nodeId: string } }) {
             {isLoadingRepos ? (
               <Text className="text-sm text-gray-500">Loading repositories...</Text>
             ) : (
-              <Picker
-                selectedValue={repository}
-                onValueChange={setRepository}
-                style={{ backgroundColor: 'white', borderRadius: 8 }}>
-                <Picker.Item label="Select a repository" value="" />
-                {reposData?.map((repo: Repo) => (
-                  <Picker.Item
-                    key={repo.id}
-                    label={repo.path_with_namespace}
-                    value={repo.path_with_namespace}
-                  />
-                ))}
-              </Picker>
+              <Select
+                value={{
+                  value: repository,
+                  label: reposData?.find((r: Repo) => r.path_with_namespace === repository)
+                    ?.path_with_namespace || '',
+                }}
+                onValueChange={(option) => option && setRepository(option.value)}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select a repository" />
+                </SelectTrigger>
+                <SelectContent>
+                  {reposData?.map((repo: Repo) => (
+                    <SelectItem
+                      key={repo.id}
+                      value={repo.path_with_namespace}
+                      label={repo.path_with_namespace}>
+                      {repo.path_with_namespace}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             )}
           </View>
           {/* Titre de l'issue */}

@@ -1,7 +1,6 @@
 import { DialogDescription } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Picker } from '@react-native-picker/picker';
 import { useEffect, useState } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
@@ -9,6 +8,13 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { FocusInput } from '~/components/ui/focus-input';
 import { View, Text, ScrollView } from 'react-native';
 import { ScrollIndicator, useScrollIndicator } from '../ui/scroll-indicator';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '~/components/ui/select';
 
 interface Channel {
   id: string;
@@ -97,15 +103,23 @@ export function SendDiscordMessage({
             {isLoading ? (
               <Text className="text-sm text-gray-500">Loading channels...</Text>
             ) : (
-              <Picker
-                selectedValue={channelId}
-                onValueChange={(itemValue) => setChannelId(itemValue)}
-                style={{ backgroundColor: 'white', borderRadius: 8 }}>
-                <Picker.Item label="Select a channel" value="" />
-                {channelsData?.map((channel: Channel) => (
-                  <Picker.Item key={channel.id} label={channel.name} value={channel.id} />
-                ))}
-              </Picker>
+              <Select
+                value={{
+                  value: channelId,
+                  label: channelsData?.find((c: Channel) => c.id === channelId)?.name || '',
+                }}
+                onValueChange={(option) => option && setChannelId(option.value)}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select a channel" />
+                </SelectTrigger>
+                <SelectContent>
+                  {channelsData?.map((channel: Channel) => (
+                    <SelectItem key={channel.id} value={channel.id} label={channel.name}>
+                      {channel.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             )}
           </View>
 

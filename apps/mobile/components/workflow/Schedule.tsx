@@ -8,8 +8,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getNodeCron, updateNodeCronValue } from '@/services/triggers/cron';
 import { ICronConfig, IntervalType } from '@/types';
 import { View, Text, ScrollView } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
 import { ScrollIndicator, useScrollIndicator } from '../ui/scroll-indicator';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '~/components/ui/select';
 
 export function ScheduleNode({ data }: { data: { nodeId: string } }) {
   const queryClient = useQueryClient();
@@ -122,18 +128,36 @@ export function ScheduleNode({ data }: { data: { nodeId: string } }) {
             <Label htmlFor="interval-type" className="text-sm font-medium">
               Time Interval
             </Label>
-            <Picker
-              selectedValue={intervalType}
-              onValueChange={(itemValue) => handleIntervalChange(itemValue as IntervalType)}
-              itemStyle={{ color: 'black' }}
-              style={{ backgroundColor: 'white', borderRadius: 8 }}>
-              <Picker.Item label="Seconds" value="seconds" />
-              <Picker.Item label="Minutes" value="minutes" />
-              <Picker.Item label="Hours" value="hours" />
-              <Picker.Item label="Days" value="days" />
-              <Picker.Item label="Weeks" value="weeks" />
-              <Picker.Item label="Months" value="months" />
-            </Picker>
+            <Select
+              value={{
+                value: intervalType,
+                label: intervalType.charAt(0).toUpperCase() + intervalType.slice(1),
+              }}
+              onValueChange={(option) => option && handleIntervalChange(option.value as IntervalType)}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select time interval" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="seconds" label="Seconds">
+                  Seconds
+                </SelectItem>
+                <SelectItem value="minutes" label="Minutes">
+                  Minutes
+                </SelectItem>
+                <SelectItem value="hours" label="Hours">
+                  Hours
+                </SelectItem>
+                <SelectItem value="days" label="Days">
+                  Days
+                </SelectItem>
+                <SelectItem value="weeks" label="Weeks">
+                  Weeks
+                </SelectItem>
+                <SelectItem value="months" label="Months">
+                  Months
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </View>
 
           {/* Interval Value Input */}

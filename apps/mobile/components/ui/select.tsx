@@ -87,13 +87,15 @@ function SelectContent({
   return (
     <SelectPrimitive.Portal hostName={portalHost}>
       <FullWindowOverlay>
-        <SelectPrimitive.Overlay style={Platform.select({ native: StyleSheet.absoluteFill })}>
+        <SelectPrimitive.Overlay
+          style={Platform.select({ native: StyleSheet.absoluteFill })}
+          className="z-[100]">
           <TextClassContext.Provider value="text-popover-foreground">
-            <NativeOnlyAnimatedView className="z-50" entering={FadeIn} exiting={FadeOut}>
+            <NativeOnlyAnimatedView className="z-[100]" entering={FadeIn} exiting={FadeOut}>
               <SelectPrimitive.Content
                 style={{ maxHeight: MAX_MODAL_HEIGHT }}
                 className={cn(
-                  'relative z-50 min-w-[8rem] rounded-md border border-border bg-popover shadow-md shadow-black/5',
+                  'relative z-[100] min-w-[8rem] rounded-md border border-border bg-popover shadow-md shadow-black/5',
                   Platform.select({
                     web: cn(
                       'origin-(--radix-select-content-transform-origin) max-h-52 overflow-y-auto overflow-x-hidden animate-in fade-in-0 zoom-in-95',

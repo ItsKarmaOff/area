@@ -7,9 +7,15 @@ import { FocusInput } from '~/components/ui/focus-input';
 import { View, Text, ScrollView } from 'react-native';
 import { DialogDescription } from '../ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Picker } from '@react-native-picker/picker';
 import { useTranslation } from 'react-i18next';
 import { ScrollIndicator, useScrollIndicator } from '../ui/scroll-indicator';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '~/components/ui/select';
 
 interface Workflow {
   id: number;
@@ -206,37 +212,45 @@ export function RunGithubWorkflow({ data }: { data: { nodeId: string } }) {
               {t('workflow.github.runWorkflow.workflowLabel', 'Workflow')}
             </Label>
             {isLoadingWorkflows ? (
-              <Picker enabled={false} style={{ backgroundColor: '#f3f4f6', borderRadius: 8 }}>
-                <Picker.Item
-                  label={t('workflow.github.runWorkflow.loadingWorkflows', 'Loading workflows...')}
-                  value=""
-                />
-              </Picker>
+              <View className="rounded-md border border-input bg-gray-50 px-3 py-2">
+                <Text className="text-sm text-muted-foreground">
+                  {t('workflow.github.runWorkflow.loadingWorkflows', 'Loading workflows...')}
+                </Text>
+              </View>
             ) : workflowsData && workflowsData.length > 0 ? (
-              <Picker
-                enabled={true}
-                selectedValue={workflowId}
-                onValueChange={setWorkflowId}
-                style={{ backgroundColor: 'white', borderRadius: 8 }}>
-                <Picker.Item
-                  label={t('workflow.github.runWorkflow.selectWorkflow', 'Select a workflow')}
-                  value=""
-                />
-                {workflowsData.map((workflow: Workflow) => (
-                  <Picker.Item
-                    key={workflow.id}
-                    label={`${workflow.name} (${workflow.path})`}
-                    value={workflow.id.toString()}
+              <Select
+                value={{
+                  value: workflowId,
+                  label: workflowsData.find((w: Workflow) => w.id.toString() === workflowId)
+                    ? `${workflowsData.find((w: Workflow) => w.id.toString() === workflowId)?.name} (${workflowsData.find((w: Workflow) => w.id.toString() === workflowId)?.path})`
+                    : '',
+                }}
+                onValueChange={(option) => option && setWorkflowId(option.value)}>
+                <SelectTrigger className="w-full">
+                  <SelectValue
+                    placeholder={t(
+                      'workflow.github.runWorkflow.selectWorkflow',
+                      'Select a workflow'
+                    )}
                   />
-                ))}
-              </Picker>
+                </SelectTrigger>
+                <SelectContent>
+                  {workflowsData.map((workflow: Workflow) => (
+                    <SelectItem
+                      key={workflow.id}
+                      value={workflow.id.toString()}
+                      label={`${workflow.name} (${workflow.path})`}>
+                      {`${workflow.name} (${workflow.path})`}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             ) : (
-              <Picker enabled={false} style={{ backgroundColor: '#f3f4f6', borderRadius: 8 }}>
-                <Picker.Item
-                  label={t('workflow.github.runWorkflow.selectWorkflow', 'No workflows found')}
-                  value=""
-                />
-              </Picker>
+              <View className="rounded-md border border-input bg-gray-50 px-3 py-2">
+                <Text className="text-sm text-muted-foreground">
+                  {t('workflow.github.runWorkflow.selectWorkflow', 'No workflows found')}
+                </Text>
+              </View>
             )}
             <Text className="text-xs text-gray-500">
               {isLoadingWorkflows
