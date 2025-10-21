@@ -14,7 +14,7 @@ export function ServiceCardHeader({ isConnected, type, serviceName }: Props) {
 
   return (
     <View>
-      <View className="mb-4 flex-row items-center justify-between">
+      <View className="mb-4 w-full flex-row items-center justify-between">
         <View className="flex-row items-center gap-3">
           <ServiceIcon type={type} isConnected={isConnected} serviceName={serviceName} />
           <View>

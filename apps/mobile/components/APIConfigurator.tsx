@@ -37,7 +37,7 @@ export const APIConfigurator = () => {
   };
 
   return (
-    <View className="mx-4 my-2 flex-col">
+    <View className="flex-col">
       <View className="mb-1.5 gap-1.5">
         <Label>API URL (dev)</Label>
         <FocusInput

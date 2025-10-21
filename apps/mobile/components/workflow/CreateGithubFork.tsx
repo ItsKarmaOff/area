@@ -7,11 +7,13 @@ import { FocusInput } from '~/components/ui/focus-input';
 import { View, ScrollView } from 'react-native';
 import { DialogDescription } from '../ui/dialog';
 import { Label } from '@/components/ui/label';
+import { ScrollIndicator, useScrollIndicator } from '../ui/scroll-indicator';
 
 export function CreateGithubFork({ data }: { data: { nodeId: string } }) {
   const [repository, setRepository] = useState('');
   const [organization, setOrganization] = useState('');
   const [name, setName] = useState('');
+  const { isScrollable, onContentSizeChange, onLayout } = useScrollIndicator();
 
   const { data: nodeData } = useQuery({
     queryKey: ['githubNode', data.nodeId],
@@ -69,53 +71,60 @@ export function CreateGithubFork({ data }: { data: { nodeId: string } }) {
   };
 
   return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ flexGrow: 1 }}>
-      <View>
-        <DialogDescription>
-          Create a fork of a GitHub repository into your account or organization
-        </DialogDescription>
-        <View className="grid gap-4 py-4">
-          {/* Repository */}
-          <View className="grid gap-2">
-            <Label htmlFor="repository">Github Repository</Label>
-            <FocusInput
-              label="Github Repository"
-              value={repository}
-              onChange={setRepository}
-              placeholder="owner/repository (e.g., facebook/react)"
-              helperText="Enter the repository in the format: owner/repo"
-            />
+    <>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={true}
+        onContentSizeChange={onContentSizeChange}
+        onLayout={onLayout}>
+        <View>
+          <DialogDescription>
+            Create a fork of a GitHub repository into your account or organization
+          </DialogDescription>
+          <View className="grid gap-4 py-4">
+            {/* Repository */}
+            <View className="grid gap-2">
+              <Label htmlFor="repository">Github Repository</Label>
+              <FocusInput
+                label="Github Repository"
+                value={repository}
+                onChange={setRepository}
+                placeholder="owner/repository (e.g., facebook/react)"
+                helperText="Enter the repository in the format: owner/repo"
+              />
+            </View>
+            {/* Organization */}
+            <View className="grid gap-2">
+              <Label htmlFor="organization">Target Organization (optional)</Label>
+              <FocusInput
+                label="Target Organization (optional)"
+                value={organization}
+                onChange={setOrganization}
+                placeholder="organization (leave empty for user account)"
+              />
+            </View>
+            {/* Name */}
+            <View className="grid gap-2">
+              <Label htmlFor="name">Target Repository Name (optional)</Label>
+              <FocusInput
+                label="Target Repository Name (optional)"
+                value={name}
+                onChange={setName}
+                placeholder="target repo name (default: repo-fork)"
+              />
+            </View>
           </View>
-          {/* Organization */}
-          <View className="grid gap-2">
-            <Label htmlFor="organization">Target Organization (optional)</Label>
-            <FocusInput
-              label="Target Organization (optional)"
-              value={organization}
-              onChange={setOrganization}
-              placeholder="organization (leave empty for user account)"
-            />
-          </View>
-          {/* Name */}
-          <View className="grid gap-2">
-            <Label htmlFor="name">Target Repository Name (optional)</Label>
-            <FocusInput
-              label="Target Repository Name (optional)"
-              value={name}
-              onChange={setName}
-              placeholder="target repo name (default: repo-fork)"
-            />
+          <View className="flex justify-end gap-2">
+            <Button
+              onPress={handleSave}
+              disabled={saveMutation.isPending}
+              className="bg-orange-600">
+              {saveMutation.isPending ? 'Saving...' : 'Save'}
+            </Button>
           </View>
         </View>
-        <View className="flex justify-end gap-2">
-          <Button onPress={handleSave} disabled={saveMutation.isPending} className="bg-orange-600">
-            {saveMutation.isPending ? 'Saving...' : 'Save'}
-          </Button>
-        </View>
-      </View>
-    </ScrollView>
+      </ScrollView>
+      <ScrollIndicator isScrollable={isScrollable} />
+    </>
   );
 }

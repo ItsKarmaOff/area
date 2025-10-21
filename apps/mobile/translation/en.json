@@ -102,5 +102,44 @@
         "saveError": "Failed to save configuration"
       }
     }
+  },
+  "home": {
+    "title": "AREA",
+    "subtitle": "Action-REAction Automation Platform",
+    "description": "Connect your favorite services and automate your workflows with powerful triggers and actions.",
+    "features": {
+      "title": "Key Features",
+      "connect": {
+        "title": "Connect Services",
+        "description": "Link your favorite platforms like Google, Microsoft, Discord, GitHub, and more."
+      },
+      "automate": {
+        "title": "Automate Tasks",
+        "description": "Create powerful workflows that trigger automatically based on events."
+      },
+      "customize": {
+        "title": "Customize Workflows",
+        "description": "Build complex automation chains with our intuitive visual editor."
+      }
+    },
+    "cta": {
+      "getStarted": "Get Started",
+      "login": "Sign In",
+      "learnMore": "Learn More"
+    }
+  },
+  "settings": {
+    "title": "Developer Settings",
+    "description": "Configure development options and preferences",
+    "language": {
+      "title": "Language",
+      "description": "Select your preferred language",
+      "en": "English",
+      "fr": "French"
+    },
+    "api": {
+      "title": "API Configuration",
+      "description": "Configure the backend API URL for development"
+    }
   }
 }

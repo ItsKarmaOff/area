@@ -1,23 +1,31 @@
-import { Stack, Link } from 'expo-router';
+import { Stack, Link, useRouter } from 'expo-router';
 import { Container } from '~/components/Container';
-import { InternalizationExample } from 'components/InternalizationExample';
-import { Ping } from '~/components/Ping';
 import { View, ScrollView } from 'react-native';
-import { APIConfigurator } from '~/components/APIConfigurator';
-import { LoginHandler } from '~/components/LoginHandler';
 import { Button } from '~/components/ui/button';
 import { Text } from '~/components/ui/text';
 import { useAuth } from '~/context/auth';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
-import { Workflow, Cloud, Settings } from 'lucide-react-native';
+import { Card, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
+import { Workflow, Zap, Link2, Sparkles } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { useEffect } from 'react';
 
 export default function Home() {
   const { user } = useAuth();
+  const router = useRouter();
+  const { t } = useTranslation();
+
+  // If user is authenticated, redirect to dashboard
+  useEffect(() => {
+    if (user) {
+      router.replace('/dashboard');
+    }
+  }, [user, router]);
+
   return (
     <>
       <Stack.Screen
         options={{
-          title: 'Home',
+          title: t('home.title'),
           headerBackVisible: false,
           headerLeft: () => null,
           gestureEnabled: false,
@@ -28,71 +36,97 @@ export default function Home() {
           className="flex-1"
           contentContainerClassName="px-4 py-6"
           showsVerticalScrollIndicator={false}>
-          {/* Welcome Section */}
-          {user && (
-            <View className="mb-6">
-              <Text className="text-2xl font-bold">Welcome back!</Text>
-              <Text className="mt-1 text-base text-muted-foreground">
-                Manage your automations and services
+          {/* Hero Section */}
+          <View className="mb-8 items-center gap-4">
+            <View className="h-24 w-24 items-center justify-center rounded-full bg-primary/10">
+              <Zap size={48} className="text-primary" />
+            </View>
+            <View className="items-center gap-2">
+              <Text className="text-center text-4xl font-bold">{t('home.title')}</Text>
+              <Text className="text-center text-lg font-medium text-muted-foreground">
+                {t('home.subtitle')}
               </Text>
             </View>
-          )}
-
-          {/* Auth Section */}
-          <View className="mb-6 gap-4">
-            <LoginHandler />
-            <InternalizationExample />
+            <Text className="text-center text-base leading-relaxed text-muted-foreground">
+              {t('home.description')}
+            </Text>
           </View>
 
-          {/* Quick Actions */}
-          {user && (
-            <View className="mb-6 gap-3">
-              <Text className="text-lg font-semibold">Quick Actions</Text>
-              <View className="gap-3">
-                <Link href="/dashboard" asChild>
-                  <Button className="h-auto flex-row items-center justify-start gap-3 bg-primary px-4 py-4">
-                    <Workflow size={24} color="white" />
-                    <View className="flex-1">
-                      <Text className="text-base font-semibold text-primary-foreground">
-                        Dashboard
-                      </Text>
-                      <Text className="text-sm text-primary-foreground/80">
-                        View your workflows and services
-                      </Text>
-                    </View>
-                  </Button>
-                </Link>
-                <Link href="/weather" asChild>
-                  <Button
-                    variant="outline"
-                    className="h-auto flex-row items-center justify-start gap-3 px-4 py-4">
-                    <Cloud size={24} color="#6366f1" />
-                    <View className="flex-1">
-                      <Text className="text-base font-semibold">Weather</Text>
-                      <Text className="text-sm text-muted-foreground">
-                        Check weather information
-                      </Text>
-                    </View>
-                  </Button>
-                </Link>
-              </View>
-            </View>
-          )}
+          {/* Call to Action Buttons */}
+          <View className="mb-8 gap-3">
+            <Link href="/register" asChild>
+              <Button className="h-12 w-full">
+                <Text className="text-base font-semibold text-primary-foreground">
+                  {t('home.cta.getStarted')}
+                </Text>
+              </Button>
+            </Link>
+            <Link href="/login" asChild>
+              <Button variant="outline" className="h-12 w-full">
+                <Text className="text-base font-semibold">{t('home.cta.login')}</Text>
+              </Button>
+            </Link>
+          </View>
 
-          {/* Developer Tools */}
-          <Card className="border-border/50">
-            <CardHeader>
-              <View className="flex-row items-center gap-2">
-                <Settings size={20} className="text-primary" />
-                <CardTitle className="text-lg">Developer Tools</CardTitle>
-              </View>
-              <CardDescription>Configuration and testing utilities</CardDescription>
-            </CardHeader>
-            <CardContent className="gap-4">
-              <Ping />
-              <APIConfigurator />
-            </CardContent>
-          </Card>
+          {/* Features Section */}
+          <View className="mb-6">
+            <Text className="mb-4 text-center text-2xl font-bold">{t('home.features.title')}</Text>
+            <View className="gap-4">
+              {/* Feature 1: Connect Services */}
+              <Card className="border-border/50">
+                <CardHeader>
+                  <View className="mb-2 flex-row items-center gap-3">
+                    <View className="h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                      <Link2 size={20} className="text-primary" />
+                    </View>
+                    <CardTitle className="flex-1 text-lg">
+                      {t('home.features.connect.title')}
+                    </CardTitle>
+                  </View>
+                  <CardDescription className="text-base leading-relaxed">
+                    {t('home.features.connect.description')}
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+
+              {/* Feature 2: Automate Tasks */}
+              <Card className="border-border/50">
+                <CardHeader>
+                  <View className="mb-2 flex-row items-center gap-3">
+                    <View className="h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                      <Workflow size={20} className="text-primary" />
+                    </View>
+                    <CardTitle className="flex-1 text-lg">
+                      {t('home.features.automate.title')}
+                    </CardTitle>
+                  </View>
+                  <CardDescription className="text-base leading-relaxed">
+                    {t('home.features.automate.description')}
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+
+              {/* Feature 3: Customize Workflows */}
+              <Card className="border-border/50">
+                <CardHeader>
+                  <View className="mb-2 flex-row items-center gap-3">
+                    <View className="h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                      <Sparkles size={20} className="text-primary" />
+                    </View>
+                    <CardTitle className="flex-1 text-lg">
+                      {t('home.features.customize.title')}
+                    </CardTitle>
+                  </View>
+                  <CardDescription className="text-base leading-relaxed">
+                    {t('home.features.customize.description')}
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            </View>
+          </View>
+
+          {/* Bottom spacing */}
+          <View className="h-8" />
         </ScrollView>
       </Container>
     </>

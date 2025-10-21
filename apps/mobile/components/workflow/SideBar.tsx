@@ -2,8 +2,11 @@ import { FocusInput } from '~/components/ui/focus-input';
 import React, { useMemo, useState } from 'react';
 import { IAction } from '@/types';
 import { actions } from '~/actions/actions';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import { ScrollIndicator, useScrollIndicator } from '../ui/scroll-indicator';
+
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 type Props = {
   isOpen: boolean;
@@ -14,6 +17,7 @@ type Props = {
 export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
   const [q, setQ] = useState('');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const { isScrollable, onContentSizeChange, onLayout } = useScrollIndicator();
 
   const sections = useMemo(() => {
     const lowered = q.trim().toLowerCase();
@@ -43,14 +47,14 @@ export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="m-4 h-[85vh] max-h-none w-[95vw] max-w-none">
+      <DialogContent className="m-4 w-[95vw] max-w-none" maxHeight={SCREEN_HEIGHT * 0.8}>
         <DialogHeader className="pb-4">
           <DialogTitle className="flex items-center justify-between">
             <Text className="text-xl font-semibold">Add Node</Text>
           </DialogTitle>
         </DialogHeader>
 
-        <View className="flex-1 space-y-4">
+        <View style={{ minHeight: SCREEN_HEIGHT * 0.5 }} className="gap-4">
           <FocusInput
             label="Search nodes"
             value={q}
@@ -63,7 +67,11 @@ export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
             {q ? `Results: ${sections.total}` : 'Browse nodes'}
           </Text>
 
-          <ScrollView className="flex-1" showsVerticalScrollIndicator={true}>
+          <ScrollView
+            style={{ height: SCREEN_HEIGHT * 0.4 }}
+            showsVerticalScrollIndicator={true}
+            onContentSizeChange={onContentSizeChange}
+            onLayout={onLayout}>
             {sections.names.length === 0 && (
               <View className="items-center px-6 py-12">
                 <Text className="text-center text-base text-gray-500">No results found</Text>
@@ -122,6 +130,7 @@ export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
               );
             })}
           </ScrollView>
+          <ScrollIndicator isScrollable={isScrollable} />
         </View>
       </DialogContent>
     </Dialog>

@@ -101,5 +101,44 @@
         "saveError": "Échec de l'enregistrement de la configuration"
       }
     }
+  },
+  "home": {
+    "title": "AREA",
+    "subtitle": "Plateforme d'Automation Action-REAction",
+    "description": "Connectez vos services préférés et automatisez vos flux de travail avec des déclencheurs et actions puissants.",
+    "features": {
+      "title": "Fonctionnalités Clés",
+      "connect": {
+        "title": "Connecter des Services",
+        "description": "Liez vos plateformes préférées comme Google, Microsoft, Discord, GitHub, et plus encore."
+      },
+      "automate": {
+        "title": "Automatiser les Tâches",
+        "description": "Créez des flux de travail puissants qui se déclenchent automatiquement en fonction d'événements."
+      },
+      "customize": {
+        "title": "Personnaliser les Flux",
+        "description": "Construisez des chaînes d'automation complexes avec notre éditeur visuel intuitif."
+      }
+    },
+    "cta": {
+      "getStarted": "Commencer",
+      "login": "Se Connecter",
+      "learnMore": "En Savoir Plus"
+    }
+  },
+  "settings": {
+    "title": "Paramètres Développeur",
+    "description": "Configurez les options de développement et préférences",
+    "language": {
+      "title": "Langue",
+      "description": "Sélectionnez votre langue préférée",
+      "en": "Anglais",
+      "fr": "Français"
+    },
+    "api": {
+      "title": "Configuration API",
+      "description": "Configurez l'URL de l'API backend pour le développement"
+    }
   }
 }

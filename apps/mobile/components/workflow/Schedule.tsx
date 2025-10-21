@@ -8,10 +8,18 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getNodeCron, updateNodeCronValue } from '@/services/triggers/cron';
 import { ICronConfig, IntervalType } from '@/types';
 import { View, Text, ScrollView } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
+import { ScrollIndicator, useScrollIndicator } from '../ui/scroll-indicator';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '~/components/ui/select';
 
 export function ScheduleNode({ data }: { data: { nodeId: string } }) {
   const queryClient = useQueryClient();
+  const { isScrollable, onContentSizeChange, onLayout } = useScrollIndicator();
 
   const { data: nodeCron } = useQuery({
     queryKey: ['nodeCron', data.nodeId],
@@ -106,66 +114,90 @@ export function ScheduleNode({ data }: { data: { nodeId: string } }) {
   };
 
   return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ flexGrow: 1 }}>
-      <View>
-        <DialogDescription>Configure when this task should run automatically</DialogDescription>
+    <>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={true}
+        onContentSizeChange={onContentSizeChange}
+        onLayout={onLayout}>
+        <View>
+          <DialogDescription>Configure when this task should run automatically</DialogDescription>
 
-        <View className="grid gap-6 py-4">
-          <View className="grid gap-3">
-            <Label htmlFor="interval-type" className="text-sm font-medium">
-              Time Interval
-            </Label>
-            <Picker
-              selectedValue={intervalType}
-              onValueChange={(itemValue) => handleIntervalChange(itemValue as IntervalType)}
-              itemStyle={{ color: 'black' }}
-              style={{ backgroundColor: 'white', borderRadius: 8 }}>
-              <Picker.Item label="Seconds" value="seconds" />
-              <Picker.Item label="Minutes" value="minutes" />
-              <Picker.Item label="Hours" value="hours" />
-              <Picker.Item label="Days" value="days" />
-              <Picker.Item label="Weeks" value="weeks" />
-              <Picker.Item label="Months" value="months" />
-            </Picker>
-          </View>
+          <View className="grid gap-6 py-4">
+            <View className="grid gap-3">
+              <Label htmlFor="interval-type" className="text-sm font-medium">
+                Time Interval
+              </Label>
+              <Select
+                value={{
+                  value: intervalType,
+                  label: intervalType.charAt(0).toUpperCase() + intervalType.slice(1),
+                }}
+                onValueChange={(option) =>
+                  option && handleIntervalChange(option.value as IntervalType)
+                }>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select time interval" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="seconds" label="Seconds">
+                    Seconds
+                  </SelectItem>
+                  <SelectItem value="minutes" label="Minutes">
+                    Minutes
+                  </SelectItem>
+                  <SelectItem value="hours" label="Hours">
+                    Hours
+                  </SelectItem>
+                  <SelectItem value="days" label="Days">
+                    Days
+                  </SelectItem>
+                  <SelectItem value="weeks" label="Weeks">
+                    Weeks
+                  </SelectItem>
+                  <SelectItem value="months" label="Months">
+                    Months
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </View>
 
-          {/* Interval Value Input */}
-          <View className="grid gap-3">
-            <Label htmlFor="interval-value" className="text-sm font-medium">
-              Every {intervalValue} {intervalType}
-            </Label>
-            <FocusInput
-              label={`Every ${intervalValue} ${intervalType}`}
-              value={intervalValue.toString()}
-              onChange={(text) => handleValueChange(Number(text) || 1)}
-              placeholder="Enter number"
-              keyboardType="numeric"
-              helperText={`This task will run every ${intervalValue} ${intervalType}`}
-            />
-          </View>
+            {/* Interval Value Input */}
+            <View className="grid gap-3">
+              <Label htmlFor="interval-value" className="text-sm font-medium">
+                Every {intervalValue} {intervalType}
+              </Label>
+              <FocusInput
+                label={`Every ${intervalValue} ${intervalType}`}
+                value={intervalValue.toString()}
+                onChange={(text) => handleValueChange(Number(text) || 1)}
+                placeholder="Enter number"
+                keyboardType="numeric"
+                helperText={`This task will run every ${intervalValue} ${intervalType}`}
+              />
+            </View>
 
-          {/* Cron Expression Preview */}
-          <View className="grid gap-3">
-            <Label className="text-sm font-medium">Cron Expression</Label>
-            <View className="rounded-lg border bg-gray-50 p-3">
-              <Text className="font-mono text-sm text-gray-800">{cronExpression}</Text>
-              <Text className="mt-1 text-xs text-gray-500">
-                This task will run every {intervalValue} {intervalType}
-              </Text>
+            {/* Cron Expression Preview */}
+            <View className="grid gap-3">
+              <Label className="text-sm font-medium">Cron Expression</Label>
+              <View className="rounded-lg border bg-gray-50 p-3">
+                <Text className="font-mono text-sm text-gray-800">{cronExpression}</Text>
+                <Text className="mt-1 text-xs text-gray-500">
+                  This task will run every {intervalValue} {intervalType}
+                </Text>
+              </View>
             </View>
           </View>
-        </View>
 
-        <View className="mt-4 flex justify-end gap-2">
-          <Button onPress={handleSubmit} className="bg-blue-600">
-            <Calendar className="mr-2 h-4 w-4" />
-            <Text>Create Schedule</Text>
-          </Button>
+          <View className="mt-4 flex justify-end gap-2">
+            <Button onPress={handleSubmit} className="bg-blue-600">
+              <Calendar className="mr-2 h-4 w-4" />
+              <Text>Create Schedule</Text>
+            </Button>
+          </View>
         </View>
-      </View>
-    </ScrollView>
+      </ScrollView>
+      <ScrollIndicator isScrollable={isScrollable} />
+    </>
   );
 }

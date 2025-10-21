@@ -4,9 +4,13 @@ import { cn } from '@/lib/utils';
 import * as DialogPrimitive from '@rn-primitives/dialog';
 import { X } from 'lucide-react-native';
 import * as React from 'react';
-import { Platform, Text, View, type ViewProps } from 'react-native';
+import { Platform, Text, View, type ViewProps, Dimensions, ScrollView } from 'react-native';
 import { FadeIn, FadeOut } from 'react-native-reanimated';
 import { FullWindowOverlay as RNFullWindowOverlay } from 'react-native-screens';
+import { ScrollIndicator, useScrollIndicator } from '@/components/ui/scroll-indicator';
+
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
+const MAX_MODAL_HEIGHT = SCREEN_HEIGHT * 0.5;
 
 const Dialog = DialogPrimitive.Root;
 
@@ -51,15 +55,18 @@ function DialogContent({
   className,
   portalHost,
   children,
+  maxHeight = MAX_MODAL_HEIGHT,
   ...props
 }: DialogPrimitive.ContentProps &
   React.RefAttributes<DialogPrimitive.ContentRef> & {
     portalHost?: string;
+    maxHeight?: number;
   }) {
   return (
     <DialogPortal hostName={portalHost}>
       <DialogOverlay>
         <DialogPrimitive.Content
+          style={{ maxHeight }}
           className={cn(
             'z-50 mx-auto flex w-full max-w-[calc(100%-2rem)] flex-col gap-4 rounded-lg border border-border bg-background p-6 shadow-lg shadow-black/5 sm:max-w-lg',
             Platform.select({
@@ -128,6 +135,77 @@ function DialogDescription({
   );
 }
 
+/**
+ * Enhanced DialogContent wrapper with scroll indicator support.
+ * Use this when you need a ScrollView inside DialogContent.
+ *
+ * @example
+ * ```tsx
+ * <Dialog>
+ *   <DialogTrigger>...</DialogTrigger>
+ *   <ScrollableDialogContent>
+ *     <DialogHeader>...</DialogHeader>
+ *
+ *     <View>...</View>
+ *   </ScrollableDialogContent>
+ * </Dialog>
+ * ```
+ */
+function ScrollableDialogContent({
+  className,
+  portalHost,
+  children,
+  scrollViewClassName,
+  ...props
+}: DialogPrimitive.ContentProps &
+  React.RefAttributes<DialogPrimitive.ContentRef> & {
+    portalHost?: string;
+    scrollViewClassName?: string;
+  }) {
+  const { isScrollable, onContentSizeChange, onLayout } = useScrollIndicator();
+
+  return (
+    <DialogPortal hostName={portalHost}>
+      <DialogOverlay>
+        <DialogPrimitive.Content
+          style={{ maxHeight: MAX_MODAL_HEIGHT }}
+          className={cn(
+            'z-50 mx-auto flex w-full max-w-[calc(100%-2rem)] flex-col rounded-lg border border-border bg-background shadow-lg shadow-black/5 sm:max-w-lg',
+            Platform.select({
+              web: 'duration-200 animate-in fade-in-0 zoom-in-95',
+            }),
+            className
+          )}
+          {...props}>
+          <ScrollView
+            showsVerticalScrollIndicator={true}
+            onContentSizeChange={onContentSizeChange}
+            onLayout={onLayout}
+            className={cn('flex-1', scrollViewClassName)}
+            contentContainerStyle={{ padding: 24, gap: 16 }}>
+            <>{children}</>
+          </ScrollView>
+          <ScrollIndicator isScrollable={isScrollable} className="bottom-2" />
+          <DialogPrimitive.Close
+            className={cn(
+              'absolute right-4 top-4 rounded opacity-70 active:opacity-100',
+              Platform.select({
+                web: 'ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 data-[state=open]:bg-accent',
+              })
+            )}
+            hitSlop={12}>
+            <Icon
+              as={X}
+              className={cn('size-4 shrink-0 text-accent-foreground web:pointer-events-none')}
+            />
+            <Text className="sr-only">Close</Text>
+          </DialogPrimitive.Close>
+        </DialogPrimitive.Content>
+      </DialogOverlay>
+    </DialogPortal>
+  );
+}
+
 export {
   Dialog,
   DialogClose,
@@ -139,4 +217,5 @@ export {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  ScrollableDialogContent,
 };
