@@ -12,8 +12,7 @@ import cookieParser from "cookie-parser";
 
 const aa = dotenv.config();
 if (aa.error) {
-  const aa = dotenv.config({ path: "/etc/secrets/.env" });
-  if (aa.error) throw aa.error;
+  dotenv.config({ path: "/etc/secrets/.env" });
 }
 const app: express.Express = express();
 
