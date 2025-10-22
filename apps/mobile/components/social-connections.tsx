@@ -2,15 +2,17 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useColorScheme } from 'nativewind';
 import { Image, Platform, View } from 'react-native';
-import * as Google from 'expo-auth-session/providers/google';
-import { useEffect } from 'react';
-import { fetchSessionToken, updateGoogleToken } from '~/services/auth';
+
+import { updateGoogleToken } from '~/services/auth';
 import { toast } from '@backpackapp-io/react-native-toast';
-import { saveToken } from '~/services/token';
 import { useAuth } from '~/context/auth';
 import Constants from 'expo-constants';
 
-const { expoClientId } = Constants.expoConfig?.extra?.googleAuth;
+import {
+  GoogleSignin,
+  GoogleSigninButton,
+} from '@react-native-google-signin/google-signin';
+
 
 const SOCIAL_CONNECTION_STRATEGIES = [
   {
@@ -20,47 +22,50 @@ const SOCIAL_CONNECTION_STRATEGIES = [
   },
 ];
 
+GoogleSignin.configure({
+  webClientId: Constants.extra?.googleAuth?.expoClientId,
+  scopes: ['profile', 'email'], // what API you want to access on behalf of the user, default is email and profile
+  offlineAccess: false, // if you want to access Google API on behalf of the user FROM YOUR SERVER
+  forceCodeForRefreshToken: false,
+  iosClientId: Constants.extra?.googleAuth?.iosClientId,
+});
+
+
 export function SocialConnections() {
   const { colorScheme } = useColorScheme();
   const { refreshUser } = useAuth();
 
-  const [, response, promptAsync] = Google.useAuthRequest({
-    iosClientId: expoClientId,
-    clientId: process.env.EXPO_GOOGLE_CLIENT_ID,
-    androidClientId: 'TODO',
-  });
+  const GoogleLogin = async () => {
+    // check if users' device has google play services
+    await GoogleSignin.hasPlayServices();
 
-  useEffect(() => {
-    async function handleGoogle() {
-      if (response?.type === 'success') {
-        const { idToken } = response.authentication!;
-        if (!idToken) {
-          toast.error("Google didn't return an id_token");
-          return;
-        }
-        try {
-          await updateGoogleToken({ credential: idToken });
-          try {
-            const tokenRes = await fetchSessionToken();
-            const token = tokenRes?.token;
-            if (token) await saveToken(token);
-            try {
-              await refreshUser();
-            } catch {}
-          } catch (tokenErr) {
-            console.warn('Failed to fetch session token:', tokenErr);
-          }
-          toast.success('Connected with Google !');
-        } catch {
-          toast.error('Error when connecting with Google.');
-        }
+    // initiates signIn process
+    const userInfo = await GoogleSignin.signIn();
+    return userInfo;
+  };
+
+  const googleSignIn = async () => {
+    try {
+      const response = await GoogleLogin();
+
+      const { idToken } = response.data ?? {};
+      if (idToken) {
+        await updateGoogleToken({ credential: idToken });
       }
+      toast.success('Successfully signed in with Google');
+      await refreshUser();
+    } catch (error) {
+      console.log('Error', error);
+      toast.error('Failed to sign in with Google');
     }
-    handleGoogle();
-  }, [refreshUser, response]);
+  }
+
   return (
     <View className="gap-2 sm:flex-row sm:gap-3">
       {SOCIAL_CONNECTION_STRATEGIES.map((strategy) => {
+        return (
+          <GoogleSigninButton onPress={googleSignIn} />
+        )
         return (
           <Button
             key={strategy.type}
@@ -69,7 +74,7 @@ export function SocialConnections() {
             className="sm:flex-1"
             onPress={() => {
               if (strategy.type === 'oauth_google') {
-                promptAsync();
+                // const isExpoGo = Constants.appOwnership === 'expo';
               }
             }}>
             <Image
