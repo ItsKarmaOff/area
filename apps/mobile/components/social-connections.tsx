@@ -8,11 +8,7 @@ import { toast } from '@backpackapp-io/react-native-toast';
 import { useAuth } from '~/context/auth';
 import Constants from 'expo-constants';
 
-import {
-  GoogleSignin,
-  GoogleSigninButton,
-} from '@react-native-google-signin/google-signin';
-
+import { GoogleSignin, GoogleSigninButton } from '@react-native-google-signin/google-signin';
 
 const SOCIAL_CONNECTION_STRATEGIES = [
   {
@@ -29,7 +25,6 @@ GoogleSignin.configure({
   forceCodeForRefreshToken: false,
   iosClientId: Constants.extra?.googleAuth?.iosClientId,
 });
-
 
 export function SocialConnections() {
   const { colorScheme } = useColorScheme();
@@ -58,14 +53,12 @@ export function SocialConnections() {
       console.log('Error', error);
       toast.error('Failed to sign in with Google');
     }
-  }
+  };
 
   return (
     <View className="gap-2 sm:flex-row sm:gap-3">
       {SOCIAL_CONNECTION_STRATEGIES.map((strategy) => {
-        return (
-          <GoogleSigninButton onPress={googleSignIn} />
-        )
+        return <GoogleSigninButton onPress={googleSignIn} />;
         return (
           <Button
             key={strategy.type}
