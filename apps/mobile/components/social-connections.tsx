@@ -58,7 +58,6 @@ export function SocialConnections() {
   return (
     <View className="gap-2 sm:flex-row sm:gap-3">
       {SOCIAL_CONNECTION_STRATEGIES.map((strategy) => {
-        return <GoogleSigninButton onPress={googleSignIn} />;
         return (
           <Button
             key={strategy.type}
@@ -67,6 +66,7 @@ export function SocialConnections() {
             className="sm:flex-1"
             onPress={() => {
               if (strategy.type === 'oauth_google') {
+                googleSignIn();
                 // const isExpoGo = Constants.appOwnership === 'expo';
               }
             }}>
