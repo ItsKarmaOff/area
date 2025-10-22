@@ -6,7 +6,6 @@ import { startCronPolling } from "./services/cron.services";
 import { startGooglePolling } from "./services/google.services";
 
 export const initServer = async () => {
-  console.log("Connecting to MongoDB with URI:", process.env.MONGO_URI);
   await mongoose.connect(process.env.MONGO_URI ?? "");
 
   try {

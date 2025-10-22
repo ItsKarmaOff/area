@@ -15,7 +15,6 @@ if (aa.error) {
   const aa = dotenv.config({ path: "/etc/secrets/.env" });
   if (aa.error) throw aa.error;
 }
-console.log("Environment variables loaded", aa);
 const app: express.Express = express();
 
 const __filename = fileURLToPath(import.meta.url);
