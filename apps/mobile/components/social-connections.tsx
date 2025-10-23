@@ -8,7 +8,7 @@ import { toast } from '@backpackapp-io/react-native-toast';
 import { useAuth } from '~/context/auth';
 import Constants from 'expo-constants';
 
-import { GoogleSignin, GoogleSigninButton } from '@react-native-google-signin/google-signin';
+// import { GoogleSignin, GoogleSigninButton } from '@react-native-google-signin/google-signin';
 
 const SOCIAL_CONNECTION_STRATEGIES = [
   {
@@ -18,19 +18,19 @@ const SOCIAL_CONNECTION_STRATEGIES = [
   },
 ];
 
-GoogleSignin.configure({
+/* GoogleSignin.configure({
   webClientId: Constants.extra?.googleAuth?.expoClientId,
   scopes: ['profile', 'email'], // what API you want to access on behalf of the user, default is email and profile
   offlineAccess: false, // if you want to access Google API on behalf of the user FROM YOUR SERVER
   forceCodeForRefreshToken: false,
   iosClientId: Constants.extra?.googleAuth?.iosClientId,
-});
+}); */
 
 export function SocialConnections() {
   const { colorScheme } = useColorScheme();
   const { refreshUser } = useAuth();
 
-  const GoogleLogin = async () => {
+  /* const GoogleLogin = async () => {
     // check if users' device has google play services
     await GoogleSignin.hasPlayServices();
 
@@ -53,7 +53,7 @@ export function SocialConnections() {
       console.log('Error', error);
       toast.error('Failed to sign in with Google');
     }
-  };
+  }; */
 
   return (
     <View className="gap-2 sm:flex-row sm:gap-3">
@@ -66,7 +66,7 @@ export function SocialConnections() {
             className="sm:flex-1"
             onPress={() => {
               if (strategy.type === 'oauth_google') {
-                googleSignIn();
+                // googleSignIn();
                 // const isExpoGo = Constants.appOwnership === 'expo';
               }
             }}>
