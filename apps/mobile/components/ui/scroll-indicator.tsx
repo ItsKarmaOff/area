@@ -179,6 +179,6 @@ export const useScrollIndicator = (): UseScrollIndicatorReturn => {
     isScrollable,
     onContentSizeChange,
     onLayout,
-    setScrollable
+    setScrollable,
   };
 };
