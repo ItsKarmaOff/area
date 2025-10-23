@@ -87,14 +87,14 @@ export async function processGitlabWebhook(
       email: "",
       repository: payload.project.path_with_namespace,
     };
-    await executeFlowFromTrigger(FlowType.newGitlabIssue, node, {
+    await executeFlowFromTrigger(FlowType.eventGitlabIssue, node, {
       repository: payload.project.path_with_namespace,
-      issue_id: payload.object_attributes.iid,
-      issue_title: payload.object_attributes.title,
-      issue_description: payload.object_attributes.description,
-      issue_state: payload.object_attributes.state,
-      issue_action: payload.object_attributes.action,
-      issue_url: payload.object_attributes.url,
+      id: payload.object_attributes.iid,
+      title: payload.object_attributes.title,
+      description: payload.object_attributes.description,
+      state: payload.object_attributes.state,
+      action: payload.object_attributes.action,
+      url: payload.object_attributes.url,
     });
     return {
       repository: payload.project.path_with_namespace,
