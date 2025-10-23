@@ -7,8 +7,10 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/context/auth/auth";
 
 function Home() {
+  const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   return (
@@ -34,12 +36,14 @@ function Home() {
               Get Started
               <ArrowRight className="w-5 h-5" />
             </button>
-            <button
-              onClick={() => navigate("/login")}
-              className="px-8 py-3 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:border-gray-400 hover:shadow-md transition-all duration-200 cursor-pointer"
-            >
-              Sign In
-            </button>
+            {isAuthenticated && user && (
+              <button
+                onClick={() => navigate("/login")}
+                className="px-8 py-3 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:border-gray-400 hover:shadow-md transition-all duration-200 cursor-pointer"
+              >
+                Sign In
+              </button>
+            )}
           </div>
         </div>
       </div>
