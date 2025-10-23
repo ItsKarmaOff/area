@@ -54,8 +54,17 @@ export enum FlowType {
   createGithubIssue = "createGithubIssue",
   runGithubWorkflow = "runGithubWorkflow",
   /* GitLab Nodes */
+  eventGitlabDeployment = "eventGitlabDeployment",
+  eventGitlabIssue = "eventGitlabIssue",
+  eventGitlabJob = "eventGitlabJob",
+  eventGitlabMergeRequest = "eventGitlabMergeRequest",
+  eventGitlabMilestone = "eventGitlabMilestone",
+  eventGitlabNote = "eventGitlabNote",
+  eventGitlabPipeline = "eventGitlabPipeline",
   newGitlabPush = "newGitlabPush",
-  newGitlabIssue = "newGitlabIssue",
+  eventGitlabRelease = "eventGitlabRelease",
+  eventGitlabTag = "eventGitlabTag",
+  eventGitlabWikiPage = "eventGitlabWikiPage",
   createGitlabIssue = "createGitlabIssue",
 }
 
@@ -65,16 +74,23 @@ export interface IFlowVariables {
 
   // Depending on the trigger
 
-  author?: string; // Discord and GitHub
-  author_username?: string; // Discord
-  content?: string; // Discord
-  server?: string; // Discord
-  channel?: string; // Discord
+  id?: number; // eventGitlabIssue,
+  title?: string; // eventGitlabIssue,
+  description?: string; // eventGitlabIssue,
+  state?: string; // eventGitlabIssue,
+  action?: string; // eventGitlabIssue,
+  url?: string; // eventGitlabIssue,
 
-  repository?: string; // GitHub and GitLab
+  author?: string; // newDiscordMessage, newGithubPush
+  author_username?: string; // newDiscordMessage
+  content?: string; // newDiscordMessage
+  server?: string; // newDiscordMessage
+  channel?: string; // newDiscordMessage
+
+  repository?: string; // GitHub (all) and GitLab (all)
 
   commits?: {
-    // GitLab
+    // newGitlabPush
     id: string;
     message: string;
     author: { name: string; email?: string };
@@ -82,14 +98,7 @@ export interface IFlowVariables {
     url: string;
   }[];
 
-  issue_id?: number; // GitLab
-  issue_title?: string; // GitLab
-  issue_description?: string; // GitLab
-  issue_state?: string; // GitLab
-  issue_action?: string; // GitLab
-  issue_url?: string; // GitLab
-
-  to?: string;
-  subject?: string;
-  body?: string;
+  to?: string; // receiveGoogleEmail
+  subject?: string; // receiveGoogleEmail
+  body?: string; // receiveGoogleEmail
 }
