@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "area",
-    "slug": "area",
+    "name": "Area",
+    "slug": "mobile2",
     "version": "1.0.0",
     "scheme": "area",
     "web": {
@@ -38,10 +38,10 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.area"
+      "bundleIdentifier": "com.anonymous.mobile2"
     },
     "android": {
-      "package": "com.anonymous.area",
+      "package": "com.anonymous.mobile2",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
