@@ -215,7 +215,7 @@ export default function CreateGithubIssue({
                 <Button
                   variant="outline"
                   onClick={() => {
-                    window.location.href = "/user/settings";
+                    window.location.href = "/user/dashboard";
                   }}
                   className="w-full"
                 >

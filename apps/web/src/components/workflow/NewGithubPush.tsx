@@ -213,7 +213,7 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
                 <Button
                   variant="outline"
                   onClick={() => {
-                    window.location.href = "/user/settings";
+                    window.location.href = "/user/dashboard";
                   }}
                   className="w-full"
                 >

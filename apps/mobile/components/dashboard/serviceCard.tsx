@@ -37,7 +37,7 @@ function ServiceCard({ data, type, isConnected, serviceName }: ServiceCardProps)
           body: {
             code,
             state,
-            redirect_uri: `mobile2://services/${provider}/callback`,
+            redirect_uri: `area://services/${provider}/callback`,
           },
         })
           .then(() => {
