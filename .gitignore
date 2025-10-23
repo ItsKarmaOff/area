@@ -20,6 +20,7 @@ public/dist
 .turbo
 tsconfig.tsbuildinfo
 venv
+vite.config.ts.timestamp*
 
 # --- Dependencies ---
 node_modules
