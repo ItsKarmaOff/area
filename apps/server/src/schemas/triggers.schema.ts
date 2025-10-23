@@ -133,6 +133,9 @@ export const GitlabSchema = new mongoose.Schema({
     required: false,
   },
   repository: { type: String, required: false },
+  action: { type: String, required: false },
+  status: { type: String, required: false },
+  noteableType: { type: String, required: false },
   issueTitle: { type: String, required: false },
   issueDescription: { type: String, required: false },
 });
@@ -183,10 +186,37 @@ export const nodeModelMap: Record<
   [FlowType.runGithubWorkflow]: GithubRunWorkflow as unknown as mongoose.Model<
     AnyNodeDocument & Document
   >,
+  [FlowType.eventGitlabDeployment]: Gitlab as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.eventGitlabIssue]: Gitlab as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.eventGitlabJob]: Gitlab as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.eventGitlabMergeRequest]: Gitlab as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.eventGitlabMilestone]: Gitlab as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.eventGitlabNote]: Gitlab as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.eventGitlabPipeline]: Gitlab as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
   [FlowType.newGitlabPush]: Gitlab as unknown as mongoose.Model<
     AnyNodeDocument & Document
   >,
-  [FlowType.newGitlabIssue]: Gitlab as unknown as mongoose.Model<
+  [FlowType.eventGitlabRelease]: Gitlab as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.eventGitlabTag]: Gitlab as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.eventGitlabWikiPage]: Gitlab as unknown as mongoose.Model<
     AnyNodeDocument & Document
   >,
   [FlowType.createGitlabIssue]: Gitlab as unknown as mongoose.Model<
