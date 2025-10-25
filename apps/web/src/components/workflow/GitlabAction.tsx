@@ -12,7 +12,12 @@ import {
 } from "../ui/dialog";
 import { Handle, Position } from "@xyflow/react";
 import { Button } from "../ui/button";
-import { FlowType, INodeExecutionError, ServiceType, IAction } from "@repo/types";
+import {
+  FlowType,
+  INodeExecutionError,
+  ServiceType,
+  IAction,
+} from "@repo/types";
 import { useEffect, useState } from "react";
 import { fetchJSON, Methods } from "@/services/fetch";
 import toast from "react-hot-toast";
@@ -27,7 +32,18 @@ import {
 import { NodeErrorWrapper } from "./NodeErrorWrapper";
 import { actions } from "@repo/actions";
 
-export type GitlabNodeType = "eventGitlabDeployment" | "eventGitlabIssue" | "eventGitlabJob" | "eventGitlabMergeRequest" | "eventGitlabMilestone" | "eventGitlabNote" | "eventGitlabPipeline" | "newGitlabPush" | "eventGitlabRelease" | "eventGitlabTag" | "eventGitlabWikiPage";
+export type GitlabNodeType =
+  | "eventGitlabDeployment"
+  | "eventGitlabIssue"
+  | "eventGitlabJob"
+  | "eventGitlabMergeRequest"
+  | "eventGitlabMilestone"
+  | "eventGitlabNote"
+  | "eventGitlabPipeline"
+  | "newGitlabPush"
+  | "eventGitlabRelease"
+  | "eventGitlabTag"
+  | "eventGitlabWikiPage";
 
 interface GitlabNodeConfiguratorProps {
   type: GitlabNodeType;
@@ -54,12 +70,15 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
   const [isLoadingRepos, setIsLoadingRepos] = useState(false);
   const texts = {
     eventGitlabDeployment: {
-      dialogTitle: actions.find((a: IAction) => a.id === FlowType.eventGitlabDeployment)
-        ?.title,
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabDeployment
+      )?.title,
       dialogDescription: actions.find(
         (a: IAction) => a.id === FlowType.eventGitlabDeployment
       )?.description,
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabDeployment)?.variables,
+      variables: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabDeployment
+      )?.variables,
       specialSetting: "status",
       specialSettingChoices: [
         "all",
@@ -72,25 +91,33 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
       webhookType: "deployment",
     },
     eventGitlabIssue: {
-      dialogTitle: actions.find((a: IAction) => a.id === FlowType.eventGitlabIssue)
-        ?.title,
-      dialogDescription: actions.find((a: IAction) => a.id === FlowType.eventGitlabIssue)
-        ?.description,
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabIssue)
-        ?.variables,
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabIssue
+      )?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabIssue
+      )?.description,
+      variables: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabIssue
+      )?.variables,
       specialSetting: "action",
       specialSettingChoices: ["all", "open", "close", "reopen", "update"], //OK
       webhookType: "issue",
     },
     eventGitlabJob: {
-      dialogTitle: actions.find((a: IAction) => a.id === FlowType.eventGitlabJob)?.title,
-      dialogDescription: actions.find((a: IAction) => a.id === FlowType.eventGitlabJob)
-        ?.description,
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabJob
+      )?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabJob
+      )?.description,
       variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabJob)
         ?.variables,
       specialSetting: "status",
       specialSettingChoices: [
         "all",
+        "running",
+        "pending",
         "created",
         "success",
         "failed",
@@ -105,8 +132,9 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
       dialogDescription: actions.find(
         (a: IAction) => a.id === FlowType.eventGitlabMergeRequest
       )?.description,
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabMergeRequest)
-        ?.variables,
+      variables: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabMergeRequest
+      )?.variables,
       specialSetting: "action",
       specialSettingChoices: [
         "all",
@@ -123,22 +151,26 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
       webhookType: "merge_request",
     },
     eventGitlabMilestone: {
-      dialogTitle: actions.find((a: IAction) => a.id === FlowType.eventGitlabMilestone)
-        ?.title,
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabMilestone
+      )?.title,
       dialogDescription: actions.find(
         (a: IAction) => a.id === FlowType.eventGitlabMilestone
       )?.description,
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabMilestone)
-        ?.variables,
+      variables: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabMilestone
+      )?.variables,
       specialSetting: "action",
       specialSettingChoices: ["all", "create", "close", "reopen"], //OK
       webhookType: "milestone",
     },
     eventGitlabNote: {
-      dialogTitle: actions.find((a: IAction) => a.id === FlowType.eventGitlabNote)
-        ?.title,
-      dialogDescription: actions.find((a: IAction) => a.id === FlowType.eventGitlabNote)
-        ?.description,
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabNote
+      )?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabNote
+      )?.description,
       variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabNote)
         ?.variables,
       specialSetting: "type",
@@ -148,17 +180,20 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
         "MergeRequest",
         "Issue",
         "Snippet",
+        "WikiPage::Meta",
       ], //OK
       webhookType: "note",
     },
     eventGitlabPipeline: {
-      dialogTitle: actions.find((a: IAction) => a.id === FlowType.eventGitlabPipeline)
-        ?.title,
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabPipeline
+      )?.title,
       dialogDescription: actions.find(
         (a: IAction) => a.id === FlowType.eventGitlabPipeline
       )?.description,
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabPipeline)
-        ?.variables,
+      variables: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabPipeline
+      )?.variables,
       specialSetting: "status",
       specialSettingChoices: [
         "all",
@@ -170,9 +205,11 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
       webhookType: "pipeline",
     },
     newGitlabPush: {
-      dialogTitle: actions.find((a: IAction) => a.id === FlowType.newGitlabPush)?.title,
-      dialogDescription: actions.find((a: IAction) => a.id === FlowType.newGitlabPush)
-        ?.description,
+      dialogTitle: actions.find((a: IAction) => a.id === FlowType.newGitlabPush)
+        ?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.newGitlabPush
+      )?.description,
       variables: actions.find((a: IAction) => a.id === FlowType.newGitlabPush)
         ?.variables,
       specialSetting: "",
@@ -180,21 +217,26 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
       webhookType: "push",
     },
     eventGitlabRelease: {
-      dialogTitle: actions.find((a: IAction) => a.id === FlowType.eventGitlabRelease)
-        ?.title,
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabRelease
+      )?.title,
       dialogDescription: actions.find(
         (a: IAction) => a.id === FlowType.eventGitlabRelease
       )?.description,
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabRelease)
-        ?.variables,
+      variables: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabRelease
+      )?.variables,
       specialSetting: "action",
       specialSettingChoices: ["all", "create", "update", "delete"], //OK
       webhookType: "release",
     },
     eventGitlabTag: {
-      dialogTitle: actions.find((a: IAction) => a.id === FlowType.eventGitlabTag)?.title,
-      dialogDescription: actions.find((a: IAction) => a.id === FlowType.eventGitlabTag)
-        ?.description,
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabTag
+      )?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabTag
+      )?.description,
       variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabTag)
         ?.variables,
       specialSetting: "",
@@ -202,13 +244,15 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
       webhookType: "tag",
     },
     eventGitlabWikiPage: {
-      dialogTitle: actions.find((a: IAction) => a.id === FlowType.eventGitlabWikiPage)
-        ?.title,
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabWikiPage
+      )?.title,
       dialogDescription: actions.find(
         (a: IAction) => a.id === FlowType.eventGitlabWikiPage
       )?.description,
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabWikiPage)
-        ?.variables,
+      variables: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabWikiPage
+      )?.variables,
       specialSetting: "action",
       specialSettingChoices: ["all", "create", "update", "delete"], //OK
       webhookType: "wiki_page",
@@ -273,7 +317,11 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
         method: Methods.PUT,
         path: `/services/gitlab_api/node/${nodeDataProp.nodeId}`,
         token: "",
-        body: { webhookType: texts[type].webhookType, repository, [texts[type].specialSetting]: specialSettingValue },
+        body: {
+          webhookType: texts[type].webhookType,
+          repository,
+          [texts[type].specialSetting]: specialSettingValue,
+        },
       });
       toast.success("GitLab action configuration saved!");
       setIsOpen(false);
@@ -362,42 +410,40 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
                       </SelectContent>
                     </Select>
                     <p className="text-xs text-gray-500">
-                      Select the repository to trigger on {texts[type].webhookType} events.
+                      Select the repository to trigger on{" "}
+                      {texts[type].webhookType} events.
                     </p>
                   </div>
-                  { texts[type].specialSetting !== "" && (
-                  <div className="grid gap-2">
-                    <Label htmlFor="specialSetting" className="text-sm font-medium">
-                      {texts[type].specialSetting.charAt(0).toUpperCase() + texts[type].specialSetting.slice(1)}
-                    </Label>
-                    <Select
-                      value={specialSettingValue}
-                      onValueChange={setSpecialSettingValue}
-                      disabled={
-                        isLoadingRepos ||
-                        !isGitlabConnected
-                      }
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue
-                          placeholder="all"
-                        />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {texts[type].specialSettingChoices.map((choice) => (
-                          <SelectItem
-                            key={choice}
-                            value={choice}
-                          >
-                            {choice}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <p className="text-xs text-gray-500">
-                      Select the {texts[type].specialSetting} to trigger on {texts[type].webhookType} events.
-                    </p>
-                  </div>
+                  {texts[type].specialSetting !== "" && (
+                    <div className="grid gap-2">
+                      <Label
+                        htmlFor="specialSetting"
+                        className="text-sm font-medium"
+                      >
+                        {texts[type].specialSetting.charAt(0).toUpperCase() +
+                          texts[type].specialSetting.slice(1)}
+                      </Label>
+                      <Select
+                        value={specialSettingValue}
+                        onValueChange={setSpecialSettingValue}
+                        disabled={isLoadingRepos || !isGitlabConnected}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="all" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {texts[type].specialSettingChoices.map((choice) => (
+                            <SelectItem key={choice} value={choice}>
+                              {choice}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-gray-500">
+                        Select the {texts[type].specialSetting} to trigger on{" "}
+                        {texts[type].webhookType} events.
+                      </p>
+                    </div>
                   )}
                 </div>
 
