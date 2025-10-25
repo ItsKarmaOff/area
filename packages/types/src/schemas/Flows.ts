@@ -74,18 +74,46 @@ export interface IFlowVariables {
 
   // Depending on the trigger
 
-  id?: number; // eventGitlabIssue,
-  title?: string; // eventGitlabIssue,
-  description?: string; // eventGitlabIssue,
-  state?: string; // eventGitlabIssue,
-  action?: string; // eventGitlabIssue,
-  url?: string; // eventGitlabIssue,
+  id?: number; // eventGitlabDeployment, eventGitlabIssue, eventGitlabMergeRequest, eventGitlabMilestone, eventGitlabPipeline, eventGitlabRelease
+  title?: string; // eventGitlabDeployment, eventGitlabIssue, eventGitlabJob, eventGitlabMergeRequest, eventGitlabMilestone, eventGitlabPipeline, eventGitlabRelease, eventGitlabWikiPage
+  description?: string; // eventGitlabIssue, eventGitlabMergeRequest, eventGitlabMilestone, eventGitlabRelease
+  state?: string; // eventGitlabIssue, eventGitlabMergeRequest, eventGitlabMilestone
+  status?: string; // eventGitlabDeployment, eventGitlabJob, eventGitlabMergeRequest, eventGitlabPipeline
+  action?: string; // eventGitlabIssue, eventGitlabMergeRequest, eventGitlabMilestone, eventGitlabNote, eventGitlabJob, eventGitlabRelease, eventGitlabWikiPage
+  type?: string; // eventGitlabNote
+  url?: string; // eventGitlabDeployment, eventGitlabIssue, eventGitlabMergeRequest, eventGitlabNote, eventGitlabPipeline, eventGitlabRelease, eventGitlabWikiPage
+  retries?: number; // eventGitlabJob
+  source?: string; // eventGitlabMergeRequest, eventGitlabPipeline
+  target?: string; // eventGitlabMergeRequest
+  stages?: string[]; // eventGitlabPipeline
+  labels?: {
+    title: string;
+  }[]; // eventGitlabMergeRequest
+  assignees?: {
+    name: string;
+    username: string;
+  }[]; // eventGitlabMergeRequest
+  reviewers?: {
+    name: string;
+    username: string;
+  }[]; // eventGitlabMergeRequest
+  tag?: string; // eventGitlabRelease, eventGitlabTag
+
+  created_at?: string; // eventGitlabJob, eventGitlabMergeRequest, eventGitlabMilestone, eventGitlabNote, eventGitlabPipeline, eventGitlabRelease
+  updated_at?: string; // eventGitlabMergeRequest, eventGitlabMilestone, eventGitlabNote
+  started_at?: string; // eventGitlabJob
+  finished_at?: string; // eventGitlabJob, eventGitlabPipeline
+  released_at?: string; // eventGitlabRelease
+  duration?: number; // eventGitlabJob, eventGitlabPipeline
+  start_date?: string; // eventGitlabMilestone
+  due_date?: string; // eventGitlabMilestone
 
   author?: string; // newDiscordMessage, newGithubPush
   author_username?: string; // newDiscordMessage
-  content?: string; // newDiscordMessage
+  content?: string; // newDiscordMessage, eventGitlabNote, eventGitlabWikiPage
   server?: string; // newDiscordMessage
   channel?: string; // newDiscordMessage
+  message?: string; // eventGitlabTag, eventGitlabWikiPage
 
   repository?: string; // GitHub (all) and GitLab (all)
 
@@ -97,6 +125,7 @@ export interface IFlowVariables {
     timestamp: string;
     url: string;
   }[];
+  commits_count?: number; // newGitlabPush
 
   to?: string; // receiveGoogleEmail
   subject?: string; // receiveGoogleEmail
