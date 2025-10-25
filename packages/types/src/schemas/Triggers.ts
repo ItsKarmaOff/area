@@ -99,7 +99,7 @@ export interface INodeGitlab {
   repository?: string;
   action?: string;
   status?: string;
-  noteableType?: string;
+  type?: string;
   issueTitle?: string;
   issueDescription?: string;
 }
