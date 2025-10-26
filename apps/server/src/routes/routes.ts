@@ -4,7 +4,7 @@ import usersR from "./users.routes";
 import authR from "./auth.routes";
 import flowR from "./flows.routes";
 import triggerR from "./triggers.routes";
-import aliveR from "./alive.routes";
+import statusR from "./status.routes";
 import microsoftServicesR from "./microsoft.routes";
 import discordServicesR from "./discord.routes";
 import githubServicesR from "./github.routes";
@@ -24,5 +24,5 @@ export function launchRoutes(app: express.Express) {
   app.use("/users", usersR);
   app.use("/auth", passwordResetR);
   app.use("/", authR);
-  app.use("/alive", aliveR);
+  app.use("/", statusR);
 }
