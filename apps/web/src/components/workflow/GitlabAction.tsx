@@ -445,6 +445,23 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
                       </p>
                     </div>
                   )}
+                  <div>
+                    <Label className="text-sm font-medium">
+                      Available Variables
+                    </Label>
+                    <p className="text-xs text-gray-500">
+                      These variables will be available for use in subsequent
+                      reactions.
+                    </p>
+                    {texts[type].variables?.map((varName: string) => (
+                      <div
+                        key={varName}
+                        className="inline-block bg-gray-200 text-gray-800 text-xs font-mono px-2 py-1 rounded mr-2 mt-2"
+                      >
+                        {varName}
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="flex justify-end gap-2 mt-4">

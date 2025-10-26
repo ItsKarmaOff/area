@@ -2,29 +2,29 @@ import {
   FlowType,
   IEdge,
   IFlow,
+  IFlowVariables,
   INodeGithubCreateIssue,
   INodeGithubFork,
   INodeGithubRunWorkflow,
-  IFlowVariables,
   INodePosition,
   INodes,
+  ServiceType,
 } from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
 import {
-  Cron,
-  Google,
-  Discord,
-  GithubPush,
-  GithubFork,
-  Gitlab,
-  GithubCreateIssue,
-  GithubRunWorkflow,
-  nodeModelMap,
   AnyNodeDocument,
+  Cron,
+  Discord,
+  GithubCreateIssue,
+  GithubFork,
+  GithubPush,
+  GithubRunWorkflow,
+  Gitlab,
+  Google,
+  nodeModelMap,
 } from "../schemas/triggers.schema";
 import { User } from "../schemas/users.schema";
 import { AreaService } from "../schemas/areaServices.schema";
-import { ServiceType } from "@repo/types";
 import { Types } from "mongoose";
 
 import { sendDiscordMessage } from "./discord.services";
@@ -189,7 +189,7 @@ export async function updateFlowPosition(
   email: string,
   body: { position: INodePosition; nodeId: string }
 ) {
-  const updatedFlow = await Flow.findOneAndUpdate(
+  return Flow.findOneAndUpdate(
     {
       _id: flowId,
       email,
@@ -197,7 +197,6 @@ export async function updateFlowPosition(
     },
     { $set: { "nodes.$.position": body.position } }
   );
-  return updatedFlow;
 }
 
 export async function removeFlowEdge(
