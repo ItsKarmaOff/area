@@ -12,6 +12,7 @@ import { google } from "googleapis";
 import { IGoogleSchema } from "../schemas/triggers.schema";
 import { executeFlowFromTrigger } from "./flows.services";
 import { Types } from "mongoose";
+//TODO: enlever les emojis GPT et traduire en anglais
 
 const pubSubClient = new PubSub({
   projectId: process.env.VITE_PROJECT_ID,
@@ -225,7 +226,7 @@ async function pullAndProcessMessages({
       }, timeout);
     });
   } catch (error) {
-    throw new Error("Erreur lors du pull des messages");
+    throw new Error("Error pulling messages from Google Pub/Sub");
   }
 }
 
@@ -282,7 +283,7 @@ async function pollGoogleJobs() {
         refreshToken: googleService.refreshToken,
       });
       lastProcessedHistoryId = historyId!;
-      console.log("✅ Gmail watch activé avec historyId:", historyId);
+      console.log("Gmail watch enable with historyId:", historyId);
     }
 
     await pullAndProcessMessages({
@@ -292,6 +293,6 @@ async function pollGoogleJobs() {
       googleService,
     });
   } catch (error) {
-    console.error("Erreur lors du polling Google:", error);
+    console.error("Error with Google polling:", error);
   }
 }

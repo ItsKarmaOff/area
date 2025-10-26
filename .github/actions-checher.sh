@@ -20,6 +20,24 @@ fi
 
 
 
+if pnpm run format > /dev/null; then
+    echo "✅ Project formated successfully"
+else
+    echo "❌ Project cannot be formated"
+    exit 1
+fi
+
+
+
+if pnpm run lint > /dev/null; then
+    echo "✅ Project lint successfully"
+else
+    echo "❌ Project cannot be built"
+    exit 1
+fi
+
+
+
 if pnpm run build > /dev/null; then
     echo "✅ Project builds successfully"
 else
@@ -29,11 +47,19 @@ fi
 
 
 
-
-if pnpm run format > /dev/null; then
-    echo "✅ Project formated successfully"
+if pnpm run debug > /dev/null; then
+    echo "✅ Debugging works successfully"
 else
-    echo "❌ Project cannot be formated"
+    echo "❌ Some tests failed"
+    exit 1
+fi
+
+
+
+if pnpm run test > /dev/null; then
+    echo "✅ All tests passed"
+else
+    echo "❌ Some tests failed"
     exit 1
 fi
 

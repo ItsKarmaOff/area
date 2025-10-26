@@ -333,20 +333,27 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
   };
 
   return (
-    <div>
+    <>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <NodeErrorWrapper
           nodeId={nodeDataProp.nodeId}
           error={nodeDataProp.lastExecutionError}
           onErrorClick={nodeDataProp.onErrorClick}
         >
-          <div className="border-1 border-orange-300 p-2 rounded-lg">
-            <DialogTrigger>{texts[type].dialogTitle}</DialogTrigger>
-            {repository && (
-              <div className="text-xs text-gray-400 mt-1 truncate">
-                Repository: {repository}
-              </div>
-            )}
+          <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex items-center gap-2 mb-2">
+              <DialogTrigger>{texts[type].dialogTitle}</DialogTrigger>
+            </div>
+
+            <div className="text-xs text-gray-500 font-mono bg-gray-50 px-2 py-1 rounded">
+              Repository: {repository || "not set"}
+              {texts[type].specialSetting !== "" && (
+                <>
+                  , {texts[type].specialSetting}:{" "}
+                  {specialSettingValue || "all"}
+                </>
+              )}
+            </div>
             <Handle
               type="source"
               position={Position.Right}
@@ -506,7 +513,7 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 };
 

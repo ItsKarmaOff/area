@@ -95,7 +95,7 @@ export async function processGitlabWebhook(
   }
 
   console.log("New GitLab event detected:", type);
-  console.log("Payload:", payload);
+  //console.log("Payload:", payload);
 
   switch (type) {
     case "deployment": {

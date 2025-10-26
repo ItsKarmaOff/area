@@ -81,13 +81,13 @@ async function pollCronJobs() {
 
         // Créer une nouvelle tâche cron
         try {
-          console.log(
-            `\n\nSetting up cron task for node ${nodeIdStr} with expression: ${cronExpression}`
-          );
+          //console.log(
+          //  `\nSetting up cron task for node ${nodeIdStr} with expression: ${cronExpression}`
+          //);
           const task = cron.schedule(cronExpression, async () => {
-            console.log(
-              `Cron trigger fired for node ${nodeIdStr} (${cronExpression})`
-            );
+            //console.log(
+            //  `Cron trigger fired for node ${nodeIdStr} (${cronExpression})`
+            //);
 
             const node: INodeCron = {
               _id: new Types.ObjectId(nodeIdStr),
@@ -99,9 +99,9 @@ async function pollCronJobs() {
           });
 
           activeCronTasks.set(nodeIdStr, task);
-          console.log(
-            `Cron task initialized for node ${nodeIdStr} with expression: ${cronExpression}`
-          );
+          //console.log(
+          //  `Cron task initialized for node ${nodeIdStr} with expression: ${cronExpression}`
+          //);
         } catch (error) {
           console.error(
             `Failed to create cron task for node ${nodeIdStr}:`,
