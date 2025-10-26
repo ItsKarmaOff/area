@@ -221,7 +221,7 @@ export function GitlabAction({ data }: { data: { label: string; nodeId: string }
 
   const isValidLabel = data.label in texts;
 
-  console.log('GitlabAction data:', data);
+  //console.log('GitlabAction data:', data);
 
   return (
     <View>

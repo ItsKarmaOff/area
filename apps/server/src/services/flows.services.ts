@@ -349,7 +349,7 @@ export async function executeFlowFromTrigger(
       isActive: true,
     });
 
-    console.log(`\n\nFound ${flows.length} flows with trigger ${triggerType}`);
+    console.log(`\nFound ${flows.length} flows with trigger ${triggerType}`);
     for (const flow of flows) {
       const nodes = flow.nodes.filter((node) => node.type === triggerType);
       if (nodes.length === 0) continue;
