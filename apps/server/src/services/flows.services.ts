@@ -2,29 +2,29 @@ import {
   FlowType,
   IEdge,
   IFlow,
+  IFlowVariables,
   INodeGithubCreateIssue,
   INodeGithubFork,
   INodeGithubRunWorkflow,
-  IFlowVariables,
   INodePosition,
   INodes,
+  ServiceType,
 } from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
 import {
-  Cron,
-  Google,
-  Discord,
-  GithubPush,
-  GithubFork,
-  Gitlab,
-  GithubCreateIssue,
-  GithubRunWorkflow,
-  nodeModelMap,
   AnyNodeDocument,
+  Cron,
+  Discord,
+  GithubCreateIssue,
+  GithubFork,
+  GithubPush,
+  GithubRunWorkflow,
+  Gitlab,
+  Google,
+  nodeModelMap,
 } from "../schemas/triggers.schema";
 import { User } from "../schemas/users.schema";
 import { AreaService } from "../schemas/areaServices.schema";
-import { ServiceType } from "@repo/types";
 import { Types } from "mongoose";
 
 import { sendDiscordMessage } from "./discord.services";
@@ -189,7 +189,7 @@ export async function updateFlowPosition(
   email: string,
   body: { position: INodePosition; nodeId: string }
 ) {
-  const updatedFlow = await Flow.findOneAndUpdate(
+  return Flow.findOneAndUpdate(
     {
       _id: flowId,
       email,
@@ -197,7 +197,6 @@ export async function updateFlowPosition(
     },
     { $set: { "nodes.$.position": body.position } }
   );
-  return updatedFlow;
 }
 
 export async function removeFlowEdge(
@@ -305,24 +304,30 @@ function categorizeError(
   return { message, type: "unknown" };
 }
 
-const ignoredKeys = ["_id", "flowId", "email"];
+const ignoredKeys = ["_id", "flowId", "email", "__v", "$__", "$isNew", "_doc"];
 
 function nodesMatch(
   nodeInformations: AnyNodeDocument,
   node: AnyNodeDocument
 ): boolean {
-  const keys = Object.keys(nodeInformations).filter(
+  const keys = Object.keys(node).filter(
     (key) => !ignoredKeys.includes(key)
-  ) as (keyof typeof nodeInformations)[];
+  ) as (keyof typeof node)[];
+
+  //console.log(Object.keys(node));
+  //console.log(nodeInformations, node);
 
   for (const key of keys) {
     const valueInformations = nodeInformations[key];
     const valueNode = node[key];
-    //console.log(`Comparing key: ${key}, Info value: ${valueInformations}, Node value: ${valueNode}`);
+    //console.log(
+    //  `Comparing key: ${key}, Info value: ${valueInformations}, Node value: ${valueNode}`
+    //);
 
     if (
-      valueInformations !== undefined &&
-      JSON.stringify(valueInformations) !== JSON.stringify(valueNode)
+      valueInformations === undefined ||
+      (valueNode !== "*" &&
+        JSON.stringify(valueInformations) !== JSON.stringify(valueNode))
     ) {
       //console.log(`Values do not match for key: ${key}`);
       return false;
@@ -352,7 +357,7 @@ export async function executeFlowFromTrigger(
       for (const node of nodes) {
         const model = nodeModelMap[node.type as FlowType];
         if (!model) continue;
-        const realNode = await model.findById(node.nodeId);
+        const realNode = await model.findById(node.nodeId).lean();
         //console.log(`Trigger node: ${nodeInformations._id} vs Real node: ${realNode?._id}`);
         if (
           !realNode ||

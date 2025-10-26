@@ -9,6 +9,7 @@ import {
   createGitlabIssue,
   processGitlabWebhook,
 } from "../services/gitlab.services";
+import { convertAllToSymbol, convertSymbolToAll } from "../utils/convert";
 
 /* Controller for GitLab nodes */
 
@@ -19,6 +20,9 @@ export async function createGitlabNode(req: Request, res: Response) {
       email,
       webhookType,
       repository,
+      status,
+      action,
+      type,
       issueTitle,
       issueDescription,
     } = req.body;
@@ -32,6 +36,9 @@ export async function createGitlabNode(req: Request, res: Response) {
       email,
       webhookType: webhookType || undefined,
       repository: repository || undefined,
+      status: convertAllToSymbol(status),
+      action: convertAllToSymbol(action),
+      type: convertAllToSymbol(type),
       issueTitle: issueTitle || undefined,
       issueDescription: issueDescription || undefined,
     });
@@ -52,7 +59,8 @@ export async function updateGitlabNode(req: Request, res: Response) {
   try {
     const { nodeId } = req.params;
     let { webhookType } = req.body;
-    const { repository, issueTitle, issueDescription } = req.body;
+    const { repository, issueTitle, issueDescription, status, action, type } =
+      req.body;
 
     if (repository) {
       const gitlabNode = await Gitlab.findById(nodeId);
@@ -147,13 +155,23 @@ export async function updateGitlabNode(req: Request, res: Response) {
           const alreadyExists = hooksRes.data.some(
             (h: { url: string }) => h.url === webhookUrl
           );
+
           if (!alreadyExists) {
             await axios.post(
               `https://gitlab.com/api/v4/projects/${encodeURIComponent(repository)}/hooks`,
               {
                 url: webhookUrl,
-                push_events: webhookType === "push",
+                deployment_events: webhookType === "deployment",
                 issues_events: webhookType === "issue",
+                job_events: webhookType === "job",
+                merge_requests_events: webhookType === "merge_request",
+                milestone_events: webhookType === "milestone",
+                note_events: webhookType === "note",
+                pipeline_events: webhookType === "pipeline",
+                push_events: webhookType === "push",
+                releases_events: webhookType === "release",
+                tag_push_events: webhookType === "tag",
+                wiki_page_events: webhookType === "wiki_page",
                 enable_ssl_verification: true,
               },
               {
@@ -175,6 +193,9 @@ export async function updateGitlabNode(req: Request, res: Response) {
       nodeId,
       {
         repository: repository || undefined,
+        status: convertAllToSymbol(status),
+        action: convertAllToSymbol(action),
+        type: convertAllToSymbol(type),
         issueTitle: issueTitle || undefined,
         issueDescription: issueDescription || undefined,
       },
@@ -204,6 +225,9 @@ export async function getGitlabNode(req: Request, res: Response) {
       success: true,
       webhookType: gitlabNode.webhookType,
       repository: gitlabNode.repository,
+      status: convertSymbolToAll(gitlabNode.status),
+      action: convertSymbolToAll(gitlabNode.action),
+      type: convertSymbolToAll(gitlabNode.type),
       issueTitle: gitlabNode.issueTitle,
       issueDescription: gitlabNode.issueDescription,
     });

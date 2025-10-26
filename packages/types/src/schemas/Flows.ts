@@ -54,8 +54,17 @@ export enum FlowType {
   createGithubIssue = "createGithubIssue",
   runGithubWorkflow = "runGithubWorkflow",
   /* GitLab Nodes */
+  eventGitlabDeployment = "eventGitlabDeployment",
+  eventGitlabIssue = "eventGitlabIssue",
+  eventGitlabJob = "eventGitlabJob",
+  eventGitlabMergeRequest = "eventGitlabMergeRequest",
+  eventGitlabMilestone = "eventGitlabMilestone",
+  eventGitlabNote = "eventGitlabNote",
+  eventGitlabPipeline = "eventGitlabPipeline",
   newGitlabPush = "newGitlabPush",
-  newGitlabIssue = "newGitlabIssue",
+  eventGitlabRelease = "eventGitlabRelease",
+  eventGitlabTag = "eventGitlabTag",
+  eventGitlabWikiPage = "eventGitlabWikiPage",
   createGitlabIssue = "createGitlabIssue",
 }
 
@@ -65,31 +74,60 @@ export interface IFlowVariables {
 
   // Depending on the trigger
 
-  author?: string; // Discord and GitHub
-  author_username?: string; // Discord
-  content?: string; // Discord
-  server?: string; // Discord
-  channel?: string; // Discord
+  id?: number; // eventGitlabDeployment, eventGitlabIssue, eventGitlabMergeRequest, eventGitlabMilestone, eventGitlabPipeline, eventGitlabRelease
+  title?: string; // eventGitlabDeployment, eventGitlabIssue, eventGitlabJob, eventGitlabMergeRequest, eventGitlabMilestone, eventGitlabPipeline, eventGitlabRelease, eventGitlabWikiPage
+  description?: string; // eventGitlabIssue, eventGitlabMergeRequest, eventGitlabMilestone, eventGitlabRelease
+  state?: string; // eventGitlabIssue, eventGitlabMergeRequest, eventGitlabMilestone
+  status?: string; // eventGitlabDeployment, eventGitlabJob, eventGitlabMergeRequest, eventGitlabPipeline
+  action?: string; // eventGitlabIssue, eventGitlabMergeRequest, eventGitlabMilestone, eventGitlabNote, eventGitlabJob, eventGitlabRelease, eventGitlabWikiPage
+  type?: string; // eventGitlabNote
+  url?: string; // eventGitlabDeployment, eventGitlabIssue, eventGitlabMergeRequest, eventGitlabNote, eventGitlabPipeline, eventGitlabRelease, eventGitlabWikiPage
+  retries?: number; // eventGitlabJob
+  source?: string; // eventGitlabMergeRequest, eventGitlabPipeline
+  target?: string; // eventGitlabMergeRequest
+  stages?: string[]; // eventGitlabPipeline
+  labels?: {
+    title: string;
+  }[]; // eventGitlabMergeRequest
+  assignees?: {
+    name: string;
+    username: string;
+  }[]; // eventGitlabMergeRequest
+  reviewers?: {
+    name: string;
+    username: string;
+  }[]; // eventGitlabMergeRequest
+  tag?: string; // eventGitlabRelease, eventGitlabTag
 
-  repository?: string; // GitHub and GitLab
+  created_at?: string; // eventGitlabJob, eventGitlabMergeRequest, eventGitlabMilestone, eventGitlabNote, eventGitlabPipeline, eventGitlabRelease
+  updated_at?: string; // eventGitlabMergeRequest, eventGitlabMilestone, eventGitlabNote
+  started_at?: string; // eventGitlabJob
+  finished_at?: string; // eventGitlabJob, eventGitlabPipeline
+  released_at?: string; // eventGitlabRelease
+  duration?: number; // eventGitlabJob, eventGitlabPipeline
+  start_date?: string; // eventGitlabMilestone
+  due_date?: string; // eventGitlabMilestone
+
+  author?: string; // newDiscordMessage, newGithubPush
+  author_username?: string; // newDiscordMessage
+  content?: string; // newDiscordMessage, eventGitlabNote, eventGitlabWikiPage
+  server?: string; // newDiscordMessage
+  channel?: string; // newDiscordMessage
+  message?: string; // eventGitlabTag, eventGitlabWikiPage
+
+  repository?: string; // GitHub (all) and GitLab (all)
 
   commits?: {
-    // GitLab
+    // newGitlabPush
     id: string;
     message: string;
     author: { name: string; email?: string };
     timestamp: string;
     url: string;
   }[];
+  commits_count?: number; // newGitlabPush
 
-  issue_id?: number; // GitLab
-  issue_title?: string; // GitLab
-  issue_description?: string; // GitLab
-  issue_state?: string; // GitLab
-  issue_action?: string; // GitLab
-  issue_url?: string; // GitLab
-
-  to?: string;
-  subject?: string;
-  body?: string;
+  to?: string; // receiveGoogleEmail
+  subject?: string; // receiveGoogleEmail
+  body?: string; // receiveGoogleEmail
 }

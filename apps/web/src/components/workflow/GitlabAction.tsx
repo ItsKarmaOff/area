@@ -5,28 +5,45 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogHeader,
-  DialogDescription,
 } from "../ui/dialog";
 import { Handle, Position } from "@xyflow/react";
 import { Button } from "../ui/button";
-import { ServiceType, INodeExecutionError } from "@repo/types";
-import { useState, useEffect } from "react";
+import {
+  FlowType,
+  INodeExecutionError,
+  ServiceType,
+  IAction,
+} from "@repo/types";
+import { useEffect, useState } from "react";
 import { fetchJSON, Methods } from "@/services/fetch";
 import toast from "react-hot-toast";
 import { Label } from "@radix-ui/react-label";
 import {
   Select,
-  SelectTrigger,
-  SelectValue,
   SelectContent,
   SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "../ui/select";
 import { NodeErrorWrapper } from "./NodeErrorWrapper";
+import { actions } from "@repo/actions";
 
-export type GitlabNodeType = "newGitlabPush" | "newGitlabIssue";
+export type GitlabNodeType =
+  | "eventGitlabDeployment"
+  | "eventGitlabIssue"
+  | "eventGitlabJob"
+  | "eventGitlabMergeRequest"
+  | "eventGitlabMilestone"
+  | "eventGitlabNote"
+  | "eventGitlabPipeline"
+  | "newGitlabPush"
+  | "eventGitlabRelease"
+  | "eventGitlabTag"
+  | "eventGitlabWikiPage";
 
 interface GitlabNodeConfiguratorProps {
   type: GitlabNodeType;
@@ -45,25 +62,200 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
   const { user, isAuthenticated } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [repository, setRepository] = useState("");
+  const [specialSettingValue, setSpecialSettingValue] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [repos, setRepos] = useState<
     { id: number; name: string; path_with_namespace: string }[]
   >([]);
   const [isLoadingRepos, setIsLoadingRepos] = useState(false);
   const texts = {
+    eventGitlabDeployment: {
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabDeployment
+      )?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabDeployment
+      )?.description,
+      variables: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabDeployment
+      )?.variables,
+      specialSetting: "status",
+      specialSettingChoices: [
+        "all",
+        "created",
+        "running",
+        "success",
+        "failed",
+        "canceled",
+      ], //KO
+      webhookType: "deployment",
+    },
+    eventGitlabIssue: {
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabIssue
+      )?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabIssue
+      )?.description,
+      variables: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabIssue
+      )?.variables,
+      specialSetting: "action",
+      specialSettingChoices: ["all", "open", "close", "reopen", "update"], //OK
+      webhookType: "issue",
+    },
+    eventGitlabJob: {
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabJob
+      )?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabJob
+      )?.description,
+      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabJob)
+        ?.variables,
+      specialSetting: "status",
+      specialSettingChoices: [
+        "all",
+        "running",
+        "pending",
+        "created",
+        "success",
+        "failed",
+        "canceled",
+      ], //KO
+      webhookType: "job",
+    },
+    eventGitlabMergeRequest: {
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabMergeRequest
+      )?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabMergeRequest
+      )?.description,
+      variables: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabMergeRequest
+      )?.variables,
+      specialSetting: "action",
+      specialSettingChoices: [
+        "all",
+        "open",
+        "close",
+        "reopen",
+        "update",
+        "approval",
+        "approved",
+        "unapproval",
+        "unapproved",
+        "merge",
+      ], //OK
+      webhookType: "merge_request",
+    },
+    eventGitlabMilestone: {
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabMilestone
+      )?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabMilestone
+      )?.description,
+      variables: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabMilestone
+      )?.variables,
+      specialSetting: "action",
+      specialSettingChoices: ["all", "create", "close", "reopen"], //OK
+      webhookType: "milestone",
+    },
+    eventGitlabNote: {
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabNote
+      )?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabNote
+      )?.description,
+      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabNote)
+        ?.variables,
+      specialSetting: "type",
+      specialSettingChoices: [
+        "all",
+        "Commit",
+        "MergeRequest",
+        "Issue",
+        "Snippet",
+        "WikiPage::Meta",
+      ], //OK
+      webhookType: "note",
+    },
+    eventGitlabPipeline: {
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabPipeline
+      )?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabPipeline
+      )?.description,
+      variables: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabPipeline
+      )?.variables,
+      specialSetting: "status",
+      specialSettingChoices: [
+        "all",
+        "running",
+        "success",
+        "failed",
+        "canceled",
+      ], //KO
+      webhookType: "pipeline",
+    },
     newGitlabPush: {
-      dialogTrigger: "New Gitlab Push",
-      dialogTitle: "New Push",
-      dialogDescription:
-        "Triggered when a push event occurs on a GitLab repository.",
+      dialogTitle: actions.find((a: IAction) => a.id === FlowType.newGitlabPush)
+        ?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.newGitlabPush
+      )?.description,
+      variables: actions.find((a: IAction) => a.id === FlowType.newGitlabPush)
+        ?.variables,
+      specialSetting: "",
+      specialSettingChoices: [],
       webhookType: "push",
     },
-    newGitlabIssue: {
-      dialogTrigger: "New Gitlab Issue",
-      dialogTitle: "New Issue",
-      dialogDescription:
-        "Triggered when an issue is created on a GitLab repository.",
-      webhookType: "issue",
+    eventGitlabRelease: {
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabRelease
+      )?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabRelease
+      )?.description,
+      variables: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabRelease
+      )?.variables,
+      specialSetting: "action",
+      specialSettingChoices: ["all", "create", "update", "delete"], //OK
+      webhookType: "release",
+    },
+    eventGitlabTag: {
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabTag
+      )?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabTag
+      )?.description,
+      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabTag)
+        ?.variables,
+      specialSetting: "",
+      specialSettingChoices: [],
+      webhookType: "tag",
+    },
+    eventGitlabWikiPage: {
+      dialogTitle: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabWikiPage
+      )?.title,
+      dialogDescription: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabWikiPage
+      )?.description,
+      variables: actions.find(
+        (a: IAction) => a.id === FlowType.eventGitlabWikiPage
+      )?.variables,
+      specialSetting: "action",
+      specialSettingChoices: ["all", "create", "update", "delete"], //OK
+      webhookType: "wiki_page",
     },
   };
 
@@ -93,6 +285,11 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
   useEffect(() => {
     if (nodeData) {
       setRepository(nodeData.repository || "");
+      if (nodeData[texts[type].specialSetting]) {
+        setSpecialSettingValue(nodeData[texts[type].specialSetting]);
+      } else {
+        setSpecialSettingValue("all");
+      }
     }
 
     if (!isGitlabConnected) return;
@@ -120,7 +317,11 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
         method: Methods.PUT,
         path: `/services/gitlab_api/node/${nodeDataProp.nodeId}`,
         token: "",
-        body: { webhookType: texts[type].webhookType, repository },
+        body: {
+          webhookType: texts[type].webhookType,
+          repository,
+          [texts[type].specialSetting]: specialSettingValue,
+        },
       });
       toast.success("GitLab action configuration saved!");
       setIsOpen(false);
@@ -140,7 +341,7 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
           onErrorClick={nodeDataProp.onErrorClick}
         >
           <div className="border-1 border-orange-300 p-2 rounded-lg">
-            <DialogTrigger>{texts[type].dialogTrigger}</DialogTrigger>
+            <DialogTrigger>{texts[type].dialogTitle}</DialogTrigger>
             {repository && (
               <div className="text-xs text-gray-400 mt-1 truncate">
                 Repository: {repository}
@@ -156,7 +357,7 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
 
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>GitLab - {texts[type].dialogTitle}</DialogTitle>
+            <DialogTitle>{texts[type].dialogTitle}</DialogTitle>
             <DialogDescription>
               {texts[type].dialogDescription}
             </DialogDescription>
@@ -209,8 +410,57 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
                       </SelectContent>
                     </Select>
                     <p className="text-xs text-gray-500">
-                      Select the repository to trigger on events.
+                      Select the repository to trigger on{" "}
+                      {texts[type].webhookType} events.
                     </p>
+                  </div>
+                  {texts[type].specialSetting !== "" && (
+                    <div className="grid gap-2">
+                      <Label
+                        htmlFor="specialSetting"
+                        className="text-sm font-medium"
+                      >
+                        {texts[type].specialSetting.charAt(0).toUpperCase() +
+                          texts[type].specialSetting.slice(1)}
+                      </Label>
+                      <Select
+                        value={specialSettingValue}
+                        onValueChange={setSpecialSettingValue}
+                        disabled={isLoadingRepos || !isGitlabConnected}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="all" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {texts[type].specialSettingChoices.map((choice) => (
+                            <SelectItem key={choice} value={choice}>
+                              {choice}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-gray-500">
+                        Select the {texts[type].specialSetting} to trigger on{" "}
+                        {texts[type].webhookType} events.
+                      </p>
+                    </div>
+                  )}
+                  <div>
+                    <Label className="text-sm font-medium">
+                      Available Variables
+                    </Label>
+                    <p className="text-xs text-gray-500">
+                      These variables will be available for use in subsequent
+                      reactions.
+                    </p>
+                    {texts[type].variables?.map((varName: string) => (
+                      <div
+                        key={varName}
+                        className="inline-block bg-gray-200 text-gray-800 text-xs font-mono px-2 py-1 rounded mr-2 mt-2"
+                      >
+                        {varName}
+                      </div>
+                    ))}
                   </div>
                 </div>
 

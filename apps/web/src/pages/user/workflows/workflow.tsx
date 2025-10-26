@@ -71,8 +71,17 @@ const nodeTypes: NodeTypes = {
   createGithubFork: CreateGithubFork,
   createGithubIssue: CreateGithubIssue,
   runGithubWorkflow: RunGithubWorkflow,
+  eventGitlabDeployment: GitlabAction,
+  eventGitlabIssue: GitlabAction,
+  eventGitlabJob: GitlabAction,
+  eventGitlabMergeRequest: GitlabAction,
+  eventGitlabMilestone: GitlabAction,
+  eventGitlabNote: GitlabAction,
+  eventGitlabPipeline: GitlabAction,
   newGitlabPush: GitlabAction,
-  newGitlabIssue: GitlabAction,
+  eventGitlabRelease: GitlabAction,
+  eventGitlabTag: GitlabAction,
+  eventGitlabWikiPage: GitlabAction,
   createGitlabIssue: createGitlabIssue,
 };
 

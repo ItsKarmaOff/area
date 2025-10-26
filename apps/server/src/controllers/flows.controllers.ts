@@ -86,12 +86,10 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
       email: user.email,
       flowId: new mongoose.Types.ObjectId(id),
     });
-  if (body.type === FlowType.newDiscordMessage)
-    node = await t_srvc.createNodeDiscord({
-      email: user.email,
-      flowId: new mongoose.Types.ObjectId(id),
-    });
-  if (body.type === FlowType.sendDiscordMessage)
+  if (
+    body.type === FlowType.newDiscordMessage ||
+    body.type === FlowType.sendDiscordMessage
+  )
     node = await t_srvc.createNodeDiscord({
       email: user.email,
       flowId: new mongoose.Types.ObjectId(id),
@@ -116,17 +114,20 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
       email: user.email,
       flowId: new mongoose.Types.ObjectId(id),
     });
-  if (body.type === FlowType.newGitlabPush)
-    node = await t_srvc.createNodeGitlab({
-      email: user.email,
-      flowId: new mongoose.Types.ObjectId(id),
-    });
-  if (body.type === FlowType.newGitlabIssue)
-    node = await t_srvc.createNodeGitlab({
-      email: user.email,
-      flowId: new mongoose.Types.ObjectId(id),
-    });
-  if (body.type === FlowType.createGitlabIssue)
+  if (
+    body.type === FlowType.eventGitlabDeployment ||
+    body.type === FlowType.eventGitlabIssue ||
+    body.type === FlowType.eventGitlabJob ||
+    body.type === FlowType.eventGitlabMergeRequest ||
+    body.type === FlowType.eventGitlabMilestone ||
+    body.type === FlowType.eventGitlabNote ||
+    body.type === FlowType.eventGitlabPipeline ||
+    body.type === FlowType.newGitlabPush ||
+    body.type === FlowType.eventGitlabRelease ||
+    body.type === FlowType.eventGitlabTag ||
+    body.type === FlowType.eventGitlabWikiPage ||
+    body.type === FlowType.createGitlabIssue
+  )
     node = await t_srvc.createNodeGitlab({
       email: user.email,
       flowId: new mongoose.Types.ObjectId(id),
