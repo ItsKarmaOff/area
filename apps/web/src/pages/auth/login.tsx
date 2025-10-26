@@ -17,7 +17,7 @@ function Login() {
       toast.success(`You are logged in!`);
     }
     queryClient.invalidateQueries({ queryKey: ["me"] });
-    navigate("/");
+    navigate("/user/dashboard");
   }
 
   const mutation = useMutation({

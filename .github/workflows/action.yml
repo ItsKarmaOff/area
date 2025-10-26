@@ -86,8 +86,7 @@ jobs:
             - name: Commit and push
               run: |
                 git add -u
-                git commit -m "STYLE: reformat the code" || echo "::notice title=Reformatting:: The code is already formatted."
-                git push && echo "::notice title=Reformatting:: Code reformatted and pushed successfully."
+                (git commit -m "STYLE: reformat the code" && git push && echo "::notice title=Reformatting:: Code reformatted and pushed successfully.") || echo "::notice title=Reformatting:: The code is already formatted."
               env:
                 GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     ###########################################################################
