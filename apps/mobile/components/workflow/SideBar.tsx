@@ -83,8 +83,7 @@ export const SideBar = ({ isOpen, onClose, handleNewNodes }: Props) => {
 
             {sections.names.map((name) => {
               const list = sections.bySection[name] || [];
-              const open =
-                expanded[name] ?? (q.length > 0 ? true : list.length <= 6 ? true : false);
+              const open = expanded[name] ?? (q.length > 0 ? true : list.length <= 6);
               return (
                 <View key={name} className="py-3">
                   <TouchableOpacity
