@@ -46,14 +46,16 @@ jobs:
               with:
                 node-version: 22.19.0
             - name: Install dependencies
-              run: pnpm install
+              run: |
+                pnpm install
+                cd apps/mobile
+                pnpm install
+                npm install
 
             - name: Format code and check compilation (build, lint and debug)
               run: | 
                 pnpm run full-build
                 cd apps/mobile
-                pnpm install
-                npm install
                 pnpm run lint
                 echo "::notice title=Compilation:: Compilation completed successfully."
             
