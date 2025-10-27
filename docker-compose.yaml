@@ -7,8 +7,6 @@ services:
       - "8080:8080"
     env_file:
       - apps/server/.env
-    volumes:
-      - ./apps/server/dist:/app/apps/server/dist:ro  # Mount dist folder for live updates
 
   client_mobile:
     build: apps/mobile/
@@ -29,8 +27,7 @@ services:
     env_file:
       - apps/web/.env
     volumes:
-      - shared-apk:/app/src
-      - ./apps/web/dist:/app/src:ro  # Mount dist folder for live updates
+      - shared-apk:/app/src/public
 
 volumes:
   shared-apk:

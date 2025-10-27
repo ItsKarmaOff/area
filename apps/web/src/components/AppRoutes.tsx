@@ -7,6 +7,8 @@ import Dashboard from "@/pages/user/dashboard/dashboard";
 import { Route, Routes } from "react-router-dom";
 import ProtectedRoutes from "./ProtectedRoutes";
 import Workflow from "@/pages/user/workflows/workflow";
+import APKDownload from "@/pages/apk";
+import NotFound from "@/pages/notFound";
 
 function AppRoutes() {
   return (
@@ -21,6 +23,9 @@ function AppRoutes() {
       <Route path="/forgotPassword" element={<ForgotPassword />} />
       <Route path="/resetPassword" element={<ResetPassword />} />
       <Route path="/workflow" element={<Workflow />} />
+      <Route path="/mobile" element={<APKDownload />} />
+      <Route path="/client.apk" element={<APKDownload />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
