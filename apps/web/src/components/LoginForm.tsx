@@ -47,6 +47,11 @@ export function LoginForm({
     });
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    mutation.mutate(loginData);
+  };
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
@@ -55,7 +60,7 @@ export function LoginForm({
           <CardDescription>Login with your Google account</CardDescription>
         </CardHeader>
         <CardContent>
-          <form>
+          <form onSubmit={handleSubmit}>
             <div className="grid gap-6">
               <div className="flex flex-col gap-4">
                 <div className="w-full flex justify-center">
@@ -103,13 +108,7 @@ export function LoginForm({
                   />
                 </div>
 
-                <Button
-                  onClick={() => {
-                    mutation.mutate(loginData);
-                  }}
-                  type="button"
-                  className="w-full"
-                >
+                <Button type="submit" className="w-full">
                   Login
                 </Button>
               </div>

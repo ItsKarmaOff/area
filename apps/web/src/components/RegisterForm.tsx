@@ -29,11 +29,16 @@ export function RegisterForm({
     mutation.mutate(registerData);
   }
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleConfirmPassword();
+  };
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardContent>
-          <form>
+          <form onSubmit={handleSubmit}>
             <div className="grid gap-6">
               <div className="flex justify-center">
                 <span className="bg-card text-black text-xl relative z-10 px-2">
@@ -116,13 +121,7 @@ export function RegisterForm({
                   ) : null}
                 </div>
 
-                <Button
-                  onClick={() => {
-                    handleConfirmPassword();
-                  }}
-                  type="button"
-                  className="w-full"
-                >
+                <Button type="submit" className="w-full">
                   Register
                 </Button>
               </div>
