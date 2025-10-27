@@ -69,29 +69,6 @@ async function fetchSavedTracks(accessToken: string, limit = 20) {
   }
 }
 
-async function fetchPlaylistTracks(accessToken: string, playlist_id: string) {
-  try {
-    const response = await fetch(
-      `https://api.spotify.com/v1/playlists/${playlist_id}`,
-      {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Spotify API error: ${response.statusText}`);
-    }
-
-    const data = await response.json();
-    return data.items || [];
-  } catch (error) {
-    console.error("Error fetching saved tracks:", error);
-    return [];
-  }
-}
-
 export async function pollSpotifySavedTracks() {
   try {
     const flows = await Flow.find({
@@ -124,14 +101,17 @@ export async function pollSpotifySavedTracks() {
       if (!userLastTrackIds.has(userKey)) {
         userLastTrackIds.set(
           userKey,
-          new Set(savedTracks.map((item: any) => item.track.id))
+          new Set(
+            savedTracks.map((item: { track: { id: string } }) => item.track.id)
+          )
         );
         continue;
       }
 
       const previousTrackIds = userLastTrackIds.get(userKey)!;
       const newTracks = savedTracks.filter(
-        (item: any) => !previousTrackIds.has(item.track.id)
+        (item: { track: { id: string } }) =>
+          !previousTrackIds.has(item.track.id)
       );
       if (newTracks.length > 0) {
         console.log(
