@@ -46,6 +46,8 @@ import CreateGithubIssue from "@/components/workflow/CreateGithubIssue";
 import RunGithubWorkflow from "@/components/workflow/RunGithubWorkflow";
 import GitlabAction from "@/components/workflow/GitlabAction";
 import createGitlabIssue from "@/components/workflow/CreateGitlabIssue";
+import { NewSpotifySavedTrack } from "@/components/workflow/NewSpotifySavedTrack";
+import { AddSpotifyTrackToPlaylist } from "@/components/workflow/AddSpotifyTrackToPlaylist";
 import { Types } from "mongoose";
 
 type FlowNodeData = {
@@ -83,6 +85,8 @@ const nodeTypes: NodeTypes = {
   eventGitlabTag: GitlabAction,
   eventGitlabWikiPage: GitlabAction,
   createGitlabIssue: createGitlabIssue,
+  newSpotifySavedTrack: NewSpotifySavedTrack,
+  addSpotifyTrackToPlaylist: AddSpotifyTrackToPlaylist,
 };
 
 function Workflow() {
