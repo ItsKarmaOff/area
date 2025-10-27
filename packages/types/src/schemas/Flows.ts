@@ -66,6 +66,9 @@ export enum FlowType {
   eventGitlabTag = "eventGitlabTag",
   eventGitlabWikiPage = "eventGitlabWikiPage",
   createGitlabIssue = "createGitlabIssue",
+  /* Spotify Nodes */
+  newSpotifySavedTrack = "newSpotifySavedTrack",
+  addSpotifyTrackToPlaylist = "addSpotifyTrackToPlaylist",
 }
 
 export interface IFlowVariables {
@@ -83,6 +86,7 @@ export interface IFlowVariables {
   type?: string; // eventGitlabNote
   url?: string; // eventGitlabDeployment, eventGitlabIssue, eventGitlabMergeRequest, eventGitlabNote, eventGitlabPipeline, eventGitlabRelease, eventGitlabWikiPage
   retries?: number; // eventGitlabJob
+  track_uri?: string;
   source?: string; // eventGitlabMergeRequest, eventGitlabPipeline
   target?: string; // eventGitlabMergeRequest
   stages?: string[]; // eventGitlabPipeline
