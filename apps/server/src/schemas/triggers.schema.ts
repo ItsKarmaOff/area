@@ -150,6 +150,8 @@ export type AnyNodeDocument =
   | INodeDiscord
   | INodeNewGithubPush
   | INodeGithubFork
+  | INodeGithubCreateIssue
+  | INodeGithubRunWorkflow
   | INodeGitlab;
 
 export const nodeModelMap: Record<
