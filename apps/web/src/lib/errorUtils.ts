@@ -20,9 +20,7 @@ export function parseErrorMessage(error: unknown): string {
         .map((err: { msg?: string }) => err.msg)
         .filter(Boolean);
 
-      return messages.length > 0
-        ? messages.join(", ")
-        : "Validation failed";
+      return messages.length > 0 ? messages.join(", ") : "Validation failed";
     }
 
     // If message is a string
@@ -41,9 +39,7 @@ export function parseErrorMessage(error: unknown): string {
         .map((err: { msg?: string }) => err.msg)
         .filter(Boolean);
 
-      return messages.length > 0
-        ? messages.join(", ")
-        : "Validation failed";
+      return messages.length > 0 ? messages.join(", ") : "Validation failed";
     }
 
     // If message is a string

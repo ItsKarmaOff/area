@@ -51,7 +51,8 @@ function Home() {
     try {
       const res = await fetch("/apk/client.apk");
       if (!res.ok) throw new Error("Failed to fetch APK");
-      if (res.headers.get("Content-Type") === "text/html") throw new Error("APK not found");
+      if (res.headers.get("Content-Type") === "text/html")
+        throw new Error("APK not found");
       const blob = await res.blob();
       const apkUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -65,7 +66,9 @@ function Home() {
       console.error("Download failed:", err);
       try {
         // Show a toast to inform the user the APK download failed
-        toast.error(`Échec du téléchargement de l'APK${err ? `: ${String(err)}` : ""}`);
+        toast.error(
+          `Échec du téléchargement de l'APK${err ? `: ${String(err)}` : ""}`
+        );
       } catch (e) {
         // swallow any toast-related errors to avoid breaking UI
         console.error("Toast failed:", e);
@@ -83,15 +86,15 @@ function Home() {
             <span className="block mt-2 bg-gradient-to-r from-red-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
               without limits
             </span>
-
             <div className="mx-auto mt-4 h-1 w-28 rounded-full bg-gradient-to-r from-red-500 via-purple-600 to-blue-500 opacity-90" />
-
             <span className="block">
               <span
                 key={currentIdx}
                 aria-live="polite"
                 className={`bg-gradient-to-r from-red-600 via-purple-600 to-blue-600 bg-clip-text text-transparent font-semibold transition-all duration-500 transform ${
-                  visible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1"
+                  visible
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 -translate-y-1"
                 } text-lg md:text-xl`}
               >
                 {texts[currentIdx]}
