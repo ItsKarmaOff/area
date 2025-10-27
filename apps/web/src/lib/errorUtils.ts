@@ -9,12 +9,14 @@ export function parseErrorMessage(error: unknown): string {
 
   // If error is an Error object
   if (error instanceof Error) {
-    // Check if the error has a message property
-    const errorObj = error as Error & { message: unknown };
+    // Check if the error has a rawMessage property (from FetchError)
+    const errorObj = error as Error & { rawMessage?: unknown };
+
+    const messageToCheck = errorObj.rawMessage || errorObj.message;
 
     // If message is an array of validation errors
-    if (Array.isArray(errorObj.message)) {
-      const messages = errorObj.message
+    if (Array.isArray(messageToCheck)) {
+      const messages = messageToCheck
         .map((err: { msg?: string }) => err.msg)
         .filter(Boolean);
 
@@ -24,8 +26,8 @@ export function parseErrorMessage(error: unknown): string {
     }
 
     // If message is a string
-    if (typeof errorObj.message === "string") {
-      return errorObj.message;
+    if (typeof messageToCheck === "string") {
+      return messageToCheck;
     }
   }
 
