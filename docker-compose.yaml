@@ -29,8 +29,8 @@ services:
     env_file:
       - apps/web/.env
     volumes:
+      - shared-apk:/app/src
       - ./apps/web/dist:/app/src:ro  # Mount dist folder for live updates
-      - shared-apk:/app/apk
 
 volumes:
   shared-apk:
