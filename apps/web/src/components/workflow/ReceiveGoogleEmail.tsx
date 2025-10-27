@@ -11,14 +11,21 @@ import { Button } from "../ui/button";
 import { useAuth } from "@/context/auth/auth";
 import { areaServices } from "@/services/areaService";
 import { useQuery } from "@tanstack/react-query";
-import { ServiceType } from "@repo/types";
+import { ServiceType, INodeExecutionError } from "@repo/types";
 import { useState } from "react";
 import { fetchJSON, Methods } from "@/services/fetch";
 import toast from "react-hot-toast";
+import { NodeErrorWrapper } from "./NodeErrorWrapper";
 
 // eslint-disable-next-line no-empty-pattern
-export function ReceiveGoogleEmail({}: React.ComponentProps<"div"> & {
-  data: { nodeId: string };
+export function ReceiveGoogleEmail({
+  data: nodeData,
+}: React.ComponentProps<"div"> & {
+  data: {
+    nodeId: string;
+    lastExecutionError?: INodeExecutionError | null;
+    onErrorClick?: (nodeId: string) => void;
+  };
 }) {
   const { user, isAuthenticated } = useAuth();
   const [googleInfo, setGoogleInfo] = useState<{ email: string } | null>(null);
@@ -44,21 +51,27 @@ export function ReceiveGoogleEmail({}: React.ComponentProps<"div"> & {
   return (
     <div>
       <Dialog onOpenChange={handleDialogOpenChange}>
-        <div className="border border-red-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
-          <DialogTrigger className="text-sm font-medium text-gray-700 hover:text-red-600">
-            Gmail received
-          </DialogTrigger>
-          <Handle
-            type="source"
-            position={Position.Right}
-            className="w-3 h-3 bg-red-500"
-          />
-          <Handle
-            type="target"
-            position={Position.Bottom}
-            className="w-3 h-3 bg-gray-400"
-          />
-        </div>
+        <NodeErrorWrapper
+          nodeId={nodeData.nodeId}
+          error={nodeData.lastExecutionError}
+          onErrorClick={nodeData.onErrorClick}
+        >
+          <div className="border border-red-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
+            <DialogTrigger className="text-sm font-medium text-gray-700 hover:text-red-600">
+              Gmail received
+            </DialogTrigger>
+            <Handle
+              type="source"
+              position={Position.Right}
+              className="w-3 h-3 bg-red-500"
+            />
+            <Handle
+              type="target"
+              position={Position.Bottom}
+              className="w-3 h-3 bg-gray-400"
+            />
+          </div>
+        </NodeErrorWrapper>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Gmail - Email received</DialogTitle>
