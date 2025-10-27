@@ -363,6 +363,48 @@ async function consentToGitLab(req: AuthenticatedRequest, res: Response) {
   }
 }
 
+async function consentToSpotify(req: AuthenticatedRequest, res: Response) {
+  try {
+    const user: IUser = req.user;
+    const redirect_uri = `${process.env.SERVER_PUBLIC_URL}/services/spotify/callback`;
+
+    if (!process.env.JWT_SECRET) {
+      console.error("JWT_SECRET is not defined in environment variables");
+      return res.status(500).json(errorF("Server configuration error"));
+    }
+
+    const state = jwt.sign(
+      { userId: user._id, type: req.body.type },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "10m",
+      }
+    );
+
+    const scopes = [
+      "user-library-read",
+      "playlist-modify-public",
+      "playlist-modify-private",
+    ].join(" ");
+
+    const params = new URLSearchParams({
+      client_id: process.env.VITE_SPOTIFY_CLIENT_ID!,
+      redirect_uri: redirect_uri,
+      response_type: "code",
+      scope: scopes,
+      state,
+    });
+
+    const url = `https://accounts.spotify.com/authorize?${params.toString()}`;
+    return res.json({ url: url });
+  } catch (error) {
+    console.error("Error in consentToSpotify:", error);
+    return res
+      .status(500)
+      .json(errorF("Failed to generate Spotify consent URL"));
+  }
+}
+
 export async function thirdServicesUrl(
   req: AuthenticatedRequest,
   res: Response
@@ -385,6 +427,8 @@ export async function thirdServicesUrl(
     return consentToDiscord(req, res);
   } else if (provider == "gitlab") {
     return consentToGitLab(req, res);
+  } else if (provider == "spotify") {
+    return consentToSpotify(req, res);
   } else {
     return res
       .status(500)
@@ -809,6 +853,69 @@ async function linkGitLabService(req: Request, res: Response) {
   }
 }
 
+async function linkSpotifyService(req: Request, res: Response) {
+  const code = req.query.code as string;
+  const state = req.query.state as string;
+  if (!code || !state) {
+    return res.status(400).json(errorF("code or state is missing."));
+  }
+  let payload;
+  try {
+    payload = jwt.verify(state, process.env.JWT_SECRET!);
+  } catch (err) {
+    return res.status(400).json(errorF("Invalid state"));
+  }
+  const user_id = (payload as jwt.JwtPayload).userId;
+  const type = (payload as jwt.JwtPayload).type;
+  if (!(await u_srvc.findUsersById(user_id))) {
+    return res.status(400).json(errorF("User in payload doesn't exist."));
+  }
+
+  const authHeader = Buffer.from(
+    `${process.env.VITE_SPOTIFY_CLIENT_ID}:${process.env.VITE_SPOTIFY_CLIENT_SECRET}`
+  ).toString("base64");
+
+  const params = new URLSearchParams({
+    grant_type: "authorization_code",
+    code,
+    redirect_uri: `${process.env.SERVER_PUBLIC_URL}/services/spotify/callback`,
+  });
+
+  const response = await fetch(`https://accounts.spotify.com/api/token`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Authorization: `Basic ${authHeader}`,
+    },
+    body: params,
+  });
+
+  const tokens: ITokenResponse = await response.json();
+
+  if ("error" in tokens) {
+    console.error("Spotify token error:", tokens);
+    return res.status(400).json(errorF(tokens.error_description));
+  }
+
+  try {
+    await srvc.createService({
+      userId: user_id,
+      type: ServiceType.spotify,
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token || null,
+      expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
+    });
+
+    if (type === "mobile") {
+      return res.redirect("area://dashboard?connected=spotify");
+    }
+    return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
+  } catch (error) {
+    console.error("Spotify OAuth error:", error);
+    return res.status(500).json(errorF("Failed to exchange code for tokens"));
+  }
+}
+
 export async function thirdServicesCallback(req: Request, res: Response) {
   const { provider } = req.params;
   if (!provider) {
@@ -829,6 +936,8 @@ export async function thirdServicesCallback(req: Request, res: Response) {
     return linkDiscordService(req, res);
   } else if (provider == "gitlab") {
     return linkGitLabService(req, res);
+  } else if (provider == "spotify") {
+    return linkSpotifyService(req, res);
   } else {
     return res
       .status(500)

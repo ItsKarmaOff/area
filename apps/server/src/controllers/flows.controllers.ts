@@ -18,6 +18,7 @@ import {
   INodeGithubCreateIssue,
   INodeGithubRunWorkflow,
   INodeGitlab,
+  INodeSpotify,
 } from "@repo/types";
 import { AuthenticatedRequest } from "../types/express";
 
@@ -66,6 +67,7 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
     | INodeGithubCreateIssue
     | INodeGithubRunWorkflow
     | INodeGitlab
+    | INodeSpotify
     | null = null;
 
   if (body.type === FlowType.triggerSchedule)
@@ -129,6 +131,14 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
     body.type === FlowType.createGitlabIssue
   )
     node = await t_srvc.createNodeGitlab({
+      email: user.email,
+      flowId: new mongoose.Types.ObjectId(id),
+    });
+  if (
+    body.type === FlowType.newSpotifySavedTrack ||
+    body.type === FlowType.addSpotifyTrackToPlaylist
+  )
+    node = await t_srvc.createNodeSpotify({
       email: user.email,
       flowId: new mongoose.Types.ObjectId(id),
     });
