@@ -15,6 +15,7 @@ import { ServiceType } from "@repo/types";
 import { fetchJSON, Methods } from "@/services/fetch";
 import toast from "react-hot-toast";
 
+// eslint-disable-next-line no-empty-pattern
 export function NewSpotifySavedTrack({}: React.ComponentProps<"div"> & {
   data: { nodeId: string };
 }) {
@@ -61,7 +62,8 @@ export function NewSpotifySavedTrack({}: React.ComponentProps<"div"> & {
                   </span>
                 </div>
                 <p className="text-sm text-gray-600">
-                  This trigger will activate when you save a new track to your library.
+                  This trigger will activate when you save a new track to your
+                  library.
                 </p>
               </div>
             ) : (
