@@ -21,6 +21,7 @@ import {
   GithubRunWorkflow,
   Gitlab,
   Google,
+  Spotify,
   nodeModelMap,
 } from "../schemas/triggers.schema";
 import { User } from "../schemas/users.schema";
@@ -34,6 +35,7 @@ import {
   executeWorkflowDispatch,
 } from "../controllers/github.controllers";
 import { sendGoogleEmail } from "./google.services";
+import { addTrackToPlaylist } from "./spotify.services";
 import { replaceVariable } from "../utils/replaceVariable";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
@@ -111,6 +113,10 @@ async function cleanupSpecializedData(
       await GithubCreateIssue.findOneAndDelete({ _id: nodeId }),
     runGithubWorkflow: async () =>
       await GithubRunWorkflow.findOneAndDelete({ _id: nodeId }),
+    newSpotifySavedTrack: async () =>
+      await Spotify.findOneAndDelete({ _id: nodeId }),
+    addSpotifyTrackToPlaylist: async () =>
+      await Spotify.findOneAndDelete({ _id: nodeId }),
   };
   const cleanupFn = cleanupMap[nodeType as keyof typeof cleanupMap];
   if (cleanupFn) {
@@ -660,6 +666,49 @@ async function executeNodeAction(
           replaceVariable(gitlabNode.issueDescription, variables)
         );
         console.log(`New issue for ${gitlabNode.repository}`);
+        break;
+      }
+
+      case FlowType.addSpotifyTrackToPlaylist: {
+        const spotifyNode = await Spotify.findById(node.nodeId);
+        if (!spotifyNode || !spotifyNode.playlistId || !spotifyNode.email) {
+          console.log("Spotify node not configured, skipping");
+          return;
+        }
+
+        const user = await User.findOne({ email: spotifyNode.email });
+        if (!user) {
+          console.log("user not found");
+          return;
+        }
+
+        const spotifyService = await AreaService.findOne({
+          userId: user._id,
+          type: ServiceType.spotify,
+        });
+
+        if (!spotifyService || !spotifyService.accessToken) {
+          console.log("Spotify service not found");
+          return;
+        }
+
+        const trackUri = replaceVariable(
+          spotifyNode.trackUri || variables.track_uri || "",
+          variables
+        );
+
+        if (!trackUri) {
+          console.log("No track URI provided");
+          return;
+        }
+
+        await addTrackToPlaylist({
+          playlistId: spotifyNode.playlistId,
+          trackUri: trackUri,
+          accessToken: spotifyService.accessToken,
+        });
+
+        console.log(`Track added to playlist ${spotifyNode.playlistId}`);
         break;
       }
 
