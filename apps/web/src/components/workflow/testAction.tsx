@@ -26,7 +26,8 @@ export function TestAction({
       <AreaNode
         action={action}
         node={props.data}
-        color="yellow-500"
+        borderColor="border-orange-500"
+        hoverTextColor="hover:text-orange-500"
         subtitle="New Issue"
         isAction={action?.type === ActionType.action}
       >

@@ -1,9 +1,8 @@
-import { IAction } from "@repo/types";
+import { ActionType, IAction, INodeExecutionError } from "@repo/types";
 import { NodeErrorWrapper } from "@/components/workflow/NodeErrorWrapper";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Handle, Position } from "@xyflow/react";
 import { ReactNode, useState } from "react";
-import { INodeExecutionError } from "@repo/types";
 
 type FlowNodeData = {
   label: string;
@@ -15,7 +14,8 @@ type FlowNodeData = {
 type AreaNodeProps = {
   action: IAction;
   node: FlowNodeData;
-  color?: string;
+  borderColor?: string;
+  hoverTextColor?: string;
   subtitle?: string;
   isAction: boolean;
   children?: ReactNode;
@@ -24,15 +24,13 @@ type AreaNodeProps = {
 export function AreaNode({
   action,
   node,
-  color = "gray-300",
+  borderColor = "border-gray-300",
+  hoverTextColor = "",
   subtitle,
-  isAction = false,
   children,
 }: AreaNodeProps) {
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
   const Icon = action.icon;
-  const hoverTextColor = "hover:text-" + color;
-  const borderColor = "border-" + color;
 
   return (
     <>
@@ -42,11 +40,14 @@ export function AreaNode({
           error={node.lastExecutionError}
           onErrorClick={node.onErrorClick}
         >
-
           {/* Moveable Box */}
-          <div className={`border ${borderColor} rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow`}>
-            <DialogTrigger className={`flex items-center gap-2 text-sm font-medium ${hoverTextColor} transition-colors duration-300`}>
-              <Icon className="w-4 h-4"/>
+          <div
+            className={`border ${borderColor} rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow`}
+          >
+            <DialogTrigger
+              className={`flex items-center gap-2 text-sm font-medium ${hoverTextColor} transition-colors duration-300`}
+            >
+              <Icon className="w-4 h-4" />
               <span>{action.title}</span>
             </DialogTrigger>
 
@@ -56,28 +57,19 @@ export function AreaNode({
               </div>
             )}
 
-            {isAction ? (
-              <Handle
-                type="source"
-                position={Position.Right}
-              />
+            {action.type === ActionType.action ? (
+              <Handle type="source" position={Position.Right} />
             ) : (
               <>
-                <Handle
-                  type="target"
-                  position={Position.Left}
-                />
-                <Handle
-                  type="source"
-                  position={Position.Right}
-                />
+                <Handle type="target" position={Position.Left} />
+                <Handle type="source" position={Position.Right} />
               </>
             )}
           </div>
 
           {children}
-
         </NodeErrorWrapper>
       </Dialog>
-    </>);
+    </>
+  );
 }
