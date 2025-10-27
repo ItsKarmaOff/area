@@ -47,6 +47,7 @@ import RunGithubWorkflow from "@/components/workflow/RunGithubWorkflow";
 import GitlabAction from "@/components/workflow/GitlabAction";
 import createGitlabIssue from "@/components/workflow/CreateGitlabIssue";
 import { Types } from "mongoose";
+import TestAction from "@/components/workflow/testAction";
 
 type FlowNodeData = {
   label: string;
@@ -79,10 +80,10 @@ const nodeTypes: NodeTypes = {
   eventGitlabNote: GitlabAction,
   eventGitlabPipeline: GitlabAction,
   newGitlabPush: GitlabAction,
-  eventGitlabRelease: GitlabAction,
+  eventGitlabRelease: TestAction, //GitlabAction,
   eventGitlabTag: GitlabAction,
   eventGitlabWikiPage: GitlabAction,
-  createGitlabIssue: createGitlabIssue,
+  createGitlabIssue: TestAction, //createGitlabIssue,
 };
 
 function Workflow() {
