@@ -303,7 +303,7 @@ function Workflow() {
   }
 
   return (
-    <div className="w-screen h-screen relative">
+    <div className="h-[90vh] relative">
       <div className="absolute inset-0">
         <ReactFlow
           nodes={nodes}
