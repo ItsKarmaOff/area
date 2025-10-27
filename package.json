@@ -6,7 +6,9 @@
     "lint": "turbo run build && turbo run lint",
     "test": "turbo run test --filter=server",
     "start": "turbo run start",
-    "format": "prettier --write \"**/*.{js,jsx,ts,tsx}\" --write"
+    "format": "prettier --write \"**/*.{js,jsx,ts,tsx}\" --write",
+    "debug": "turbo run debug --filter=server",
+    "full-build": "pnpm run format && pnpm run build && pnpm run lint && pnpm run debug"
   },
   "devDependencies": {
     "eslint": "^8.57.0",

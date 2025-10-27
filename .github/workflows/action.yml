@@ -1,5 +1,5 @@
 ############################ CONFIGURATION ####################################
-name: actionArea
+name: Area
 
 on: [push, pull_request]
 
@@ -26,8 +26,9 @@ jobs:
                 .github/scripts/check_commit "$COMMIT_MSG"
     ###########################################################################
 
-    ######################## BUILD ############################################
-    check_buildTurbo:
+
+    ######################## COMPILATION / REFORMAT ###########################
+    check_compilation_and_reformat_code:
         runs-on: self-hosted
         needs: check_commit
 
@@ -45,14 +46,56 @@ jobs:
               with:
                 node-version: 22.19.0
             - name: Install dependencies
-              run: pnpm install
+              run: |
+                pnpm install
+                cd apps/mobile
+                pnpm install
+                npm install
 
-            - name: Build
-              run: pnpm run build
+            - name: Format code and check compilation (build, lint and debug)
+              run: | 
+                pnpm run full-build
+                cd apps/mobile
+                pnpm run lint
+                echo "::notice title=Compilation:: Compilation completed successfully."
+            
 
-    check_buildMobile:
+            - name: Configure branch for push
+              run: |
+                # Ensure local branch is force-synced with remote to avoid push conflicts
+                echo "Syncing local branch with remote branch (force)"
+                # Determine branch robustly: prefer GITHUB_HEAD_REF (PR), otherwise strip refs/heads/ from GITHUB_REF (push).
+                # If still empty, fallback to the remote's default branch (origin/HEAD).
+                BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}"
+                if [ -z "$BRANCH" ]; then
+                    echo "Branch not found in environment; detecting remote default branch"
+                    git fetch origin --no-tags --prune || true
+                    BRANCH=$(git remote show origin | awk -F': ' '/HEAD branch/ {print $2; exit}')
+                fi
+                echo "Detected branch: ${BRANCH:-<none>}"
+                # Ensure we have a local branch to avoid detached HEAD: create/update local branch and align to origin/<branch>
+                git fetch origin "$BRANCH" || git fetch --all
+                git checkout -B "$BRANCH"
+                git reset --hard "origin/$BRANCH" || git reset --hard origin/HEAD
+            - name: Configure Git
+              run: |
+                git config --global user.email "action@github.com"
+                git config --global user.name "GitHub Actions"
+                git config --global --add safe.directory $(pwd)
+                git config --global push.autoSetupRemote true
+            - name: Commit and push
+              run: |
+                git add -u
+                (git commit -m "STYLE: reformat the code" && git push && echo "::notice title=Reformatting:: Code reformatted and pushed successfully.") || echo "::notice title=Reformatting:: The code is already formatted."
+              env:
+                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    ###########################################################################
+
+
+    ######################## DEPLOY MOBILE ####################################
+    deploy_mobile:
         runs-on: self-hosted
-        needs: check_commit # Turbo & Mobile is independent
+        needs: check_compilation_and_reformat_code
 
         #################### STEPS ############################################
         steps:
@@ -68,10 +111,6 @@ jobs:
               run: |
                 cd apps/mobile
                 npm install
-            - name: PreBuild
-              run: |
-                cd apps/mobile
-                npm run prebuild
 
             - name: Create .env from GitHub Secret
               run: |
@@ -84,11 +123,15 @@ jobs:
               env:
                 MOBILE_ENV: ${{ secrets.MOBILE_ENV }}
 
+            - name: Pre build the mobile app
+              run: |
+                cd apps/mobile
+                npm run prebuild
             - name: Build Docker image
               run: |
                 cd apps/mobile
                 docker build -t mobile-build .
-            - name: Run mobile build container (foreground, CI mode)
+            - name: Run mobile build container
               run: |
                 set -euo pipefail
                 cd apps/mobile
@@ -102,125 +145,6 @@ jobs:
                 name: mobile-apk
                 path: apps/mobile/out/*.apk
                 overwrite: true
-
-    ###########################################################################
-
-    ######################## FORMAT ###########################################
-    lint_and_formatTurbo:
-        runs-on: self-hosted
-        needs: check_buildTurbo
-
-        #################### STEPS ############################################
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v4
-              with:
-                fetch-depth: 0
-                token: ${{ secrets.GITHUB_TOKEN }}
-
-            - name: Set up pnpm
-              uses: pnpm/action-setup@v4
-              with:
-                version: 8.15.6
-            - name: Set up Node.js
-              uses: actions/setup-node@v4
-              with:
-                node-version: 22.19.0
-            - name: Install dependencies
-              run: |
-                pnpm install
-                cd apps/mobile && npm install
-
-            - name: Reformat code
-              run: |
-                # Ensure local branch is force-synced with remote to avoid push conflicts
-                echo "Syncing local branch with remote branch (force)"
-                # Determine branch robustly: prefer GITHUB_HEAD_REF (PR), otherwise strip refs/heads/ from GITHUB_REF (push).
-                # If still empty, fallback to the remote's default branch (origin/HEAD).
-                BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}"
-                if [ -z "$BRANCH" ]; then
-                  echo "Branch not found in environment; detecting remote default branch"
-                  git fetch origin --no-tags --prune || true
-                  BRANCH=$(git remote show origin | awk -F': ' '/HEAD branch/ {print $2; exit}')
-                fi
-                echo "Detected branch: ${BRANCH:-<none>}"
-                # Ensure we have a local branch to avoid detached HEAD: create/update local branch and align to origin/<branch>
-                git fetch origin "$BRANCH" || git fetch --all
-                git checkout -B "$BRANCH"
-                git reset --hard "origin/$BRANCH" || git reset --hard origin/HEAD
-                pnpm run lint && pnpm run format
-
-            - name: Configure Git
-              run: |
-                git config --global user.email "action@github.com"
-                git config --global user.name "GitHub Actions"
-                git config --global --add safe.directory $(pwd)
-                git config --global push.autoSetupRemote true
-            - name: Commit and push
-              run: |
-                git add -u
-                git commit -m "STYLE: reformat the code" || echo "No changes to commit"
-                git push
-              env:
-                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-    lint_and_formatMobile:
-        runs-on: self-hosted
-        needs: check_buildMobile # Turbo & Mobile is independent
-
-        #################### STEPS ############################################
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v4
-              with:
-                fetch-depth: 0
-                token: ${{ secrets.GITHUB_TOKEN }}
-
-            - name: Set up pnpm
-              uses: pnpm/action-setup@v4
-              with:
-                version: 8.15.6
-            - name: Set up Node.js
-              uses: actions/setup-node@v4
-              with:
-                node-version: 22.19.0
-            - name: Install dependencies
-              run: |
-                cd apps/mobile
-                npm install
-
-            - name: Reformat code
-              run: |
-                cd apps/mobile
-                # Ensure local branch is force-synced with remote to avoid push conflicts
-                echo "Syncing local branch with remote branch (force)"
-                BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}"
-                if [ -z "$BRANCH" ]; then
-                  echo "Branch not found in environment; detecting remote default branch"
-                  git fetch origin --no-tags --prune || true
-                  BRANCH=$(git remote show origin | awk -F': ' '/HEAD branch/ {print $2; exit}')
-                fi
-                echo "Detected branch: ${BRANCH:-<none>}"
-                # Ensure we have a local branch to avoid detached HEAD: create/update local branch and align to origin/<branch>
-                git fetch origin "$BRANCH" || git fetch --all
-                git checkout -B "$BRANCH"
-                git reset --hard "origin/$BRANCH" || git reset --hard origin/HEAD
-                npm run lint && npm run format
-
-            - name: Configure Git
-              run: |
-                git config --global user.email "action@github.com"
-                git config --global user.name "GitHub Actions"
-                git config --global --add safe.directory $(pwd)
-                git config --global push.autoSetupRemote true
-            - name: Commit and push
-              run: |
-                git add -u
-                git commit -m "STYLE: reformat the code" || echo "No changes to commit"
-                git push
-              env:
-                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
     ###########################################################################
 
 ###############################################################################

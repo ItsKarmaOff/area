@@ -10,7 +10,10 @@ import path from "path";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 
-dotenv.config();
+const aa = dotenv.config();
+if (aa.error) {
+  dotenv.config({ path: "/etc/secrets/.env" });
+}
 const app: express.Express = express();
 
 const __filename = fileURLToPath(import.meta.url);

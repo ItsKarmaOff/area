@@ -71,8 +71,17 @@ const nodeTypes: NodeTypes = {
   createGithubFork: CreateGithubFork,
   createGithubIssue: CreateGithubIssue,
   runGithubWorkflow: RunGithubWorkflow,
+  eventGitlabDeployment: GitlabAction,
+  eventGitlabIssue: GitlabAction,
+  eventGitlabJob: GitlabAction,
+  eventGitlabMergeRequest: GitlabAction,
+  eventGitlabMilestone: GitlabAction,
+  eventGitlabNote: GitlabAction,
+  eventGitlabPipeline: GitlabAction,
   newGitlabPush: GitlabAction,
-  newGitlabIssue: GitlabAction,
+  eventGitlabRelease: GitlabAction,
+  eventGitlabTag: GitlabAction,
+  eventGitlabWikiPage: GitlabAction,
   createGitlabIssue: createGitlabIssue,
 };
 
@@ -321,10 +330,10 @@ function Workflow() {
 
       <div className="absolute inset-0 z-10 flex justify-end mt-12 mr-12 pointer-events-none">
         <div
-          className="flex flex-col items-center z-10 pointer-events-auto"
+          className="fixed top-30 right-10 z-10 pointer-events-auto"
           onClick={() => setIsSideBarOpen((v) => !v)}
         >
-          <div className="flex w-[45px] h-[45px] justify-center items-center cursor-pointer border border-black mt-12">
+          <div className="flex w-[45px] h-[45px] justify-center items-center cursor-pointer border border-black  bg-white rounded-md">
             <Plus />
           </div>
         </div>

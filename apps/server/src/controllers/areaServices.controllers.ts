@@ -451,7 +451,7 @@ async function linkMicrosoftService(req: Request, res: Response) {
   });
 
   if (type === "mobile") {
-    return res.redirect("mobile2://dashboard?connected=microsoft");
+    return res.redirect("area://dashboard?connected=microsoft");
   } else {
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   }
@@ -514,7 +514,7 @@ async function linkLinkedInService(req: Request, res: Response) {
     });
 
     if (type === "mobile") {
-      return res.redirect("mobile2://dashboard?connected=linkedin");
+      return res.redirect("area://dashboard?connected=linkedin");
     }
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   } catch (error) {
@@ -579,7 +579,7 @@ async function linkGithubService(req: Request, res: Response) {
     });
 
     if (type === "mobile") {
-      return res.redirect("mobile2://dashboard?connected=github");
+      return res.redirect("area://dashboard?connected=github");
     }
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   } catch (error) {
@@ -627,7 +627,7 @@ async function linkGoogleService(req: Request, res: Response) {
     });
 
     if (type === "mobile") {
-      return res.redirect("mobile2://dashboard?connected=google");
+      return res.redirect("area://dashboard?connected=google");
     }
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   } catch (error) {
@@ -681,7 +681,7 @@ async function linkXService(req: Request, res: Response) {
     });
 
     if (type === "mobile") {
-      return res.redirect("mobile2://dashboard?connected=x");
+      return res.redirect("area://dashboard?connected=x");
     }
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   } catch (error) {
@@ -740,7 +740,7 @@ async function linkDiscordService(req: Request, res: Response) {
     });
 
     if (type === "mobile") {
-      return res.redirect("mobile2://dashboard?connected=discord");
+      return res.redirect("area://dashboard?connected=discord");
     }
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   } catch (error) {
@@ -800,7 +800,7 @@ async function linkGitLabService(req: Request, res: Response) {
     });
 
     if (type === "mobile") {
-      return res.redirect("mobile2://dashboard?connected=gitlab");
+      return res.redirect("area://dashboard?connected=gitlab");
     }
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   } catch (error) {

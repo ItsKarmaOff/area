@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "mobile2",
+    "name": "Area",
     "slug": "mobile2",
     "version": "1.0.0",
-    "scheme": "mobile2",
+    "scheme": "area",
     "web": {
       "bundler": "metro",
       "output": "static",

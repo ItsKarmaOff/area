@@ -18,6 +18,9 @@
       "dependsOn": ["build"],
       "cache": false,
       "persistent": true
+    },
+    "debug": {
+      "cache": false
     }
   }
 }

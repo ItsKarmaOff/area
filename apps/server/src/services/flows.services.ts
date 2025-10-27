@@ -2,29 +2,29 @@ import {
   FlowType,
   IEdge,
   IFlow,
+  IFlowVariables,
   INodeGithubCreateIssue,
   INodeGithubFork,
   INodeGithubRunWorkflow,
-  IFlowVariables,
   INodePosition,
   INodes,
+  ServiceType,
 } from "@repo/types";
 import { Flow, IFlowSchema } from "../schemas/flows.schema";
 import {
-  Cron,
-  Google,
-  Discord,
-  GithubPush,
-  GithubFork,
-  Gitlab,
-  GithubCreateIssue,
-  GithubRunWorkflow,
-  nodeModelMap,
   AnyNodeDocument,
+  Cron,
+  Discord,
+  GithubCreateIssue,
+  GithubFork,
+  GithubPush,
+  GithubRunWorkflow,
+  Gitlab,
+  Google,
+  nodeModelMap,
 } from "../schemas/triggers.schema";
 import { User } from "../schemas/users.schema";
 import { AreaService } from "../schemas/areaServices.schema";
-import { ServiceType } from "@repo/types";
 import { Types } from "mongoose";
 
 import { sendDiscordMessage } from "./discord.services";
@@ -189,7 +189,7 @@ export async function updateFlowPosition(
   email: string,
   body: { position: INodePosition; nodeId: string }
 ) {
-  const updatedFlow = await Flow.findOneAndUpdate(
+  return Flow.findOneAndUpdate(
     {
       _id: flowId,
       email,
@@ -197,7 +197,6 @@ export async function updateFlowPosition(
     },
     { $set: { "nodes.$.position": body.position } }
   );
-  return updatedFlow;
 }
 
 export async function removeFlowEdge(
@@ -222,6 +221,7 @@ export async function deleteFlow(
   await GithubFork.deleteMany({ flowId: id });
   await GithubCreateIssue.deleteMany({ flowId: id });
   await GithubRunWorkflow.deleteMany({ flowId: id });
+  await Gitlab.deleteMany({ flowId: id });
 
   return Flow.findOneAndDelete({ _id: id, email });
 }
@@ -304,6 +304,39 @@ function categorizeError(
   return { message, type: "unknown" };
 }
 
+const ignoredKeys = ["_id", "flowId", "email", "__v", "$__", "$isNew", "_doc"];
+
+function nodesMatch(
+  nodeInformations: AnyNodeDocument,
+  node: AnyNodeDocument
+): boolean {
+  const keys = Object.keys(node).filter(
+    (key) => !ignoredKeys.includes(key)
+  ) as (keyof typeof node)[];
+
+  //console.log(Object.keys(node));
+  //console.log(nodeInformations, node);
+
+  for (const key of keys) {
+    const valueInformations = nodeInformations[key];
+    const valueNode = node[key];
+    //console.log(
+    //  `Comparing key: ${key}, Info value: ${valueInformations}, Node value: ${valueNode}`
+    //);
+
+    if (
+      valueInformations === undefined ||
+      (valueNode !== "*" &&
+        JSON.stringify(valueInformations) !== JSON.stringify(valueNode))
+    ) {
+      //console.log(`Values do not match for key: ${key}`);
+      return false;
+    }
+  }
+
+  return true;
+}
+
 export async function executeFlowFromTrigger(
   triggerType: string,
   nodeInformations: AnyNodeDocument,
@@ -316,7 +349,7 @@ export async function executeFlowFromTrigger(
       isActive: true,
     });
 
-    console.log(`\n\nFound ${flows.length} flows with trigger ${triggerType}`);
+    console.log(`\nFound ${flows.length} flows with trigger ${triggerType}`);
     for (const flow of flows) {
       const nodes = flow.nodes.filter((node) => node.type === triggerType);
       if (nodes.length === 0) continue;
@@ -324,13 +357,12 @@ export async function executeFlowFromTrigger(
       for (const node of nodes) {
         const model = nodeModelMap[node.type as FlowType];
         if (!model) continue;
-        const realNode = await model.findById(node.nodeId);
-        console.log(
-          `Trigger node: ${nodeInformations._id} vs Real node: ${realNode?._id}`
-        );
+        const realNode = await model.findById(node.nodeId).lean();
+        //console.log(`Trigger node: ${nodeInformations._id} vs Real node: ${realNode?._id}`);
         if (
           !realNode ||
-          nodeInformations._id.toString() !== realNode._id.toString()
+          (nodeInformations._id.toString() !== realNode._id.toString() &&
+            !nodesMatch(nodeInformations, realNode))
         )
           continue;
 
@@ -437,11 +469,6 @@ async function executeNodeAction(
           accessToken: googleService.accessToken,
           refreshToken: googleService.refreshToken,
         });
-        break;
-      }
-
-      case FlowType.receiveGoogleEmail: {
-        console.log("RECEIVE GOOGLE EMAIL");
         break;
       }
 
@@ -637,23 +664,8 @@ async function executeNodeAction(
       }
 
       /* Actions */
-      case FlowType.triggerSchedule:
-        break;
-      case FlowType.newDiscordMessage:
-        break;
-      case FlowType.newOutlookMail:
-        break;
-      case FlowType.newGithubPush:
-        break;
-      case FlowType.newGitlabPush:
-        break;
-      case FlowType.newGitlabIssue: {
-        console.log(`Trigger node ${node.type}, skipping`);
-        break;
-      }
-
       default:
-        console.log(`Unknown node type: ${node.type}`);
+        console.log(`Action node triggered of type: ${node.type}`);
     }
 
     // After successful execution, clear any previous error

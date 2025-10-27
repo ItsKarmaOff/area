@@ -13,6 +13,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '~/components/ui/select';
+import { actions } from '~/actions/actions';
+import { FlowType, IAction } from '~/types';
 
 interface Repo {
   id: number;
@@ -20,18 +22,133 @@ interface Repo {
   path_with_namespace: string;
 }
 
-export type GitlabNodeType = 'newGitlabPush' | 'newGitlabIssue';
+export type GitlabNodeType =
+  | 'eventGitlabDeployment'
+  | 'eventGitlabIssue'
+  | 'eventGitlabJob'
+  | 'eventGitlabMergeRequest'
+  | 'eventGitlabMilestone'
+  | 'eventGitlabNote'
+  | 'eventGitlabPipeline'
+  | 'newGitlabPush'
+  | 'eventGitlabRelease'
+  | 'eventGitlabTag'
+  | 'eventGitlabWikiPage'
+  | 'newGitlabIssue';
 
 export function GitlabAction({ data }: { data: { label: string; nodeId: string } }) {
   const [repository, setRepository] = useState('');
-  const texts = {
+  const [specialSettingValue, setSpecialSettingValue] = useState('');
+  const texts: Record<string, any> = {
+    eventGitlabDeployment: {
+      description: 'Triggered when a deployment event occurs in a GitLab repository.',
+      webhookType: 'deployment',
+      specialSetting: 'status',
+      specialSettingChoices: ['all', 'created', 'running', 'success', 'failed', 'canceled'],
+      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabDeployment)?.variables,
+    },
+    eventGitlabIssue: {
+      description: 'Triggered when an issue event occurs in a GitLab repository.',
+      webhookType: 'issue',
+      specialSetting: 'action',
+      specialSettingChoices: ['all', 'open', 'close', 'reopen', 'update'],
+      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabIssue)?.variables,
+    },
+    eventGitlabJob: {
+      description: 'Triggered when a job event occurs in a GitLab repository.',
+      webhookType: 'job',
+      specialSetting: 'status',
+      specialSettingChoices: [
+        'all',
+        'running',
+        'pending',
+        'created',
+        'success',
+        'failed',
+        'canceled',
+      ],
+      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabJob)?.variables,
+    },
+    eventGitlabMergeRequest: {
+      description: 'Triggered when a merge request event occurs in a GitLab repository.',
+      webhookType: 'merge_request',
+      specialSetting: 'action',
+      specialSettingChoices: [
+        'all',
+        'open',
+        'close',
+        'reopen',
+        'update',
+        'approval',
+        'approved',
+        'unapproval',
+        'unapproved',
+        'merge',
+      ],
+      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabMergeRequest)?.variables,
+    },
+    eventGitlabMilestone: {
+      description: 'Triggered when a milestone event occurs in a GitLab repository.',
+      webhookType: 'milestone',
+      specialSetting: 'action',
+      specialSettingChoices: ['all', 'create', 'close', 'reopen'],
+      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabMilestone)?.variables,
+    },
+    eventGitlabNote: {
+      description: 'Triggered when a note event occurs in a GitLab repository.',
+      webhookType: 'note',
+      specialSetting: 'type',
+      specialSettingChoices: [
+        'all',
+        'Commit',
+        'MergeRequest',
+        'Issue',
+        'Snippet',
+        'WikiPage::Meta',
+      ],
+      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabNote)?.variables,
+    },
+    eventGitlabPipeline: {
+      description: 'Triggered when a pipeline event occurs in a GitLab repository.',
+      webhookType: 'pipeline',
+      specialSetting: 'status',
+      specialSettingChoices: ['all', 'running', 'success', 'failed', 'canceled'],
+      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabPipeline)?.variables,
+    },
     newGitlabPush: {
       description: 'Triggered when a push event occurs on a GitLab repository.',
       webhookType: 'push',
+      specialSetting: '',
+      specialSettingChoices: [],
+      variables: actions.find((a: IAction) => a.id === FlowType.newGitlabPush)?.variables,
+    },
+    eventGitlabRelease: {
+      description: 'Triggered when a release event occurs in a GitLab repository.',
+      webhookType: 'release',
+      specialSetting: 'action',
+      specialSettingChoices: ['all', 'create', 'update', 'delete'],
+      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabRelease)?.variables,
+    },
+    eventGitlabTag: {
+      description: 'Triggered when a tag event occurs in a GitLab repository.',
+      webhookType: 'tag',
+      specialSetting: '',
+      specialSettingChoices: [],
+      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabTag)?.variables,
+    },
+    eventGitlabWikiPage: {
+      description: 'Triggered when a wiki page event occurs in a GitLab repository.',
+      webhookType: 'wiki_page',
+      specialSetting: 'action',
+      specialSettingChoices: ['all', 'create', 'update', 'delete'],
+      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabWikiPage)?.variables,
     },
     newGitlabIssue: {
       description: 'Triggered when an issue is created on a GitLab repository.',
       webhookType: 'issue',
+      specialSetting: '',
+      specialSettingChoices: [],
+      variables: actions.find((a: IAction) => a.id === FlowType.newGitlabPush)?.variables,
     },
   };
 
@@ -63,16 +180,27 @@ export function GitlabAction({ data }: { data: { label: string; nodeId: string }
   useEffect(() => {
     if (nodeData) {
       setRepository(nodeData.repository || '');
+      const nodeType = data.label as GitlabNodeType;
+      const specialKey = texts[nodeType]?.specialSetting;
+      if (specialKey) {
+        setSpecialSettingValue(nodeData[specialKey] ?? 'all');
+      }
     }
-  }, [nodeData]);
+  }, [data.label, nodeData, texts]);
 
   const saveMutation = useMutation({
     mutationFn: async () => {
+      const nodeType = data.label as GitlabNodeType;
+      const text = texts[nodeType];
+      const body: any = { webhookType: text.webhookType, repository };
+      if (text.specialSetting) {
+        body[text.specialSetting] = specialSettingValue;
+      }
       return await fetchJSON({
         method: Methods.PUT,
         path: `/services/gitlab_api/node/${data.nodeId}`,
         token: '',
-        body: { webhookType: texts[data.label as GitlabNodeType].webhookType, repository },
+        body,
       });
     },
     onSuccess: () => {
@@ -93,7 +221,7 @@ export function GitlabAction({ data }: { data: { label: string; nodeId: string }
 
   const isValidLabel = data.label in texts;
 
-  console.log('GitlabAction data:', data);
+  //console.log('GitlabAction data:', data);
 
   return (
     <View>
@@ -133,6 +261,51 @@ export function GitlabAction({ data }: { data: { label: string; nodeId: string }
             </Select>
           )}
         </View>
+
+        {/* Special setting (if any) */}
+        {isValidLabel && texts[data.label as GitlabNodeType].specialSetting !== '' && (
+          <View className="grid gap-2">
+            <Label htmlFor="specialSetting">
+              {texts[data.label as GitlabNodeType].specialSetting.charAt(0).toUpperCase() +
+                texts[data.label as GitlabNodeType].specialSetting.slice(1)}
+            </Label>
+            <Select
+              value={{ value: specialSettingValue, label: specialSettingValue }}
+              onValueChange={(option) => option && setSpecialSettingValue(option.value)}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="all" />
+              </SelectTrigger>
+              <SelectContent>
+                {texts[data.label as GitlabNodeType].specialSettingChoices.map((choice: string) => (
+                  <SelectItem key={choice} value={choice} label={choice}>
+                    {choice}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Text className="text-xs text-gray-500">
+              Select the {texts[data.label as GitlabNodeType].specialSetting} to trigger on{' '}
+              {texts[data.label as GitlabNodeType].webhookType} events.
+            </Text>
+          </View>
+        )}
+
+        {/* Available variables */}
+        {isValidLabel && (
+          <View>
+            <Label>Available Variables</Label>
+            <Text className="text-xs text-gray-500">
+              These variables will be available for use in subsequent reactions.
+            </Text>
+            <View className="mt-2 flex-row flex-wrap">
+              {texts[data.label as GitlabNodeType].variables?.map((varName: string) => (
+                <View key={varName} className="mb-2 mr-2 rounded bg-gray-200 px-2 py-1">
+                  <Text className="font-mono text-xs">{varName}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
       </View>
       <View className="flex justify-end gap-2">
         <Button onPress={handleSave} disabled={saveMutation.isPending} className="bg-orange-600">

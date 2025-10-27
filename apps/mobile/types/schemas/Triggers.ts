@@ -76,9 +76,19 @@ export interface INodeGithubRunWorkflow extends INodeGithub {
 }
 
 export enum GitlabWebhookType {
-  'push',
+  'deployment',
   'issue',
+  'job',
+  'merge_request',
+  'milestone',
+  'note',
+  'pipeline',
+  'push',
+  'release',
+  'tag',
+  'wiki_page',
 }
+// Not implemented yet : confidential_issues_events, confidential_note_events, feature_flag_events, emoji_events, resource_access_token_events, vulnerability_events, repository_update_events
 
 export interface INodeGitlab {
   _id: Types.ObjectId;
@@ -87,6 +97,9 @@ export interface INodeGitlab {
 
   webhookType?: GitlabWebhookType;
   repository?: string;
+  action?: string;
+  status?: string;
+  type?: string;
   issueTitle?: string;
   issueDescription?: string;
 }
