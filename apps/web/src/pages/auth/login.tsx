@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import { parseErrorMessage } from "@/lib/errorUtils";
 
 function Login() {
   const navigate = useNavigate();
@@ -24,7 +25,7 @@ function Login() {
     mutationFn: loginUser,
     onSuccess: () => onSuccessLogin(),
     onError: (error: Error) => {
-      toast.error(error.message || "Login failed");
+      toast.error(parseErrorMessage(error));
     },
   });
 
@@ -32,7 +33,7 @@ function Login() {
     mutationFn: updateGoogleToken,
     onSuccess: () => onSuccessLogin("Google"),
     onError: (error: Error) => {
-      toast.error(error.message || "Google login failed");
+      toast.error(parseErrorMessage(error) || "Google login failed");
     },
   });
 

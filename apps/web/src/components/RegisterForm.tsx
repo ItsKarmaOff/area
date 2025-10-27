@@ -25,6 +25,7 @@ export function RegisterForm({
       setConfirmPasswordError("Passwords are not the same!");
       return;
     }
+    setConfirmPasswordError(undefined);
     mutation.mutate(registerData);
   }
 
@@ -89,11 +90,6 @@ export function RegisterForm({
                     required
                     placeholder="password"
                   />
-                  {mutation.isError && (
-                    <p className="flex justify-center text-red-600">
-                      {mutation.error.message}
-                    </p>
-                  )}
                 </div>
 
                 <div className="grid gap-3">
@@ -116,10 +112,6 @@ export function RegisterForm({
                   {confirmPasswordError ? (
                     <p className="flex justify-center text-red-600">
                       {confirmPasswordError}
-                    </p>
-                  ) : mutation.isError ? (
-                    <p className="flex justify-center text-red-600">
-                      {mutation.error.message}
                     </p>
                   ) : null}
                 </div>

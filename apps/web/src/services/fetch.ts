@@ -11,8 +11,13 @@ class FetchError extends Error {
   status: number;
   data: unknown;
 
-  constructor(message: string, status: number, data: unknown) {
-    super(message);
+  constructor(message: string | unknown, status: number, data: unknown) {
+    // Store the original message (can be string or array)
+    super(typeof message === "string" ? message : "Request failed");
+
+    // Store the raw message for parsing later
+    (this as Error & { message: unknown }).message = message;
+
     this.status = status;
     this.data = data;
 
