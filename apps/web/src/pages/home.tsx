@@ -10,6 +10,7 @@ import {
 import { useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/context/auth/auth";
+import toast from "react-hot-toast";
 
 function Home() {
   const { user, isAuthenticated } = useAuth();
@@ -50,6 +51,7 @@ function Home() {
     try {
       const res = await fetch("/apk/client.apk");
       if (!res.ok) throw new Error("Failed to fetch APK");
+      if (res.headers.get("Content-Type") === "text/html") throw new Error("APK not found");
       const blob = await res.blob();
       const apkUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -61,6 +63,13 @@ function Home() {
       URL.revokeObjectURL(apkUrl);
     } catch (err) {
       console.error("Download failed:", err);
+      try {
+        // Show a toast to inform the user the APK download failed
+        toast.error(`Échec du téléchargement de l'APK${err ? `: ${String(err)}` : ""}`);
+      } catch (e) {
+        // swallow any toast-related errors to avoid breaking UI
+        console.error("Toast failed:", e);
+      }
     }
   };
 
