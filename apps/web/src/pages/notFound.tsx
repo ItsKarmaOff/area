@@ -40,7 +40,7 @@ export default function NotFound() {
             Maybe you were looking for one of these pages?
           </p>
           <button
-            onClick={() => navigate('/dashboard')}
+            onClick={() => navigate('/user/dashboard')}
             className="p-2 bg-white dark:bg-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-500 transition-colors border border-gray-200 dark:border-gray-500 cursor-pointer"
           >
             Dashboard
