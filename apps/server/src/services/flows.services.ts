@@ -96,26 +96,11 @@ async function cleanupSpecializedData(
   nodeType: string,
   nodeId: string
 ): Promise<void> {
-  const cleanupMap = {
-    triggerSchedule: async () => await Cron.findOneAndDelete({ _id: nodeId }),
-    sendGoogleEmail: async () => await Google.findOneAndDelete({ _id: nodeId }),
-    receiveGoogleEmail: async () =>
-      await Google.findOneAndDelete({ _id: nodeId }),
-    sendDiscordMessage: async () =>
-      await Discord.findOneAndDelete({ _id: nodeId }),
-    newGithubPush: async () =>
-      await GithubPush.findOneAndDelete({ _id: nodeId }),
-    createGithubFork: async () =>
-      await GithubFork.findOneAndDelete({ _id: nodeId }),
-    createGithubIssue: async () =>
-      await GithubCreateIssue.findOneAndDelete({ _id: nodeId }),
-    runGithubWorkflow: async () =>
-      await GithubRunWorkflow.findOneAndDelete({ _id: nodeId }),
-  };
-  const cleanupFn = cleanupMap[nodeType as keyof typeof cleanupMap];
-  if (cleanupFn) {
-    await cleanupFn();
-  }
+  console.log(`Cleaning up node ${nodeType}`);
+  const model = nodeModelMap[nodeType as FlowType];
+  if (!model)
+    return;
+  await model.findOneAndDelete({ _id: nodeId });
 }
 
 export async function deleteNode(
@@ -125,12 +110,18 @@ export async function deleteNode(
 ): Promise<IFlowSchema | null> {
   try {
     const flow = await Flow.findOne({ _id: flowId, email });
-    if (!flow) return null;
+    if (!flow) {
+      console.error("Flow not found", flowId);
+      return null;
+    }
 
     const nodeToDelete = flow.nodes.find(
-      (node) => node._id?.toString() === nodeId
+      (node) => node.nodeId?.toString() === nodeId
     );
-    if (!nodeToDelete) return null;
+    if (!nodeToDelete) {
+      console.error("Node not found", nodeId);
+      return null;
+    }
     await cleanupSpecializedData(
       nodeToDelete.type,
       String(nodeToDelete.nodeId)
@@ -140,7 +131,7 @@ export async function deleteNode(
       { _id: flowId, email },
       {
         $pull: {
-          nodes: { _id: nodeId },
+          nodes: { nodeId: nodeId },
           edges: { $or: [{ source: nodeId }, { target: nodeId }] },
         },
       },
