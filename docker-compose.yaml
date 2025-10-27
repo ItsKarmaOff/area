@@ -27,7 +27,7 @@ services:
     env_file:
       - apps/web/.env
     volumes:
-      - shared-apk:/app/src/public
+      - shared-apk:/app/src/apk
 
 volumes:
   shared-apk:
