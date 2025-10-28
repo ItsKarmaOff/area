@@ -105,7 +105,7 @@ export function ErrorPanel({ flowId, highlightedNodeId }: ErrorPanelProps) {
   if (!filteredErrorData || filteredErrorData.errorCount === 0) return null;
 
   return (
-    <div className="absolute top-4 right-40 w-96 bg-white dark:bg-gray-800 shadow-2xl rounded-lg border-2 border-red-300 dark:border-red-700 z-50 transition-all duration-200">
+    <div className="absolute top-4 right-40 w-96 bg-white dark:bg-gray-800 shadow-2xl rounded-lg border-2 border-red-300 dark:border-red-700 z-40 transition-all duration-200">
       {/* Header */}
       <div className="flex items-center gap-3 p-4 bg-red-50 dark:bg-red-950 border-b border-red-200 dark:border-red-800 rounded-t-lg">
         <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0" />
