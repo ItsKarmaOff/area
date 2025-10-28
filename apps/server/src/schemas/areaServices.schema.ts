@@ -15,7 +15,11 @@ export const AreaServiceSchema = new mongoose.Schema({
   connectedAt: { type: Date, default: Date.now },
   expiresIn: { type: Date, required: true },
 
-  subscriptionIds: [{ key: { type: String }, value: { type: String } }],
+  meta: {
+    type: Map,
+    of: String,
+    default: {},
+  },
 });
 
 export const AreaService = mongoose.model("AreaService", AreaServiceSchema);

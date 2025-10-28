@@ -8,7 +8,7 @@ import {
   INodeGithubCreateIssue,
   INodeGithubRunWorkflow,
   INodeGitlab,
-  INodeMicrosoft,
+  INodeSlack,
   GitlabWebhookType,
   FlowType,
 } from "@repo/types";
@@ -43,16 +43,16 @@ export const GoogleSchema = new mongoose.Schema({
 export const Google = model<INodeGoogle & Document>("Google", GoogleSchema);
 export type IGoogleSchema = InferSchemaType<typeof GoogleSchema>;
 
-export const MicrosoftSchema = new mongoose.Schema({
+export const SlackSchema = new mongoose.Schema({
   email: { type: String, required: true },
   flowId: { type: Types.ObjectId, required: true },
 });
 
-export const Microsoft = model<INodeMicrosoft & Document>(
-  "Microsoft",
-  MicrosoftSchema
+export const Slack = model<INodeSlack & Document>(
+  "Slack",
+  SlackSchema
 );
-export type IMicrosoftSchema = InferSchemaType<typeof MicrosoftSchema>;
+export type ISlackSchema = InferSchemaType<typeof SlackSchema>;
 
 export const DiscordSchema = new mongoose.Schema({
   email: { type: String, required: true },
@@ -146,7 +146,7 @@ export type IGitlabSchema = InferSchemaType<typeof GitlabSchema>;
 export type AnyNodeDocument =
   | INodeCron
   | INodeGoogle
-  | INodeMicrosoft
+  | INodeSlack
   | INodeDiscord
   | INodeNewGithubPush
   | INodeGithubFork
@@ -165,7 +165,7 @@ export const nodeModelMap: Record<
   [FlowType.receiveGoogleEmail]: Google as unknown as mongoose.Model<
     AnyNodeDocument & Document
   >,
-  [FlowType.newOutlookMail]: Microsoft as unknown as mongoose.Model<
+  [FlowType.SlackNewMessageReceived]: Slack as unknown as mongoose.Model<
     AnyNodeDocument & Document
   >,
   [FlowType.newDiscordMessage]: Discord as unknown as mongoose.Model<
