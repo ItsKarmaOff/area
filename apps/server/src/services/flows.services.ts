@@ -273,14 +273,14 @@ async function clearNodeError(
 
 async function recordSkippedNode(
   flowId: Types.ObjectId,
-  nodeId: Types.ObjectId,
+  nodeFlowId: Types.ObjectId,
   reason: string
 ): Promise<void> {
   const flow = await Flow.findById(flowId);
   if (!flow) return;
 
   const node = flow.nodes.find(
-    (n) => n.nodeId.toString() === nodeId.toString()
+    (n) => n._id?.toString() === nodeFlowId.toString()
   );
   if (!node) return;
 
@@ -292,7 +292,7 @@ async function recordSkippedNode(
   };
 
   await flow.save();
-  console.log(`Marked node ${nodeId} as skipped in flow ${flowId}: ${reason}`);
+  console.log(`Marked node ${nodeFlowId} as skipped in flow ${flowId}: ${reason}`);
 }
 
 function categorizeError(
@@ -427,8 +427,6 @@ export async function executeFlowFromTrigger(
 
         const queue: string[] = [String(node._id)];
         const visited = new Set<string>();
-        const nodesToSkip = new Set<string>();
-        const failedNodes: string[] = [];
 
         while (queue.length > 0) {
           const currentId = queue.shift()!;
@@ -437,22 +435,6 @@ export async function executeFlowFromTrigger(
 
           const node = flow.nodes.find((n) => String(n._id) === currentId);
           if (!node) continue;
-
-          // If this node should be skipped (because a parent failed)
-          if (nodesToSkip.has(currentId)) {
-            console.log(
-              `Skipping node ${node.type} (${node._id}) because a parent node failed`
-            );
-            await recordSkippedNode(
-              flow._id,
-              node.nodeId,
-              `Previous node failed in the execution chain`
-            );
-            // Still add children to queue so they can be skipped too
-            const targets = nextBySource.get(currentId) ?? [];
-            queue.push(...targets);
-            continue;
-          }
 
           console.log(`Executing node: ${node.type} (${node._id})`);
 
@@ -464,34 +446,41 @@ export async function executeFlowFromTrigger(
             queue.push(...targets);
           } catch (error) {
             // Node execution failed
-            failedNodes.push(String(node._id));
             console.error(
               `Node ${node.type} (${node._id}) failed, will skip its descendants`
             );
 
-            // Find all descendants of this failed node and mark them to skip
+            // Find all descendants of this failed node and mark them as skipped immediately
             const descendants = findAllDescendants(currentId, nextBySource);
-            descendants.forEach((desc) => nodesToSkip.add(desc));
 
             console.log(
-              `Marked ${descendants.size} descendant nodes to skip: ${Array.from(descendants).join(", ")}`
+              `Marking ${descendants.size} descendant nodes as skipped: ${Array.from(descendants).join(", ")}`
             );
 
-            // Add descendants to queue so they get properly marked as skipped
+            // Record each descendant as skipped in the database
+            for (const descendantId of Array.from(descendants)) {
+              const descendantNode = flow.nodes.find(
+                (n) => String(n._id) === descendantId
+              );
+              if (descendantNode) {
+                await recordSkippedNode(
+                  flow._id,
+                  descendantNode._id,
+                  `Previous node ${node.type} failed in the execution chain`
+                );
+                console.log(`Recorded skip for node ${descendantNode.type} (${descendantNode._id})`);
+              }
+            }
+
+            // Continue with independent branches (don't add descendants to queue)
             const targets = nextBySource.get(currentId) ?? [];
             queue.push(...targets);
           }
         }
 
-        if (failedNodes.length > 0) {
-          console.log(
-            `Flow ${flow.name} completed with ${failedNodes.length} failed node(s): ${failedNodes.join(", ")}`
-          );
-        } else {
-          console.log(
-            `Flow ${flow.name} executed successfully for trigger ${node._id}`
-          );
-        }
+        console.log(
+          `Flow ${flow.name} execution completed for trigger ${node._id}`
+        );
       }
     }
   } catch (error) {
