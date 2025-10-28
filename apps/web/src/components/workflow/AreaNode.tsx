@@ -1,9 +1,26 @@
-import { ActionType, IAction, INodeExecutionError } from "@repo/types";
+import {
+  ActionType,
+  IAction,
+  INodeExecutionError,
+  ServiceType,
+} from "@repo/types";
 import { NodeErrorWrapper } from "@/components/workflow/NodeErrorWrapper";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Handle, Position } from "@xyflow/react";
 import { ReactNode, useState } from "react";
 import { deleteNode } from "@/services/flows/flows";
+import { Lock, Zap } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import { areaServices } from "@/services/areaService";
+import { useAuth } from "@/context/auth/auth";
 
 type FlowNodeData = {
   flowId?: string;
@@ -30,18 +47,31 @@ export function AreaNode({
   subtitle,
   children,
 }: AreaNodeProps) {
-  const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
   const [isDeleted, setIsDeleted] = useState<boolean>(false);
+
+  if (isDeleted) {
+    return null;
+  }
+
+  const { user, isAuthenticated } = useAuth();
+  const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
+  const { t } = useTranslation();
   const Icon = action.icon;
 
   const handleDelete = () => {
     deleteNode({ flowId: node.flowId!, nodeId: node.nodeId! });
     setIsDeleted(true);
-  }
+  };
 
-  if (isDeleted) {
-    return null;
-  }
+  const { data: servicesData } = useQuery({
+    queryKey: ["services"],
+    queryFn: () => areaServices.getServicesByUserId(user!._id.toString()),
+    enabled: isAuthenticated,
+  });
+  const service = servicesData?.find?.(
+    (s) => s.type === action.service && !!s.accessToken
+  );
+  const isConnectedToService = !!service || action.service === ServiceType.area;
 
   return (
     <>
@@ -93,10 +123,53 @@ export function AreaNode({
                 <Handle type="source" position={Position.Right} />
               </>
             )}
+
+            {/* Action type text */}
+            <div className="flex items-center gap-2 text-xs">
+              {action.type == ActionType.reaction && (
+                <>
+                  <Zap className="h-3 w-3 text-green-500" />
+                  <span className="text-green-600">
+                    {t("dashboard.card.service.actionType.reaction")}
+                  </span>
+                </>
+              )}
+              {action.type == ActionType.action && (
+                <>
+                  <Zap className="h-3 w-3 text-blue-500" />
+                  <span className="text-blue-600">
+                    {t("dashboard.card.service.actionType.action")}
+                  </span>
+                </>
+              )}
+              {action.type == ActionType.both && (
+                <>
+                  <Lock className="h-3 w-3 text-pink-500" />
+                  <span className="text-pink-500">
+                    {t("dashboard.card.service.actionType.both")}
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+        </NodeErrorWrapper>
+
+        <DialogContent className="max-w-2xl">
+          {/* Header of the Dialog */}
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Icon className="w-4 h-4" />
+              <span>{action.title}</span>
+            </DialogTitle>
+            <DialogDescription>{action.description}</DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            {isConnectedToService ? <>Ici</> : <>Not connected</>}
           </div>
 
           {children}
-        </NodeErrorWrapper>
+        </DialogContent>
       </Dialog>
     </>
   );
