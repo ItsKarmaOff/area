@@ -65,6 +65,28 @@ export async function getFlowErrors(req: AuthenticatedRequest, res: Response) {
 }
 
 /**
+ * Helper function to find all descendants of a node
+ */
+function findAllDescendants(
+  startNodeId: string,
+  nextBySource: Map<string, string[]>
+): Set<string> {
+  const descendants = new Set<string>();
+  const queue: string[] = nextBySource.get(startNodeId) ?? [];
+
+  while (queue.length > 0) {
+    const nodeId = queue.shift()!;
+    if (descendants.has(nodeId)) continue;
+    descendants.add(nodeId);
+
+    const children = nextBySource.get(nodeId) ?? [];
+    queue.push(...children);
+  }
+
+  return descendants;
+}
+
+/**
  * @swagger
  * /flows/{flowId}/nodes/{nodeId}/errors:
  *   delete:
@@ -104,18 +126,61 @@ export async function clearNodeErrors(
       return res.status(400).json(errorF("Invalid flow or node ID"));
     }
 
-    const result = await Flow.updateOne(
-      { _id: flowId, email: user.email, "nodes.nodeId": nodeId },
-      { $set: { "nodes.$.lastExecutionError": null } }
-    );
-
-    if (result.matchedCount === 0) {
-      return res.status(404).json(errorF("Flow or node not found"));
+    // First, get the flow to access edges and nodes
+    const flow = await Flow.findOne({ _id: flowId, email: user.email });
+    if (!flow) {
+      return res.status(404).json(errorF("Flow not found"));
     }
+
+    // Find the node by nodeId
+    const targetNode = flow.nodes.find(
+      (n) => n.nodeId.toString() === nodeId
+    );
+    if (!targetNode) {
+      return res.status(404).json(errorF("Node not found"));
+    }
+
+    // Build edge map
+    const nextBySource = new Map<string, string[]>();
+    for (const edge of flow.edges) {
+      if (!nextBySource.has(edge.source)) {
+        nextBySource.set(edge.source, []);
+      }
+      nextBySource.get(edge.source)!.push(edge.target);
+    }
+
+    // Find all descendants of this node
+    const descendants = findAllDescendants(String(targetNode._id), nextBySource);
+
+    // Clear the error on the target node
+    targetNode.lastExecutionError = null;
+
+    // Clear skipped errors on all descendants
+    let clearedCount = 1; // Count the target node
+    for (const descendantId of Array.from(descendants)) {
+      const descendantNode = flow.nodes.find(
+        (n) => String(n._id) === descendantId
+      );
+      if (
+        descendantNode &&
+        descendantNode.lastExecutionError?.errorType === "skipped"
+      ) {
+        descendantNode.lastExecutionError = null;
+        clearedCount++;
+      }
+    }
+
+    // Save the flow with cleared errors
+    await flow.save();
+
+    console.log(
+      `Cleared error for node ${nodeId} and ${clearedCount - 1} skipped descendants`
+    );
 
     return res.json({
       status: "success",
       message: "Error cleared successfully",
+      clearedCount,
     });
   } catch (error: unknown) {
     console.error("Error clearing node error:", error);
