@@ -62,7 +62,7 @@ function Home() {
       try {
         // Show a toast to inform the user the APK download failed
         toast.error(
-          `Échec du téléchargement de l'APK${err ? `: ${String(err)}` : ""}`
+          `APK download failed${err ? `: ${String(err)}` : ""}`
         );
       } catch (e) {
         // swallow any toast-related errors to avoid breaking UI
