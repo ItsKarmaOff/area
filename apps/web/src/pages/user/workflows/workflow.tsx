@@ -37,7 +37,6 @@ import { Plus } from "lucide-react";
 import { useState, useEffect, useCallback, MouseEvent } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
-import NewOutlookMailReceived from "@/components/workflow/NewOutlookMailReceived";
 import NewDiscordMessage from "@/components/workflow/NewDiscordMessage";
 import { SendDiscordMessage } from "@/components/workflow/SendDiscordMessage";
 import NewGithubPush from "@/components/workflow/NewGithubPush";
@@ -47,6 +46,7 @@ import RunGithubWorkflow from "@/components/workflow/RunGithubWorkflow";
 import GitlabAction from "@/components/workflow/GitlabAction";
 import createGitlabIssue from "@/components/workflow/CreateGitlabIssue";
 import { Types } from "mongoose";
+import SlackNewMessageReceived from "@/components/workflow/SlackNewMessageReceived";
 
 type FlowNodeData = {
   label: string;
@@ -64,7 +64,7 @@ const nodeTypes: NodeTypes = {
   triggerSchedule: ScheduleNode,
   sendGoogleEmail: SendGoogleEmail,
   receiveGoogleEmail: ReceiveGoogleEmail,
-  newOutlookMail: NewOutlookMailReceived,
+  newSlackMessage: SlackNewMessageReceived, // Edited line
   newDiscordMessage: NewDiscordMessage,
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,
