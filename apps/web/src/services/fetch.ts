@@ -52,7 +52,14 @@ export async function fetchJSON<T>(opts: OptionMethods<T>) {
   const result = await response.json();
 
   if (!response.ok) {
-    console.log("Fetch error:", result, "at route:", opts.path, "with method:", opts.method);
+    console.log(
+      "Fetch error:",
+      result,
+      "at route:",
+      opts.path,
+      "with method:",
+      opts.method
+    );
     throw new FetchError(
       result.message ||
         result.error ||

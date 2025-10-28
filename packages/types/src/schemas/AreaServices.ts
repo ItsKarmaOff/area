@@ -13,6 +13,17 @@ export enum ServiceType {
   gitlab = "gitlab",
 }
 
+export const ServiceNames: Record<ServiceType, string> = {
+  [ServiceType.area]: "Area",
+  [ServiceType.google]: "Google",
+  [ServiceType.x]: "X",
+  [ServiceType.discord]: "Discord",
+  [ServiceType.microsoft]: "Microsoft",
+  [ServiceType.linkedin]: "LinkedIn",
+  [ServiceType.github]: "GitHub",
+  [ServiceType.gitlab]: "GitLab",
+};
+
 export enum HttpMethod {
   GET = "GET",
   POST = "POST",
