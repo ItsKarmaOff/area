@@ -139,6 +139,11 @@ export default function CreateGithubIssue({
               position={Position.Left}
               className="w-3 h-3 bg-slate-700"
             />
+            <Handle
+              type="source"
+              position={Position.Right}
+              className="w-3 h-3 bg-slate-700"
+            />
           </div>
         </NodeErrorWrapper>
 
