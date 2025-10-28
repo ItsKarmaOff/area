@@ -78,7 +78,9 @@ export function NodeErrorWrapper({
                   ? "cursor-default"
                   : "cursor-pointer animate-pulse hover:animate-none"
               )}
-              aria-label={isSkipped ? "Node skipped" : t("errors.panel.clickToView")}
+              aria-label={
+                isSkipped ? "Node skipped" : t("errors.panel.clickToView")
+              }
             >
               {isSkipped ? (
                 <ChevronsRight className="w-5 h-5 text-white" />
@@ -87,7 +89,12 @@ export function NodeErrorWrapper({
               )}
             </button>
           </TooltipTrigger>
-          <TooltipContent className={cn("max-w-xs bg-white dark:bg-gray-800", tooltipBorderStyles)}>
+          <TooltipContent
+            className={cn(
+              "max-w-xs bg-white dark:bg-gray-800",
+              tooltipBorderStyles
+            )}
+          >
             <div className="space-y-2">
               <p className={titleStyles}>
                 {error.errorType} {isSkipped ? "" : "Error"}
@@ -119,9 +126,7 @@ export function NodeErrorWrapper({
       )}
 
       {/* Original node content with error styling */}
-      <div className={cn(hasError && ringStyles)}>
-        {children}
-      </div>
+      <div className={cn(hasError && ringStyles)}>{children}</div>
     </div>
   );
 }

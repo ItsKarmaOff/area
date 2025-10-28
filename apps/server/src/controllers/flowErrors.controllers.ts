@@ -133,9 +133,7 @@ export async function clearNodeErrors(
     }
 
     // Find the node by nodeId
-    const targetNode = flow.nodes.find(
-      (n) => n.nodeId.toString() === nodeId
-    );
+    const targetNode = flow.nodes.find((n) => n.nodeId.toString() === nodeId);
     if (!targetNode) {
       return res.status(404).json(errorF("Node not found"));
     }
@@ -150,7 +148,10 @@ export async function clearNodeErrors(
     }
 
     // Find all descendants of this node
-    const descendants = findAllDescendants(String(targetNode._id), nextBySource);
+    const descendants = findAllDescendants(
+      String(targetNode._id),
+      nextBySource
+    );
 
     // Clear the error on the target node
     targetNode.lastExecutionError = null;

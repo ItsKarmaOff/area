@@ -92,7 +92,7 @@ function Workflow() {
   const [highlightedErrorNodeId, setHighlightedErrorNodeId] = useState<
     string | null
   >(null);
-  const [canvasHeight, setCanvasHeight] = useState('100vh');
+  const [canvasHeight, setCanvasHeight] = useState("100vh");
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const flowId = searchParams.get("id");
@@ -109,7 +109,7 @@ function Workflow() {
   // Calculate canvas height dynamically based on navbar height
   useEffect(() => {
     const calculateCanvasHeight = () => {
-      const navbar = document.querySelector('nav');
+      const navbar = document.querySelector("nav");
       if (navbar) {
         const navbarHeight = navbar.getBoundingClientRect().height;
         setCanvasHeight(`calc(100vh - ${navbarHeight}px)`);
@@ -120,9 +120,9 @@ function Workflow() {
     calculateCanvasHeight();
 
     // Recalculate on resize in case navbar height changes
-    window.addEventListener('resize', calculateCanvasHeight);
+    window.addEventListener("resize", calculateCanvasHeight);
 
-    return () => window.removeEventListener('resize', calculateCanvasHeight);
+    return () => window.removeEventListener("resize", calculateCanvasHeight);
   }, []);
 
   useEffect(() => {

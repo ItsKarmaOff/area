@@ -292,7 +292,9 @@ async function recordSkippedNode(
   };
 
   await flow.save();
-  console.log(`Marked node ${nodeFlowId} as skipped in flow ${flowId}: ${reason}`);
+  console.log(
+    `Marked node ${nodeFlowId} as skipped in flow ${flowId}: ${reason}`
+  );
 }
 
 function categorizeError(
@@ -468,7 +470,9 @@ export async function executeFlowFromTrigger(
                   descendantNode._id,
                   `Previous node ${node.type} failed in the execution chain`
                 );
-                console.log(`Recorded skip for node ${descendantNode.type} (${descendantNode._id})`);
+                console.log(
+                  `Recorded skip for node ${descendantNode.type} (${descendantNode._id})`
+                );
               }
             }
 

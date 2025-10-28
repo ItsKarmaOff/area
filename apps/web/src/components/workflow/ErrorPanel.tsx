@@ -114,7 +114,9 @@ export function ErrorPanel({ flowId, highlightedNodeId }: ErrorPanelProps) {
             {t("errors.panel.title")}
           </h3>
           <p className="text-sm text-red-700 dark:text-red-300">
-            {t("errors.panel.nodesFailed", { count: filteredErrorData.errorCount })}
+            {t("errors.panel.nodesFailed", {
+              count: filteredErrorData.errorCount,
+            })}
           </p>
         </div>
         {/* Collapse/Expand button */}
