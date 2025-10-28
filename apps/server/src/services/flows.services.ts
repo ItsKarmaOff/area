@@ -421,7 +421,6 @@ async function executeNodeAction(
           console.log("Discord node not configured, skipping");
           return;
         }
-
         const result = await sendDiscordMessage(
           discordNode.channelId,
           replaceVariable(discordNode.message, variables)

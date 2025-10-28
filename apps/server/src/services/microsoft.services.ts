@@ -34,72 +34,14 @@ export async function createSubscription(service: IAreaService | null) {
     return;
   }
 
-  try {
-    const subscribe = await fetch(
-      "https://graph.microsoft.com/v1.0/subscriptions",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${service.accessToken}`,
-        },
-        body: JSON.stringify({
-          changeType: "created",
-          notificationUrl: `${process.env.SERVER_PUBLIC_URL}services/microsoft_api/webhook/outlook`,
-          resource: "me/mailFolders('Inbox')/messages",
-          expirationDateTime: new Date(
-            Date.now() + 60 * 60 * 1000 * 12
-          ).toISOString(), // 12 hours
-          clientState: `${process.env.VITE_MICROSOFT_CLIENT_SECRET_VALUE}`,
-        }),
-      }
-    );
-    const data = await subscribe.json();
-    if (data.error) {
-      console.error("Error response from Microsoft Graph:", data.error);
-      throw new Error(data.error.message);
-    }
-    const subscriptionId = data.id;
-    await area_srvc.updateServiceById(String(service._id), {
-      subscriptionIds: [
-        ...service.subscriptionIds,
-        { key: FlowType.newOutlookMail, value: subscriptionId },
-      ],
-    });
-  } catch (err) {
-    console.error("Error creating subscription:", err);
-    throw err;
-  }
+  // try {
+
+  // } catch (err) {
+  //   console.error("Error creating subscription:", err);
+  //   throw err;
+  // }
 }
 
 export async function deleteSubscription(service: IAreaService | null) {
-  if (
-    !service ||
-    !service.subscriptionIds ||
-    service.subscriptionIds.length === 0
-  ) {
-    console.log("Service error, won't delete a subscription to outlook.");
-    return;
-  }
-  try {
-    await fetch(
-      `https://graph.microsoft.com/v1.0/subscriptions/${service?.subscriptionIds[0]}`,
-      {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${service?.accessToken}`,
-          "Content-Type": "application/json",
-        },
-      }
-    );
-    console.log("Subscription deleted successfully.");
-    await area_srvc.updateServiceById(String(service._id), {
-      subscriptionIds: service.subscriptionIds.filter(
-        (obj) => obj.value !== service.subscriptionIds[0].value
-      ),
-    });
-  } catch (err) {
-    console.log("Failed to delete subscription:", err);
-    throw err;
-  }
+  return;
 }
