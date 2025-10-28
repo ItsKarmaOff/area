@@ -38,7 +38,7 @@ type AreaNodeProps = {
   node: FlowNodeData;
   borderColor?: string;
   hoverTextColor?: string;
-  subtitle?: string
+  subtitle?: string;
   savingFunction: () => Promise<void>;
   children?: ReactNode;
 };
@@ -78,7 +78,9 @@ export function AreaNode({
     try {
       setIsSaving(true);
       await savingFunction();
-      toast.success(`${ServiceNames[action.service]} action configuration saved!`);
+      toast.success(
+        `${ServiceNames[action.service]} action configuration saved!`
+      );
       setIsDialogOpen(false);
       setIsSaving(false);
     } catch (e) {
@@ -127,7 +129,7 @@ export function AreaNode({
 
             {/* Subtitle */}
             {subtitle && (
-              <div className="text-xs text-gray-500 font-mono px-2 py-1 rounded">
+              <div className="text-xs text-gray-500 font-mono py-1 rounded whitespace-pre-line">
                 {subtitle}
               </div>
             )}
@@ -182,12 +184,12 @@ export function AreaNode({
             <DialogDescription>{action.description}</DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
+          <div className="">
             {isConnectedToService ? (
               /* Connected to service */
               <div className="p-4 border rounded-lg bg-green-50 border-green-200">
                 {/* Header */}
-                <div className="flex items-center gap-2 mb-3">
+                <div className="flex items-center gap-2">
                   <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
                   <span className="text-sm font-medium text-green-700">
                     {ServiceNames[action.service]} Account Connected
@@ -219,7 +221,7 @@ export function AreaNode({
                 )}
 
                 {/* Save & Cancel Buttons */}
-                <div className="flex justify-end gap-2 mt-4">
+                <div className="flex justify-end gap-2">
                   <Button
                     variant="outline"
                     onClick={() => setIsDialogOpen(false)}

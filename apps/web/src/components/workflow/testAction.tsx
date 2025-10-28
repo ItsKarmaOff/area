@@ -2,7 +2,6 @@ import { INodeExecutionError } from "@repo/types";
 import { actions } from "@repo/actions";
 import { AreaNode } from "@/components/workflow/AreaNode";
 import { useEffect, useState } from "react";
-import { fetchJSON, Methods } from "@/services/fetch";
 import { Label } from "@radix-ui/react-label";
 import {
   Select,
@@ -44,13 +43,12 @@ export function TestAction({
     if (!repoPattern.test(repository)) {
       throw new Error("invalid repository format (Use: owner/repo).");
     }
-    await fetchJSON({
-      method: Methods.PUT,
-      path: `/services/gitlab_api/node/${props.data.nodeId}`,
-      token: "",
-      body: { repository, issueTitle, issueDescription },
+    await gitlabServices.updateGitlabNode(props.data.nodeId!, {
+      repository,
+      issueTitle,
+      issueDescription,
     });
-  }
+  };
 
   useEffect(() => {
     setIsLoadingRepos(true);
@@ -59,6 +57,12 @@ export function TestAction({
       .then((repos) => setRepos(Array.isArray(repos) ? repos : []))
       .catch(() => setRepos([]))
       .finally(() => setIsLoadingRepos(false));
+    gitlabServices.getGitlabNode(props.data.nodeId!).then((res) => {
+      console.log(res);
+      setRepository(res.repository || "");
+      setTitle(res.issueTitle || "");
+      setDescription(res.issueDescription || "");
+    });
   }, [gitlabServices]);
 
   if (!action) {
@@ -72,7 +76,10 @@ export function TestAction({
         node={props.data}
         borderColor="border-orange-500"
         hoverTextColor="hover:text-orange-500"
-        subtitle="New Issue"
+        subtitle={`Repository: ${repository || "not set"}
+        Issue Title: ${issueTitle || "not set"}
+        Issue Description: ${issueDescription || "not set"}
+        `}
         savingFunction={handleSave}
       >
         <div className="grid gap-4 py-4">
@@ -83,9 +90,7 @@ export function TestAction({
             <Select
               value={repository}
               onValueChange={setRepository}
-              disabled={
-                isLoadingRepos || repos.length === 0
-              }
+              disabled={isLoadingRepos || repos.length === 0}
             >
               <SelectTrigger className="w-full">
                 <SelectValue
@@ -100,10 +105,7 @@ export function TestAction({
               </SelectTrigger>
               <SelectContent>
                 {repos.map((repo) => (
-                  <SelectItem
-                    key={repo.id}
-                    value={repo.path_with_namespace}
-                  >
+                  <SelectItem key={repo.id} value={repo.path_with_namespace}>
                     {repo.path_with_namespace}
                   </SelectItem>
                 ))}
@@ -129,10 +131,7 @@ export function TestAction({
           </div>
 
           <div className="grid gap-2">
-            <Label
-              htmlFor="issueDescription"
-              className="text-sm font-medium"
-            >
+            <Label htmlFor="issueDescription" className="text-sm font-medium">
               Issue Description
             </Label>
             <textarea
