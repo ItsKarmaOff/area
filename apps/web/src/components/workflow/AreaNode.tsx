@@ -2,6 +2,7 @@ import {
   ActionType,
   IAction,
   INodeExecutionError,
+  ServiceNames,
   ServiceType,
 } from "@repo/types";
 import { NodeErrorWrapper } from "@/components/workflow/NodeErrorWrapper";
@@ -21,6 +22,8 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { areaServices } from "@/services/areaService";
 import { useAuth } from "@/context/auth/auth";
+import { Button } from "@/components/ui/button";
+import toast from "react-hot-toast";
 
 type FlowNodeData = {
   flowId?: string;
@@ -47,21 +50,12 @@ export function AreaNode({
   subtitle,
   children,
 }: AreaNodeProps) {
-  const [isDeleted, setIsDeleted] = useState<boolean>(false);
-
-  if (isDeleted) {
-    return null;
-  }
-
   const { user, isAuthenticated } = useAuth();
+  const [isDeleted, setIsDeleted] = useState<boolean>(false);
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
+  const [isSaving, setIsSaving] = useState(false);
   const { t } = useTranslation();
   const Icon = action.icon;
-
-  const handleDelete = () => {
-    deleteNode({ flowId: node.flowId!, nodeId: node.nodeId! });
-    setIsDeleted(true);
-  };
 
   const { data: servicesData } = useQuery({
     queryKey: ["services"],
@@ -72,6 +66,26 @@ export function AreaNode({
     (s) => s.type === action.service && !!s.accessToken
   );
   const isConnectedToService = !!service || action.service === ServiceType.area;
+
+  const handleDelete = () => {
+    deleteNode({ flowId: node.flowId!, nodeId: node.nodeId! });
+    setIsDeleted(true);
+  };
+
+  const handleSave = async () => {
+    try {
+      setIsSaving(true);
+      toast.success(`${ServiceNames[action.service]} action configuration saved!`);
+      setIsDialogOpen(false);
+      setIsSaving(false);
+    } catch (e) {
+      toast.error("Failed to save configuration");
+    }
+  };
+
+  if (isDeleted) {
+    return null;
+  }
 
   return (
     <>
@@ -165,7 +179,86 @@ export function AreaNode({
           </DialogHeader>
 
           <div className="space-y-4">
-            {isConnectedToService ? <>Ici</> : <>Not connected</>}
+            {isConnectedToService ? (
+              /* Connected to service */
+              <div className="p-4 border rounded-lg bg-green-50 border-green-200">
+                {/* Header */}
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                  <span className="text-sm font-medium text-green-700">
+                    {ServiceNames[action.service]} Account Connected
+                  </span>
+                </div>
+
+                {/* Content */}
+                {children}
+
+                {/* Variables */}
+                {action.type !== ActionType.reaction && (
+                  <div>
+                    <span className="text-sm font-medium">
+                      Available Variables
+                    </span>
+                    <p className="text-xs text-gray-500">
+                      These variables will be available for use in subsequent
+                      reactions.
+                    </p>
+                    {action.variables?.map((varName: string) => (
+                      <div
+                        key={varName}
+                        className="inline-block bg-gray-200 text-gray-800 text-xs font-mono px-2 py-1 rounded mr-2 mt-2"
+                      >
+                        {varName}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Save & Cancel Buttons */}
+                <div className="flex justify-end gap-2 mt-4">
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsDialogOpen(false)}
+                    disabled={isSaving}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleSave}
+                    disabled={isSaving}
+                    className="bg-gray-800 hover:bg-gray-900 text-white disabled:opacity-50"
+                  >
+                    {isSaving ? "Validating..." : "Save"}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              /* Not connected to service */
+              <div className="p-4 border rounded-lg bg-yellow-50 border-yellow-200">
+                {/* Header */}
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></div>
+                  <span className="text-sm font-medium text-yellow-700">
+                    {ServiceNames[action.service]} Account Not Connected
+                  </span>
+                </div>
+
+                {/* Informations */}
+                <p className="text-sm text-gray-600 mb-4">
+                  Please connect your {ServiceNames[action.service]} account to
+                  use this trigger.
+                </p>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    window.location.href = "/user/dashboard";
+                  }}
+                  className="w-full"
+                >
+                  Go to Dashboard
+                </Button>
+              </div>
+            )}
           </div>
 
           {children}

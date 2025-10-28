@@ -349,8 +349,7 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
               Repository: {repository || "not set"}
               {texts[type].specialSetting !== "" && (
                 <>
-                  , {texts[type].specialSetting}:{" "}
-                  {specialSettingValue || "all"}
+                  , {texts[type].specialSetting}: {specialSettingValue || "all"}
                 </>
               )}
             </div>

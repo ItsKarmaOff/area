@@ -98,8 +98,7 @@ async function cleanupSpecializedData(
 ): Promise<void> {
   console.log(`Cleaning up node ${nodeType}`);
   const model = nodeModelMap[nodeType as FlowType];
-  if (!model)
-    return;
+  if (!model) return;
   await model.findOneAndDelete({ _id: nodeId });
 }
 

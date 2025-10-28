@@ -1,4 +1,4 @@
-import { ActionType, INodeExecutionError } from "@repo/types";
+import { INodeExecutionError } from "@repo/types";
 import { actions } from "@repo/actions";
 import { AreaNode } from "@/components/workflow/AreaNode";
 
@@ -13,14 +13,11 @@ export function TestAction({
     onErrorClick?: (nodeId: string) => void;
   };
 }) {
-  const action = actions.find(
-    (act) => act.id === props.data.type
-  );
+  const action = actions.find((act) => act.id === props.data.type);
 
   if (!action) {
     return <></>;
   }
-
 
   return (
     <>
@@ -30,10 +27,9 @@ export function TestAction({
         borderColor="border-orange-500"
         hoverTextColor="hover:text-orange-500"
         subtitle="New Issue"
-      >
-      </AreaNode>
+      ></AreaNode>
     </>
   );
-};
+}
 
 export default TestAction;
