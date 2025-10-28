@@ -26,12 +26,25 @@ export function ErrorPanel({ flowId, highlightedNodeId }: ErrorPanelProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const hasErrorsAppearedRef = useRef(false);
 
+  // Filter out skipped errors - only show actual errors
+  const filteredErrorData = errorData
+    ? {
+        ...errorData,
+        nodes: errorData.nodes.filter(
+          (node) => node.error.errorType !== "skipped"
+        ),
+        errorCount: errorData.nodes.filter(
+          (node) => node.error.errorType !== "skipped"
+        ).length,
+      }
+    : null;
+
   // When errors first appear, always default to collapsed (ignore localStorage)
   // After that, load from localStorage for user preference
   useEffect(() => {
     if (
-      errorData &&
-      errorData.errorCount > 0 &&
+      filteredErrorData &&
+      filteredErrorData.errorCount > 0 &&
       !hasErrorsAppearedRef.current
     ) {
       // First time errors appeared - force collapsed state
@@ -39,7 +52,7 @@ export function ErrorPanel({ flowId, highlightedNodeId }: ErrorPanelProps) {
       setIsCollapsed(true);
       localStorage.setItem("errorPanelCollapsed", "true");
     }
-  }, [errorData]);
+  }, [filteredErrorData]);
 
   // Load collapse state from localStorage only after errors have appeared
   useEffect(() => {
@@ -60,7 +73,7 @@ export function ErrorPanel({ flowId, highlightedNodeId }: ErrorPanelProps) {
 
   // Handle highlighted node - expand panel and scroll to error
   useEffect(() => {
-    if (highlightedNodeId && errorData) {
+    if (highlightedNodeId && filteredErrorData) {
       // Expand panel if collapsed
       if (isCollapsed) {
         setIsCollapsed(false);
@@ -86,10 +99,10 @@ export function ErrorPanel({ flowId, highlightedNodeId }: ErrorPanelProps) {
         }
       }, 150); // Wait for collapse animation to complete
     }
-  }, [highlightedNodeId, errorData, isCollapsed]);
+  }, [highlightedNodeId, filteredErrorData, isCollapsed]);
 
   if (isLoading) return null;
-  if (!errorData || errorData.errorCount === 0) return null;
+  if (!filteredErrorData || filteredErrorData.errorCount === 0) return null;
 
   return (
     <div className="absolute top-4 right-40 w-96 bg-white dark:bg-gray-800 shadow-2xl rounded-lg border-2 border-red-300 dark:border-red-700 z-50 transition-all duration-200">
@@ -101,7 +114,7 @@ export function ErrorPanel({ flowId, highlightedNodeId }: ErrorPanelProps) {
             {t("errors.panel.title")}
           </h3>
           <p className="text-sm text-red-700 dark:text-red-300">
-            {t("errors.panel.nodesFailed", { count: errorData.errorCount })}
+            {t("errors.panel.nodesFailed", { count: filteredErrorData.errorCount })}
           </p>
         </div>
         {/* Collapse/Expand button */}
@@ -128,7 +141,7 @@ export function ErrorPanel({ flowId, highlightedNodeId }: ErrorPanelProps) {
           ref={scrollContainerRef}
           className="max-h-[500px] overflow-y-auto p-4 space-y-3"
         >
-          {errorData.nodes.map((nodeWithError) => (
+          {filteredErrorData.nodes.map((nodeWithError) => (
             <ErrorCard
               key={nodeWithError.nodeId}
               node={nodeWithError}
