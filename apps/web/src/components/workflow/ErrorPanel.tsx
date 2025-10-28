@@ -155,7 +155,7 @@ export function ErrorPanel({ flowId, highlightedNodeId }: ErrorPanelProps) {
 interface NodeError {
   message: string;
   timestamp: string | Date;
-  errorType: "network" | "validation" | "auth" | "api" | "unknown";
+  errorType: "network" | "validation" | "auth" | "api" | "unknown" | "skipped";
   httpStatus?: number;
   retryCount?: number;
 }

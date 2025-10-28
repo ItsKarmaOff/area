@@ -7,7 +7,7 @@ const NodeExecutionErrorSchema = new mongoose.Schema(
     timestamp: { type: Date, required: true },
     errorType: {
       type: String,
-      enum: ["network", "validation", "auth", "api", "unknown"],
+      enum: ["network", "validation", "auth", "api", "unknown", "skipped"],
       required: true,
     },
     httpStatus: { type: Number },

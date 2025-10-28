@@ -249,7 +249,8 @@ async function recordNodeError(
       | "validation"
       | "auth"
       | "api"
-      | "unknown",
+      | "unknown"
+      | "skipped",
     httpStatus: error.status,
     retryCount,
   };
@@ -270,12 +271,36 @@ async function clearNodeError(
   );
 }
 
+async function recordSkippedNode(
+  flowId: Types.ObjectId,
+  nodeId: Types.ObjectId,
+  reason: string
+): Promise<void> {
+  const flow = await Flow.findById(flowId);
+  if (!flow) return;
+
+  const node = flow.nodes.find(
+    (n) => n.nodeId.toString() === nodeId.toString()
+  );
+  if (!node) return;
+
+  node.lastExecutionError = {
+    message: reason,
+    timestamp: new Date(),
+    errorType: "skipped",
+    retryCount: 0,
+  };
+
+  await flow.save();
+  console.log(`Marked node ${nodeId} as skipped in flow ${flowId}: ${reason}`);
+}
+
 function categorizeError(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   error: any
 ): {
   message: string;
-  type: "network" | "validation" | "auth" | "api" | "unknown";
+  type: "network" | "validation" | "auth" | "api" | "unknown" | "skipped";
   status?: number;
 } {
   const message = error.message || error.error || "Unknown error occurred";
@@ -337,6 +362,28 @@ function nodesMatch(
   return true;
 }
 
+/**
+ * Find all descendant nodes from a given starting node
+ */
+function findAllDescendants(
+  startNodeId: string,
+  nextBySource: Map<string, string[]>
+): Set<string> {
+  const descendants = new Set<string>();
+  const queue: string[] = nextBySource.get(startNodeId) ?? [];
+
+  while (queue.length > 0) {
+    const nodeId = queue.shift()!;
+    if (descendants.has(nodeId)) continue;
+    descendants.add(nodeId);
+
+    const children = nextBySource.get(nodeId) ?? [];
+    queue.push(...children);
+  }
+
+  return descendants;
+}
+
 export async function executeFlowFromTrigger(
   triggerType: string,
   nodeInformations: AnyNodeDocument,
@@ -380,6 +427,8 @@ export async function executeFlowFromTrigger(
 
         const queue: string[] = [String(node._id)];
         const visited = new Set<string>();
+        const nodesToSkip = new Set<string>();
+        const failedNodes: string[] = [];
 
         while (queue.length > 0) {
           const currentId = queue.shift()!;
@@ -389,17 +438,60 @@ export async function executeFlowFromTrigger(
           const node = flow.nodes.find((n) => String(n._id) === currentId);
           if (!node) continue;
 
+          // If this node should be skipped (because a parent failed)
+          if (nodesToSkip.has(currentId)) {
+            console.log(
+              `Skipping node ${node.type} (${node._id}) because a parent node failed`
+            );
+            await recordSkippedNode(
+              flow._id,
+              node.nodeId,
+              `Previous node failed in the execution chain`
+            );
+            // Still add children to queue so they can be skipped too
+            const targets = nextBySource.get(currentId) ?? [];
+            queue.push(...targets);
+            continue;
+          }
+
           console.log(`Executing node: ${node.type} (${node._id})`);
 
-          await executeNodeAction(flow, node, variables);
+          try {
+            await executeNodeAction(flow, node, variables);
 
-          const targets = nextBySource.get(currentId) ?? [];
-          queue.push(...targets);
+            // Add next nodes to queue
+            const targets = nextBySource.get(currentId) ?? [];
+            queue.push(...targets);
+          } catch (error) {
+            // Node execution failed
+            failedNodes.push(String(node._id));
+            console.error(
+              `Node ${node.type} (${node._id}) failed, will skip its descendants`
+            );
+
+            // Find all descendants of this failed node and mark them to skip
+            const descendants = findAllDescendants(currentId, nextBySource);
+            descendants.forEach((desc) => nodesToSkip.add(desc));
+
+            console.log(
+              `Marked ${descendants.size} descendant nodes to skip: ${Array.from(descendants).join(", ")}`
+            );
+
+            // Add descendants to queue so they get properly marked as skipped
+            const targets = nextBySource.get(currentId) ?? [];
+            queue.push(...targets);
+          }
         }
 
-        console.log(
-          `Flow ${flow.name} executed successfully for trigger ${node._id}`
-        );
+        if (failedNodes.length > 0) {
+          console.log(
+            `Flow ${flow.name} completed with ${failedNodes.length} failed node(s): ${failedNodes.join(", ")}`
+          );
+        } else {
+          console.log(
+            `Flow ${flow.name} executed successfully for trigger ${node._id}`
+          );
+        }
       }
     }
   } catch (error) {
@@ -681,10 +773,7 @@ async function executeNodeAction(
       errorDetails
     );
 
-    // Rethrow if auth error (requires user intervention)
-    if (errorDetails.type === "auth") {
-      throw error;
-    }
-    // Otherwise log and continue (flow continues to next node)
+    // Rethrow all errors to stop the flow chain
+    throw error;
   }
 }
