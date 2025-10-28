@@ -41,11 +41,6 @@ function Home() {
     };
   }, []);
 
-  useEffect(() => {
-    // Si on arrive sur /client.apk, lancer le téléchargement automatiquement
-    if (location.pathname === "/client.apk") launchDownload();
-  }, [location.pathname]);
-
   const launchDownload = async () => {
     // Télécharger le fichier APK depuis le dossier apk public
     try {
@@ -75,6 +70,11 @@ function Home() {
       }
     }
   };
+
+  useEffect(() => {
+    // Si on arrive sur /client.apk, lancer le téléchargement automatiquement
+    if (location.pathname === "/client.apk") launchDownload();
+  }, [location.pathname, launchDownload]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
