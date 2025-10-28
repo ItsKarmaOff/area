@@ -15,7 +15,7 @@ import { ServiceType, INodeExecutionError } from "@repo/types";
 import { useEffect, useState } from "react";
 import { fetchJSON, Methods } from "@/services/fetch";
 import toast from "react-hot-toast";
-import { microsoftServices } from "@/services/microsoft";
+import { slackServices } from "@/services/slack";
 import { NodeErrorWrapper } from "./NodeErrorWrapper";
 
 function SlackNewMessageReceived({
@@ -46,7 +46,7 @@ function SlackNewMessageReceived({
       if (!srv) return;
       console.log("Going to subscribe to slack");
       try {
-        await microsoftServices.subscribeToOutlook(String(srv._id));
+        await slackServices.subscribe(String(srv._id));
         toast.success("CEST OK LA SUBSCRIPTION");
       } catch (err) {
         toast.error("Failed to subscribe to slack");
@@ -58,8 +58,8 @@ function SlackNewMessageReceived({
   const handleDialogOpenChange = async (open: boolean) => {
     if (open && !msUser) {
       try {
-        console.log("Fetching Microsoft user info...");
-        const res = await areaServices.getServiceInformations("microsoft");
+        console.log("Fetching Slack user info...");
+        const res = await areaServices.getServiceInformations("slack");
         console.log("Microsoft user info received:", res);
         setMsUser(
           res as {
@@ -69,7 +69,7 @@ function SlackNewMessageReceived({
           }
         ); // @TEMP -> Type IMicrosoftInfo | IDiscordInfo | ...
       } catch (error) {
-        console.error("Error fetching Microsoft info:", error);
+        console.error("Error fetching Slack info:", error);
       }
     }
   };
@@ -83,16 +83,16 @@ function SlackNewMessageReceived({
           onErrorClick={nodeData?.onErrorClick}
         >
           <div className="border-1 border-blue-300 p-2 rounded-lg">
-            <DialogTrigger>Outlook mail received</DialogTrigger>
+            <DialogTrigger>Slack mail received</DialogTrigger>
             <Handle type="source" position={Position.Right} />
             <Handle type="target" position={Position.Bottom} />
           </div>
         </NodeErrorWrapper>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Outlook - mail received</DialogTitle>
+            <DialogTitle>Slack - new message received</DialogTitle>
             <DialogDescription>
-              Triggered when a mail is received on your outlook mail.
+              Triggered when a message is received on your Slack channel.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -137,12 +137,11 @@ function SlackNewMessageReceived({
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
                   <span className="text-sm font-medium text-amber-700">
-                    Microsoft Account Required
+                    Slack Account Required
                   </span>
                 </div>
                 <p className="text-sm text-amber-600 mb-3">
-                  To use this trigger, you need to connect your Microsoft
-                  Outlook account first.
+                  To use this trigger, you need to connect your Slack account first.
                 </p>
                 <Button
                   size="sm"

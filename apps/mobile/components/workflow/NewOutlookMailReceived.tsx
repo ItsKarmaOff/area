@@ -5,7 +5,7 @@ import { Button } from '../ui/button';
 import { ServiceType } from '~/types';
 import { useEffect, useState } from 'react';
 import { toast } from '@backpackapp-io/react-native-toast';
-import { microsoftServices } from '@/services/microsoft';
+import { slackServices } from '~/services/slack';
 import { View, Text, Linking } from 'react-native';
 import { Label } from '@/components/ui/label';
 import { DialogDescription } from '~/components/ui/dialog';
@@ -37,7 +37,7 @@ export function NewOutlookMailReceived() {
       setIsSubscribing(true);
       setError('');
       try {
-        await microsoftServices.subscribeToOutlook(String(srv._id));
+        await slackServices.subscribe(String(srv._id));
         toast.success('Subscription to Outlook successful!');
       } catch (err) {
         setError('Failed to subscribe to Outlook: ' + (err as Error).message);
