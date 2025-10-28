@@ -1,6 +1,17 @@
 import { INodeExecutionError } from "@repo/types";
 import { actions } from "@repo/actions";
 import { AreaNode } from "@/components/workflow/AreaNode";
+import { useEffect, useState } from "react";
+import { fetchJSON, Methods } from "@/services/fetch";
+import { Label } from "@radix-ui/react-label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { gitlabServices } from "@/services/gitlab";
 
 export function TestAction({
   ...props
@@ -14,6 +25,41 @@ export function TestAction({
   };
 }) {
   const action = actions.find((act) => act.id === props.data.type);
+  const [repos, setRepos] = useState<
+    { id: number; name: string; path_with_namespace: string }[]
+  >([]);
+  const [isLoadingRepos, setIsLoadingRepos] = useState(false);
+  const [repository, setRepository] = useState("");
+  const [issueTitle, setTitle] = useState("");
+  const [issueDescription, setDescription] = useState("");
+
+  const handleSave = async () => {
+    if (!repository) {
+      throw new Error("please enter a GitLab repository (format: owner/repo).");
+    }
+    if (!issueTitle) {
+      throw new Error("please enter an issue title.");
+    }
+    const repoPattern = /^[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+$/;
+    if (!repoPattern.test(repository)) {
+      throw new Error("invalid repository format (Use: owner/repo).");
+    }
+    await fetchJSON({
+      method: Methods.PUT,
+      path: `/services/gitlab_api/node/${props.data.nodeId}`,
+      token: "",
+      body: { repository, issueTitle, issueDescription },
+    });
+  }
+
+  useEffect(() => {
+    setIsLoadingRepos(true);
+    gitlabServices
+      .getRepositories()
+      .then((repos) => setRepos(Array.isArray(repos) ? repos : []))
+      .catch(() => setRepos([]))
+      .finally(() => setIsLoadingRepos(false));
+  }, [gitlabServices]);
 
   if (!action) {
     return <></>;
@@ -27,7 +73,78 @@ export function TestAction({
         borderColor="border-orange-500"
         hoverTextColor="hover:text-orange-500"
         subtitle="New Issue"
-      ></AreaNode>
+        savingFunction={handleSave}
+      >
+        <div className="grid gap-4 py-4">
+          <div className="grid gap-2">
+            <Label htmlFor="repository" className="text-sm font-medium">
+              Repository
+            </Label>
+            <Select
+              value={repository}
+              onValueChange={setRepository}
+              disabled={
+                isLoadingRepos || repos.length === 0
+              }
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue
+                  placeholder={
+                    isLoadingRepos
+                      ? "Loading repositories..."
+                      : repos.length === 0
+                        ? "No repositories found"
+                        : "Select a repository"
+                  }
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {repos.map((repo) => (
+                  <SelectItem
+                    key={repo.id}
+                    value={repo.path_with_namespace}
+                  >
+                    {repo.path_with_namespace}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-gray-500">
+              Select the repository to trigger on push events.
+            </p>
+          </div>
+
+          <div className="grid gap-2">
+            <Label htmlFor="issueTitle" className="text-sm font-medium">
+              Issue Title
+            </Label>
+            <input
+              type="text"
+              id="issueTitle"
+              value={issueTitle}
+              onChange={(e) => setTitle(e.target.value)}
+              className="border rounded p-2 w-full"
+              placeholder="Enter issue title"
+            />
+          </div>
+
+          <div className="grid gap-2">
+            <Label
+              htmlFor="issueDescription"
+              className="text-sm font-medium"
+            >
+              Issue Description
+            </Label>
+            <textarea
+              id="issueDescription"
+              value={issueDescription}
+              onChange={(e) => setDescription(e.target.value)}
+              className="border rounded p-2 w-full min-h-[100px]"
+              placeholder="Enter issue description (optional)"
+            />
+          </div>
+        </div>
+      </AreaNode>
     </>
   );
 }

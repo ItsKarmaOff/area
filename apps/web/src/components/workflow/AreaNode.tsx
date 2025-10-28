@@ -38,7 +38,8 @@ type AreaNodeProps = {
   node: FlowNodeData;
   borderColor?: string;
   hoverTextColor?: string;
-  subtitle?: string;
+  subtitle?: string
+  savingFunction: () => Promise<void>;
   children?: ReactNode;
 };
 
@@ -48,6 +49,7 @@ export function AreaNode({
   borderColor = "border-gray-300",
   hoverTextColor = "",
   subtitle,
+  savingFunction,
   children,
 }: AreaNodeProps) {
   const { user, isAuthenticated } = useAuth();
@@ -75,11 +77,13 @@ export function AreaNode({
   const handleSave = async () => {
     try {
       setIsSaving(true);
+      await savingFunction();
       toast.success(`${ServiceNames[action.service]} action configuration saved!`);
       setIsDialogOpen(false);
       setIsSaving(false);
     } catch (e) {
-      toast.error("Failed to save configuration");
+      toast.error(`Failed to save configuration :\n${(e as Error).message}`);
+      setIsSaving(false);
     }
   };
 
@@ -260,8 +264,6 @@ export function AreaNode({
               </div>
             )}
           </div>
-
-          {children}
         </DialogContent>
       </Dialog>
     </>
