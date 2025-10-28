@@ -56,19 +56,14 @@ export function ReceiveGoogleEmail({
           error={nodeData.lastExecutionError}
           onErrorClick={nodeData.onErrorClick}
         >
-          <div className="border border-red-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
-            <DialogTrigger className="text-sm font-medium text-gray-700 hover:text-red-600">
+          <div className="border-2 border-red-500 rounded-lg p-4 bg-red-50 shadow-sm hover:shadow-md transition-shadow">
+            <DialogTrigger className="text-sm font-medium">
               Gmail received
             </DialogTrigger>
             <Handle
               type="source"
               position={Position.Right}
               className="w-3 h-3 bg-red-500"
-            />
-            <Handle
-              type="target"
-              position={Position.Bottom}
-              className="w-3 h-3 bg-gray-400"
             />
           </div>
         </NodeErrorWrapper>

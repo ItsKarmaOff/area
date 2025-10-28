@@ -82,10 +82,15 @@ function NewOutlookMailReceived({
           error={nodeData?.lastExecutionError}
           onErrorClick={nodeData?.onErrorClick}
         >
-          <div className="border-1 border-blue-300 p-2 rounded-lg">
-            <DialogTrigger>Outlook mail received</DialogTrigger>
-            <Handle type="source" position={Position.Right} />
-            <Handle type="target" position={Position.Bottom} />
+          <div className="border-2 border-blue-500 rounded-lg p-4 bg-blue-50 shadow-sm hover:shadow-md transition-shadow">
+            <DialogTrigger className="text-sm font-medium">
+              Outlook mail received
+            </DialogTrigger>
+            <Handle
+              type="source"
+              position={Position.Right}
+              className="w-3 h-3 bg-blue-500"
+            />
           </div>
         </NodeErrorWrapper>
         <DialogContent className="max-w-2xl">

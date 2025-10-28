@@ -149,10 +149,10 @@ export function ScheduleNode({
           error={props.data.lastExecutionError}
           onErrorClick={props.data.onErrorClick}
         >
-          <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
+          <div className="border-2 border-indigo-500 rounded-lg p-4 bg-indigo-50 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center gap-2 mb-2">
-              <Clock className="w-4 h-4 text-blue-600" />
-              <DialogTrigger className="text-sm font-medium text-gray-700 hover:text-blue-600">
+              <Clock className="w-4 h-4 text-indigo-600" />
+              <DialogTrigger className="text-sm font-medium">
                 Schedule Task
               </DialogTrigger>
             </div>
@@ -164,7 +164,7 @@ export function ScheduleNode({
             <Handle
               type="source"
               position={Position.Right}
-              className="w-3 h-3 bg-blue-500"
+              className="w-3 h-3 bg-indigo-500"
             />
           </div>
         </NodeErrorWrapper>

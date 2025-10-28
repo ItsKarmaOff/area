@@ -122,7 +122,7 @@ export default function CreateGithubFork({
           error={nodeDataProp.lastExecutionError}
           onErrorClick={nodeDataProp.onErrorClick}
         >
-          <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
+          <div className="border border-slate-700 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
             <DialogTrigger className="text-sm font-medium">
               Create GitHub Fork
             </DialogTrigger>
@@ -140,7 +140,7 @@ export default function CreateGithubFork({
             <Handle
               type="target"
               position={Position.Left}
-              className="w-3 h-3 bg-blue-500"
+              className="w-3 h-3 bg-slate-700"
             />
           </div>
         </NodeErrorWrapper>
