@@ -1,4 +1,4 @@
-import { Types } from 'mongoose';
+import { Types } from "mongoose";
 
 export interface IEdge {
   _id: Types.ObjectId;
@@ -14,7 +14,7 @@ export interface INodePosition {
 export interface INodeExecutionError {
   message: string;
   timestamp: Date;
-  errorType: 'network' | 'validation' | 'auth' | 'api' | 'unknown';
+  errorType: "network" | "validation" | "auth" | "api" | "unknown";
   httpStatus?: number;
   retryCount?: number;
 }
@@ -39,33 +39,34 @@ export interface IFlow {
 
 export enum FlowType {
   /* Trigger Nodes */
-  triggerSchedule = 'triggerSchedule',
+  triggerSchedule = "triggerSchedule",
   /* Google Nodes */
-  sendGoogleEmail = 'sendGoogleEmail',
-  receiveGoogleEmail = 'receiveGoogleEmail',
-  /* Microsoft Nodes */
-  newOutlookMail = 'newOutlookMail',
+  sendGoogleEmail = "sendGoogleEmail",
+  receiveGoogleEmail = "receiveGoogleEmail",
+  /* Slack Nodes */
+  eventSlackMessage = "eventSlackMessage",
+  newSlackMessage = "newSlackMessage",
   /* Discord Nodes */
-  newDiscordMessage = 'newDiscordMessage',
-  sendDiscordMessage = 'sendDiscordMessage',
+  newDiscordMessage = "newDiscordMessage",
+  sendDiscordMessage = "sendDiscordMessage",
   /* GitHub Nodes */
-  newGithubPush = 'newGithubPush',
-  createGithubFork = 'createGithubFork',
-  createGithubIssue = 'createGithubIssue',
-  runGithubWorkflow = 'runGithubWorkflow',
+  newGithubPush = "newGithubPush",
+  createGithubFork = "createGithubFork",
+  createGithubIssue = "createGithubIssue",
+  runGithubWorkflow = "runGithubWorkflow",
   /* GitLab Nodes */
-  eventGitlabDeployment = 'eventGitlabDeployment',
-  eventGitlabIssue = 'eventGitlabIssue',
-  eventGitlabJob = 'eventGitlabJob',
-  eventGitlabMergeRequest = 'eventGitlabMergeRequest',
-  eventGitlabMilestone = 'eventGitlabMilestone',
-  eventGitlabNote = 'eventGitlabNote',
-  eventGitlabPipeline = 'eventGitlabPipeline',
-  newGitlabPush = 'newGitlabPush',
-  eventGitlabRelease = 'eventGitlabRelease',
-  eventGitlabTag = 'eventGitlabTag',
-  eventGitlabWikiPage = 'eventGitlabWikiPage',
-  createGitlabIssue = 'createGitlabIssue',
+  eventGitlabDeployment = "eventGitlabDeployment",
+  eventGitlabIssue = "eventGitlabIssue",
+  eventGitlabJob = "eventGitlabJob",
+  eventGitlabMergeRequest = "eventGitlabMergeRequest",
+  eventGitlabMilestone = "eventGitlabMilestone",
+  eventGitlabNote = "eventGitlabNote",
+  eventGitlabPipeline = "eventGitlabPipeline",
+  newGitlabPush = "newGitlabPush",
+  eventGitlabRelease = "eventGitlabRelease",
+  eventGitlabTag = "eventGitlabTag",
+  eventGitlabWikiPage = "eventGitlabWikiPage",
+  createGitlabIssue = "createGitlabIssue",
 }
 
 export interface IFlowVariables {

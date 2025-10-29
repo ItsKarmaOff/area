@@ -1,23 +1,23 @@
-import { Types } from 'mongoose';
-import { FlowType } from './Flows';
-import React from 'react';
+import { Types } from "mongoose";
+import { FlowType } from "./Flows";
+import React from "react";
 
 export enum ServiceType {
-  area = 'area',
-  google = 'google',
-  x = 'x',
-  discord = 'discord',
-  microsoft = 'microsoft',
-  linkedin = 'linkedin',
-  github = 'github',
-  gitlab = 'gitlab',
+  area = "area",
+  google = "google",
+  x = "x",
+  discord = "discord",
+  slack = "slack",
+  linkedin = "linkedin",
+  github = "github",
+  gitlab = "gitlab",
 }
 
 export enum HttpMethod {
-  GET = 'GET',
-  POST = 'POST',
-  PUT = 'PUT',
-  DELETE = 'DELETE',
+  GET = "GET",
+  POST = "POST",
+  PUT = "PUT",
+  DELETE = "DELETE",
 }
 
 export enum ActionType {
