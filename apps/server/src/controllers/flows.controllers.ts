@@ -7,19 +7,12 @@ import {
   FlowType,
   IEdge,
   IFlow,
-  INodeCron,
-  INodeGoogle,
-  INodeDiscord,
   INodePosition,
   INodes,
   IntervalType,
-  INodeNewGithubPush,
-  INodeGithubFork,
-  INodeGithubCreateIssue,
-  INodeGithubRunWorkflow,
-  INodeGitlab,
 } from "@repo/types";
 import { AuthenticatedRequest } from "../types/express";
+import { AnyNodeDocument } from "../schemas/triggers.schema";
 
 export async function listFlows(_req: Request, res: Response) {
   const flows = await srvc.findAllFlows();
@@ -57,16 +50,7 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
   const id = req.params.id;
   const user = req.user;
   const body: INodes = req.body;
-  let node:
-    | INodeCron
-    | INodeGoogle
-    | INodeDiscord
-    | INodeNewGithubPush
-    | INodeGithubFork
-    | INodeGithubCreateIssue
-    | INodeGithubRunWorkflow
-    | INodeGitlab
-    | null = null;
+  let node: AnyNodeDocument | null = null;
 
   if (body.type === FlowType.triggerSchedule)
     node = await t_srvc.createNodeCron({
@@ -200,7 +184,7 @@ export async function deleteNode(req: AuthenticatedRequest, res: Response) {
   const flowId = req.params.id;
   const nodeId = req.params.nodeId;
   await srvc.deleteNode(flowId, user.email, nodeId);
-  res.status(200).send({ status: "ok", message: "flow deleted" });
+  res.status(200).send({ status: "ok", message: "node deleted" });
 }
 
 export async function toggleFlowActive(
