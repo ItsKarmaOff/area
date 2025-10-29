@@ -128,19 +128,19 @@ function NewGithubPush({ data: nodeDataProp }: NewGithubPushProps) {
           error={nodeDataProp.lastExecutionError}
           onErrorClick={nodeDataProp.onErrorClick}
         >
-          <div className="border border-gray-700 bg-gray-800 p-3 rounded-lg hover:shadow-md transition-shadow">
-            <DialogTrigger className="text-white text-sm">
+          <div className="border-2 border-slate-700 rounded-lg p-4 bg-slate-50 shadow-sm hover:shadow-md transition-shadow">
+            <DialogTrigger className="text-sm font-medium">
               New GitHub Push
             </DialogTrigger>
             {repository && (
-              <div className="text-xs text-gray-400 mt-1 truncate">
+              <div className="text-xs text-gray-500 mt-1 truncate">
                 Repository: {repository}
               </div>
             )}
             <Handle
               type="source"
               position={Position.Right}
-              className="w-3 h-3 bg-gray-700"
+              className="w-3 h-3 bg-slate-700"
             />
           </div>
         </NodeErrorWrapper>

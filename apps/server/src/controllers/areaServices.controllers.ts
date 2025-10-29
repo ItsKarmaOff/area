@@ -9,7 +9,11 @@ import { IAreaService, IUser, ServiceType, ITokenResponse } from "@repo/types";
 import { User } from "../schemas/users.schema";
 import jwt from "jsonwebtoken";
 import { google } from "googleapis";
-import { OAuth2Client } from "google-auth-library";
+import { Credentials, OAuth2Client } from "google-auth-library";
+
+interface ExtendedCredentials extends Credentials {
+  refresh_token_expires_in?: number;
+}
 
 export async function listServices(req: Request, res: Response) {
   const services = await srvc.findAllServices();
@@ -657,7 +661,8 @@ async function linkGoogleService(req: Request, res: Response) {
     process.env.VITE_GOOGLE_SERVER_SECRET!,
     redirect_uri
   );
-  const { tokens } = await oAuth2Client.getToken(code);
+  const { tokens }: { tokens: ExtendedCredentials } =
+    await oAuth2Client.getToken(code);
   if (!tokens.access_token) {
     return res.status(400).json("A token error occurred");
   }
@@ -667,7 +672,12 @@ async function linkGoogleService(req: Request, res: Response) {
       type: ServiceType.google,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
-      expiresIn: new Date(Date.now() + tokens.expiry_date! * 1000),
+      expiresIn: new Date(
+        Date.now() +
+          (tokens?.refresh_token_expires_in
+            ? tokens.refresh_token_expires_in * 1000
+            : 3600 * 1000)
+      ),
     });
 
     if (type === "mobile") {

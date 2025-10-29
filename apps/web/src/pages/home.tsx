@@ -5,13 +5,74 @@ import {
   GitBranch,
   Mail,
   MessageSquare,
+  ArrowDownToLine,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/context/auth/auth";
+import toast from "react-hot-toast";
 
 function Home() {
   const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Texte animé dans le hero: alterne entre Mobile App et Web App
+  const texts = ["with our Web App", "with our Mobile App"];
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [visible, setVisible] = useState(true);
+  const cycleRef = useRef<number | null>(null);
+  const timeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    // cycle every 3500ms with a short fade out/in
+    cycleRef.current = window.setInterval(() => {
+      setVisible(false);
+      // after fade-out, switch text then fade-in
+      timeoutRef.current = window.setTimeout(() => {
+        setCurrentIdx((i) => (i + 1) % texts.length);
+        setVisible(true);
+      }, 400);
+    }, 3500);
+
+    return () => {
+      if (cycleRef.current) window.clearInterval(cycleRef.current);
+      if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  const launchDownload = async () => {
+    // Télécharger le fichier APK depuis le dossier apk public
+    try {
+      const res = await fetch("/apk/client.apk");
+      if (!res.ok) throw new Error("Failed to fetch APK");
+      if (res.headers.get("Content-Type") === "text/html")
+        throw new Error("APK not found");
+      const blob = await res.blob();
+      const apkUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = apkUrl;
+      link.download = "client.apk";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(apkUrl);
+    } catch (err) {
+      console.error("Download failed:", err);
+      try {
+        // Show a toast to inform the user the APK download failed
+        toast.error(`APK download failed${err ? `: ${String(err)}` : ""}`);
+      } catch (e) {
+        // swallow any toast-related errors to avoid breaking UI
+        console.error("Toast failed:", e);
+      }
+    }
+  };
+
+  useEffect(() => {
+    // Si on arrive sur /client.apk, lancer le téléchargement automatiquement
+    if (location.pathname === "/client.apk") launchDownload();
+  }, [location.pathname, launchDownload]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
@@ -22,6 +83,20 @@ function Home() {
             Automate your workflow
             <span className="block mt-2 bg-gradient-to-r from-red-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
               without limits
+            </span>
+            <div className="mx-auto mt-4 h-1 w-28 rounded-full bg-gradient-to-r from-red-500 via-purple-600 to-blue-500 opacity-90" />
+            <span className="block">
+              <span
+                key={currentIdx}
+                aria-live="polite"
+                className={`bg-gradient-to-r from-red-600 via-purple-600 to-blue-600 bg-clip-text text-transparent font-semibold transition-all duration-500 transform ${
+                  visible
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 -translate-y-1"
+                } text-lg md:text-xl`}
+              >
+                {texts[currentIdx]}
+              </span>
             </span>
           </h1>
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
@@ -35,6 +110,13 @@ function Home() {
             >
               Get Started
               <ArrowRight className="w-5 h-5" />
+            </button>
+            <button
+              onClick={launchDownload}
+              className="px-8 py-3 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:border-gray-400 hover:shadow-md transition-all duration-200 cursor-pointer flex items-center gap-2"
+            >
+              Download APK
+              <ArrowDownToLine className="w-5 h-5" />
             </button>
             {(!isAuthenticated || !user) && (
               <button
@@ -151,6 +233,13 @@ function Home() {
           >
             Start Automating Now
             <ArrowRight className="w-5 h-5" />
+          </button>
+          <button
+            onClick={launchDownload}
+            className="ml-4 px-8 py-4 bg-white text-gray-900 rounded-lg font-semibold hover:shadow-xl transition-all duration-200 inline-flex items-center gap-2 cursor-pointer"
+          >
+            Download APK
+            <ArrowDownToLine className="w-5 h-5" />
           </button>
         </div>
       </div>
