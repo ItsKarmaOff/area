@@ -374,7 +374,13 @@ export const spotifyActions: IAction[] = [
     method: HttpMethod.POST,
     icon: Music,
     type: ActionType.action,
-    variables: ["triggered_at", "track_name", "track_artist", "track_uri", "track_id"],
+    variables: [
+      "triggered_at",
+      "track_name",
+      "track_artist",
+      "track_uri",
+      "track_id",
+    ],
   },
   {
     service: ServiceType.spotify,

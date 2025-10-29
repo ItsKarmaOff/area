@@ -8,8 +8,7 @@ import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { Label } from '@/components/ui/label';
 import { FocusInput } from '~/components/ui/focus-input';
-import { View, Text } from 'react-native';
-import { Linking } from 'react-native';
+import { View, Text, Linking } from 'react-native';
 
 interface AddSpotifyTrackToPlaylistProps {
   data: {
