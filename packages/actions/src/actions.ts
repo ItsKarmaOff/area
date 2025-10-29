@@ -18,6 +18,7 @@ import {
   Rocket,
   Send,
   Tag,
+  MessageCircleWarning,
 } from "lucide-react";
 
 export const POLL_INTERVAL = 30000; // 30 seconds
@@ -61,17 +62,27 @@ export const receiveGoogleActions: IAction[] = [
   },
 ];
 
-export const microsoftActions: IAction[] = [
+export const slackActions: IAction[] = [
   {
-    service: ServiceType.microsoft,
-    id: FlowType.newOutlookMail,
-    title: "OUTLOOK - New email received",
-    description: "Triggered when new email is received",
+    service: ServiceType.slack,
+    id: FlowType.eventSlackMessage,
+    title: "SLACK - Event message received",
+    description: "Triggered when a new message is posted in a channel",
     method: HttpMethod.POST,
-    icon: Mail,
+    icon: MessageCircleWarning,
     type: ActionType.action,
     variables: ["triggered_at"],
   },
+  {
+    service: ServiceType.slack,
+    id: FlowType.newSlackMessage,
+    title: "SLACK - New message",
+    description: "Send a message to a Slack channel",
+    method: HttpMethod.POST,
+    icon: MessageSquare,
+    type: ActionType.action,
+    variables: [],
+  }
 ];
 
 export const discordActions: IAction[] = [
@@ -367,7 +378,7 @@ export const actions: IAction[] = [
   ...triggerActions,
   ...sendGoogleActions,
   ...receiveGoogleActions,
-  ...microsoftActions,
+  ...slackActions,
   ...discordActions,
   ...githubActions,
   ...gitlabActions,
