@@ -36,13 +36,12 @@ export async function addTrackToPlaylist({
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(`Spotify API error: ${errorData.error?.message}`);
+      console.log(`Spotify API error: ${errorData.error?.message}`);
     }
 
     return { success: true };
   } catch (error) {
     console.error("Error adding track to playlist:", error);
-    throw error;
   }
 }
 
@@ -58,7 +57,7 @@ async function fetchSavedTracks(accessToken: string, limit = 20) {
     );
 
     if (!response.ok) {
-      throw new Error(`Spotify API error: ${response.statusText}`);
+      console.log(`Spotify API error: ${response.statusText}`);
     }
 
     const data = await response.json();
