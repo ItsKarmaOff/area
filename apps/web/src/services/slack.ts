@@ -10,4 +10,32 @@ export class slackServices {
     });
     return res;
   }
+
+  static async getSlackNode(nodeId: string) {
+    const res = await fetchJSON({
+      path: `/services/slack_api/node/${nodeId}`,
+      method: Methods.GET,
+      token: "",
+    });
+    return res;
+  }
+
+  static async getChannels(): Promise<{ id: string; name: string }[]> {
+    const res = await fetchJSON<{ id: string; name: string }[]>({
+      path: `/services/slack_api/channels/`,
+      method: Methods.GET,
+      token: "",
+    });
+    return res;
+  }
+
+  static async updateSlackNode(nodeId: string, data: { channel: string; webhookType: string }) {
+    const res = await fetchJSON({
+      path: `/services/slack_api/node/${nodeId}`,
+      method: Methods.PUT,
+      token: "",
+      body: data,
+    });
+    return res;
+  }
 }

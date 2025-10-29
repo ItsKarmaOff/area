@@ -46,7 +46,7 @@ import RunGithubWorkflow from "@/components/workflow/RunGithubWorkflow";
 import GitlabAction from "@/components/workflow/GitlabAction";
 import createGitlabIssue from "@/components/workflow/CreateGitlabIssue";
 import { Types } from "mongoose";
-import SlackNewMessageReceived from "@/components/workflow/SlackNewMessageReceived";
+import SlackActions from "@/components/workflow/SlackActions";
 
 type FlowNodeData = {
   label: string;
@@ -64,7 +64,7 @@ const nodeTypes: NodeTypes = {
   triggerSchedule: ScheduleNode,
   sendGoogleEmail: SendGoogleEmail,
   receiveGoogleEmail: ReceiveGoogleEmail,
-  newSlackMessage: SlackNewMessageReceived, // Edited line
+  eventSlackMessage: SlackActions,
   newDiscordMessage: NewDiscordMessage,
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,
