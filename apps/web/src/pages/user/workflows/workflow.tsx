@@ -51,9 +51,8 @@ import CreateGithubFork from "@/components/workflow/CreateGithubFork";
 import CreateGithubIssue from "@/components/workflow/CreateGithubIssue";
 import RunGithubWorkflow from "@/components/workflow/RunGithubWorkflow";
 import GitlabAction from "@/components/workflow/GitlabAction";
-import createGitlabIssue from "@/components/workflow/CreateGitlabIssue";
+import CreateGitlabIssue from "@/components/workflow/CreateGitlabIssue";
 import { Types } from "mongoose";
-import TestAction from "@/components/workflow/testAction";
 
 type FlowNodeData = {
   flowId?: string;
@@ -87,10 +86,10 @@ const nodeTypes: NodeTypes = {
   eventGitlabNote: GitlabAction,
   eventGitlabPipeline: GitlabAction,
   newGitlabPush: GitlabAction,
-  eventGitlabRelease: TestAction, //GitlabAction,
+  eventGitlabRelease: GitlabAction,
   eventGitlabTag: GitlabAction,
   eventGitlabWikiPage: GitlabAction,
-  createGitlabIssue: TestAction, //createGitlabIssue,
+  createGitlabIssue: CreateGitlabIssue,
 };
 
 function Workflow() {
@@ -137,7 +136,7 @@ function Workflow() {
         id: String(node._id),
         type: node.type,
         data: {
-          flowId: flowId,
+          flowId: flowId ?? undefined,
           nodeId: String(node.nodeId),
           type: node.label,
           lastExecutionError: node.lastExecutionError,
