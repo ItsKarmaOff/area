@@ -92,6 +92,7 @@ function Workflow() {
   const [highlightedErrorNodeId, setHighlightedErrorNodeId] = useState<
     string | null
   >(null);
+  const [canvasHeight, setCanvasHeight] = useState("100vh");
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const flowId = searchParams.get("id");
@@ -103,6 +104,25 @@ function Workflow() {
     setTimeout(() => {
       setHighlightedErrorNodeId(null);
     }, 3000);
+  }, []);
+
+  // Calculate canvas height dynamically based on navbar height
+  useEffect(() => {
+    const calculateCanvasHeight = () => {
+      const navbar = document.querySelector("nav");
+      if (navbar) {
+        const navbarHeight = navbar.getBoundingClientRect().height;
+        setCanvasHeight(`calc(100vh - ${navbarHeight}px)`);
+      }
+    };
+
+    // Calculate on mount
+    calculateCanvasHeight();
+
+    // Recalculate on resize in case navbar height changes
+    window.addEventListener("resize", calculateCanvasHeight);
+
+    return () => window.removeEventListener("resize", calculateCanvasHeight);
   }, []);
 
   useEffect(() => {
@@ -302,7 +322,7 @@ function Workflow() {
   }
 
   return (
-    <div className="w-screen h-screen relative">
+    <div className="w-screen relative" style={{ height: canvasHeight }}>
       <div className="absolute inset-0">
         <ReactFlow
           nodes={nodes}
