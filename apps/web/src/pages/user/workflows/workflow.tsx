@@ -65,6 +65,7 @@ const nodeTypes: NodeTypes = {
   sendGoogleEmail: SendGoogleEmail,
   receiveGoogleEmail: ReceiveGoogleEmail,
   eventSlackMessage: SlackActions,
+  newSlackMessage: SlackActions,
   newDiscordMessage: NewDiscordMessage,
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,
