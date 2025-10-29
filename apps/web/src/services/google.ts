@@ -10,7 +10,7 @@ export class googleServices {
     to?: string;
   }) {
     return fetchJSON({
-      path: "/services/google/node",
+      path: "/services/google_api/node",
       method: Methods.POST,
       token: "",
       body: payload,
@@ -24,7 +24,7 @@ export class googleServices {
       subject?: string;
       message?: string;
     }>({
-      path: `/services/google/node/${nodeId}`,
+      path: `/services/google_api/node/${nodeId}`,
       method: Methods.GET,
       token: "",
     });
@@ -32,7 +32,7 @@ export class googleServices {
 
   static async updateGoogleNode(nodeId: string, node: {to?: string; subject?: string; message?: string;}) {
     return fetchJSON({
-      path: `/services/google/node/${nodeId}`,
+      path: `/services/google_api/node/${nodeId}`,
       method: Methods.PUT,
       token: "",
       body: node,
