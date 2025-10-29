@@ -101,11 +101,13 @@ async function consentToSlack(req: AuthenticatedRequest, res: Response) {
       }
     );
     const scopes = [
-      "chat:write",
       "channels:history",
+      "channels:read",
+      "chat:write",
       "im:history",
-      "users:read",
       "team:read",
+      "users:read",
+      "groups:read",
     ].join(",");
 
     const params = new URLSearchParams({
@@ -831,19 +833,6 @@ export async function thirdServicesCallback(req: Request, res: Response) {
       .status(500)
       .json("This provider is not yet supported on back-end.");
   }
-}
-
-async function getSlackUser(accessToken: string) {
-  const response = await fetch("https://graph.slack.com/v1.0/me", {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error("Token invalide ou expiré");
-  }
-  return response.json();
 }
 
 export async function thirdServiceInformations(req: Request, res: Response) {
