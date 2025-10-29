@@ -27,7 +27,6 @@ export function AddSpotifyTrackToPlaylist({
   const [playlistId, setPlaylistId] = useState("");
   const [trackUri, setTrackUri] = useState("");
   const [isOpen, setIsOpen] = useState(false);
-  console.log("nodeid: ", data.nodeId);
   const { data: services } = useQuery({
     queryKey: ["services"],
     queryFn: () => areaServices.getServicesByUserId(user!._id.toString()),
@@ -89,7 +88,7 @@ export function AddSpotifyTrackToPlaylist({
     }
     saveMutation.mutate();
   };
-  console.log("nodeData: ", nodeData);
+
   useEffect(() => {
     if (nodeData) {
       setPlaylistId(nodeData.playlistId || "");
