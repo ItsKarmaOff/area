@@ -35,6 +35,7 @@ import {
 } from "../controllers/github.controllers";
 import { sendGoogleEmail } from "./google.services";
 import { replaceVariable } from "../utils/replaceVariable";
+import { findAllDescendants } from "../utils/graphUtils";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
@@ -362,28 +363,6 @@ function nodesMatch(
   }
 
   return true;
-}
-
-/**
- * Find all descendant nodes from a given starting node
- */
-function findAllDescendants(
-  startNodeId: string,
-  nextBySource: Map<string, string[]>
-): Set<string> {
-  const descendants = new Set<string>();
-  const queue: string[] = nextBySource.get(startNodeId) ?? [];
-
-  while (queue.length > 0) {
-    const nodeId = queue.shift()!;
-    if (descendants.has(nodeId)) continue;
-    descendants.add(nodeId);
-
-    const children = nextBySource.get(nodeId) ?? [];
-    queue.push(...children);
-  }
-
-  return descendants;
 }
 
 export async function executeFlowFromTrigger(

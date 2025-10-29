@@ -28,15 +28,16 @@ export function ErrorPanel({ flowId, highlightedNodeId }: ErrorPanelProps) {
 
   // Filter out skipped errors - only show actual errors
   const filteredErrorData = errorData
-    ? {
-        ...errorData,
-        nodes: errorData.nodes.filter(
+    ? (() => {
+        const filteredNodes = errorData.nodes.filter(
           (node) => node.error.errorType !== "skipped"
-        ),
-        errorCount: errorData.nodes.filter(
-          (node) => node.error.errorType !== "skipped"
-        ).length,
-      }
+        );
+        return {
+          ...errorData,
+          nodes: filteredNodes,
+          errorCount: filteredNodes.length,
+        };
+      })()
     : null;
 
   // When errors first appear, always default to collapsed (ignore localStorage)

@@ -1,6 +1,7 @@
 import { Response } from "express";
 import { Flow } from "../schemas/flows.schema";
 import { errorF } from "../utils/send";
+import { findAllDescendants } from "../utils/graphUtils";
 import { AuthenticatedRequest } from "../types/express";
 import mongoose from "mongoose";
 
@@ -62,28 +63,6 @@ export async function getFlowErrors(req: AuthenticatedRequest, res: Response) {
       error instanceof Error ? error.message : "Failed to fetch errors";
     return res.status(500).json(errorF(message));
   }
-}
-
-/**
- * Helper function to find all descendants of a node
- */
-function findAllDescendants(
-  startNodeId: string,
-  nextBySource: Map<string, string[]>
-): Set<string> {
-  const descendants = new Set<string>();
-  const queue: string[] = nextBySource.get(startNodeId) ?? [];
-
-  while (queue.length > 0) {
-    const nodeId = queue.shift()!;
-    if (descendants.has(nodeId)) continue;
-    descendants.add(nodeId);
-
-    const children = nextBySource.get(nodeId) ?? [];
-    queue.push(...children);
-  }
-
-  return descendants;
 }
 
 /**
