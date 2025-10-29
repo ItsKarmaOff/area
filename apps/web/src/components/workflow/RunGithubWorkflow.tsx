@@ -18,8 +18,8 @@ export function RunGithubWorkflow({
 }: React.ComponentProps<"div"> & {
   data: {
     flowId?: string;
-    nodeId?: string;
-    type?: string;
+    nodeId: string;
+    type: string;
     lastExecutionError?: INodeExecutionError | null;
     onErrorClick?: (nodeId: string) => void;
   };
@@ -68,7 +68,6 @@ export function RunGithubWorkflow({
   };
 
   useEffect(() => {
-    console.log("ici");
     githubServices.getGithubRunWorkflowNode(props.data.nodeId!).then((res) => {
       setRepository(res.repository || "");
       setWorkflowId(res.workflowId || "");

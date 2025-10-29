@@ -43,7 +43,7 @@ import { Plus } from "lucide-react";
 import { useState, useEffect, useCallback, MouseEvent } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
-import NewOutlookMailReceived from "@/components/workflow/NewOutlookMailReceived";
+import NewOutlookMail from "@/components/workflow/NewOutlookMail";
 import NewDiscordMessage from "@/components/workflow/NewDiscordMessage";
 import { SendDiscordMessage } from "@/components/workflow/SendDiscordMessage";
 import NewGithubPush from "@/components/workflow/NewGithubPush";
@@ -71,7 +71,7 @@ const nodeTypes: NodeTypes = {
   triggerSchedule: ScheduleNode,
   sendGoogleEmail: SendGoogleEmail,
   receiveGoogleEmail: ReceiveGoogleEmail,
-  newOutlookMail: NewOutlookMailReceived,
+  newOutlookMail: NewOutlookMail,
   newDiscordMessage: NewDiscordMessage,
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,

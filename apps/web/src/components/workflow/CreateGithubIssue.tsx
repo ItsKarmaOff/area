@@ -11,8 +11,8 @@ export function CreateGithubIssue({
 }: React.ComponentProps<"div"> & {
   data: {
     flowId?: string;
-    nodeId?: string;
-    type?: string;
+    nodeId: string;
+    type: string;
     lastExecutionError?: INodeExecutionError | null;
     onErrorClick?: (nodeId: string) => void;
   };
@@ -57,8 +57,8 @@ export function CreateGithubIssue({
       <AreaNode
         action={action}
         node={props.data}
-        borderColor="border-slate-500"
-        hoverTextColor="hover:text-slate-500"
+        borderColor="border-neutral-500"
+        hoverTextColor="hover:text-neutral-500"
         subtitle={`Repository: ${repository || "not set"}
         Issue Title: ${title || "not set"}
         `}

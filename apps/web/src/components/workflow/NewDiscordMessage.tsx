@@ -14,8 +14,8 @@ export function NewDiscordMessage({
 }: React.ComponentProps<"div"> & {
   data: {
     flowId?: string;
-    nodeId?: string;
-    type?: string;
+    nodeId: string;
+    type: string;
     lastExecutionError?: INodeExecutionError | null;
     onErrorClick?: (nodeId: string) => void;
   };
@@ -73,8 +73,8 @@ export function NewDiscordMessage({
       <AreaNode
         action={action}
         node={props.data}
-        borderColor="border-blue-500"
-        hoverTextColor="hover:text-blue-500"
+        borderColor="border-indigo-500"
+        hoverTextColor="hover:text-indigo-500"
         subtitle="Read all channels"
         savingFunction={handleSave}
       >

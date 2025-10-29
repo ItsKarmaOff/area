@@ -18,7 +18,7 @@ import toast from "react-hot-toast";
 import { microsoftServices } from "@/services/microsoft";
 import { NodeErrorWrapper } from "./NodeErrorWrapper";
 
-function NewOutlookMailReceived({
+function NewOutlookMail({
   data: nodeData,
 }: {
   data?: {
@@ -179,4 +179,4 @@ function NewOutlookMailReceived({
   );
 }
 
-export default NewOutlookMailReceived;
+export default NewOutlookMail;

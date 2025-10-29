@@ -6,11 +6,13 @@ import { githubServices } from "@/services/github";
 import { Label } from "@radix-ui/react-label";
 import { Input } from "../ui/input";
 
-export function NewGithubPush({ ...props }: React.ComponentProps<"div"> & {
+export function NewGithubPush({
+  ...props
+}: React.ComponentProps<"div"> & {
   data: {
     flowId?: string;
-    nodeId?: string;
-    type?: string;
+    nodeId: string;
+    type: string;
     lastExecutionError?: INodeExecutionError | null;
     onErrorClick?: (nodeId: string) => void;
   };
@@ -46,8 +48,8 @@ export function NewGithubPush({ ...props }: React.ComponentProps<"div"> & {
       <AreaNode
         action={action}
         node={props.data}
-        borderColor="border-slate-500"
-        hoverTextColor="hover:text-slate-500"
+        borderColor="border-neutral-500"
+        hoverTextColor="hover:text-neutral-500"
         subtitle={`Repository: ${repository || "not set"}`}
         savingFunction={handleSave}
       >

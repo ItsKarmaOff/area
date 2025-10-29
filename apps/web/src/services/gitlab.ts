@@ -19,6 +19,7 @@ export class gitlabServices {
       type?: string;
       issueTitle?: string;
       issueDescription?: string;
+      webhookType?: string;
     }
   ) {
     return fetchJSON({
