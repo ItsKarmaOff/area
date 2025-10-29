@@ -201,7 +201,7 @@ export function AreaNode({
 
                 {/* Variables */}
                 {action.type !== ActionType.reaction && (
-                  <div>
+                  <div className="mb-4">
                     <span className="text-sm font-medium">
                       Available Variables
                     </span>

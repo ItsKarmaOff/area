@@ -81,7 +81,6 @@ export function TestAction({
         `}
         savingFunction={handleSave}
       >
-        <div className="grid gap-4 py-4">
           <div className="grid gap-2">
             <Label htmlFor="repository" className="text-sm font-medium">
               Repository
@@ -141,7 +140,6 @@ export function TestAction({
               placeholder="Enter issue description (optional)"
             />
           </div>
-        </div>
       </AreaNode>
     </>
   );
