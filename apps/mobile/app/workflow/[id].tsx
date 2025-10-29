@@ -336,8 +336,6 @@ function Workflow() {
     };
 
     const handleSaveEdges = () => {
-      const currentNodeAction = actions.find((action) => action.id === (item.type as FlowType));
-
       // Reactions can now create outgoing connections (chaining)
       // Validation is done per target node below
 
@@ -364,6 +362,21 @@ function Workflow() {
         // (Actions, Reactions, and Both can all chain to Reactions or Both)
         if (targetNodeAction?.type === 0) {
           toast.error(`Cannot connect to ACTION nodes. Only REACTION or BOTH nodes can be targets.`);
+          return;
+        }
+
+        // Validation: Target node can only have 1 incoming connection
+        const targetHasIncomingConnection = edges.some((edge) => edge.target === targetId);
+        if (targetHasIncomingConnection) {
+          const existingSourceNode = nodes.find((n) =>
+            n.id === edges.find((e) => e.target === targetId)?.source
+          );
+          const existingSourceAction = actions.find(
+            (action) => action.id === (existingSourceNode?.type as FlowType)
+          );
+          toast.error(
+            `Target node already has an incoming connection from "${existingSourceAction?.title || existingSourceNode?.data.label}". Maximum 1 IN connection allowed.`
+          );
           return;
         }
 
@@ -482,53 +495,57 @@ function Workflow() {
               </View>
               {/* Connections Section - Separated IN/OUT */}
               <View className="gap-3 border-t border-border/50 pt-4">
-                {/* Incoming Connections (IN) */}
-                <View>
-                  <View className="flex-row items-center gap-2">
-                    <Text className="text-sm font-semibold text-foreground">
-                      ← Incoming Connections (IN)
-                    </Text>
-                    <View className="rounded-full bg-blue-100 px-2 py-0.5">
-                      <Text className="text-xs font-medium text-blue-800">
-                        {edges.filter((e) => e.target === item.id).length}
+                {/* Incoming Connections (IN) - Hidden for ACTION nodes */}
+                {actionInfo?.type !== 0 && (
+                  <View>
+                    <View className="flex-row items-center gap-2">
+                      <Text className="text-sm font-semibold text-foreground">
+                        ← Incoming Connections (IN)
                       </Text>
+                      <View className="rounded-full bg-blue-100 px-2 py-0.5">
+                        <Text className="text-xs font-medium text-blue-800">
+                          {edges.filter((e) => e.target === item.id).length}/1
+                        </Text>
+                      </View>
                     </View>
-                  </View>
-                  {edges.filter((e) => e.target === item.id).length > 0 ? (
-                    <View className="mt-2 gap-2">
-                      {edges
-                        .filter((e) => e.target === item.id)
-                        .map((edge) => {
-                          const sourceNode = nodes.find((n) => n.id === edge.source);
-                          const sourceAction = actions.find(
-                            (action) => action.id === (sourceNode?.type as FlowType)
-                          );
-                          return (
-                            <View
-                              key={edge.id}
-                              className="flex-row items-center justify-between rounded-lg bg-blue-50 p-3">
-                              <View className="flex-1 flex-row items-center gap-2">
-                                <Text className="text-sm font-medium text-blue-600">←</Text>
-                                <Text className="flex-1 text-sm font-medium" numberOfLines={1}>
-                                  {sourceAction?.title || sourceNode?.data.label || edge.source}
-                                </Text>
+                    {edges.filter((e) => e.target === item.id).length > 0 ? (
+                      <View className="mt-2 gap-2">
+                        {edges
+                          .filter((e) => e.target === item.id)
+                          .map((edge) => {
+                            const sourceNode = nodes.find((n) => n.id === edge.source);
+                            const sourceAction = actions.find(
+                              (action) => action.id === (sourceNode?.type as FlowType)
+                            );
+                            return (
+                              <View
+                                key={edge.id}
+                                className="flex-row items-center justify-between rounded-lg bg-blue-50 p-3">
+                                <View className="flex-1 flex-row items-center gap-2">
+                                  <Text className="text-sm font-medium text-blue-600">←</Text>
+                                  <Text className="flex-1 text-sm font-medium" numberOfLines={1}>
+                                    {sourceAction?.title || sourceNode?.data.label || edge.source}
+                                  </Text>
+                                </View>
+                                <Button
+                                  variant="ghost"
+                                  className="h-8 w-8 p-0"
+                                  onPress={() => {
+                                    onEdgesChange([{ type: 'remove', id: edge.id }]);
+                                  }}>
+                                  <X size={16} color={'#ef4444'} />
+                                </Button>
                               </View>
-                              <Button
-                                variant="ghost"
-                                className="h-8 w-8 p-0"
-                                onPress={() => {
-                                  onEdgesChange([{ type: 'remove', id: edge.id }]);
-                                }}>
-                                <X size={16} color={'#ef4444'} />
-                              </Button>
-                            </View>
-                          );
-                        })}
-                    </View>
-                  ) : (
-                    <Text className="mt-2 text-sm text-muted-foreground">No incoming connections</Text>
-                  )}
-                </View>
+                            );
+                          })}
+                      </View>
+                    ) : (
+                      <Text className="mt-2 text-sm text-muted-foreground">
+                        No incoming connection (max 1)
+                      </Text>
+                    )}
+                  </View>
+                )}
 
                 {/* Outgoing Connections (OUT) */}
                 <View>
@@ -631,6 +648,14 @@ function Workflow() {
                                       // Filter: Can only connect to REACTION (type 1) or BOTH (type 2) nodes
                                       // Cannot connect to ACTION (type 0) nodes
                                       if (targetNodeAction?.type === 0) {
+                                        return false;
+                                      }
+
+                                      // Filter: Can only connect to nodes that don't have an incoming connection yet
+                                      const nodeHasIncomingConnection = edges.some(
+                                        (edge) => edge.target === n.id
+                                      );
+                                      if (nodeHasIncomingConnection) {
                                         return false;
                                       }
 
