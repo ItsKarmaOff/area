@@ -1,6 +1,11 @@
 export { UserRole } from "./schemas/Users";
 export type { IUser, IOauthProvider } from "./schemas/Users";
-export { ServiceType, HttpMethod, ActionType } from "./schemas/AreaServices";
+export {
+  ServiceType,
+  HttpMethod,
+  ActionType,
+  ServiceNames,
+} from "./schemas/AreaServices";
 
 export type { IAreaService, IAction } from "./schemas/AreaServices";
 export type {

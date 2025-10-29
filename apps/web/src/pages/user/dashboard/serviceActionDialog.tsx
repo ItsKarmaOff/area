@@ -97,8 +97,8 @@ function ServiceActionDialog({ type, serviceName }: ServiceActionDialogProps) {
                             )}
                             {action.type == ActionType.both && (
                               <>
-                                <Lock className="h-3 w-3 text-gray-500" />
-                                <span className="text-gray-500">
+                                <Lock className="h-3 w-3 text-pink-500" />
+                                <span className="text-pink-500">
                                   {t("dashboard.card.service.actionType.both")}
                                 </span>
                               </>

@@ -1,20 +1,9 @@
-import { Handle, Position } from "@xyflow/react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { INodeExecutionError } from "@repo/types";
+import { actions } from "@repo/actions";
+import { AreaNode } from "@/components/workflow/AreaNode";
+import { useEffect, useState } from "react";
 import { Label } from "@radix-ui/react-label";
-import { Button } from "../ui/button";
-import { useState, useEffect, useRef } from "react";
-import { fetchJSON, Methods } from "@/services/fetch";
-import toast from "react-hot-toast";
-import { useQuery } from "@tanstack/react-query";
-import { useAuth } from "@/context/auth/auth";
-import { areaServices } from "@/services/areaService";
+import { githubServices } from "@/services/github";
 import { Input } from "../ui/input";
 import {
   Select,
@@ -23,379 +12,206 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { INodeExecutionError } from "@repo/types";
-import { NodeErrorWrapper } from "./NodeErrorWrapper";
 
-interface RunGithubWorkflowProps {
+export function RunGithubWorkflow({
+  ...props
+}: React.ComponentProps<"div"> & {
   data: {
+    flowId?: string;
     nodeId?: string;
+    type?: string;
     lastExecutionError?: INodeExecutionError | null;
     onErrorClick?: (nodeId: string) => void;
   };
-}
-
-interface Workflow {
-  id: number;
-  name: string;
-  path: string;
-  state: string;
-}
-
-export default function RunGithubWorkflow({
-  data: nodeDataProp,
-}: RunGithubWorkflowProps) {
-  const { user, isAuthenticated } = useAuth();
-  const [isOpen, setIsOpen] = useState(false);
+}) {
+  const action = actions.find((act) => act.id === props.data.type);
   const [repository, setRepository] = useState("");
   const [workflowId, setWorkflowId] = useState("");
   const [ref, setRef] = useState("main");
   const [inputsJson, setInputsJson] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
-
-  // Track if initial values have been loaded to prevent re-initialization
-  const initialValuesLoadedRef = useRef(false);
-
-  const { data: servicesData } = useQuery({
-    queryKey: ["services"],
-    queryFn: () => areaServices.getServicesByUserId(user!._id.toString()),
-    enabled: isAuthenticated,
-  });
-
-  // Fetch available workflows when repository is entered (in owner/repo format)
-  const shouldFetchWorkflows =
-    !!repository && /^[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+$/.test(repository);
-
-  const { data: workflowsData, isLoading: isLoadingWorkflows } = useQuery({
-    queryKey: ["githubWorkflows", repository],
-    queryFn: async () => {
-      const response = await fetchJSON({
-        method: Methods.GET,
-        path: `/services/github_api/workflows?repository=${encodeURIComponent(repository)}`,
-        token: "",
-      });
-      return response;
-    },
-    enabled: shouldFetchWorkflows,
-    retry: false,
-  });
-
-  // Preload node config on mount
-  const { data: nodeData } = useQuery({
-    queryKey: ["githubRunWorkflowNode", nodeDataProp.nodeId],
-    queryFn: async () => {
-      return await fetchJSON({
-        method: Methods.GET,
-        path: `/services/github_api/runWorkflow/node/${nodeDataProp.nodeId}`,
-        token: "",
-      });
-    },
-    enabled: !!nodeDataProp.nodeId,
-  });
-
-  const services = servicesData as unknown as Array<Record<string, unknown>>;
-  const hasGithub = services?.some(
-    (s) => (s as Record<string, unknown>)["type"] === "github"
-  );
-
-  // Extract workflows from the correct path: data.workflows
-  // Server returns: { success: true, data: { total_count: N, workflows: [...] } }
-  const workflows = (workflowsData?.data?.workflows || []) as Workflow[];
-
-  // Load initial values from nodeData only once
-  useEffect(() => {
-    if (nodeData && !initialValuesLoadedRef.current) {
-      setRepository(nodeData.repository || "");
-      setWorkflowId(nodeData.workflowId || "");
-      setRef(nodeData.ref || "main");
-      if (nodeData.inputs) {
-        setInputsJson(JSON.stringify(nodeData.inputs, null, 2));
-      }
-      initialValuesLoadedRef.current = true;
-    }
-  }, [nodeData]);
-
-  // Handle backward compatibility: convert path to ID when workflows become available
-  useEffect(() => {
-    if (!workflows.length || !workflowId) return;
-
-    // Only convert if the current workflowId is a path (contains .yml/.yaml)
-    if (workflowId.includes(".yml") || workflowId.includes(".yaml")) {
-      const matchingWorkflow = workflows.find((w) => w.path === workflowId);
-      if (matchingWorkflow) {
-        setWorkflowId(matchingWorkflow.id.toString());
-      }
-      // If no match found, keep the path value for backward compatibility
-    }
-  }, [workflows, workflowId]);
+  const [isLoadingWorkflows, setIsLoadingWorkflows] = useState(false);
+  const [workflows, setWorkflows] = useState<
+    { id: number; name: string; path: string }[]
+  >([]);
 
   const handleSave = async () => {
     if (!repository) {
-      toast.error("Please enter a repository (format: owner/repo)");
-      return;
+      throw new Error("please enter a GitLab repository (format: owner/repo).");
     }
     if (!workflowId) {
-      toast.error("Please select a workflow");
-      return;
+      throw new Error("please enter a workflow ID.");
     }
     if (!ref) {
-      toast.error("Please enter a branch/tag/commit ref");
-      return;
+      throw new Error("please enter a branch/tag/commit ref.");
     }
-
     const repoPattern = /^[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+$/;
     if (!repoPattern.test(repository)) {
-      toast.error("Invalid repository format. Use: owner/repo");
-      return;
+      throw new Error("invalid repository format (Use: owner/repo).");
     }
-
-    // Validate and parse inputs JSON if provided
     let inputs: Record<string, string | number | boolean> | undefined;
     if (inputsJson.trim()) {
       try {
         inputs = JSON.parse(inputsJson);
-        if (typeof inputs !== "object" || Array.isArray(inputs)) {
-          toast.error("Inputs must be a valid JSON object");
-          return;
-        }
       } catch (error) {
-        toast.error("Invalid JSON format for inputs");
-        return;
+        throw new Error("invalid JSON format for inputs.");
+      }
+      if (typeof inputs !== "object" || Array.isArray(inputs)) {
+        throw new Error("inputs must be a valid JSON object.");
       }
     }
-
-    setIsSaving(true);
-    try {
-      const response = await fetchJSON({
-        method: Methods.PUT,
-        path: `/services/github_api/runWorkflow/node/${nodeDataProp.nodeId}`,
-        token: "",
-        body: {
-          repository,
-          workflowId,
-          ref,
-          inputs: inputs || undefined,
-        },
-      });
-
-      // Check if the response indicates success
-      if (response.success !== false) {
-        toast.success("Workflow configuration saved!");
-        setIsOpen(false);
-      } else {
-        // Handle error response that didn't throw
-        toast.error(
-          response.message || response.error || "Failed to save configuration"
-        );
-        console.error("Error response:", response);
-      }
-    } catch (error: unknown) {
-      // fetchJSON throws FetchError for HTTP errors
-      const errorMessage =
-        error instanceof Error ? error.message : "Failed to save configuration";
-
-      toast.error(errorMessage);
-      console.error("Error saving workflow configuration:", error);
-    } finally {
-      setIsSaving(false);
-    }
+    await githubServices.updateGithubRunWorkflowNode(props.data.nodeId!, {
+      repository,
+      workflowId,
+      ref,
+      inputs: inputs || undefined,
+    });
   };
 
+  useEffect(() => {
+    console.log("ici");
+    githubServices.getGithubRunWorkflowNode(props.data.nodeId!).then((res) => {
+      setRepository(res.repository || "");
+      setWorkflowId(res.workflowId || "");
+      setRef(res.ref || "");
+      if (res.inputs) {
+        setInputsJson(JSON.stringify(res.inputs, null, 2));
+      }
+      if (res.repository) {
+        setIsLoadingWorkflows(true);
+        githubServices
+          .listWorkflows(res.repository)
+          .then((workflows) =>
+            setWorkflows(
+              Array.isArray(workflows.workflows) ? workflows.workflows : []
+            )
+          )
+          .catch(() => setWorkflows([]))
+          .finally(() => setIsLoadingWorkflows(false));
+      }
+    });
+  }, [githubServices]);
+
+  if (!action) {
+    return <></>;
+  }
+
   return (
-    <NodeErrorWrapper
-      nodeId={nodeDataProp.nodeId || ""}
-      error={nodeDataProp.lastExecutionError}
-      onErrorClick={nodeDataProp.onErrorClick}
-    >
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <div className="border border-slate-700 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
-          <DialogTrigger className="text-sm font-medium">
-            Run GitHub Workflow
-          </DialogTrigger>
-          {repository && workflowId && (
-            <div className="text-xs text-gray-500 mt-1">
-              <div className="truncate">Repository: {repository}</div>
-              <div className="truncate">
-                {(() => {
-                  const selectedWorkflow = workflows.find(
-                    (w) => w.id.toString() === workflowId
-                  );
-                  return selectedWorkflow
-                    ? `Workflow: ${selectedWorkflow.name} (${selectedWorkflow.path})`
-                    : `Workflow: ID ${workflowId}`;
-                })()}
-              </div>
-              <div className="truncate">Ref: {ref}</div>
-            </div>
-          )}
-          <Handle
-            type="target"
-            position={Position.Left}
-            className="w-3 h-3 bg-slate-700"
+    <>
+      <AreaNode
+        action={action}
+        node={props.data}
+        borderColor="border-gray-500"
+        hoverTextColor="hover:text-gray-500"
+        subtitle={`Repository: ${repository || "not set"}
+        Workflow ID: ${workflowId || "not set"}
+        Ref: ${ref || "not set"}
+        `}
+        savingFunction={handleSave}
+      >
+        <div className="grid gap-2">
+          <Label htmlFor="repository" className="text-sm font-medium">
+            Repository
+          </Label>
+          <Input
+            id="repository"
+            value={repository}
+            onChange={(e) => {
+              setRepository(e.target.value);
+              setIsLoadingWorkflows(true);
+              githubServices
+                .listWorkflows(e.target.value)
+                .then((workflows) =>
+                  setWorkflows(
+                    Array.isArray(workflows.workflows)
+                      ? workflows.workflows
+                      : []
+                  )
+                )
+                .catch(() => setWorkflows([]))
+                .finally(() => setIsLoadingWorkflows(false));
+            }}
+            placeholder="owner/repository (e.g., facebook/react)"
+            className="w-full"
           />
-          <Handle
-            type="source"
-            position={Position.Right}
-            className="w-3 h-3 bg-slate-700"
+          <p className="text-xs text-gray-500">
+            Enter the repository in the format: owner/repo
+          </p>
+        </div>
+
+        <div className="grid gap-2">
+          <Label htmlFor="workflow" className="text-sm font-medium">
+            Workflow
+          </Label>
+          {isLoadingWorkflows ? (
+            <Select disabled>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Loading workflows..." />
+              </SelectTrigger>
+            </Select>
+          ) : workflows.length > 0 ? (
+            <Select value={workflowId} onValueChange={setWorkflowId}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select a workflow" />
+              </SelectTrigger>
+              <SelectContent>
+                {workflows.map((workflow) => (
+                  <SelectItem key={workflow.id} value={workflow.id.toString()}>
+                    {workflow.name} ({workflow.path})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : (
+            <Select disabled>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="No workflows found in this repository" />
+              </SelectTrigger>
+            </Select>
+          )}
+          <p className="text-xs text-gray-500">
+            {isLoadingWorkflows
+              ? "Fetching workflows from repository..."
+              : workflows.length > 0
+                ? "Select a workflow from your repository. Make sure it has a workflow_dispatch trigger."
+                : "No workflows found. Make sure the repository has GitHub Actions workflows with workflow_dispatch trigger."}
+          </p>
+        </div>
+
+        <div className="grid gap-2">
+          <Label htmlFor="ref" className="text-sm font-medium">
+            Branch / Tag / Commit
+          </Label>
+          <Input
+            id="ref"
+            value={ref}
+            onChange={(e) => setRef(e.target.value)}
+            className="border rounded p-2"
+            placeholder="main"
           />
         </div>
 
-        <DialogContent className="sm:max-w-[600px]">
-          <DialogHeader>
-            <DialogTitle>Run GitHub Workflow</DialogTitle>
-            <DialogDescription>
-              Trigger a workflow dispatch event on a GitHub repository when this
-              workflow is triggered.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4">
-            {hasGithub ? (
-              <div className="p-4 border rounded-lg bg-green-50 border-green-200">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                  <span className="text-sm font-medium text-green-700">
-                    GitHub Account Connected
-                  </span>
-                </div>
-
-                <div className="grid gap-4 py-1">
-                  <div className="grid gap-2">
-                    <Label htmlFor="repository" className="text-sm font-medium">
-                      Repository
-                    </Label>
-                    <Input
-                      id="repository"
-                      value={repository}
-                      onChange={(e) => setRepository(e.target.value)}
-                      placeholder="owner/repository (e.g., facebook/react)"
-                      className="w-full"
-                    />
-                    <p className="text-xs text-gray-500">
-                      Enter the repository in the format: owner/repo
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid gap-2 py-2">
-                  <Label htmlFor="workflow" className="text-sm font-medium">
-                    Workflow
-                  </Label>
-
-                  {isLoadingWorkflows ? (
-                    <Select disabled>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Loading workflows..." />
-                      </SelectTrigger>
-                    </Select>
-                  ) : workflows.length > 0 ? (
-                    <Select value={workflowId} onValueChange={setWorkflowId}>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select a workflow" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {workflows.map((workflow) => (
-                          <SelectItem
-                            key={workflow.id}
-                            value={workflow.id.toString()}
-                          >
-                            {workflow.name} ({workflow.path})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  ) : (
-                    <Select disabled>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="No workflows found in this repository" />
-                      </SelectTrigger>
-                    </Select>
-                  )}
-                  <p className="text-xs text-gray-500">
-                    {isLoadingWorkflows
-                      ? "Fetching workflows from repository..."
-                      : workflows.length > 0
-                        ? "Select a workflow from your repository. Make sure it has a workflow_dispatch trigger."
-                        : "No workflows found. Make sure the repository has GitHub Actions workflows with workflow_dispatch trigger."}
-                  </p>
-                </div>
-
-                <div className="grid gap-2 py-2">
-                  <Label htmlFor="ref" className="text-sm font-medium">
-                    Branch / Tag / Commit
-                  </Label>
-                  <Input
-                    id="ref"
-                    value={ref}
-                    onChange={(e) => setRef(e.target.value)}
-                    className="border rounded p-2"
-                    placeholder="main"
-                  />
-                  <p className="text-xs text-gray-500">
-                    The branch, tag, or commit SHA to run the workflow on
-                  </p>
-                </div>
-
-                <div className="grid gap-2">
-                  <Label htmlFor="inputs" className="text-sm font-medium">
-                    Workflow Inputs (optional)
-                  </Label>
-                  <textarea
-                    id="inputs"
-                    value={inputsJson}
-                    onChange={(e) => setInputsJson(e.target.value)}
-                    className="border rounded p-2 font-mono text-sm min-h-[120px] resize-y"
-                    placeholder={`{
+        <div className="grid gap-2">
+          <Label htmlFor="inputs" className="text-sm font-medium">
+            Workflow Inputs (optional)
+          </Label>
+          <textarea
+            id="inputs"
+            value={inputsJson}
+            onChange={(e) => setInputsJson(e.target.value)}
+            className="border rounded p-2 w-full min-h-[120px] font-mono text-sm resize-y"
+            placeholder={`{
   "environment": "production",
   "debug": true
 }`}
-                  />
-                  <p className="text-xs text-gray-500">
-                    JSON object with workflow input parameters. Leave empty if
-                    not needed.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="p-4 border rounded-lg bg-yellow-50 border-yellow-200">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></div>
-                  <span className="text-sm font-medium text-yellow-700">
-                    GitHub Account Not Connected
-                  </span>
-                </div>
-                <p className="text-sm text-gray-600 mb-4">
-                  Please connect your GitHub account to use this action.
-                </p>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    window.location.href = "/user/dashboard";
-                  }}
-                  className="w-full"
-                >
-                  Go to Settings
-                </Button>
-              </div>
-            )}
-          </div>
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="outline"
-              onClick={() => setIsOpen(false)}
-              disabled={isSaving}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleSave}
-              disabled={isSaving}
-              className="bg-blue-600 hover:bg-blue-700"
-            >
-              {isSaving ? "Saving..." : "Save Configuration"}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </NodeErrorWrapper>
+          />
+          <p className="text-xs text-gray-500">
+            JSON object with workflow input parameters. Leave empty if not
+            needed.
+          </p>
+        </div>
+      </AreaNode>
+    </>
   );
 }
+
+export default RunGithubWorkflow;

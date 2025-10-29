@@ -29,7 +29,11 @@ r.put(
   mdw.getUserFromCookies,
   withAuth(ctrl.updateFlowPosition)
 );
-r.put("/:id/node/:nodeId", mdw.getUserFromCookies, withAuth(ctrl.deleteNode));
+r.delete(
+  "/:id/node/:nodeId",
+  mdw.getUserFromCookies,
+  withAuth(ctrl.deleteNode)
+);
 
 r.delete("/:id", mdw.getUserFromCookies, withAuth(ctrl.deleteFlow));
 

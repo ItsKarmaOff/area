@@ -14,7 +14,13 @@ import {
   upsertFlowEdge,
   toggleFlowActive,
 } from "@/services/flows/flows";
-import { IEdge, IFlow, INodePosition, INodes } from "@repo/types";
+import {
+  IEdge,
+  IFlow,
+  INodeExecutionError,
+  INodePosition,
+  INodes,
+} from "@repo/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ReactFlow,
@@ -45,15 +51,16 @@ import CreateGithubFork from "@/components/workflow/CreateGithubFork";
 import CreateGithubIssue from "@/components/workflow/CreateGithubIssue";
 import RunGithubWorkflow from "@/components/workflow/RunGithubWorkflow";
 import GitlabAction from "@/components/workflow/GitlabAction";
-import createGitlabIssue from "@/components/workflow/CreateGitlabIssue";
+import CreateGitlabIssue from "@/components/workflow/CreateGitlabIssue";
 import { NewSpotifySavedTrack } from "@/components/workflow/NewSpotifySavedTrack";
 import { AddSpotifyTrackToPlaylist } from "@/components/workflow/AddSpotifyTrackToPlaylist";
 import { Types } from "mongoose";
 
 type FlowNodeData = {
-  label: string;
+  flowId?: string;
   nodeId?: string;
-  lastExecutionError?: import("@repo/types").INodeExecutionError | null;
+  type?: string;
+  lastExecutionError?: INodeExecutionError | null;
   onErrorClick?: (nodeId: string) => void;
 };
 type FlowNode = Node<FlowNodeData>;
@@ -84,7 +91,7 @@ const nodeTypes: NodeTypes = {
   eventGitlabRelease: GitlabAction,
   eventGitlabTag: GitlabAction,
   eventGitlabWikiPage: GitlabAction,
-  createGitlabIssue: createGitlabIssue,
+  createGitlabIssue: CreateGitlabIssue,
   newSpotifySavedTrack: NewSpotifySavedTrack,
   addSpotifyTrackToPlaylist: AddSpotifyTrackToPlaylist,
 };
@@ -153,8 +160,9 @@ function Workflow() {
         id: String(node._id),
         type: node.type,
         data: {
-          label: node.label,
+          flowId: flowId ?? undefined,
           nodeId: String(node.nodeId),
+          type: node.label,
           lastExecutionError: node.lastExecutionError,
           onErrorClick: handleErrorClick,
         },
