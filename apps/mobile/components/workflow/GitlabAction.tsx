@@ -1,6 +1,6 @@
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -39,118 +39,122 @@ export type GitlabNodeType =
 export function GitlabAction({ data }: { data: { label: string; nodeId: string } }) {
   const [repository, setRepository] = useState('');
   const [specialSettingValue, setSpecialSettingValue] = useState('');
-  const texts: Record<string, any> = {
-    eventGitlabDeployment: {
-      description: 'Triggered when a deployment event occurs in a GitLab repository.',
-      webhookType: 'deployment',
-      specialSetting: 'status',
-      specialSettingChoices: ['all', 'created', 'running', 'success', 'failed', 'canceled'],
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabDeployment)?.variables,
-    },
-    eventGitlabIssue: {
-      description: 'Triggered when an issue event occurs in a GitLab repository.',
-      webhookType: 'issue',
-      specialSetting: 'action',
-      specialSettingChoices: ['all', 'open', 'close', 'reopen', 'update'],
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabIssue)?.variables,
-    },
-    eventGitlabJob: {
-      description: 'Triggered when a job event occurs in a GitLab repository.',
-      webhookType: 'job',
-      specialSetting: 'status',
-      specialSettingChoices: [
-        'all',
-        'running',
-        'pending',
-        'created',
-        'success',
-        'failed',
-        'canceled',
-      ],
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabJob)?.variables,
-    },
-    eventGitlabMergeRequest: {
-      description: 'Triggered when a merge request event occurs in a GitLab repository.',
-      webhookType: 'merge_request',
-      specialSetting: 'action',
-      specialSettingChoices: [
-        'all',
-        'open',
-        'close',
-        'reopen',
-        'update',
-        'approval',
-        'approved',
-        'unapproval',
-        'unapproved',
-        'merge',
-      ],
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabMergeRequest)?.variables,
-    },
-    eventGitlabMilestone: {
-      description: 'Triggered when a milestone event occurs in a GitLab repository.',
-      webhookType: 'milestone',
-      specialSetting: 'action',
-      specialSettingChoices: ['all', 'create', 'close', 'reopen'],
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabMilestone)?.variables,
-    },
-    eventGitlabNote: {
-      description: 'Triggered when a note event occurs in a GitLab repository.',
-      webhookType: 'note',
-      specialSetting: 'type',
-      specialSettingChoices: [
-        'all',
-        'Commit',
-        'MergeRequest',
-        'Issue',
-        'Snippet',
-        'WikiPage::Meta',
-      ],
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabNote)?.variables,
-    },
-    eventGitlabPipeline: {
-      description: 'Triggered when a pipeline event occurs in a GitLab repository.',
-      webhookType: 'pipeline',
-      specialSetting: 'status',
-      specialSettingChoices: ['all', 'running', 'success', 'failed', 'canceled'],
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabPipeline)?.variables,
-    },
-    newGitlabPush: {
-      description: 'Triggered when a push event occurs on a GitLab repository.',
-      webhookType: 'push',
-      specialSetting: '',
-      specialSettingChoices: [],
-      variables: actions.find((a: IAction) => a.id === FlowType.newGitlabPush)?.variables,
-    },
-    eventGitlabRelease: {
-      description: 'Triggered when a release event occurs in a GitLab repository.',
-      webhookType: 'release',
-      specialSetting: 'action',
-      specialSettingChoices: ['all', 'create', 'update', 'delete'],
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabRelease)?.variables,
-    },
-    eventGitlabTag: {
-      description: 'Triggered when a tag event occurs in a GitLab repository.',
-      webhookType: 'tag',
-      specialSetting: '',
-      specialSettingChoices: [],
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabTag)?.variables,
-    },
-    eventGitlabWikiPage: {
-      description: 'Triggered when a wiki page event occurs in a GitLab repository.',
-      webhookType: 'wiki_page',
-      specialSetting: 'action',
-      specialSettingChoices: ['all', 'create', 'update', 'delete'],
-      variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabWikiPage)?.variables,
-    },
-    newGitlabIssue: {
-      description: 'Triggered when an issue is created on a GitLab repository.',
-      webhookType: 'issue',
-      specialSetting: '',
-      specialSettingChoices: [],
-      variables: actions.find((a: IAction) => a.id === FlowType.newGitlabPush)?.variables,
-    },
-  };
+  const texts: Record<string, any> = useMemo(
+    () => ({
+      eventGitlabDeployment: {
+        description: 'Triggered when a deployment event occurs in a GitLab repository.',
+        webhookType: 'deployment',
+        specialSetting: 'status',
+        specialSettingChoices: ['all', 'created', 'running', 'success', 'failed', 'canceled'],
+        variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabDeployment)?.variables,
+      },
+      eventGitlabIssue: {
+        description: 'Triggered when an issue event occurs in a GitLab repository.',
+        webhookType: 'issue',
+        specialSetting: 'action',
+        specialSettingChoices: ['all', 'open', 'close', 'reopen', 'update'],
+        variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabIssue)?.variables,
+      },
+      eventGitlabJob: {
+        description: 'Triggered when a job event occurs in a GitLab repository.',
+        webhookType: 'job',
+        specialSetting: 'status',
+        specialSettingChoices: [
+          'all',
+          'running',
+          'pending',
+          'created',
+          'success',
+          'failed',
+          'canceled',
+        ],
+        variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabJob)?.variables,
+      },
+      eventGitlabMergeRequest: {
+        description: 'Triggered when a merge request event occurs in a GitLab repository.',
+        webhookType: 'merge_request',
+        specialSetting: 'action',
+        specialSettingChoices: [
+          'all',
+          'open',
+          'close',
+          'reopen',
+          'update',
+          'approval',
+          'approved',
+          'unapproval',
+          'unapproved',
+          'merge',
+        ],
+        variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabMergeRequest)
+          ?.variables,
+      },
+      eventGitlabMilestone: {
+        description: 'Triggered when a milestone event occurs in a GitLab repository.',
+        webhookType: 'milestone',
+        specialSetting: 'action',
+        specialSettingChoices: ['all', 'create', 'close', 'reopen'],
+        variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabMilestone)?.variables,
+      },
+      eventGitlabNote: {
+        description: 'Triggered when a note event occurs in a GitLab repository.',
+        webhookType: 'note',
+        specialSetting: 'type',
+        specialSettingChoices: [
+          'all',
+          'Commit',
+          'MergeRequest',
+          'Issue',
+          'Snippet',
+          'WikiPage::Meta',
+        ],
+        variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabNote)?.variables,
+      },
+      eventGitlabPipeline: {
+        description: 'Triggered when a pipeline event occurs in a GitLab repository.',
+        webhookType: 'pipeline',
+        specialSetting: 'status',
+        specialSettingChoices: ['all', 'running', 'success', 'failed', 'canceled'],
+        variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabPipeline)?.variables,
+      },
+      newGitlabPush: {
+        description: 'Triggered when a push event occurs on a GitLab repository.',
+        webhookType: 'push',
+        specialSetting: '',
+        specialSettingChoices: [],
+        variables: actions.find((a: IAction) => a.id === FlowType.newGitlabPush)?.variables,
+      },
+      eventGitlabRelease: {
+        description: 'Triggered when a release event occurs in a GitLab repository.',
+        webhookType: 'release',
+        specialSetting: 'action',
+        specialSettingChoices: ['all', 'create', 'update', 'delete'],
+        variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabRelease)?.variables,
+      },
+      eventGitlabTag: {
+        description: 'Triggered when a tag event occurs in a GitLab repository.',
+        webhookType: 'tag',
+        specialSetting: '',
+        specialSettingChoices: [],
+        variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabTag)?.variables,
+      },
+      eventGitlabWikiPage: {
+        description: 'Triggered when a wiki page event occurs in a GitLab repository.',
+        webhookType: 'wiki_page',
+        specialSetting: 'action',
+        specialSettingChoices: ['all', 'create', 'update', 'delete'],
+        variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabWikiPage)?.variables,
+      },
+      newGitlabIssue: {
+        description: 'Triggered when an issue is created on a GitLab repository.',
+        webhookType: 'issue',
+        specialSetting: '',
+        specialSettingChoices: [],
+        variables: actions.find((a: IAction) => a.id === FlowType.newGitlabPush)?.variables,
+      },
+    }),
+    []
+  );
 
   const { data: reposData, isLoading: isLoadingRepos } = useQuery({
     queryKey: ['gitlabRepos'],

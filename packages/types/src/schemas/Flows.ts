@@ -14,7 +14,7 @@ export interface INodePosition {
 export interface INodeExecutionError {
   message: string;
   timestamp: Date;
-  errorType: "network" | "validation" | "auth" | "api" | "unknown";
+  errorType: "network" | "validation" | "auth" | "api" | "unknown" | "skipped";
   httpStatus?: number;
   retryCount?: number;
 }
