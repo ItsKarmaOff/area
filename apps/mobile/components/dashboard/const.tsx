@@ -2,7 +2,7 @@ import Area from '~/assets/area.svg';
 import Google from '~/assets/google.svg';
 import X from '~/assets/x.svg';
 import Discord from '~/assets/discord.svg';
-import Microsoft from '~/assets/microsoft.svg';
+import Slack from '~/assets/slack.svg';
 import Linkedin from '~/assets/linkedin.svg';
 import Github from '~/assets/github.svg';
 import Gitlab from '~/assets/gitlab.svg';
@@ -16,7 +16,7 @@ export const ServiceLogo: Record<ServiceType, React.ComponentType<any>> = {
   google: Google,
   x: X,
   discord: Discord,
-  microsoft: Microsoft,
+  slack: Slack,
   linkedin: Linkedin,
   github: Github,
   gitlab: Gitlab,
