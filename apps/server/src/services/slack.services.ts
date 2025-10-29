@@ -1,6 +1,5 @@
-import { FlowType, IAreaService } from "@repo/types";
+import { IAreaService } from "@repo/types";
 import qs from "querystring";
-import * as area_srvc from "./areaServices.services";
 
 export async function refreshAccessToken(refreshToken: string) {
   const url = `https://login.microsoftonline.com/common/oauth2/v2.0/token`;
@@ -43,5 +42,9 @@ export async function createSubscription(service: IAreaService | null) {
 }
 
 export async function deleteSubscription(service: IAreaService | null) {
+  if (!service) {
+    console.log("Service error, won't delete a subscription.");
+    return;
+  }
   return;
 }
