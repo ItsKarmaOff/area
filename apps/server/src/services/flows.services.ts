@@ -131,7 +131,7 @@ export async function deleteNode(
       {
         $pull: {
           nodes: { nodeId: nodeId },
-          edges: { $or: [{ source: nodeId }, { target: nodeId }] },
+          edges: { $or: [{ source: nodeToDelete._id }, { target: nodeToDelete._id }] },
         },
       },
       { new: true }
