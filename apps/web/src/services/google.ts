@@ -30,7 +30,7 @@ export class googleServices {
     });
   }
 
-  static async updateGoogleNode(nodeId: string, node: Partial<INodeGoogle>) {
+  static async updateGoogleNode(nodeId: string, node: {to?: string; subject?: string; message?: string;}) {
     return fetchJSON({
       path: `/services/google/node/${nodeId}`,
       method: Methods.PUT,
