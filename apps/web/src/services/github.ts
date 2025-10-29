@@ -9,7 +9,10 @@ export class githubServices {
     });
   }
 
-  static async updateGithubPushNode(nodeId: string, node: { repository?: string }) {
+  static async updateGithubPushNode(
+    nodeId: string,
+    node: { repository?: string }
+  ) {
     return fetchJSON({
       path: `/services/github_api/newPush/node/${nodeId}`,
       method: Methods.PUT,
@@ -50,7 +53,12 @@ export class githubServices {
   }
 
   static async getGithubCreateIssueNode(nodeId: string) {
-    return fetchJSON<{ success: boolean; repository?: string; title?: string; body?: string }>({
+    return fetchJSON<{
+      success: boolean;
+      repository?: string;
+      title?: string;
+      body?: string;
+    }>({
       path: `/services/github_api/createIssue/node/${nodeId}`,
       method: Methods.GET,
       token: "",

@@ -58,7 +58,6 @@ export function TestAction({
       .catch(() => setRepos([]))
       .finally(() => setIsLoadingRepos(false));
     gitlabServices.getGitlabNode(props.data.nodeId!).then((res) => {
-      console.log(res);
       setRepository(res.repository || "");
       setTitle(res.issueTitle || "");
       setDescription(res.issueDescription || "");

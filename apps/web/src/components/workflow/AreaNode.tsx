@@ -197,9 +197,7 @@ export function AreaNode({
                 </div>
 
                 {/* Content */}
-                <div className="grid gap-4 py-4">
-                  {children}
-                </div>
+                <div className="grid gap-4 py-4">{children}</div>
 
                 {/* Variables */}
                 {action.type !== ActionType.reaction && (

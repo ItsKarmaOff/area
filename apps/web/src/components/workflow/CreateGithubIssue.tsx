@@ -6,7 +6,9 @@ import { Label } from "@radix-ui/react-label";
 import { githubServices } from "@/services/github";
 import { Input } from "../ui/input";
 
-export function CreateGithubIssue({ ...props }: React.ComponentProps<"div"> & {
+export function CreateGithubIssue({
+  ...props
+}: React.ComponentProps<"div"> & {
   data: {
     flowId?: string;
     nodeId?: string;
@@ -25,7 +27,7 @@ export function CreateGithubIssue({ ...props }: React.ComponentProps<"div"> & {
       throw new Error("please enter a GitLab repository (format: owner/repo).");
     }
     if (!title) {
-      throw new Error("please enter an title.");
+      throw new Error("please enter an issue title.");
     }
     const repoPattern = /^[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+$/;
     if (!repoPattern.test(repository)) {
@@ -92,7 +94,9 @@ export function CreateGithubIssue({ ...props }: React.ComponentProps<"div"> & {
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="body" className="text-sm font-medium">Issue Body (optional)</Label>
+          <Label htmlFor="body" className="text-sm font-medium">
+            Issue Body (optional)
+          </Label>
           <Input
             id="body"
             value={body}

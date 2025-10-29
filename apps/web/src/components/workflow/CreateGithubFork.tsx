@@ -6,7 +6,9 @@ import { Label } from "@radix-ui/react-label";
 import { githubServices } from "@/services/github";
 import { Input } from "../ui/input";
 
-export function CreateGithubFork({ ...props }: React.ComponentProps<"div"> & {
+export function CreateGithubFork({
+  ...props
+}: React.ComponentProps<"div"> & {
   data: {
     flowId?: string;
     nodeId?: string;
@@ -97,7 +99,9 @@ export function CreateGithubFork({ ...props }: React.ComponentProps<"div"> & {
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="name" className="text-sm font-medium">Target Repository Name (optional)</Label>
+          <Label htmlFor="name" className="text-sm font-medium">
+            Target Repository Name (optional)
+          </Label>
           <Input
             id="name"
             value={name}

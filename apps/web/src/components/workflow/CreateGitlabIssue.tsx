@@ -1,4 +1,4 @@
-import { INodeExecutionError } from "@repo/types";
+import { INodeExecutionError, ServiceType } from "@repo/types";
 import { actions } from "@repo/actions";
 import { AreaNode } from "@/components/workflow/AreaNode";
 import { useEffect, useState } from "react";
@@ -11,10 +11,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { gitlabServices } from "@/services/gitlab";
+import { useQuery } from "@tanstack/react-query";
+import { areaServices } from "@/services/areaService";
+import { useAuth } from "@/context/auth/auth";
 
 export function CreateGitlabIssue({
-                                    ...props
-                           }: React.ComponentProps<"div"> & {
+  ...props
+}: React.ComponentProps<"div"> & {
   data: {
     flowId?: string;
     nodeId?: string;
@@ -23,6 +26,7 @@ export function CreateGitlabIssue({
     onErrorClick?: (nodeId: string) => void;
   };
 }) {
+  const { user, isAuthenticated } = useAuth();
   const action = actions.find((act) => act.id === props.data.type);
   const [repos, setRepos] = useState<
     { id: number; name: string; path_with_namespace: string }[]
@@ -31,6 +35,16 @@ export function CreateGitlabIssue({
   const [repository, setRepository] = useState("");
   const [issueTitle, setTitle] = useState("");
   const [issueDescription, setDescription] = useState("");
+
+  const { data: servicesData } = useQuery({
+    queryKey: ["services"],
+    queryFn: () => areaServices.getServicesByUserId(user!._id.toString()),
+    enabled: isAuthenticated,
+  });
+  const gitlabService = servicesData?.find?.(
+    (s) => s.type === ServiceType.gitlab && !!s.accessToken
+  );
+  const isConnectedToGitlab = !!gitlabService;
 
   const handleSave = async () => {
     if (!repository) {
@@ -51,12 +65,14 @@ export function CreateGitlabIssue({
   };
 
   useEffect(() => {
-    setIsLoadingRepos(true);
-    gitlabServices
-      .getRepositories()
-      .then((repos) => setRepos(Array.isArray(repos) ? repos : []))
-      .catch(() => setRepos([]))
-      .finally(() => setIsLoadingRepos(false));
+    if (isConnectedToGitlab) {
+      setIsLoadingRepos(true);
+      gitlabServices
+        .getRepositories()
+        .then((repos) => setRepos(Array.isArray(repos) ? repos : []))
+        .catch(() => setRepos([]))
+        .finally(() => setIsLoadingRepos(false));
+    }
     gitlabServices.getGitlabNode(props.data.nodeId!).then((res) => {
       setRepository(res.repository || "");
       setTitle(res.issueTitle || "");
