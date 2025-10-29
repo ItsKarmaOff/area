@@ -136,7 +136,7 @@ export const InputFocusModal = () => {
           style={[
             {
               position: 'absolute',
-              bottom: 0,
+              bottom: keyboardHeight, // Le modal monte avec le clavier
               left: 0,
               right: 0,
               maxHeight: MAX_MODAL_HEIGHT,
@@ -148,12 +148,7 @@ export const InputFocusModal = () => {
             },
             animatedModalStyle,
           ]}>
-          <View
-            style={{
-              flex: 1,
-              // Ajuster la hauteur pour le clavier
-              marginBottom: keyboardHeight > 0 ? keyboardHeight : 0,
-            }}>
+          <View style={{ flex: 1 }}>
             <ScrollView
               ref={scrollViewRef}
               keyboardShouldPersistTaps="handled"
