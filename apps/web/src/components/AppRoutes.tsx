@@ -7,6 +7,7 @@ import Dashboard from "@/pages/user/dashboard/dashboard";
 import { Route, Routes } from "react-router-dom";
 import ProtectedRoutes from "./ProtectedRoutes";
 import Workflow from "@/pages/user/workflows/workflow";
+import NotFound from "@/pages/notFound";
 
 function AppRoutes() {
   return (
@@ -21,6 +22,8 @@ function AppRoutes() {
       <Route path="/forgotPassword" element={<ForgotPassword />} />
       <Route path="/resetPassword" element={<ResetPassword />} />
       <Route path="/workflow" element={<Workflow />} />
+      <Route path="/client.apk" element={<Home />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

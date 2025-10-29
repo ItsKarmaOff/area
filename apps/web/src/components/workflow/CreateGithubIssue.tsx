@@ -57,8 +57,8 @@ export function CreateGithubIssue({
       <AreaNode
         action={action}
         node={props.data}
-        borderColor="border-gray-500"
-        hoverTextColor="hover:text-gray-500"
+        borderColor="border-slate-500"
+        hoverTextColor="hover:text-slate-500"
         subtitle={`Repository: ${repository || "not set"}
         Issue Title: ${title || "not set"}
         `}

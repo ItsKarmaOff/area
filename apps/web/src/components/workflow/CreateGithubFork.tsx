@@ -61,8 +61,8 @@ export function CreateGithubFork({
       <AreaNode
         action={action}
         node={props.data}
-        borderColor="border-gray-500"
-        hoverTextColor="hover:text-gray-500"
+        borderColor="border-slate-500"
+        hoverTextColor="hover:text-slate-500"
         subtitle={`Repository: ${repository || "not set"}
         Target Organisation: ${organization || "not set"}
         Target Repository Name: ${name || "not set"}

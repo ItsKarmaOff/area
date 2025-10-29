@@ -37,7 +37,14 @@ export const initServer = async () => {
   }
 };
 
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+// Windows compatibility (C:\Users\X\AREA\G-DEV-500-NCE-5-1-area-1\apps\server\src\server.ts /C:/Users/X/AREA/G-DEV-500-NCE-5-1-area-1/apps/server/src/server.ts) to fix
+let path = process.argv[1].replace(/\\/g, "/");
+if (path.charAt(0) !== "/") path = "/" + path;
+
+if (
+  process.argv[1] === new URL(import.meta.url).pathname ||
+  path === new URL(import.meta.url).pathname
+) {
   (async () => {
     await initServer();
     app.listen(process.env.SERVER_PORT, () =>

@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import { parseErrorMessage } from "@/lib/errorUtils";
 
 function Register() {
   const navigate = useNavigate();
@@ -16,6 +17,9 @@ function Register() {
       toast.success("You are registered!");
       queryClient.invalidateQueries({ queryKey: ["me"] });
       navigate("/");
+    },
+    onError: (error: Error) => {
+      toast.error(parseErrorMessage(error));
     },
   });
 

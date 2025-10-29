@@ -25,6 +25,9 @@ fi
 
 echo "Found APK: $APK_PATH"
 
+# Remove any existing APK in /out
+rm -f "$OUT_DIR/client.apk"
+
 APK_BASENAME=$(basename "$APK_PATH")
 cp "$APK_PATH" "$OUT_DIR/client.apk"
 echo "Copied APK to $OUT_DIR/client.apk"

@@ -208,8 +208,6 @@ async function pullAndProcessMessages({
             body: "Vous avez reçu un nouveau message Gmail.",
           });
 
-          await executeFlowFromTrigger(FlowType.receiveGoogleEmail, node, {});
-
           message.ack();
           console.log(`✅ Message ${messageId} traité et supprimé`);
         } catch (error) {
@@ -258,7 +256,7 @@ async function pollGoogleJobs() {
         },
       },
       { $unwind: "$user" },
-      { $match: { "user.email": flowsWithGoogle[0].email } },
+      { $match: { "user.email": flowsWithGoogle[0].email, type: "google" } },
     ]);
 
     if (googleServices.length === 0) {
