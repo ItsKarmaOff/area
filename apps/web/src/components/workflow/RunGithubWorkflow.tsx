@@ -3,7 +3,7 @@ import { actions } from "@repo/actions";
 import { AreaNode } from "@/components/workflow/AreaNode";
 import { useEffect, useState } from "react";
 import { Label } from "@radix-ui/react-label";
-import { githubServices } from "@/services/github";
+import { githubServices } from "@/services/nodes/github";
 import { Input } from "../ui/input";
 import {
   Select,

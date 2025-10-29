@@ -10,8 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { gitlabServices } from "@/services/gitlab";
-import { discordServices } from "@/services/discord";
+import { gitlabServices } from "@/services/nodes/gitlab";
+import { discordServices } from "@/services/nodes/discord";
 
 interface Channel {
   id: string;

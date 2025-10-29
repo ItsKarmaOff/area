@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { gitlabServices } from "@/services/gitlab";
+import { gitlabServices } from "@/services/nodes/gitlab";
 import { useQuery } from "@tanstack/react-query";
 import { areaServices } from "@/services/areaService";
 import { useAuth } from "@/context/auth/auth";

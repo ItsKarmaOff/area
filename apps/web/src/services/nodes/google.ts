@@ -1,5 +1,4 @@
-import { fetchJSON, Methods } from "./fetch";
-import { INodeGoogle } from "@repo/types";
+import { fetchJSON, Methods } from "../fetch";
 
 export class googleServices {
   static async createGoogleNode(payload: {
@@ -30,7 +29,10 @@ export class googleServices {
     });
   }
 
-  static async updateGoogleNode(nodeId: string, node: {to?: string; subject?: string; message?: string;}) {
+  static async updateGoogleNode(
+    nodeId: string,
+    node: { to?: string; subject?: string; message?: string }
+  ) {
     return fetchJSON({
       path: `/services/google_api/node/${nodeId}`,
       method: Methods.PUT,

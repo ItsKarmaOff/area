@@ -3,11 +3,12 @@ import { actions } from "@repo/actions";
 import { AreaNode } from "@/components/workflow/AreaNode";
 import { useEffect, useState } from "react";
 import { Label } from "@radix-ui/react-label";
-import { googleServices } from "@/services/google";
+import { googleServices } from "@/services/nodes/google";
 import { Input } from "../ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-export function SendGoogleEmail({ ...props
+export function SendGoogleEmail({
+  ...props
 }: React.ComponentProps<"div"> & {
   data: {
     flowId?: string;

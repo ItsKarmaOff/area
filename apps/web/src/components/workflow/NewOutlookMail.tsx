@@ -4,7 +4,8 @@ import { AreaNode } from "@/components/workflow/AreaNode";
 import { useEffect, useState } from "react";
 import { areaServices } from "@/services/areaService";
 
-export function NewOutlookMail({ ...props
+export function NewOutlookMail({
+  ...props
 }: React.ComponentProps<"div"> & {
   data: {
     flowId?: string;

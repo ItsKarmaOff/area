@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { areaServices } from "@/services/areaService";
 
 export function ReceiveGoogleEmail({
-                                    ...props
-                                  }: React.ComponentProps<"div"> & {
+  ...props
+}: React.ComponentProps<"div"> & {
   data: {
     flowId?: string;
     nodeId: string;
@@ -16,9 +16,7 @@ export function ReceiveGoogleEmail({
   };
 }) {
   const action = actions.find((act) => act.id === props.data.type);
-  const [googleInfo, setGoogleInfo] = useState<{ email: string } | null>(
-    null
-  );
+  const [googleInfo, setGoogleInfo] = useState<{ email: string } | null>(null);
   const [isLoadingInfo, setIsLoadingInfo] = useState(false);
 
   const handleSave = async () => {};

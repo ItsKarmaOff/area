@@ -3,7 +3,7 @@ import { actions } from "@repo/actions";
 import { AreaNode } from "@/components/workflow/AreaNode";
 import { useEffect, useState } from "react";
 import { areaServices } from "@/services/areaService";
-import { discordServices } from "@/services/discord";
+import { discordServices } from "@/services/nodes/discord";
 import { useAuth } from "@/context/auth/auth";
 import { useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";

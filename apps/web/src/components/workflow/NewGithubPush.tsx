@@ -2,7 +2,7 @@ import { INodeExecutionError } from "@repo/types";
 import { actions } from "@repo/actions";
 import { AreaNode } from "@/components/workflow/AreaNode";
 import { useEffect, useState } from "react";
-import { githubServices } from "@/services/github";
+import { githubServices } from "@/services/nodes/github";
 import { Label } from "@radix-ui/react-label";
 import { Input } from "../ui/input";
 

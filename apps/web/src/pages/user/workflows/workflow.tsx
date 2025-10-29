@@ -53,6 +53,7 @@ import RunGithubWorkflow from "@/components/workflow/RunGithubWorkflow";
 import GitlabAction from "@/components/workflow/GitlabAction";
 import CreateGitlabIssue from "@/components/workflow/CreateGitlabIssue";
 import { Types } from "mongoose";
+import TriggerSchedule from "@/components/workflow/TriggerSchedule";
 
 type FlowNodeData = {
   flowId?: string;
@@ -68,7 +69,7 @@ const initialNodes: FlowNode[] = [];
 const initialEdges: FlowEdge[] = [];
 
 const nodeTypes: NodeTypes = {
-  triggerSchedule: ScheduleNode,
+  triggerSchedule: TriggerSchedule,
   sendGoogleEmail: SendGoogleEmail,
   receiveGoogleEmail: ReceiveGoogleEmail,
   newOutlookMail: NewOutlookMail,
