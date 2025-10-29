@@ -10,9 +10,15 @@ export enum Methods {
 class FetchError extends Error {
   status: number;
   data: unknown;
+  rawMessage: unknown;
 
-  constructor(message: string, status: number, data: unknown) {
-    super(message);
+  constructor(message: string | unknown, status: number, data: unknown) {
+    // Call parent constructor with string message
+    super(typeof message === "string" ? message : "Request failed");
+
+    // Store the raw message (can be string or array) for parsing later
+    this.rawMessage = message;
+
     this.status = status;
     this.data = data;
 

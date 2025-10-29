@@ -207,7 +207,7 @@ export default function RunGithubWorkflow({
       onErrorClick={nodeDataProp.onErrorClick}
     >
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
+        <div className="border border-slate-700 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
           <DialogTrigger className="text-sm font-medium">
             Run GitHub Workflow
           </DialogTrigger>
@@ -230,7 +230,12 @@ export default function RunGithubWorkflow({
           <Handle
             type="target"
             position={Position.Left}
-            className="w-3 h-3 bg-blue-500"
+            className="w-3 h-3 bg-slate-700"
+          />
+          <Handle
+            type="source"
+            position={Position.Right}
+            className="w-3 h-3 bg-slate-700"
           />
         </div>
 

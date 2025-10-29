@@ -153,17 +153,19 @@ function NewGitlabPush({ data: nodeDataProp }: NewGitlabPushProps) {
           error={nodeDataProp.lastExecutionError}
           onErrorClick={nodeDataProp.onErrorClick}
         >
-          <div className="border-1 border-orange-300 p-2 rounded-lg">
-            <DialogTrigger>New GitLab Push</DialogTrigger>
+          <div className="border-2 border-orange-500 rounded-lg p-4 bg-orange-50 shadow-sm hover:shadow-md transition-shadow">
+            <DialogTrigger className="text-sm font-medium">
+              New GitLab Push
+            </DialogTrigger>
             {repository && (
-              <div className="text-xs text-gray-400 mt-1 truncate">
+              <div className="text-xs text-gray-500 mt-1 truncate">
                 Repository: {repository}
               </div>
             )}
             <Handle
               type="source"
               position={Position.Right}
-              className="w-3 h-3 bg-gray-700"
+              className="w-3 h-3 bg-orange-500"
             />
           </div>
         </NodeErrorWrapper>

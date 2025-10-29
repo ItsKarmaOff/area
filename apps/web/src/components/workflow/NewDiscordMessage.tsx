@@ -73,10 +73,15 @@ function NewDiscordMessage({
           error={nodeData?.lastExecutionError}
           onErrorClick={nodeData?.onErrorClick}
         >
-          <div className="border-1 border-purple-300 p-2 rounded-lg">
-            <DialogTrigger>Discord message received</DialogTrigger>
-            <Handle type="source" position={Position.Right} />
-            <Handle type="target" position={Position.Bottom} />
+          <div className="border-2 border-purple-500 rounded-lg p-4 bg-purple-50 shadow-sm hover:shadow-md transition-shadow">
+            <DialogTrigger className="text-sm font-medium">
+              Discord message received
+            </DialogTrigger>
+            <Handle
+              type="source"
+              position={Position.Right}
+              className="w-3 h-3 bg-purple-500"
+            />
           </div>
         </NodeErrorWrapper>
         <DialogContent className="max-w-2xl">

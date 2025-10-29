@@ -100,6 +100,11 @@ export function SendGoogleEmail({
               position={Position.Left}
               className="w-3 h-3 bg-red-500"
             />
+            <Handle
+              type="source"
+              position={Position.Right}
+              className="w-3 h-3 bg-red-500"
+            />
           </div>
         </NodeErrorWrapper>
         <DialogContent className="sm:max-w-[500px]">

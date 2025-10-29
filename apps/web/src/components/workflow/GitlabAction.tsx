@@ -340,24 +340,25 @@ const GitlabAction: React.FC<GitlabNodeConfiguratorProps> = ({
           error={nodeDataProp.lastExecutionError}
           onErrorClick={nodeDataProp.onErrorClick}
         >
-          <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
+          <div className="border-2 border-orange-500 rounded-lg p-4 bg-orange-50 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center gap-2 mb-2">
-              <DialogTrigger>{texts[type].dialogTitle}</DialogTrigger>
+              <DialogTrigger className="text-sm font-medium">
+                {texts[type].dialogTitle}
+              </DialogTrigger>
             </div>
 
             <div className="text-xs text-gray-500 font-mono bg-gray-50 px-2 py-1 rounded">
               Repository: {repository || "not set"}
               {texts[type].specialSetting !== "" && (
                 <>
-                  , {texts[type].specialSetting}:{" "}
-                  {specialSettingValue || "all"}
+                  , {texts[type].specialSetting}: {specialSettingValue || "all"}
                 </>
               )}
             </div>
             <Handle
               type="source"
               position={Position.Right}
-              className="w-3 h-3 bg-gray-700"
+              className="w-3 h-3 bg-orange-500"
             />
           </div>
         </NodeErrorWrapper>
