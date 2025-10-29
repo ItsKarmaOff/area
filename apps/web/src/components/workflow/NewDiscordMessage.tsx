@@ -88,7 +88,7 @@ export function NewDiscordMessage({
             </>
           ) : (
             <>
-              <div className="animate-spin w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full"></div>
+              <div className="animate-spin w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full"></div>
               <span className="text-sm text-gray-600">
                 Loading account information...
               </span>
@@ -99,7 +99,7 @@ export function NewDiscordMessage({
         <div className="grid gap-2">
           <Button
             size="sm"
-            className="bg-blue-600 hover:bg-blue-700"
+            className="bg-indigo-600 hover:bg-indigo-700"
             onClick={checkBotStatus}
             disabled={isCheckingStatus || !discordService}
           >

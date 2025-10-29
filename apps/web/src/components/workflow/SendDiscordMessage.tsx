@@ -68,6 +68,7 @@ export function SendDiscordMessage({
       <AreaNode
         action={action}
         node={props.data}
+        //backgroundColor="bg-indigo-50"
         borderColor="border-indigo-500"
         hoverTextColor="hover:text-indigo-500"
         subtitle={`Channel: ${

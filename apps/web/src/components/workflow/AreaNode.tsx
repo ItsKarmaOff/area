@@ -36,6 +36,7 @@ type FlowNodeData = {
 type AreaNodeProps = {
   action: IAction;
   node: FlowNodeData;
+  backgroundColor?: string;
   borderColor?: string;
   hoverTextColor?: string;
   subtitle?: string;
@@ -46,6 +47,7 @@ type AreaNodeProps = {
 export function AreaNode({
   action,
   node,
+  backgroundColor = "bg-white",
   borderColor = "border-gray-300",
   hoverTextColor = "",
   subtitle,
@@ -103,7 +105,7 @@ export function AreaNode({
         >
           {/* Moveable Box */}
           <div
-            className={`relative group border ${borderColor} rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow`}
+            className={`relative group border ${borderColor} rounded-lg p-4 ${backgroundColor} shadow-sm hover:shadow-md transition-shadow`}
           >
             {/* Delete Button - only render when onDelete provided */}
             <button

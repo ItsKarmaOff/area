@@ -89,6 +89,7 @@ export function CreateGitlabIssue({
       <AreaNode
         action={action}
         node={props.data}
+        //backgroundColor="bg-orange-50"
         borderColor="border-orange-500"
         hoverTextColor="hover:text-orange-500"
         subtitle={`Repository: ${repository || "not set"}
