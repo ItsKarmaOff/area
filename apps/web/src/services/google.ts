@@ -18,7 +18,12 @@ export class googleServices {
   }
 
   static async getGoogleNode(nodeId: string) {
-    return fetchJSON<{ from?: string; to?: string; subject?: string; message?: string }>({
+    return fetchJSON<{
+      from?: string;
+      to?: string;
+      subject?: string;
+      message?: string;
+    }>({
       path: `/services/google/node/${nodeId}`,
       method: Methods.GET,
       token: "",
@@ -34,4 +39,3 @@ export class googleServices {
     });
   }
 }
-

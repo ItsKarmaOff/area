@@ -9,7 +9,9 @@ import { useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 
-export function NewDiscordMessage({...props}: React.ComponentProps<"div"> & {
+export function NewDiscordMessage({
+  ...props
+}: React.ComponentProps<"div"> & {
   data: {
     flowId?: string;
     nodeId?: string;
@@ -35,27 +37,31 @@ export function NewDiscordMessage({...props}: React.ComponentProps<"div"> & {
     (s) => s.type === ServiceType.discord && !!s.accessToken
   );
 
-  const handleSave = async () => {
-  };
+  const handleSave = async () => {};
 
   const checkBotStatus = async () => {
     setIsCheckingStatus(true);
-    await discordServices.subscribe(String(discordService?._id)).then(() =>
-      toast.success("The bot is ready to receive messages!")
-    ).catch((err) => {
-      toast.error("Failed to enable bot: " + err.message)
-    }).finally(() => {
-      setIsCheckingStatus(false)
-    });
-  }
+    await discordServices
+      .subscribe(String(discordService?._id))
+      .then(() => toast.success("The bot is ready to receive messages!"))
+      .catch((err) => {
+        toast.error("Failed to enable bot: " + err.message);
+      })
+      .finally(() => {
+        setIsCheckingStatus(false);
+      });
+  };
 
   useEffect(() => {
     setIsLoadingInfo(true);
-    areaServices.getServiceInformations("discord").then((res) => {
-      setDiscordInfo(res as { username: string })
-    }).finally(() => {
-      setIsLoadingInfo(false);
-    });
+    areaServices
+      .getServiceInformations("discord")
+      .then((res) => {
+        setDiscordInfo(res as { username: string });
+      })
+      .finally(() => {
+        setIsLoadingInfo(false);
+      });
   }, []);
 
   if (!action) {

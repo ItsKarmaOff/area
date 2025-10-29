@@ -33,7 +33,7 @@ export class discordServices {
       ? `/services/discord_api/channels?guildId=${encodeURIComponent(guildId)}`
       : "/services/discord_api/channels";
 
-    const res = await fetchJSON<{ channels: any[] }>({
+    const res = await fetchJSON({
       path,
       method: Methods.GET,
       token: "",
@@ -65,4 +65,3 @@ export class discordServices {
     });
   }
 }
-
