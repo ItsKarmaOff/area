@@ -44,7 +44,8 @@ export enum FlowType {
   sendGoogleEmail = "sendGoogleEmail",
   receiveGoogleEmail = "receiveGoogleEmail",
   /* Slack Nodes */
-  SlackNewMessageReceived = "SlackNewMessageReceived",
+  eventSlackMessage = "eventSlackMessage",
+  newSlackMessage = "newSlackMessage",
   /* Discord Nodes */
   newDiscordMessage = "newDiscordMessage",
   sendDiscordMessage = "sendDiscordMessage",

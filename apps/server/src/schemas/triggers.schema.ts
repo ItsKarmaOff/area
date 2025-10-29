@@ -44,8 +44,10 @@ export const Google = model<INodeGoogle & Document>("Google", GoogleSchema);
 export type IGoogleSchema = InferSchemaType<typeof GoogleSchema>;
 
 export const SlackSchema = new mongoose.Schema({
-  email: { type: String, required: true },
   flowId: { type: Types.ObjectId, required: true },
+  email: { type: String, required: true },
+  channel: { type: String, required: false },
+  webhookType: { type: String, required: false }
 });
 
 export const Slack = model<INodeSlack & Document>(
@@ -143,6 +145,9 @@ export const GitlabSchema = new mongoose.Schema({
 export const Gitlab = model<INodeGitlab & Document>("Gitlab", GitlabSchema);
 export type IGitlabSchema = InferSchemaType<typeof GitlabSchema>;
 
+
+
+
 export type AnyNodeDocument =
   | INodeCron
   | INodeGoogle
@@ -165,7 +170,10 @@ export const nodeModelMap: Record<
   [FlowType.receiveGoogleEmail]: Google as unknown as mongoose.Model<
     AnyNodeDocument & Document
   >,
-  [FlowType.SlackNewMessageReceived]: Slack as unknown as mongoose.Model<
+  [FlowType.eventSlackMessage]: Slack as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.newSlackMessage]: Slack as unknown as mongoose.Model<
     AnyNodeDocument & Document
   >,
   [FlowType.newDiscordMessage]: Discord as unknown as mongoose.Model<

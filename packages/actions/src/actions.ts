@@ -65,14 +65,24 @@ export const receiveGoogleActions: IAction[] = [
 export const slackActions: IAction[] = [
   {
     service: ServiceType.slack,
-    id: FlowType.SlackNewMessageReceived,
-    title: "SLACK - New message received",
+    id: FlowType.eventSlackMessage,
+    title: "SLACK - Event message received",
     description: "Triggered when a new message is posted in a channel",
     method: HttpMethod.POST,
     icon: MessageCircleWarning,
     type: ActionType.action,
     variables: ["triggered_at"],
   },
+  {
+    service: ServiceType.slack,
+    id: FlowType.newSlackMessage,
+    title: "SLACK - New message",
+    description: "Send a message to a Slack channel",
+    method: HttpMethod.POST,
+    icon: MessageSquare,
+    type: ActionType.action,
+    variables: [],
+  }
 ];
 
 export const discordActions: IAction[] = [
