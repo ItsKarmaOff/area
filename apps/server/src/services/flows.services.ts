@@ -164,8 +164,30 @@ export async function upsertFlowEdge(
   edge: IEdge
 ) {
   const { _id, ...restEdge } = edge;
+
+  // Validation: Check if target node already has an incoming connection
+  // (Only applies to new edges, not updates)
+  const existingFlow = await Flow.findOne({ _id: flowId, email });
+  if (!existingFlow) return null;
+
+  const isUpdate = existingFlow.edges.some((e) => String(e._id) === String(edge._id));
+
+  if (!isUpdate) {
+    // This is a new edge, validate max 1 incoming connection
+    const targetHasIncomingConnection = existingFlow.edges.some(
+      (e) => e.target === edge.target
+    );
+    if (targetHasIncomingConnection) {
+      // Target already has an incoming connection, reject
+      console.log(
+        `Validation failed: Target node ${edge.target} already has an incoming connection`
+      );
+      return null;
+    }
+  }
+
   const r1 = await Flow.updateOne(
-    { _id: flowId, email, "edges.id": edge._id },
+    { _id: flowId, email, "edges._id": edge._id },
     { $set: { "edges.$": restEdge } }
   );
   if (r1.modifiedCount > 0) return Flow.findById(flowId);

@@ -304,6 +304,23 @@ function Workflow() {
   const onConnect = useCallback(
     (params: Connection) => {
       if (!flowId) return;
+
+      // Validation: Target node can only have 1 incoming connection
+      if (params.target) {
+        const targetHasIncomingConnection = edges.some(
+          (edge) => edge.target === params.target
+        );
+        if (targetHasIncomingConnection) {
+          const existingSourceNode = nodes.find(
+            (n) => n.id === edges.find((e) => e.target === params.target)?.source
+          );
+          toast.error(
+            `Target node already has an incoming connection from "${existingSourceNode?.data?.type || "another node"}". Maximum 1 incoming connection allowed.`
+          );
+          return;
+        }
+      }
+
       const id =
         typeof crypto !== "undefined" && "randomUUID" in crypto
           ? crypto.randomUUID()
@@ -320,7 +337,7 @@ function Workflow() {
         });
       }
     },
-    [setEdges, mutationUpsertEdge]
+    [setEdges, mutationUpsertEdge, edges, nodes, flowId]
   );
 
   function handleNewNodes(id: string) {
