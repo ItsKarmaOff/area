@@ -98,6 +98,7 @@ jobs:
 
     ######################## DEPLOY MOBILE ####################################
     deploy_mobile:
+        if: contains(join(github.event.head_commit.modified, ','), 'apps/mobile/')
         runs-on: self-hosted
         needs: check_compilation_and_reformat_code
 
