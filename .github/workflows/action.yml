@@ -71,25 +71,7 @@ jobs:
                 cd apps/mobile
                 pnpm run lint
                 echo "::notice title=Compilation:: Compilation completed successfully."
-            
 
-            - name: Configure branch for push
-              run: |
-                # Ensure local branch is force-synced with remote to avoid push conflicts
-                echo "Syncing local branch with remote branch (force)"
-                # Determine branch robustly: prefer GITHUB_HEAD_REF (PR), otherwise strip refs/heads/ from GITHUB_REF (push).
-                # If still empty, fallback to the remote's default branch (origin/HEAD).
-                BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}"
-                if [ -z "$BRANCH" ]; then
-                    echo "Branch not found in environment; detecting remote default branch"
-                    git fetch origin --no-tags --prune || true
-                    BRANCH=$(git remote show origin | awk -F': ' '/HEAD branch/ {print $2; exit}')
-                fi
-                echo "Detected branch: ${BRANCH:-<none>}"
-                # Ensure we have a local branch to avoid detached HEAD: create/update local branch and align to origin/<branch>
-                git fetch origin "$BRANCH" || git fetch --all
-                git checkout -B "$BRANCH"
-                git reset --hard "origin/$BRANCH" || git reset --hard origin/HEAD
             - name: Configure Git
               run: |
                 git config --global user.email "action@github.com"
@@ -98,8 +80,8 @@ jobs:
                 git config --global push.autoSetupRemote true
             - name: Commit and push
               run: |
-                echo "Modified: ${{ join(github.event.commits.*.modified, ',') }}"
-                echo "Added: ${{ join(github.event.commits.*.added, ',') }}"
+                echo "Modified: ${{ github.event_name }}"
+                echo "Added: ${{ contains(steps.get_changed_files.outputs.files, 'apps/mobile/')}}"
                 echo "Removed: ${{ join(github.event.commits.*.removed, ',') }}"
                 git status
                 git add -u
@@ -111,10 +93,7 @@ jobs:
 
     ######################## DEPLOY MOBILE ####################################
     deploy_mobile:
-        if: github.event_name == 'push' && (
-            contains(join(github.event.commits.*.added, ','), 'apps/mobile/') ||
-            contains(join(github.event.commits.*.modified, ','), 'apps/mobile/') ||
-            contains(join(github.event.commits.*.removed, ','), 'apps/mobile/'))
+        if: ${{ github.event_name == 'push' && contains(steps.get_changed_files.outputs.files, 'apps/mobile/') }}
         runs-on: self-hosted
         needs: check_compilation_and_reformat_code
 
