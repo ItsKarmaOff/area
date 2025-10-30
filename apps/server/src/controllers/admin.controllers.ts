@@ -264,3 +264,39 @@ export async function adminDeleteWorkflow(req: Request, res: Response) {
     return res.status(500).json(errorF("Server error: " + err));
   }
 }
+
+export async function adminToggleWorkflow(req: Request, res: Response) {
+  try {
+    const { id } = req.params;
+    const { isActive } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json(errorF("Invalid workflow ID format"));
+    }
+
+    if (typeof isActive !== "boolean") {
+      return res.status(400).json(errorF("isActive must be a boolean"));
+    }
+
+    const flows = await flowService.findAllFlows();
+    const workflow = flows?.find((f) => f._id.toString() === id);
+
+    if (!workflow) {
+      return res.status(404).json(errorF("Workflow not found"));
+    }
+
+    const updatedWorkflow = await flowService.toggleFlowActive(
+      id,
+      workflow.email,
+      isActive
+    );
+
+    res.json({
+      status: "success",
+      message: "Workflow status updated successfully",
+      data: updatedWorkflow,
+    });
+  } catch (err) {
+    return res.status(500).json(errorF("Server error: " + err));
+  }
+}
