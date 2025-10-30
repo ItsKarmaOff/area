@@ -9,5 +9,6 @@ router.use(getUserFromCookies);
 router.use(requireAdmin as any);
 
 router.get("/users", ctrl.adminListAllUsers);
+router.get("/users/:id", ctrl.adminGetUserById);
 
 export default router;
