@@ -300,3 +300,29 @@ export async function adminToggleWorkflow(req: Request, res: Response) {
     return res.status(500).json(errorF("Server error: " + err));
   }
 }
+
+export async function adminGetStatistics(req: Request, res: Response) {
+  try {
+    const users = await userService.findAllUsers();
+    const workflows = await flowService.findAllFlows();
+
+    const stats = {
+      totalUsers: users?.length || 0,
+      totalWorkflows: workflows?.length || 0,
+      activeWorkflows: workflows?.filter((w) => w.isActive).length || 0,
+      inactiveWorkflows: workflows?.filter((w) => !w.isActive).length || 0,
+      usersByRole: {
+        admin: users?.filter((u) => u.role === UserRole.admin).length || 0,
+        premium: users?.filter((u) => u.role === UserRole.premium).length || 0,
+        basic: users?.filter((u) => u.role === UserRole.basic).length || 0,
+      },
+    };
+
+    res.json({
+      status: "success",
+      data: stats,
+    });
+  } catch (err) {
+    return res.status(500).json(errorF("Server error: " + err));
+  }
+}
