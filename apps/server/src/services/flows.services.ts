@@ -486,7 +486,6 @@ async function executeNodeAction(
           console.log(
             `Discord message sent to channel ${discordNode.channelId}`
           );
-          throw Error("test");
         } else {
           const error = new Error("Discord message send failed");
           console.error(`Discord message send failed`);
