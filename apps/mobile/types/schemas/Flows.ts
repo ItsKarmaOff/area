@@ -1,7 +1,7 @@
 import { Types } from 'mongoose';
 
 export interface IEdge {
-  _id: Types.ObjectId;
+  _id?: Types.ObjectId;
   source: string;
   target: string;
 }

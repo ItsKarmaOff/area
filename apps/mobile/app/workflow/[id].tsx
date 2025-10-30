@@ -31,7 +31,6 @@ import { SendGoogleEmail } from '@/components/workflow/SendGoogleEmail';
 import React, { useCallback, useEffect, useState } from 'react';
 import { IEdge, IFlow, /* INodePosition, */ INodes } from '~/types/schemas/Flows';
 import { toast } from '@backpackapp-io/react-native-toast';
-import { Types } from 'mongoose';
 import { Button } from '~/components/ui/button';
 import { Container } from '~/components/Container';
 import { FlatList } from 'react-native-gesture-handler';
@@ -395,10 +394,10 @@ function Workflow() {
 
         setEdges((eds) => addEdge(newEdge, eds));
 
+        // Don't send _id for new edges - let the server generate a proper ObjectId
         mutationUpsertEdge.mutate({
           sourceFlowId: flowId,
           edge: {
-            _id: edgeId as unknown as Types.ObjectId,
             source: item.id,
             target: targetId,
           },

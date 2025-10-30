@@ -163,16 +163,29 @@ export async function upsertFlowEdge(
   email: string,
   edge: IEdge
 ) {
-  const { _id, ...restEdge } = edge;
-
   // Validation: Check if target node already has an incoming connection
   // (Only applies to new edges, not updates)
   const existingFlow = await Flow.findOne({ _id: flowId, email });
   if (!existingFlow) return null;
 
-  const isUpdate = existingFlow.edges.some(
-    (e) => String(e._id) === String(edge._id)
-  );
+  // Check if this is an update by trying to find the edge by _id
+  let isUpdate = false;
+  let validObjectId: Types.ObjectId | null = null;
+
+  // Try to convert the _id to a valid ObjectId (only if provided)
+  if (edge._id) {
+    try {
+      if (Types.ObjectId.isValid(edge._id)) {
+        validObjectId = new Types.ObjectId(edge._id);
+        isUpdate = existingFlow.edges.some(
+          (e) => String(e._id) === String(validObjectId)
+        );
+      }
+    } catch (error) {
+      // Invalid ObjectId, treat as new edge
+      isUpdate = false;
+    }
+  }
 
   if (!isUpdate) {
     // This is a new edge, validate max 1 incoming connection
@@ -188,17 +201,31 @@ export async function upsertFlowEdge(
     }
   }
 
-  const r1 = await Flow.updateOne(
-    { _id: flowId, email, "edges._id": edge._id },
-    { $set: { "edges.$": restEdge } }
-  );
-  if (r1.modifiedCount > 0) return Flow.findById(flowId);
+  // If it's an update and we have a valid ObjectId, try to update
+  if (isUpdate && validObjectId) {
+    const edgeToUpdate = {
+      _id: validObjectId,
+      source: edge.source,
+      target: edge.target,
+    };
+    const r1 = await Flow.updateOne(
+      { _id: flowId, email, "edges._id": validObjectId },
+      { $set: { "edges.$": edgeToUpdate } }
+    );
+    if (r1.modifiedCount > 0) return Flow.findById(flowId);
+  }
+
+  // If no update, push new edge (let MongoDB generate the _id)
+  const newEdge = {
+    source: edge.source,
+    target: edge.target,
+  };
   const r2 = await Flow.updateOne(
     { _id: flowId, email },
-    { $push: { edges: restEdge } }
+    { $push: { edges: newEdge } }
   );
   if (r2.modifiedCount > 0) return Flow.findById(flowId);
-  void _id;
+
   return null;
 }
 
