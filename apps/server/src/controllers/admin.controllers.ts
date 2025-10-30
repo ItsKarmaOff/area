@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { errorF } from "../utils/send";
 import * as userService from "../services/users.services";
+import * as flowService from "../services/flows.services";
 import { UserRole } from "@repo/types";
 import mongoose from "mongoose";
 import { AuthenticatedRequest } from "../types/express";
@@ -170,6 +171,23 @@ export async function adminUpdateUserRole(req: Request, res: Response) {
       status: "success",
       message: "User role updated successfully",
       data: userWithoutPassword,
+    });
+  } catch (err) {
+    return res.status(500).json(errorF("Server error: " + err));
+  }
+}
+
+export async function adminListAllWorkflows(req: Request, res: Response) {
+  try {
+    const flows = await flowService.findAllFlows();
+    if (!flows) {
+      return res.status(404).json(errorF("No workflows found"));
+    }
+
+    res.json({
+      status: "success",
+      count: flows.length,
+      data: flows,
     });
   } catch (err) {
     return res.status(500).json(errorF("Server error: " + err));
