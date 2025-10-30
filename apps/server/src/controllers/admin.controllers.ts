@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { errorF } from "../utils/send";
 import * as userService from "../services/users.services";
+import { UserRole } from "@repo/types";
 import mongoose from "mongoose";
 
 export async function adminListAllUsers(req: Request, res: Response) {
@@ -46,6 +47,52 @@ export async function adminGetUserById(req: Request, res: Response) {
 
     res.json({
       status: "success",
+      data: userWithoutPassword,
+    });
+  } catch (err) {
+    return res.status(500).json(errorF("Server error: " + err));
+  }
+}
+
+export async function adminUpdateUser(req: Request, res: Response) {
+  try {
+    const { id } = req.params;
+    const updates = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json(errorF("Invalid user ID format"));
+    }
+
+    const user = await userService.findUsersById(id);
+    if (!user) {
+      return res.status(404).json(errorF("User not found"));
+    }
+
+    if (updates.role && !Object.values(UserRole).includes(updates.role)) {
+      return res.status(400).json(errorF("Invalid role value"));
+    }
+
+    if (updates.password) {
+      delete updates.password;
+    }
+
+    const updatedUser = await userService.updateUserByEmail(
+      user.email,
+      updates
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json(errorF("Failed to update user"));
+    }
+
+    const updatedUserObj: any = (updatedUser as any).toObject
+      ? (updatedUser as any).toObject()
+      : updatedUser;
+    const { password, ...userWithoutPassword } = updatedUserObj;
+
+    res.json({
+      status: "success",
+      message: "User updated successfully",
       data: userWithoutPassword,
     });
   } catch (err) {
