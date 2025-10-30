@@ -82,7 +82,7 @@ jobs:
               run: |
                 echo "Modified: ${{ github.event_name }}"
                 echo "Added: ${{ contains(steps.get_changed_files.outputs.files, 'apps/mobile/')}}"
-                echo "Removed: ${{ join(github.event.commits.*.removed, ',') }}"
+                echo "Removed: ${{ github }}"
                 git status
                 git add -u
                 (git commit -m "STYLE: reformat the code" && git push && echo "::notice title=Reformatting:: Code reformatted and pushed successfully.") || echo "::notice title=Reformatting:: The code is already formatted."
@@ -104,11 +104,19 @@ jobs:
               with:
                 fetch-depth: 0
 
+            - name: Get changed files
+              id: changed_files
+              run: |
+                git fetch origin ${{ github.ref }}
+                echo "files=$(git diff --name-only ${{ github.sha }}^ ${{ github.sha }} | grep '^apps/mobile/' || true)" >> $GITHUB_OUTPUT
+
             - name: Set up Node.js
+              if: steps.changed_files.outputs.files != ''
               uses: actions/setup-node@v4
               with:
                 node-version: 22.19.0
             - name: Cache npm (mobile)
+              if: steps.changed_files.outputs.files != ''
               uses: actions/cache@v4
               with:
                 path: apps/mobile/node_modules
@@ -117,11 +125,13 @@ jobs:
                     ${{ runner.os }}-npm-
 
             - name: Install dependencies
+              if: steps.changed_files.outputs.files != ''
               run: |
                 cd apps/mobile
                 npm install
 
             - name: Create .env from GitHub Secret
+              if: steps.changed_files.outputs.files != ''
               run: |
                 echo "Creating apps/mobile/.env from secret"
                 mkdir -p apps/mobile
@@ -133,6 +143,7 @@ jobs:
                 MOBILE_ENV: ${{ secrets.MOBILE_ENV }}
 
             - name: Cache Gradle
+              if: steps.changed_files.outputs.files != ''
               uses: actions/cache@v4
               with:
                 path: |
@@ -142,11 +153,13 @@ jobs:
                 restore-keys: |
                   ${{ runner.os }}-gradle-
             - name: Pre build the mobile app
+              if: steps.changed_files.outputs.files != ''
               run: |
                 cd apps/mobile
                 npm run prebuild
 
             - name: Build Docker image
+              if: steps.changed_files.outputs.files != ''
               uses: docker/build-push-action@v6
               with:
                 context: apps/mobile
@@ -155,6 +168,7 @@ jobs:
                 cache-from: type=gha
                 cache-to: type=gha,mode=max
             - name: Run mobile build container
+              if: steps.changed_files.outputs.files != ''
               run: |
                 set -euo pipefail
                 cd apps/mobile
@@ -163,7 +177,7 @@ jobs:
                 docker run --rm --env-file .env -v "$(pwd)/out:/out" -e NO_SERVE=1 mobile-build
 
             - name: Upload APK artifact
-              if: success() && always()
+              if: steps.changed_files.outputs.files != '' && success() && always()
               uses: actions/upload-artifact@v4
               with:
                 name: mobile-apk
@@ -171,7 +185,7 @@ jobs:
                 overwrite: true
 
             - name: Clean Docker cache
-              if: always()
+              if: steps.changed_files.outputs.files != '' &&  always()
               run: |
                 docker system prune -af || true
     ###########################################################################
