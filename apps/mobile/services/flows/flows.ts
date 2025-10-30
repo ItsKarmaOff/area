@@ -81,7 +81,7 @@ export async function toggleFlowActive(flowId: string) {
 
 export async function deleteNode(body: { flowId: string; nodeId: string }) {
   const response = await fetchJSON({
-    method: Methods.PUT,
+    method: Methods.DELETE,
     path: `/flows/${body.flowId}/node/${body.nodeId}`,
     token: '',
   });
@@ -90,8 +90,8 @@ export async function deleteNode(body: { flowId: string; nodeId: string }) {
 
 export async function deleteEdge(body: { flowId: string; edgeId: string }) {
   const response = await fetchJSON({
-    method: Methods.PUT,
-    path: `/flows/${body.flowId}/edge/${body.edgeId}/delete`,
+    method: Methods.DELETE,
+    path: `/flows/${body.flowId}/edge/${body.edgeId}`,
     token: '',
   });
   return response;

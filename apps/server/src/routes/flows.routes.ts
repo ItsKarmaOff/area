@@ -19,8 +19,8 @@ r.put(
   mdw.getUserFromCookies,
   withAuth(ctrl.updateFlowEdgeUpsert)
 );
-r.put(
-  "/:id/edge/:edgeId/delete",
+r.delete(
+  "/:id/edge/:edgeId",
   mdw.getUserFromCookies,
   withAuth(ctrl.deleteFlowEdge)
 );
