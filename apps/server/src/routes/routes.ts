@@ -11,6 +11,7 @@ import githubServicesR from "./github.routes";
 import gitlabServicesR from "./gitlab.routes";
 import googleServiceR from "./google.routes";
 import passwordResetR from "./passwordReset.routes";
+import adminR from "./admin.routes";
 
 export function launchRoutes(app: express.Express) {
   app.use("/triggers", triggerR);
@@ -23,6 +24,7 @@ export function launchRoutes(app: express.Express) {
   app.use("/services/google_api", googleServiceR);
   app.use("/users", usersR);
   app.use("/auth", passwordResetR);
+  app.use("/admin", adminR);
   app.use("/", authR);
   app.use("/", statusR);
 }
