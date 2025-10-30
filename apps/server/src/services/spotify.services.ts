@@ -35,7 +35,7 @@ export async function addTrackToPlaylist({
     );
 
     if (!response.ok) {
-        throw new Error(`Failed to add track to playlist: ${response}`);
+      throw new Error(`Failed to add track to playlist: ${response}`);
     }
 
     return { success: true };
@@ -56,7 +56,7 @@ async function fetchSavedTracks(accessToken: string, limit = 20) {
     );
 
     if (!response.ok) {
-        throw new Error(`Failed to fetch saved tracks: ${response}`);
+      throw new Error(`Failed to fetch saved tracks: ${response}`);
     }
 
     const data = await response.json();
