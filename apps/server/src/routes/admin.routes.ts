@@ -1,4 +1,4 @@
-import { Router, Request, Response, NextFunction } from "express";
+import { Router } from "express";
 import { getUserFromCookies } from "../middlewares/auth.middlewares";
 import { requireAdmin } from "../middlewares/admin.middleware";
 import * as ctrl from "../controllers/admin.controllers";
@@ -15,5 +15,7 @@ router.get("/users/:id", ctrl.adminGetUserById);
 router.put("/users/:id", ctrl.adminUpdateUser);
 router.delete("/users/:id", ctrl.adminDeleteUser);
 router.patch("/users/:id/role", ctrl.adminUpdateUserRole);
+
+router.get("/workflows", ctrl.adminListAllWorkflows);
 
 export default router;
