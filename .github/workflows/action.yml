@@ -4,6 +4,10 @@ name: Area
 on: [push, pull_request]
 
 #env:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 ###############################################################################
 
 
