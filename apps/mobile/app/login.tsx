@@ -8,7 +8,7 @@ import { Text } from '@/components/ui/text';
 import { toast } from '@backpackapp-io/react-native-toast';
 import { Link, Stack, useRouter } from 'expo-router';
 import * as React from 'react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { View, ScrollView } from 'react-native';
 import { useAuth } from '~/context/auth';
 import { loginUser, fetchSessionToken } from '~/services/auth';
@@ -20,7 +20,7 @@ interface LoginData {
 }
 
 export default function Login() {
-  const { refreshUser } = useAuth();
+  const { refreshUser, user } = useAuth();
   const router = useRouter();
 
   const [loginData, setLoginData] = useState<LoginData>({
@@ -28,6 +28,13 @@ export default function Login() {
     password: '',
   });
   const [isLoading, setIsLoading] = useState(false);
+
+  // If user is already authenticated, redirect to dashboard
+  useEffect(() => {
+    if (user) {
+      router.replace('/dashboard');
+    }
+  }, [user, router]);
 
   async function onSubmit() {
     if (!loginData.email || !loginData.password) {
@@ -53,7 +60,7 @@ export default function Login() {
       } catch {}
 
       try {
-        router.navigate('/');
+        router.replace('/dashboard');
       } catch {}
     } catch {
       try {

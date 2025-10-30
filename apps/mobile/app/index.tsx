@@ -1,4 +1,4 @@
-import { Stack, Link, useRouter } from 'expo-router';
+import { Stack, Link } from 'expo-router';
 import { Container } from '~/components/Container';
 import { View, ScrollView } from 'react-native';
 import { Button } from '~/components/ui/button';
@@ -7,19 +7,10 @@ import { useAuth } from '~/context/auth';
 import { Card, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Workflow, Zap, Link2, Sparkles } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { useEffect } from 'react';
 
 export default function Home() {
   const { user } = useAuth();
-  const router = useRouter();
   const { t } = useTranslation();
-
-  // If user is authenticated, redirect to dashboard
-  useEffect(() => {
-    if (user) {
-      router.replace('/dashboard');
-    }
-  }, [user, router]);
 
   return (
     <>
@@ -54,18 +45,32 @@ export default function Home() {
 
           {/* Call to Action Buttons */}
           <View className="mb-8 gap-3">
-            <Link href="/register" asChild>
-              <Button className="h-12 w-full">
-                <Text className="text-base font-semibold text-primary-foreground">
-                  {t('home.cta.getStarted')}
-                </Text>
-              </Button>
-            </Link>
-            <Link href="/login" asChild>
-              <Button variant="outline" className="h-12 w-full">
-                <Text className="text-base font-semibold">{t('home.cta.login')}</Text>
-              </Button>
-            </Link>
+            {user ? (
+              // If user is logged in, show "Go to Dashboard" button
+              <Link href="/dashboard" asChild>
+                <Button className="h-12 w-full">
+                  <Text className="text-base font-semibold text-primary-foreground">
+                    {t('home.cta.goToDashboard') || 'Go to Dashboard'}
+                  </Text>
+                </Button>
+              </Link>
+            ) : (
+              // If user is not logged in, show Get Started and Login buttons
+              <>
+                <Link href="/register" asChild>
+                  <Button className="h-12 w-full">
+                    <Text className="text-base font-semibold text-primary-foreground">
+                      {t('home.cta.getStarted')}
+                    </Text>
+                  </Button>
+                </Link>
+                <Link href="/login" asChild>
+                  <Button variant="outline" className="h-12 w-full">
+                    <Text className="text-base font-semibold">{t('home.cta.login')}</Text>
+                  </Button>
+                </Link>
+              </>
+            )}
           </View>
 
           {/* Features Section */}

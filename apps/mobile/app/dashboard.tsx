@@ -1,9 +1,9 @@
 import { ServiceType } from '~/types';
 import { useQuery } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
-import { Settings } from 'lucide-react-native';
+import { Stack, useRouter } from 'expo-router';
+import { Settings, ArrowLeft } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { FlatList, View, ScrollView } from 'react-native';
+import { FlatList, View, ScrollView, TouchableOpacity } from 'react-native';
 import DashboardHeader from '~/components/dashboard/dashboardHeader';
 import ServiceCard from '~/components/dashboard/serviceCard';
 import { Text } from '~/components/ui/text';
@@ -15,6 +15,7 @@ import FlowPanel from '~/components/dashboard/FlowPanel';
 function Dashboard() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const router = useRouter();
 
   const { data } = useQuery({
     queryKey: ['services'],
@@ -48,7 +49,19 @@ function Dashboard() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Dashboard' }} />
+      <Stack.Screen
+        options={{
+          title: t('dashboard.title'),
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.replace('/')}
+              className="ml-4 p-2"
+              accessibilityLabel="Back to Home">
+              <ArrowLeft size={24} className="text-foreground" />
+            </TouchableOpacity>
+          ),
+        }}
+      />
       <Container>
         <ScrollView
           className="flex-1"
