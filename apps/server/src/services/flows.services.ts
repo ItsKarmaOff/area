@@ -228,7 +228,7 @@ async function recordNodeError(
   if (!flow) return;
 
   const node = flow.nodes.find(
-    (n) => n.nodeId.toString() === nodeId.toString()
+    (n) => n.nodeId && n.nodeId.toString() === nodeId.toString()
   );
   if (!node) return;
 
@@ -247,7 +247,7 @@ async function recordNodeError(
     httpStatus: error.status,
     retryCount,
   };
-
+  flow.nodes = flow.nodes.filter((n) => n.nodeId);
   await flow.save();
   console.log(
     `Recorded error for node ${nodeId} in flow ${flowId}: ${error.type} - ${error.message}`
@@ -486,6 +486,7 @@ async function executeNodeAction(
           console.log(
             `Discord message sent to channel ${discordNode.channelId}`
           );
+          throw Error("test");
         } else {
           const error = new Error("Discord message send failed");
           console.error(`Discord message send failed`);
@@ -727,9 +728,13 @@ async function executeNodeAction(
     // After successful execution, clear any previous error
     await clearNodeError(flow._id, node.nodeId);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
   } catch (error: any) {
     // Categorize and record the error
+    console.log("!!!!!!!!!!!!!!!!!!!!!!!!!")
+    console.log(node)
     const errorDetails = categorizeError(error);
+    console.log(errorDetails)
     await recordNodeError(flow._id, node.nodeId, errorDetails);
 
     console.error(

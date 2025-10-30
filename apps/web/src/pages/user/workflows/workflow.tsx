@@ -330,6 +330,7 @@ function Workflow() {
   }
 
   return (
+    //<div className="h-[90vh] relative">
     <div className="w-screen relative" style={{ height: canvasHeight }}>
       <div className="absolute inset-0">
         <ReactFlow
