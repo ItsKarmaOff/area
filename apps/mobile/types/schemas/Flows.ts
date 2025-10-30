@@ -66,6 +66,9 @@ export enum FlowType {
   eventGitlabTag = 'eventGitlabTag',
   eventGitlabWikiPage = 'eventGitlabWikiPage',
   createGitlabIssue = 'createGitlabIssue',
+  /* Spotify Nodes */
+  newSpotifySavedTrack = 'newSpotifySavedTrack',
+  addSpotifyTrackToPlaylist = 'addSpotifyTrackToPlaylist',
 }
 
 export interface IFlowVariables {

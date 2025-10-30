@@ -21,6 +21,7 @@ import {
   GithubRunWorkflow,
   Gitlab,
   Google,
+  Spotify,
   nodeModelMap,
 } from "../schemas/triggers.schema";
 import { User } from "../schemas/users.schema";
@@ -34,6 +35,7 @@ import {
   executeWorkflowDispatch,
 } from "../controllers/github.controllers";
 import { sendGoogleEmail } from "./google.services";
+import { addTrackToPlaylist } from "./spotify.services";
 import { replaceVariable } from "../utils/replaceVariable";
 import { findAllDescendants } from "../utils/graphUtils";
 
@@ -97,7 +99,6 @@ async function cleanupSpecializedData(
   nodeType: string,
   nodeId: string
 ): Promise<void> {
-  console.log(`Cleaning up node ${nodeType}`);
   const model = nodeModelMap[nodeType as FlowType];
   if (!model) return;
   await model.findOneAndDelete({ _id: nodeId });
@@ -163,8 +164,30 @@ export async function upsertFlowEdge(
   edge: IEdge
 ) {
   const { _id, ...restEdge } = edge;
+
+  // Validation: Check if target node already has an incoming connection
+  // (Only applies to new edges, not updates)
+  const existingFlow = await Flow.findOne({ _id: flowId, email });
+  if (!existingFlow) return null;
+
+  const isUpdate = existingFlow.edges.some((e) => String(e._id) === String(edge._id));
+
+  if (!isUpdate) {
+    // This is a new edge, validate max 1 incoming connection
+    const targetHasIncomingConnection = existingFlow.edges.some(
+      (e) => e.target === edge.target
+    );
+    if (targetHasIncomingConnection) {
+      // Target already has an incoming connection, reject
+      console.log(
+        `Validation failed: Target node ${edge.target} already has an incoming connection`
+      );
+      return null;
+    }
+  }
+
   const r1 = await Flow.updateOne(
-    { _id: flowId, email, "edges.id": edge._id },
+    { _id: flowId, email, "edges._id": edge._id },
     { $set: { "edges.$": restEdge } }
   );
   if (r1.modifiedCount > 0) return Flow.findById(flowId);
@@ -716,6 +739,49 @@ async function executeNodeAction(
           replaceVariable(gitlabNode.issueDescription, variables)
         );
         console.log(`New issue for ${gitlabNode.repository}`);
+        break;
+      }
+
+      case FlowType.addSpotifyTrackToPlaylist: {
+        const spotifyNode = await Spotify.findById(node.nodeId);
+        if (!spotifyNode || !spotifyNode.playlistId || !spotifyNode.email) {
+          console.log("Spotify node not configured, skipping");
+          return;
+        }
+
+        const user = await User.findOne({ email: spotifyNode.email });
+        if (!user) {
+          console.log("user not found");
+          return;
+        }
+
+        const spotifyService = await AreaService.findOne({
+          userId: user._id,
+          type: ServiceType.spotify,
+        });
+
+        if (!spotifyService || !spotifyService.accessToken) {
+          console.log("Spotify service not found");
+          return;
+        }
+
+        const trackUri = replaceVariable(
+          spotifyNode.trackUri || variables.track_uri || "",
+          variables
+        );
+
+        if (!trackUri) {
+          console.log("No track URI provided");
+          return;
+        }
+
+        await addTrackToPlaylist({
+          playlistId: spotifyNode.playlistId,
+          trackUri: trackUri,
+          accessToken: spotifyService.accessToken,
+        });
+
+        console.log(`Track added to playlist ${spotifyNode.playlistId}`);
         break;
       }
 

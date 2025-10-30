@@ -6,6 +6,7 @@ import Microsoft from '~/assets/microsoft.svg';
 import Linkedin from '~/assets/linkedin.svg';
 import Github from '~/assets/github.svg';
 import Gitlab from '~/assets/gitlab.svg';
+import Spotify from '~/assets/spotify.svg';
 import { HttpMethod, IAction, ServiceType } from '~/types';
 
 import { Plus, Trash2, Settings, Globe } from 'lucide-react-native';
@@ -20,6 +21,7 @@ export const ServiceLogo: Record<ServiceType, React.ComponentType<any>> = {
   linkedin: Linkedin,
   github: Github,
   gitlab: Gitlab,
+  spotify: Spotify,
 };
 
 export const getMethodIcon = (method: HttpMethod) => {

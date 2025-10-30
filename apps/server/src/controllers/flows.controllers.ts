@@ -116,6 +116,14 @@ export async function createNewNode(req: AuthenticatedRequest, res: Response) {
       email: user.email,
       flowId: new mongoose.Types.ObjectId(id),
     });
+  if (
+    body.type === FlowType.newSpotifySavedTrack ||
+    body.type === FlowType.addSpotifyTrackToPlaylist
+  )
+    node = await t_srvc.createNodeSpotify({
+      email: user.email,
+      flowId: new mongoose.Types.ObjectId(id),
+    });
 
   if (node) body.nodeId = node._id;
 

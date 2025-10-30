@@ -4,6 +4,7 @@ import { setupDiscordBot } from "./services/discord.services";
 import { startGithubPolling } from "./services/github.services";
 import { startCronPolling } from "./services/cron.services";
 import { startGooglePolling } from "./services/google.services";
+import { startSpotifyPolling } from "./services/spotify.services";
 
 export const initServer = async () => {
   await mongoose.connect(process.env.MONGO_URI ?? "");
@@ -34,6 +35,13 @@ export const initServer = async () => {
     console.log("Google polling service started");
   } catch (error) {
     console.error("Failed to start Google polling:", error);
+  }
+
+  try {
+    startSpotifyPolling();
+    console.log("Spotify polling service started");
+  } catch (error) {
+    console.error("Failed to start Spotify polling:", error);
   }
 };
 
