@@ -10,5 +10,6 @@ router.use(requireAdmin as any);
 
 router.get("/users", ctrl.adminListAllUsers);
 router.get("/users/:id", ctrl.adminGetUserById);
+router.put("/users/:id", ctrl.adminUpdateUser);
 
 export default router;
