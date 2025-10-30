@@ -81,7 +81,6 @@ jobs:
             - name: Commit and push
               run: |
                 echo "Modified: ${{ github.event_name }}"
-                echo "Added: ${{ steps }}"
                 echo "Removed: ${{ github }}"
                 git status
                 git add -u
