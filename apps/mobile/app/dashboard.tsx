@@ -60,7 +60,7 @@ function Dashboard() {
     <>
       <Stack.Screen
         options={{
-          title: t('dashboard.title'),
+          title: t('dashboard.header'),
           headerLeft: () => (
             <TouchableOpacity
               onPress={() => router.replace('/')}
