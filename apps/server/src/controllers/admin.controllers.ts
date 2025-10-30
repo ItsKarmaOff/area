@@ -3,6 +3,7 @@ import { errorF } from "../utils/send";
 import * as userService from "../services/users.services";
 import { UserRole } from "@repo/types";
 import mongoose from "mongoose";
+import { AuthenticatedRequest } from "../types/express";
 
 export async function adminListAllUsers(req: Request, res: Response) {
   try {
@@ -94,6 +95,35 @@ export async function adminUpdateUser(req: Request, res: Response) {
       status: "success",
       message: "User updated successfully",
       data: userWithoutPassword,
+    });
+  } catch (err) {
+    return res.status(500).json(errorF("Server error: " + err));
+  }
+}
+
+export async function adminDeleteUser(req: Request, res: Response) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json(errorF("Invalid user ID format"));
+    }
+
+    const user = await userService.findUsersById(id);
+    if (!user) {
+      return res.status(404).json(errorF("User not found"));
+    }
+
+    const currentUser = (req as AuthenticatedRequest).user;
+    if (currentUser && currentUser._id.toString() === id) {
+      return res.status(400).json(errorF("You cannot delete your own account"));
+    }
+
+    await userService.deleteUserByEmail(user.email);
+
+    res.json({
+      status: "success",
+      message: "User deleted successfully",
     });
   } catch (err) {
     return res.status(500).json(errorF("Server error: " + err));
