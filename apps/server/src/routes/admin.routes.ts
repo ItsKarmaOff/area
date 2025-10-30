@@ -1,0 +1,13 @@
+import { Router, Request, Response, NextFunction } from "express";
+import { getUserFromCookies } from "../middlewares/auth.middlewares";
+import { requireAdmin } from "../middlewares/admin.middleware";
+import * as ctrl from "../controllers/admin.controllers";
+
+const router: Router = Router();
+
+router.use(getUserFromCookies);
+router.use(requireAdmin as any);
+
+router.get("/users", ctrl.adminListAllUsers);
+
+export default router;
