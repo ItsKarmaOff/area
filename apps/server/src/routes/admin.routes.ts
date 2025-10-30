@@ -12,5 +12,6 @@ router.get("/users", ctrl.adminListAllUsers);
 router.get("/users/:id", ctrl.adminGetUserById);
 router.put("/users/:id", ctrl.adminUpdateUser);
 router.delete("/users/:id", ctrl.adminDeleteUser);
+router.patch("/users/:id/role", ctrl.adminUpdateUserRole);
 
 export default router;
