@@ -101,7 +101,7 @@ export function TriggerSchedule({
       setIntervalValue(res.cronConfig.value || 5);
       setIntervalType(res.cronConfig.interval || IntervalType.minutes);
     });
-  }, [gitlabServices]);
+  }, [cronServices]);
 
   if (!action) {
     return <></>;

@@ -1,7 +1,6 @@
 import { NoNodes } from "@/components/NoNodes";
 import { SideBar } from "@/components/workflow/SideBar";
 import { Switch } from "@/components/ui/switch";
-import { ScheduleNode } from "@/components/workflow/Schedule";
 import { ErrorPanel } from "@/components/workflow/ErrorPanel";
 import { SendGoogleEmail } from "@/components/workflow/SendGoogleEmail";
 import { ReceiveGoogleEmail } from "@/components/workflow/ReceiveGoogleEmail";
@@ -269,7 +268,7 @@ function Workflow() {
       if (first)
         mutationDeleteNode.mutate({
           flowId: flowId,
-          nodeId: first.id,
+          nodeId: first.data.nodeId || first.id,
         });
     },
     [mutationDeleteNode]
