@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { errorF } from "../utils/send";
 import * as userService from "../services/users.services";
+import mongoose from "mongoose";
 
 export async function adminListAllUsers(req: Request, res: Response) {
   try {
@@ -19,6 +20,33 @@ export async function adminListAllUsers(req: Request, res: Response) {
       status: "success",
       count: sanitizedUsers.length,
       data: sanitizedUsers,
+    });
+  } catch (err) {
+    return res.status(500).json(errorF("Server error: " + err));
+  }
+}
+
+export async function adminGetUserById(req: Request, res: Response) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json(errorF("Invalid user ID format"));
+    }
+
+    const user = await userService.findUsersById(id);
+    if (!user) {
+      return res.status(404).json(errorF("User not found"));
+    }
+
+    const userObj: any = (user as any).toObject
+      ? (user as any).toObject()
+      : user;
+    const { password, ...userWithoutPassword } = userObj;
+
+    res.json({
+      status: "success",
+      data: userWithoutPassword,
     });
   } catch (err) {
     return res.status(500).json(errorF("Server error: " + err));
