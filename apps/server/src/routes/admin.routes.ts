@@ -8,6 +8,8 @@ const router: Router = Router();
 router.use(getUserFromCookies);
 router.use(requireAdmin as any);
 
+router.get("/statistics", ctrl.adminGetStatistics);
+
 router.get("/users", ctrl.adminListAllUsers);
 router.get("/users/:id", ctrl.adminGetUserById);
 router.put("/users/:id", ctrl.adminUpdateUser);
