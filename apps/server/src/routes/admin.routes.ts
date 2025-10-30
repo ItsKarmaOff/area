@@ -20,5 +20,6 @@ router.get("/workflows", ctrl.adminListAllWorkflows);
 router.get("/workflows/:id", ctrl.adminGetWorkflowById);
 router.get("/workflows/user/:email", ctrl.adminGetWorkflowsByUser);
 router.delete("/workflows/:id", ctrl.adminDeleteWorkflow);
+router.patch("/workflows/:id/toggle", ctrl.adminToggleWorkflow);
 
 export default router;
