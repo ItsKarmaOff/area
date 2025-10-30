@@ -127,10 +127,13 @@ jobs:
               run: |
                 cd apps/mobile
                 npm run prebuild
-            - name: Build Docker image
+            - name: Build Docker image with cache
               run: |
                 cd apps/mobile
-                docker build -t mobile-build .
+                docker build \
+                  --cache-from=type=gha \
+                  --cache-to=type=gha,mode=max \
+                  -t mobile-build .
             - name: Run mobile build container
               run: |
                 set -euo pipefail
