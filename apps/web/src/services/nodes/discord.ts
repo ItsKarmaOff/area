@@ -1,4 +1,4 @@
-import { fetchJSON, Methods } from "./fetch";
+import { fetchJSON, Methods } from "../fetch";
 import { INodeDiscord } from "@repo/types";
 
 export class discordServices {

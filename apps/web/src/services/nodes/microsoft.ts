@@ -1,4 +1,4 @@
-import { fetchJSON, Methods } from "./fetch";
+import { fetchJSON, Methods } from "../fetch";
 
 export class microsoftServices {
   static async subscribeToOutlook(serviceId: string) {

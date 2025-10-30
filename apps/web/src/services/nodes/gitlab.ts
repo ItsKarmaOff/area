@@ -1,4 +1,4 @@
-import { fetchJSON, Methods } from "./fetch";
+import { fetchJSON, Methods } from "../fetch";
 import { INodeGitlab } from "@repo/types";
 
 export class gitlabServices {
@@ -19,6 +19,7 @@ export class gitlabServices {
       type?: string;
       issueTitle?: string;
       issueDescription?: string;
+      webhookType?: string;
     }
   ) {
     return fetchJSON({

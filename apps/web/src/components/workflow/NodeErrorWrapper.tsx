@@ -72,7 +72,7 @@ export function NodeErrorWrapper({
             <button
               onClick={handleErrorClick}
               className={cn(
-                "absolute -top-3 -right-3 rounded-full p-2 z-10 shadow-lg border-2 border-white dark:border-gray-800 transition-all duration-200 hover:scale-110 group",
+                "absolute -top-5 -left-4 rounded-full p-2 z-10 shadow-lg border-2 border-white dark:border-gray-800 transition-all duration-200 hover:scale-110 group",
                 badgeStyles,
                 isSkipped
                   ? "cursor-default"

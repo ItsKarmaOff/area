@@ -3,7 +3,7 @@ import { actions } from "@repo/actions";
 import { AreaNode } from "@/components/workflow/AreaNode";
 import { useEffect, useState } from "react";
 import { areaServices } from "@/services/areaService";
-import { discordServices } from "@/services/discord";
+import { discordServices } from "@/services/nodes/discord";
 import { useAuth } from "@/context/auth/auth";
 import { useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -14,8 +14,8 @@ export function NewDiscordMessage({
 }: React.ComponentProps<"div"> & {
   data: {
     flowId?: string;
-    nodeId?: string;
-    type?: string;
+    nodeId: string;
+    type: string;
     lastExecutionError?: INodeExecutionError | null;
     onErrorClick?: (nodeId: string) => void;
   };
@@ -73,8 +73,8 @@ export function NewDiscordMessage({
       <AreaNode
         action={action}
         node={props.data}
-        borderColor="border-blue-500"
-        hoverTextColor="hover:text-blue-500"
+        borderColor="border-indigo-500"
+        hoverTextColor="hover:text-indigo-500"
         subtitle="Read all channels"
         savingFunction={handleSave}
       >
@@ -88,7 +88,7 @@ export function NewDiscordMessage({
             </>
           ) : (
             <>
-              <div className="animate-spin w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full"></div>
+              <div className="animate-spin w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full"></div>
               <span className="text-sm text-gray-600">
                 Loading account information...
               </span>
@@ -99,7 +99,7 @@ export function NewDiscordMessage({
         <div className="grid gap-2">
           <Button
             size="sm"
-            className="bg-blue-600 hover:bg-blue-700"
+            className="bg-indigo-600 hover:bg-indigo-700"
             onClick={checkBotStatus}
             disabled={isCheckingStatus || !discordService}
           >

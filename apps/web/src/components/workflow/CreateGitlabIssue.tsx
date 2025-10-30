@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { gitlabServices } from "@/services/gitlab";
+import { gitlabServices } from "@/services/nodes/gitlab";
 import { useQuery } from "@tanstack/react-query";
 import { areaServices } from "@/services/areaService";
 import { useAuth } from "@/context/auth/auth";
@@ -20,8 +20,8 @@ export function CreateGitlabIssue({
 }: React.ComponentProps<"div"> & {
   data: {
     flowId?: string;
-    nodeId?: string;
-    type?: string;
+    nodeId: string;
+    type: string;
     lastExecutionError?: INodeExecutionError | null;
     onErrorClick?: (nodeId: string) => void;
   };
@@ -89,6 +89,7 @@ export function CreateGitlabIssue({
       <AreaNode
         action={action}
         node={props.data}
+        //backgroundColor="bg-orange-50"
         borderColor="border-orange-500"
         hoverTextColor="hover:text-orange-500"
         subtitle={`Repository: ${repository || "not set"}

@@ -1,7 +1,6 @@
 import { NoNodes } from "@/components/NoNodes";
 import { SideBar } from "@/components/workflow/SideBar";
 import { Switch } from "@/components/ui/switch";
-import { ScheduleNode } from "@/components/workflow/Schedule";
 import { ErrorPanel } from "@/components/workflow/ErrorPanel";
 import { SendGoogleEmail } from "@/components/workflow/SendGoogleEmail";
 import { ReceiveGoogleEmail } from "@/components/workflow/ReceiveGoogleEmail";
@@ -43,7 +42,7 @@ import { Plus } from "lucide-react";
 import { useState, useEffect, useCallback, MouseEvent } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
-import NewOutlookMailReceived from "@/components/workflow/NewOutlookMailReceived";
+import NewOutlookMail from "@/components/workflow/NewOutlookMail";
 import NewDiscordMessage from "@/components/workflow/NewDiscordMessage";
 import { SendDiscordMessage } from "@/components/workflow/SendDiscordMessage";
 import NewGithubPush from "@/components/workflow/NewGithubPush";
@@ -53,6 +52,7 @@ import RunGithubWorkflow from "@/components/workflow/RunGithubWorkflow";
 import GitlabAction from "@/components/workflow/GitlabAction";
 import CreateGitlabIssue from "@/components/workflow/CreateGitlabIssue";
 import { Types } from "mongoose";
+import TriggerSchedule from "@/components/workflow/TriggerSchedule";
 
 type FlowNodeData = {
   flowId?: string;
@@ -68,10 +68,10 @@ const initialNodes: FlowNode[] = [];
 const initialEdges: FlowEdge[] = [];
 
 const nodeTypes: NodeTypes = {
-  triggerSchedule: ScheduleNode,
+  triggerSchedule: TriggerSchedule,
   sendGoogleEmail: SendGoogleEmail,
   receiveGoogleEmail: ReceiveGoogleEmail,
-  newOutlookMail: NewOutlookMailReceived,
+  newOutlookMail: NewOutlookMail,
   newDiscordMessage: NewDiscordMessage,
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,
@@ -268,7 +268,7 @@ function Workflow() {
       if (first)
         mutationDeleteNode.mutate({
           flowId: flowId,
-          nodeId: first.id,
+          nodeId: first.data.nodeId || first.id,
         });
     },
     [mutationDeleteNode]
@@ -330,6 +330,7 @@ function Workflow() {
   }
 
   return (
+    //<div className="h-[90vh] relative">
     <div className="w-screen relative" style={{ height: canvasHeight }}>
       <div className="absolute inset-0">
         <ReactFlow
