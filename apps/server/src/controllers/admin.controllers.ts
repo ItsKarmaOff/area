@@ -193,3 +193,27 @@ export async function adminListAllWorkflows(req: Request, res: Response) {
     return res.status(500).json(errorF("Server error: " + err));
   }
 }
+
+export async function adminGetWorkflowById(req: Request, res: Response) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json(errorF("Invalid workflow ID format"));
+    }
+
+    const flow = await flowService.findAllFlows();
+    const workflow = flow?.find((f) => f._id.toString() === id);
+
+    if (!workflow) {
+      return res.status(404).json(errorF("Workflow not found"));
+    }
+
+    res.json({
+      status: "success",
+      data: workflow,
+    });
+  } catch (err) {
+    return res.status(500).json(errorF("Server error: " + err));
+  }
+}
