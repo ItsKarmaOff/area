@@ -486,8 +486,8 @@ function Workflow() {
                 <Button
                   variant="ghost"
                   onPress={() => {
-                    if (flowId) {
-                      mutationDeleteNode.mutate({ flowId, nodeId: item.id });
+                    if (flowId && item.data.nodeId) {
+                      mutationDeleteNode.mutate({ flowId, nodeId: item.data.nodeId });
                     }
                   }}
                   className="p-2">
