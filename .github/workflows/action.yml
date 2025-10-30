@@ -152,6 +152,11 @@ jobs:
                 name: mobile-apk
                 path: apps/mobile/out/*.apk
                 overwrite: true
+
+            - name: Clean Docker cache
+              if: always()
+              run: |
+                docker system prune -af || true
     ###########################################################################
 
 ###############################################################################
