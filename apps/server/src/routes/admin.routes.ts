@@ -18,5 +18,6 @@ router.patch("/users/:id/role", ctrl.adminUpdateUserRole);
 
 router.get("/workflows", ctrl.adminListAllWorkflows);
 router.get("/workflows/:id", ctrl.adminGetWorkflowById);
+router.get("/workflows/user/:email", ctrl.adminGetWorkflowsByUser);
 
 export default router;
