@@ -361,15 +361,17 @@ function Workflow() {
         // Validation: All nodes can only connect to REACTION or BOTH nodes
         // (Actions, Reactions, and Both can all chain to Reactions or Both)
         if (targetNodeAction?.type === 0) {
-          toast.error(`Cannot connect to ACTION nodes. Only REACTION or BOTH nodes can be targets.`);
+          toast.error(
+            `Cannot connect to ACTION nodes. Only REACTION or BOTH nodes can be targets.`
+          );
           return;
         }
 
         // Validation: Target node can only have 1 incoming connection
         const targetHasIncomingConnection = edges.some((edge) => edge.target === targetId);
         if (targetHasIncomingConnection) {
-          const existingSourceNode = nodes.find((n) =>
-            n.id === edges.find((e) => e.target === targetId)?.source
+          const existingSourceNode = nodes.find(
+            (n) => n.id === edges.find((e) => e.target === targetId)?.source
           );
           const existingSourceAction = actions.find(
             (action) => action.id === (existingSourceNode?.type as FlowType)
@@ -591,15 +593,15 @@ function Workflow() {
                         })}
                     </View>
                   ) : (
-                    <Text className="mt-2 text-sm text-muted-foreground">No outgoing connections</Text>
+                    <Text className="mt-2 text-sm text-muted-foreground">
+                      No outgoing connections
+                    </Text>
                   )}
                 </View>
 
                 {/* Add Edges Section */}
                 <View className="gap-3">
-                  <Button
-                    className="w-full bg-primary"
-                    onPress={handleAddEdgeClick}>
+                  <Button className="w-full bg-primary" onPress={handleAddEdgeClick}>
                     <Text className="font-medium text-primary-foreground">
                       + Add Outgoing Connection
                     </Text>

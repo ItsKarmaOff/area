@@ -170,7 +170,9 @@ export async function upsertFlowEdge(
   const existingFlow = await Flow.findOne({ _id: flowId, email });
   if (!existingFlow) return null;
 
-  const isUpdate = existingFlow.edges.some((e) => String(e._id) === String(edge._id));
+  const isUpdate = existingFlow.edges.some(
+    (e) => String(e._id) === String(edge._id)
+  );
 
   if (!isUpdate) {
     // This is a new edge, validate max 1 incoming connection
@@ -793,13 +795,12 @@ async function executeNodeAction(
     // After successful execution, clear any previous error
     await clearNodeError(flow._id, node.nodeId);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-
   } catch (error: any) {
     // Categorize and record the error
-    console.log("!!!!!!!!!!!!!!!!!!!!!!!!!")
-    console.log(node)
+    console.log("!!!!!!!!!!!!!!!!!!!!!!!!!");
+    console.log(node);
     const errorDetails = categorizeError(error);
-    console.log(errorDetails)
+    console.log(errorDetails);
     await recordNodeError(flow._id, node.nodeId, errorDetails);
 
     console.error(

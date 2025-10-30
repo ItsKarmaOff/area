@@ -53,8 +53,8 @@ import GitlabAction from "@/components/workflow/GitlabAction";
 import CreateGitlabIssue from "@/components/workflow/CreateGitlabIssue";
 import { NewSpotifySavedTrack } from "@/components/workflow/NewSpotifySavedTrack";
 import { AddSpotifyTrackToPlaylist } from "@/components/workflow/AddSpotifyTrackToPlaylist";
-import { Types } from "mongoose";
 import TriggerSchedule from "@/components/workflow/TriggerSchedule";
+import * as mongoose from "mongoose";
 
 type FlowNodeData = {
   flowId?: string;
@@ -312,7 +312,8 @@ function Workflow() {
         );
         if (targetHasIncomingConnection) {
           const existingSourceNode = nodes.find(
-            (n) => n.id === edges.find((e) => e.target === params.target)?.source
+            (n) =>
+              n.id === edges.find((e) => e.target === params.target)?.source
           );
           toast.error(
             `Target node already has an incoming connection from "${existingSourceNode?.data?.type || "another node"}". Maximum 1 incoming connection allowed.`
@@ -321,16 +322,13 @@ function Workflow() {
         }
       }
 
-      const id =
-        typeof crypto !== "undefined" && "randomUUID" in crypto
-          ? crypto.randomUUID()
-          : `e-${Date.now()}`;
-      setEdges((eds) => addEdge({ id, ...params }, eds));
+      const id = new mongoose.Types.ObjectId();
+      setEdges((eds) => addEdge({ id: id.toString(), ...params }, eds));
       if (params.source) {
         mutationUpsertEdge.mutate({
           sourceFlowId: flowId,
           edge: {
-            _id: id as unknown as Types.ObjectId,
+            _id: id,
             source: String(params.source),
             target: String(params.target),
           },
