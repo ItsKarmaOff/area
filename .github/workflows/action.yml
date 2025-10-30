@@ -81,7 +81,7 @@ jobs:
             - name: Commit and push
               run: |
                 echo "Modified: ${{ github.event_name }}"
-                echo "Added: ${{ contains(steps.get_changed_files.outputs.files, 'apps/mobile/')}}"
+                echo "Added: ${{ steps }}"
                 echo "Removed: ${{ github }}"
                 git status
                 git add -u
