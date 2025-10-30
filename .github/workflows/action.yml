@@ -81,7 +81,9 @@ jobs:
             - name: Commit and push
               run: |
                 echo "Modified: ${{ github.event_name }}"
+                echo "Added: ${{ contains(steps.get_changed_files.outputs.files, 'apps/mobile/')}}"
                 echo "Removed: ${{ github }}"
+                echo "steps: ${{ steps }}"
                 git status
                 git add -u
                 (git commit -m "STYLE: reformat the code" && git push && echo "::notice title=Reformatting:: Code reformatted and pushed successfully.") || echo "::notice title=Reformatting:: The code is already formatted."
@@ -92,7 +94,6 @@ jobs:
 
     ######################## DEPLOY MOBILE ####################################
     deploy_mobile:
-        if: ${{ github.event_name == 'push' && contains(steps.get_changed_files.outputs.files, 'apps/mobile/') }}
         runs-on: self-hosted
         needs: check_compilation_and_reformat_code
 
