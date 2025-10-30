@@ -217,3 +217,24 @@ export async function adminGetWorkflowById(req: Request, res: Response) {
     return res.status(500).json(errorF("Server error: " + err));
   }
 }
+
+export async function adminGetWorkflowsByUser(req: Request, res: Response) {
+  try {
+    const { email } = req.params;
+
+    const user = await userService.findUsersByEmail(email);
+    if (!user) {
+      return res.status(404).json(errorF("User not found"));
+    }
+
+    const workflows = await flowService.findFlowsByUserEmail(email);
+
+    res.json({
+      status: "success",
+      count: workflows?.length || 0,
+      data: workflows || [],
+    });
+  } catch (err) {
+    return res.status(500).json(errorF("Server error: " + err));
+  }
+}
