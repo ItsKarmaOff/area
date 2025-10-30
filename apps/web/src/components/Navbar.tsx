@@ -55,6 +55,20 @@ function Navbar() {
                     </NavigationMenuLink>
                   </NavigationMenuItem>
                 )}
+
+                {isAuthenticated && user?.role === "admin" && (
+                  <NavigationMenuItem>
+                    <NavigationMenuLink asChild>
+                      <Link
+                        to="/admin/dashboard"
+                        className="flex items-center gap-3 px-6 py-3 rounded-xl text-sm font-semibold text-gray-700 hover:text-indigo-700 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-blue-50 transition-all duration-200 border border-transparent hover:border-indigo-200"
+                      >
+                        <LayoutDashboard className="w-5 h-5" />
+                        <span>Admin</span>
+                      </Link>
+                    </NavigationMenuLink>
+                  </NavigationMenuItem>
+                )}
               </NavigationMenuList>
             </NavigationMenu>
           </div>
