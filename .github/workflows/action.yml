@@ -107,7 +107,11 @@ jobs:
 
     ######################## DEPLOY MOBILE ####################################
     deploy_mobile:
-        if: contains(join(github.event.head_commit.modified, ','), 'apps/mobile/')
+        if: |
+          contains(github.event_name, 'push') &&
+          (contains(join(github.event.commits.*.modified, ','), 'apps/mobile/') ||
+          contains(join(github.event.commits.*.added, ','), 'apps/mobile/') ||
+          contains(join(github.event.commits.*.removed, ','), 'apps/mobile/'))
         runs-on: self-hosted
         needs: check_compilation_and_reformat_code
 
