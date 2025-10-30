@@ -17,5 +17,6 @@ router.delete("/users/:id", ctrl.adminDeleteUser);
 router.patch("/users/:id/role", ctrl.adminUpdateUserRole);
 
 router.get("/workflows", ctrl.adminListAllWorkflows);
+router.get("/workflows/:id", ctrl.adminGetWorkflowById);
 
 export default router;
