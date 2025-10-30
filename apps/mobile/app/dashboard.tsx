@@ -1,6 +1,6 @@
 import { ServiceType } from '~/types';
-import { useQuery } from '@tanstack/react-query';
-import { Stack, useRouter } from 'expo-router';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Stack, useRouter, useFocusEffect } from 'expo-router';
 import { Settings, ArrowLeft } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { FlatList, View, ScrollView, TouchableOpacity } from 'react-native';
@@ -11,16 +11,25 @@ import { useAuth } from '~/context/auth';
 import { areaServices } from '~/services/areaService';
 import { Container } from '~/components/Container';
 import FlowPanel from '~/components/dashboard/FlowPanel';
+import { useCallback } from 'react';
 
 function Dashboard() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const { data } = useQuery({
     queryKey: ['services'],
     queryFn: () => areaServices.getServicesByUserId(user?._id.toString() || ''),
   });
+
+  // Refresh services when the screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      queryClient.invalidateQueries({ queryKey: ['services'] });
+    }, [queryClient])
+  );
 
   // Prepare data for FlatList
   const services = Object.keys(ServiceType).map((type) => {
