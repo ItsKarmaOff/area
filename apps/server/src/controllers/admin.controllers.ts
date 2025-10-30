@@ -129,3 +129,49 @@ export async function adminDeleteUser(req: Request, res: Response) {
     return res.status(500).json(errorF("Server error: " + err));
   }
 }
+
+export async function adminUpdateUserRole(req: Request, res: Response) {
+  try {
+    const { id } = req.params;
+    const { role } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json(errorF("Invalid user ID format"));
+    }
+
+    if (!role || !Object.values(UserRole).includes(role)) {
+      return res.status(400).json(errorF("Invalid or missing role value"));
+    }
+
+    const user = await userService.findUsersById(id);
+    if (!user) {
+      return res.status(404).json(errorF("User not found"));
+    }
+
+    const currentUser = (req as AuthenticatedRequest).user;
+    if (currentUser && currentUser._id.toString() === id) {
+      return res.status(400).json(errorF("You cannot change your own role"));
+    }
+
+    const updatedUser = await userService.updateUserByEmail(user.email, {
+      role,
+    });
+
+    if (!updatedUser) {
+      return res.status(404).json(errorF("Failed to update user role"));
+    }
+
+    const updatedUserObj2: any = (updatedUser as any).toObject
+      ? (updatedUser as any).toObject()
+      : updatedUser;
+    const { password, ...userWithoutPassword } = updatedUserObj2;
+
+    res.json({
+      status: "success",
+      message: "User role updated successfully",
+      data: userWithoutPassword,
+    });
+  } catch (err) {
+    return res.status(500).json(errorF("Server error: " + err));
+  }
+}
