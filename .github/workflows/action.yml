@@ -146,6 +146,7 @@ jobs:
                 docker run --rm --env-file .env -v "$(pwd)/out:/out" -e NO_SERVE=1 mobile-build
 
             - name: Upload APK artifact
+              if: success() && always()
               uses: actions/upload-artifact@v4
               with:
                 name: mobile-apk
