@@ -98,6 +98,9 @@ jobs:
                 git config --global push.autoSetupRemote true
             - name: Commit and push
               run: |
+                echo "Modified: ${{ join(github.event.commits.*.modified, ',') }}"
+                echo "Added: ${{ join(github.event.commits.*.added, ',') }}"
+                echo "Removed: ${{ join(github.event.commits.*.removed, ',') }}"
                 git status
                 git add -u
                 (git commit -m "STYLE: reformat the code" && git push && echo "::notice title=Reformatting:: Code reformatted and pushed successfully.") || echo "::notice title=Reformatting:: The code is already formatted."
@@ -108,10 +111,10 @@ jobs:
 
     ######################## DEPLOY MOBILE ####################################
     deploy_mobile:
-        on:
-            push:
-              paths:
-                  - 'apps/mobile/**'
+        if: github.event_name == 'push' && (
+            contains(join(github.event.commits.*.added, ','), 'apps/mobile/') ||
+            contains(join(github.event.commits.*.modified, ','), 'apps/mobile/') ||
+            contains(join(github.event.commits.*.removed, ','), 'apps/mobile/'))
         runs-on: self-hosted
         needs: check_compilation_and_reformat_code
 
