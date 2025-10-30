@@ -83,6 +83,9 @@ function Navbar() {
                   <span className="text-sm font-semibold text-gray-800 hidden sm:block">
                     {user.email?.split("@")[0]}
                   </span>
+                  <span className="text-sm text-gray-500 hidden md:block">
+                    ({user.role.charAt(0).toUpperCase() + user.role.slice(1)})
+                  </span>
                 </div>
 
                 <button
