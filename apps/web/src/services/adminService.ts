@@ -46,7 +46,7 @@ class AdminService {
       body: updates,
       token: this.getAuthHeaders(),
     });
-    return (response as any).data;
+    return (response as IAdminResponse<IUser>).data;
   }
 
   async deleteUser(id: string): Promise<void> {
@@ -64,7 +64,7 @@ class AdminService {
       body: { role },
       token: this.getAuthHeaders(),
     });
-    return (response as any).data;
+    return (response as IAdminResponse<IUser>).data;
   }
 
   async getAllWorkflows(): Promise<IFlow[]> {
@@ -109,7 +109,7 @@ class AdminService {
       body: { isActive },
       token: this.getAuthHeaders(),
     });
-    return (response as any).data;
+    return (response as IAdminResponse<IFlow>).data;
   }
 }
 
