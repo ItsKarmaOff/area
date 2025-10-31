@@ -56,7 +56,7 @@ export function AddSpotifyTrackToPlaylist({
         savingFunction={handleSave}
       >
         <div className="grid gap-2">
-          <Label htmlFor="playlistId">Playlist ID</Label>
+          <Label htmlFor="playlistId" className="text-sm font-medium">Playlist ID</Label>
           <Input
             id="playlistId"
             placeholder="37i9dQZF1DXcBWIGoYBM5M"
@@ -69,7 +69,7 @@ export function AddSpotifyTrackToPlaylist({
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="trackUri">Track URI (optional)</Label>
+          <Label htmlFor="trackUri" className="text-sm font-medium">Track URI (optional)</Label>
           <Input
             id="trackUri"
             placeholder="spotify:track:... or use {'{track_uri}'}"

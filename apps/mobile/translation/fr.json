@@ -122,6 +122,7 @@
       }
     },
     "cta": {
+      "goToDashboard": "Aller au Tableau de Bord",
       "getStarted": "Commencer",
       "login": "Se Connecter",
       "learnMore": "En Savoir Plus"
