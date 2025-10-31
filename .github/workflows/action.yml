@@ -108,7 +108,11 @@ jobs:
               id: changed_files
               run: |
                 git fetch origin ${{ github.ref }}
-                echo "files=$(git diff --name-only ${{ github.sha }}^ ${{ github.sha }} | grep '^apps/mobile/' || true)" >> $GITHUB_OUTPUT
+                {
+                  echo 'files<<EOF'
+                  git diff --name-only ${{ github.sha }}^ ${{ github.sha }} | grep '^apps/mobile/' || true
+                  echo 'EOF'
+                } >> $GITHUB_OUTPUT
 
             - name: Set up Node.js
               if: steps.changed_files.outputs.files != ''
