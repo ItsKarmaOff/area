@@ -120,11 +120,15 @@ jobs:
             - name: Cache npm (mobile)
               if: steps.changed_files.outputs.files != ''
               uses: actions/cache@v4
+              env:
+                cache-name: cache-node-modules
               with:
-                path: apps/mobile/node_modules
-                key: ${{ runner.os }}-npm-${{ hashFiles('apps/mobile/package-lock.json') }}
+                path: ~/.npm
+                key: ${{ runner.os }}-npm-${{ env.cache-name }}-${{ hashFiles('apps/mobile/package-lock.json') }}
                 restore-keys: |
-                    ${{ runner.os }}-npm-
+                  ${{ runner.os }}-npm-${{ env.cache-name }}-
+                  ${{ runner.os }}-npm-
+                  ${{ runner.os }}-
 
             - name: Install dependencies
               if: steps.changed_files.outputs.files != ''
