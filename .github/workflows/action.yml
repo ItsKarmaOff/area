@@ -54,28 +54,22 @@ jobs:
             - name: Configure PNPM store
               run: |
                 pnpm config set store-dir ~/.pnpm-store
-                mkdir -p ~/.pnpm-store
+                # mkdir -p ~/.pnpm-store
             - name: Cache pnpm store
               uses: actions/cache@v4
               with:
-                path: |
-                  ~/.pnpm-store/v3/files
-                  ~/.pnpm-store/v3/metadata
-                key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}-${{ github.run_number }}
+                path: ~/.pnpm-store
+                key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
                 restore-keys: |
                   ${{ runner.os }}-pnpm-
             - name: Install dependencies
-              run: |
-                pnpm install
-                cd apps/mobile
-                pnpm install
-                npm install
+              run: pnpm install --recursive
 
             - name: Format code and check compilation (build, lint and debug)
               run: | 
-                # pnpm run full-build
+                pnpm run full-build
                 cd apps/mobile
-                # pnpm run lint
+                pnpm run lint
                 echo "::notice title=Compilation:: Compilation completed successfully."
 
             - name: Configure Git
@@ -170,6 +164,7 @@ jobs:
               with:
                 driver: docker-container
             - name: Build Docker image with cache
+              if: steps.changed_files.outputs.files != ''
               run: |
                 cd apps/mobile
                 docker build \
@@ -196,7 +191,7 @@ jobs:
             - name: Clean Docker cache
               if: steps.changed_files.outputs.files != '' &&  always()
               run: |
-                docker system prune -af || true
+                docker builder prune -af || true
     ###########################################################################
 
 ###############################################################################
