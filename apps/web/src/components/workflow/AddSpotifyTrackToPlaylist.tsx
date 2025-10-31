@@ -3,8 +3,8 @@ import { actions } from "@repo/actions";
 import { AreaNode } from "@/components/workflow/AreaNode";
 import { useEffect, useState } from "react";
 import { Label } from "@radix-ui/react-label";
-import { Input } from "../ui/input";
 import { spotifyServices } from "@/services/nodes/spotify";
+import { Input } from "@/components/ui/input";
 
 export function AddSpotifyTrackToPlaylist({
   ...props
@@ -23,20 +23,20 @@ export function AddSpotifyTrackToPlaylist({
 
   const handleSave = async () => {
     if (!playlistId) {
-      throw new Error("Please provide a playlist ID");
+      throw new Error("please enter a Spotify playlist ID.");
     }
-    await spotifyServices.updateSpotifyPlaylistNode(props.data.nodeId!, {
+    await spotifyServices.updateSpotifyNode(props.data.nodeId!, {
       playlistId,
       trackUri,
     });
   };
 
   useEffect(() => {
-    spotifyServices.getSpotifyPlaylistNode(props.data.nodeId!).then((res) => {
+    spotifyServices.getSpotifyNode(props.data.nodeId!).then((res) => {
       setPlaylistId(res.playlistId || "");
       setTrackUri(res.trackUri || "");
     });
-  }, [props.data.nodeId]);
+  }, [spotifyServices]);
 
   if (!action) {
     return <></>;
@@ -47,15 +47,16 @@ export function AddSpotifyTrackToPlaylist({
       <AreaNode
         action={action}
         node={props.data}
+        //backgroundColor="bg-orange-50"
         borderColor="border-green-500"
         hoverTextColor="hover:text-green-500"
-        subtitle={`Playlist: ${playlistId || "not set"}`}
+        subtitle={`Playlist ID: ${playlistId || "Not set"}
+        Track URI: ${trackUri || "Not set"}
+        `}
         savingFunction={handleSave}
       >
         <div className="grid gap-2">
-          <Label htmlFor="playlistId" className="text-sm font-medium">
-            Playlist ID
-          </Label>
+          <Label htmlFor="playlistId" className="text-sm font-medium">Playlist ID</Label>
           <Input
             id="playlistId"
             placeholder="37i9dQZF1DXcBWIGoYBM5M"
@@ -63,7 +64,20 @@ export function AddSpotifyTrackToPlaylist({
             onChange={(e) => setPlaylistId(e.target.value)}
           />
           <p className="text-xs text-gray-500">
-            Find the playlist ID in the Spotify URL
+            Find the playlist ID in the Spotify URL.
+          </p>
+        </div>
+
+        <div className="grid gap-2">
+          <Label htmlFor="trackUri" className="text-sm font-medium">Track URI (optional)</Label>
+          <Input
+            id="trackUri"
+            placeholder="spotify:track:... or use {'{track_uri}'}"
+            value={trackUri}
+            onChange={(e) => setTrackUri(e.target.value)}
+          />
+          <p className="text-xs text-gray-500">
+            Leave empty to use the track from the trigger.
           </p>
         </div>
       </AreaNode>

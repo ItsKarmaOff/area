@@ -1,6 +1,8 @@
 import { INodeExecutionError } from "@repo/types";
 import { actions } from "@repo/actions";
 import { AreaNode } from "@/components/workflow/AreaNode";
+import { useEffect, useState } from "react";
+import { areaServices } from "@/services/areaService";
 
 export function NewSpotifySavedTrack({
   ...props
@@ -14,10 +16,25 @@ export function NewSpotifySavedTrack({
   };
 }) {
   const action = actions.find((act) => act.id === props.data.type);
+  const [spotifyInfo, setSpotifyInfo] = useState<{
+    display_name: string;
+  } | null>(null);
+  const [isLoadingInfo, setIsLoadingInfo] = useState(false);
 
-  const handleSave = async () => {
-    // No configuration needed for this trigger
-  };
+  const handleSave = async () => {};
+
+  useEffect(() => {
+    setIsLoadingInfo(true);
+    areaServices
+      .getServiceInformations("spotify")
+      .then((res) => {
+        console.log("Spotify info:", res);
+        setSpotifyInfo(res as { display_name: string });
+      })
+      .finally(() => {
+        setIsLoadingInfo(false);
+      });
+  }, []);
 
   if (!action) {
     return <></>;
@@ -30,13 +47,26 @@ export function NewSpotifySavedTrack({
         node={props.data}
         borderColor="border-green-500"
         hoverTextColor="hover:text-green-500"
-        subtitle="Triggered on new saved track"
+        subtitle="New saved track in Spotify"
         savingFunction={handleSave}
       >
-        <p className="text-sm text-gray-600">
-          This trigger will activate when you save a new track to your Spotify
-          library.
-        </p>
+        <div className="gap-2 flex items-center justify-center">
+          {!isLoadingInfo ? (
+            <>
+              <span className="text-sm text-gray-600">Name:</span>
+              <span className="text-sm font-mono bg-white px-2 py-1 rounded border">
+                {spotifyInfo?.display_name ?? "Not available"}
+              </span>
+            </>
+          ) : (
+            <>
+              <div className="animate-spin w-4 h-4 border-2 border-green-500 border-t-transparent rounded-full"></div>
+              <span className="text-sm text-gray-600">
+                Loading account information...
+              </span>
+            </>
+          )}
+        </div>
       </AreaNode>
     </>
   );

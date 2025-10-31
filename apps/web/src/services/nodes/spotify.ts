@@ -1,34 +1,7 @@
 import { fetchJSON, Methods } from "../fetch";
 
 export class spotifyServices {
-  /**
-   * Get stored node configuration for NewSpotifySavedTrack trigger
-   */
-  static async getSpotifySavedTrackNode(nodeId: string) {
-    return fetchJSON<{ success: boolean }>({
-      path: `/services/spotify_api/node/${nodeId}`,
-      method: Methods.GET,
-      token: "",
-    });
-  }
-
-  /**
-   * Update stored node configuration for NewSpotifySavedTrack trigger
-   * (Currently no configuration needed for this trigger)
-   */
-  static async updateSpotifySavedTrackNode(nodeId: string, node: object) {
-    return fetchJSON({
-      path: `/services/spotify_api/node/${nodeId}`,
-      method: Methods.PUT,
-      token: "",
-      body: node,
-    });
-  }
-
-  /**
-   * Get stored node configuration for AddSpotifyTrackToPlaylist action
-   */
-  static async getSpotifyPlaylistNode(nodeId: string) {
+  static async getSpotifyNode(nodeId: string) {
     return fetchJSON<{
       success: boolean;
       playlistId?: string;
@@ -40,10 +13,7 @@ export class spotifyServices {
     });
   }
 
-  /**
-   * Update stored node configuration for AddSpotifyTrackToPlaylist action
-   */
-  static async updateSpotifyPlaylistNode(
+  static async updateSpotifyNode(
     nodeId: string,
     node: { playlistId?: string; trackUri?: string }
   ) {

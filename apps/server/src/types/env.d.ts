@@ -59,6 +59,14 @@ declare global {
       // X
       VITE_X_CLIENT_ID: string;
       VITE_X_CLIENT_SECRET: string;
+
+      // Spotify
+      VITE_SPOTIFY_CLIENT_ID: string;
+      VITE_SPOTIFY_CLIENT_SECRET: string;
+
+      // Slack
+      VITE_SLACK_CLIENT_ID: string;
+      VITE_SLACK_CLIENT_SECRET: string;
     }
   }
 }
