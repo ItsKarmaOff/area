@@ -51,6 +51,8 @@ import { GitlabAction } from '~/components/workflow/GitlabAction';
 import { CreateGithubFork } from '~/components/workflow/CreateGithubFork';
 import { RunGithubWorkflow } from '~/components/workflow/RunGithubWorkflow';
 import { ReceiveGoogleEmail } from '~/components/workflow/ReceiveGoogleEmail';
+import { NewSpotifySavedTrack } from '@/components/workflow/NewSpotifySavedTrack';
+import { AddSpotifyTrackToPlaylist } from '@/components/workflow/AddSpotifyTrackToPlaylist';
 
 type FlowNodeData = { label: string; nodeId?: string };
 type FlowNode = Node<FlowNodeData>;
@@ -82,6 +84,8 @@ const nodeTypes: NodeTypes = {
   eventGitlabTag: GitlabAction,
   eventGitlabWikiPage: GitlabAction,
   createGitlabIssue: CreateGitlabIssue,
+  newSpotifySavedTrack: NewSpotifySavedTrack,
+  addSpotifyTrackToPlaylist: AddSpotifyTrackToPlaylist,
 };
 
 function Workflow() {

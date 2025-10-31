@@ -132,16 +132,6 @@ export function AddSpotifyTrackToPlaylist({ data: nodeDataProp }: AddSpotifyTrac
         <Text className="text-xs text-gray-500">Find the playlist ID in the Spotify URL</Text>
       </View>
 
-      <View className="grid gap-2">
-        <FocusInput
-          label="Track URI (optional)"
-          value={trackUri}
-          onChange={setTrackUri}
-          placeholder="spotify:track:... or use {track_uri}"
-        />
-        <Text className="text-xs text-gray-500">Leave empty to use the track from the trigger</Text>
-      </View>
-
       {error ? <Text className="mb-2 text-sm text-red-600">{error}</Text> : null}
 
       <View className="mt-4 flex flex-row justify-end gap-2">

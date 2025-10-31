@@ -19,7 +19,6 @@ export async function addTrackToPlaylist({
   trackUri: string;
   accessToken: string;
 }) {
-  try {
     const response = await fetch(
       `https://api.spotify.com/v1/playlists/${playlistId}/tracks`,
       {
@@ -35,13 +34,17 @@ export async function addTrackToPlaylist({
     );
 
     if (!response.ok) {
-      throw new Error(`Failed to add track to playlist: ${response}`);
+        // Si la réponse est du json avec un message d'erreur, on peut le parser pour plus de détails
+        let errorData = null;
+        try {
+            errorData = await response.json();
+        } catch {
+            throw new Error(`Failed to add track to playlist: ${response}`);
+        }
+        throw new Error(`Failed to add track to playlist: ${errorData?.error?.message}`);
     }
 
     return { success: true };
-  } catch (error) {
-    console.error(error);
-  }
 }
 
 async function fetchSavedTracks(accessToken: string, limit = 20) {
@@ -56,13 +59,22 @@ async function fetchSavedTracks(accessToken: string, limit = 20) {
     );
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch saved tracks: ${response}`);
+        // Si la réponse est du json avec un message d'erreur, on peut le parser pour plus de détails
+        let errorData = null;
+        try {
+            errorData = await response.json();
+            console.log("Edata", errorData);
+            console.log("EdataMess", errorData?.error?.message);
+        } catch {
+            throw new Error(`Failed to fetch saved tracks: ${response}`);
+        }
+        throw new Error(`Failed to fetch saved tracks: ${errorData?.error?.message}`);
     }
 
     const data = await response.json();
     return data.items || [];
   } catch (error) {
-    console.error(error);
+    console.log(error);
     return [];
   }
 }

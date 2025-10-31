@@ -142,19 +142,6 @@ export function AddSpotifyTrackToPlaylist({
                   </p>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="trackUri">Track URI (optional)</Label>
-                  <Input
-                    id="trackUri"
-                    placeholder="spotify:track:... or use {'{track_uri}'}"
-                    value={trackUri}
-                    onChange={(e) => setTrackUri(e.target.value)}
-                  />
-                  <p className="text-xs text-gray-500">
-                    Leave empty to use the track from the trigger
-                  </p>
-                </div>
-
                 <Button onClick={handleSave} className="w-full">
                   Save Configuration
                 </Button>
