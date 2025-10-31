@@ -63,7 +63,11 @@ jobs:
                 restore-keys: |
                   ${{ runner.os }}-pnpm-
             - name: Install dependencies
-              run: pnpm install --recursive
+              run: |
+                pnpm install
+                cd apps/mobile
+                pnpm install
+                npm install
 
             - name: Format code and check compilation (build, lint and debug)
               run: | 
