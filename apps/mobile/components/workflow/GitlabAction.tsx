@@ -245,90 +245,95 @@ export function GitlabAction({ data }: { data: { label: string; nodeId: string }
               : 'Unknown GitLab action type.'}
           </DialogDescription>
           <View className="grid gap-4 py-4">
-        {/* Sélection du repo */}
-        <View className="grid gap-2">
-          <Label htmlFor="repository">GitLab Repository</Label>
-          {isLoadingRepos ? (
-            <Text className="text-sm text-gray-500">Loading repositories...</Text>
-          ) : (
-            <Select
-              value={{
-                value: repository,
-                label:
-                  reposData?.find((r: Repo) => r.path_with_namespace === repository)
-                    ?.path_with_namespace || '',
-              }}
-              onValueChange={(option) => option && setRepository(option.value)}>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select a repository" />
-              </SelectTrigger>
-              <SelectContent>
-                {reposData?.map((repo: Repo) => (
-                  <SelectItem
-                    key={repo.id}
-                    value={repo.path_with_namespace}
-                    label={repo.path_with_namespace}>
-                    {repo.path_with_namespace}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        </View>
-
-        {/* Special setting (if any) */}
-        {isValidLabel && texts[data.label as GitlabNodeType].specialSetting !== '' && (
-          <View className="grid gap-2">
-            <Label htmlFor="specialSetting">
-              {texts[data.label as GitlabNodeType].specialSetting.charAt(0).toUpperCase() +
-                texts[data.label as GitlabNodeType].specialSetting.slice(1)}
-            </Label>
-            <Select
-              value={{ value: specialSettingValue, label: specialSettingValue }}
-              onValueChange={(option) => option && setSpecialSettingValue(option.value)}>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="all" />
-              </SelectTrigger>
-              <SelectContent>
-                {texts[data.label as GitlabNodeType].specialSettingChoices.map((choice: string) => (
-                  <SelectItem key={choice} value={choice} label={choice}>
-                    {choice}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Text className="text-xs text-gray-500">
-              Select the {texts[data.label as GitlabNodeType].specialSetting} to trigger on{' '}
-              {texts[data.label as GitlabNodeType].webhookType} events.
-            </Text>
-          </View>
-        )}
-
-        {/* Available variables */}
-        {isValidLabel && (
-          <View>
-            <Label>Available Variables</Label>
-            <Text className="text-xs text-gray-500">
-              These variables will be available for use in subsequent reactions.
-            </Text>
-            <View className="mt-2 flex-row flex-wrap">
-              {texts[data.label as GitlabNodeType].variables?.map((varName: string) => (
-                <View key={varName} className="mb-2 mr-2 rounded bg-gray-200 px-2 py-1">
-                  <Text className="font-mono text-xs">{varName}</Text>
-                </View>
-              ))}
+            {/* Sélection du repo */}
+            <View className="grid gap-2">
+              <Label htmlFor="repository">GitLab Repository</Label>
+              {isLoadingRepos ? (
+                <Text className="text-sm text-gray-500">Loading repositories...</Text>
+              ) : (
+                <Select
+                  value={{
+                    value: repository,
+                    label:
+                      reposData?.find((r: Repo) => r.path_with_namespace === repository)
+                        ?.path_with_namespace || '',
+                  }}
+                  onValueChange={(option) => option && setRepository(option.value)}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select a repository" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {reposData?.map((repo: Repo) => (
+                      <SelectItem
+                        key={repo.id}
+                        value={repo.path_with_namespace}
+                        label={repo.path_with_namespace}>
+                        {repo.path_with_namespace}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </View>
+
+            {/* Special setting (if any) */}
+            {isValidLabel && texts[data.label as GitlabNodeType].specialSetting !== '' && (
+              <View className="grid gap-2">
+                <Label htmlFor="specialSetting">
+                  {texts[data.label as GitlabNodeType].specialSetting.charAt(0).toUpperCase() +
+                    texts[data.label as GitlabNodeType].specialSetting.slice(1)}
+                </Label>
+                <Select
+                  value={{ value: specialSettingValue, label: specialSettingValue }}
+                  onValueChange={(option) => option && setSpecialSettingValue(option.value)}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="all" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {texts[data.label as GitlabNodeType].specialSettingChoices.map(
+                      (choice: string) => (
+                        <SelectItem key={choice} value={choice} label={choice}>
+                          {choice}
+                        </SelectItem>
+                      )
+                    )}
+                  </SelectContent>
+                </Select>
+                <Text className="text-xs text-gray-500">
+                  Select the {texts[data.label as GitlabNodeType].specialSetting} to trigger on{' '}
+                  {texts[data.label as GitlabNodeType].webhookType} events.
+                </Text>
+              </View>
+            )}
+
+            {/* Available variables */}
+            {isValidLabel && (
+              <View>
+                <Label>Available Variables</Label>
+                <Text className="text-xs text-gray-500">
+                  These variables will be available for use in subsequent reactions.
+                </Text>
+                <View className="mt-2 flex-row flex-wrap">
+                  {texts[data.label as GitlabNodeType].variables?.map((varName: string) => (
+                    <View key={varName} className="mb-2 mr-2 rounded bg-gray-200 px-2 py-1">
+                      <Text className="font-mono text-xs">{varName}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
           </View>
-        )}
-      </View>
-      <View className="flex justify-end gap-2">
-        <Button onPress={handleSave} disabled={saveMutation.isPending} className="bg-orange-600">
-          {saveMutation.isPending ? 'Saving...' : 'Save'}
-        </Button>
-      </View>
-    </View>
-  </ScrollView>
-  <ScrollIndicator isScrollable={isScrollable} />
-</>
-);
+          <View className="flex justify-end gap-2">
+            <Button
+              onPress={handleSave}
+              disabled={saveMutation.isPending}
+              className="bg-orange-600">
+              {saveMutation.isPending ? 'Saving...' : 'Save'}
+            </Button>
+          </View>
+        </View>
+      </ScrollView>
+      <ScrollIndicator isScrollable={isScrollable} />
+    </>
+  );
 }
