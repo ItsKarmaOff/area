@@ -51,7 +51,6 @@ jobs:
               uses: actions/setup-node@v4
               with:
                 node-version: 22.19.0
-                cache: 'pnpm'
             - name: Configure PNPM store
               run: |
                 pnpm config set store-dir ~/.pnpm-store
@@ -59,7 +58,9 @@ jobs:
             - name: Cache pnpm store
               uses: actions/cache@v4
               with:
-                path: ~/.pnpm-store
+                path: |
+                  ~/.pnpm-store/v3/files
+                  ~/.pnpm-store/v3/metadata
                 key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}-${{ github.run_number }}
                 restore-keys: |
                   ${{ runner.os }}-pnpm-
