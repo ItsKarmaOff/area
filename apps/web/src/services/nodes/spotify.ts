@@ -2,7 +2,11 @@ import { fetchJSON, Methods } from "../fetch";
 
 export class spotifyServices {
   static async getSpotifyNode(nodeId: string) {
-    return fetchJSON<{ success: boolean; playlistId?: string; trackUri?: string }>({
+    return fetchJSON<{
+      success: boolean;
+      playlistId?: string;
+      trackUri?: string;
+    }>({
       path: `/services/spotify_api/node/${nodeId}`,
       method: Methods.GET,
       token: "",
