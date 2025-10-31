@@ -6,7 +6,9 @@ import { Label } from "@radix-ui/react-label";
 import { spotifyServices } from "@/services/nodes/spotify";
 import { Input } from "@/components/ui/input";
 
-export function AddSpotifyTrackToPlaylist({ ...props }: React.ComponentProps<"div"> & {
+export function AddSpotifyTrackToPlaylist({
+  ...props
+}: React.ComponentProps<"div"> & {
   data: {
     flowId?: string;
     nodeId: string;

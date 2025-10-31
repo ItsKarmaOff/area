@@ -4,7 +4,9 @@ import { AreaNode } from "@/components/workflow/AreaNode";
 import { useEffect, useState } from "react";
 import { areaServices } from "@/services/areaService";
 
-export function NewSpotifySavedTrack({ ...props }: React.ComponentProps<"div"> & {
+export function NewSpotifySavedTrack({
+  ...props
+}: React.ComponentProps<"div"> & {
   data: {
     flowId?: string;
     nodeId: string;
@@ -14,7 +16,9 @@ export function NewSpotifySavedTrack({ ...props }: React.ComponentProps<"div"> &
   };
 }) {
   const action = actions.find((act) => act.id === props.data.type);
-  const [spotifyInfo, setSpotifyInfo] = useState<{ display_name: string } | null>(null);
+  const [spotifyInfo, setSpotifyInfo] = useState<{
+    display_name: string;
+  } | null>(null);
   const [isLoadingInfo, setIsLoadingInfo] = useState(false);
 
   const handleSave = async () => {};
