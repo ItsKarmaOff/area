@@ -107,42 +107,48 @@ export function AddSpotifyTrackToPlaylist({ data: nodeDataProp }: AddSpotifyTrac
         showsVerticalScrollIndicator={true}
         onContentSizeChange={onContentSizeChange}
         onLayout={onLayout}>
-        <View className="grid gap-4 py-4">
-          <Text className="mb-2 text-base font-semibold">Spotify - Add track to playlist</Text>
-          <Text className="mb-4 text-gray-700">Add a track to a specified Spotify playlist.</Text>
+        <View>
+          <View className="grid gap-4 py-4">
+            <Text className="mb-2 text-base font-semibold">Spotify - Add track to playlist</Text>
+            <Text className="mb-4 text-gray-700">Add a track to a specified Spotify playlist.</Text>
 
-          <View className="grid gap-2">
-            <Label>Spotify Account</Label>
-            {isSpotifyConnected ? (
-              <View className="mb-2 rounded-lg border border-green-200 bg-green-50 p-4">
-                <Text className="mb-2 font-semibold text-green-700">Spotify Account Connected</Text>
-              </View>
-            ) : (
-              <View className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-4">
-                <Text className="mb-2 font-semibold text-amber-700">Spotify Account Required</Text>
-                <Text className="mb-3 text-amber-600">
-                  To use this action, you need to connect your Spotify account first.
-                </Text>
-                <Button onPress={handleConnectSpotify} className="bg-green-600">
-                  Connect Spotify Account
-                </Button>
-              </View>
-            )}
+            <View className="grid gap-2">
+              <Label>Spotify Account</Label>
+              {isSpotifyConnected ? (
+                <View className="mb-2 rounded-lg border border-green-200 bg-green-50 p-4">
+                  <Text className="mb-2 font-semibold text-green-700">
+                    Spotify Account Connected
+                  </Text>
+                </View>
+              ) : (
+                <View className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-4">
+                  <Text className="mb-2 font-semibold text-amber-700">
+                    Spotify Account Required
+                  </Text>
+                  <Text className="mb-3 text-amber-600">
+                    To use this action, you need to connect your Spotify account first.
+                  </Text>
+                  <Button onPress={handleConnectSpotify} className="bg-green-600">
+                    Connect Spotify Account
+                  </Button>
+                </View>
+              )}
+            </View>
+
+            <View className="grid gap-2">
+              <FocusInput
+                label="Playlist ID"
+                value={playlistId}
+                onChange={setPlaylistId}
+                placeholder="37i9dQZF1DXcBWIGoYBM5M"
+              />
+              <Text className="text-xs text-gray-500">Find the playlist ID in the Spotify URL</Text>
+            </View>
+
+            {error ? <Text className="mb-2 text-sm text-red-600">{error}</Text> : null}
           </View>
 
-          <View className="grid gap-2">
-            <FocusInput
-              label="Playlist ID"
-              value={playlistId}
-              onChange={setPlaylistId}
-              placeholder="37i9dQZF1DXcBWIGoYBM5M"
-            />
-            <Text className="text-xs text-gray-500">Find the playlist ID in the Spotify URL</Text>
-          </View>
-
-          {error ? <Text className="mb-2 text-sm text-red-600">{error}</Text> : null}
-
-          <View style={{ marginTop: 64 }} className="flex justify-end gap-2">
+          <View className="flex justify-end gap-2">
             <Button
               onPress={handleSave}
               disabled={saveMutation.isPending || !isSpotifyConnected}
