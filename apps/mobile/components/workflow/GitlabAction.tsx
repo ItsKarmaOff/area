@@ -3,9 +3,10 @@ import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
 import { fetchJSON, Methods } from '@/services/fetch';
 import { toast } from '@backpackapp-io/react-native-toast';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { View, Text } from 'react-native';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { View, Text, ScrollView } from 'react-native';
 import { DialogDescription } from '../ui/dialog';
+import { ScrollIndicator, useScrollIndicator } from '../ui/scroll-indicator';
 import {
   Select,
   SelectContent,
@@ -37,8 +38,10 @@ export type GitlabNodeType =
   | 'newGitlabIssue';
 
 export function GitlabAction({ data }: { data: { label: string; nodeId: string } }) {
+  const queryClient = useQueryClient();
   const [repository, setRepository] = useState('');
   const [specialSettingValue, setSpecialSettingValue] = useState('');
+  const { isScrollable, onContentSizeChange, onLayout } = useScrollIndicator();
   const texts: Record<string, any> = useMemo(
     () => ({
       eventGitlabDeployment: {
@@ -208,7 +211,8 @@ export function GitlabAction({ data }: { data: { label: string; nodeId: string }
       });
     },
     onSuccess: () => {
-      toast.success('Configuration saved!');
+      toast.success('Webhook configuration saved!');
+      queryClient.invalidateQueries({ queryKey: ['gitlabNode', data.nodeId] });
     },
     onError: (error: Error) => {
       toast.error('Failed to save: ' + error.message);
@@ -228,13 +232,19 @@ export function GitlabAction({ data }: { data: { label: string; nodeId: string }
   //console.log('GitlabAction data:', data);
 
   return (
-    <View>
-      <DialogDescription>
-        {isValidLabel
-          ? texts[data.label as GitlabNodeType].description
-          : 'Unknown GitLab action type.'}
-      </DialogDescription>
-      <View className="grid gap-4 py-4">
+    <>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={true}
+        onContentSizeChange={onContentSizeChange}
+        onLayout={onLayout}>
+        <View>
+          <DialogDescription>
+            {isValidLabel
+              ? texts[data.label as GitlabNodeType].description
+              : 'Unknown GitLab action type.'}
+          </DialogDescription>
+          <View className="grid gap-4 py-4">
         {/* Sélection du repo */}
         <View className="grid gap-2">
           <Label htmlFor="repository">GitLab Repository</Label>
@@ -317,5 +327,8 @@ export function GitlabAction({ data }: { data: { label: string; nodeId: string }
         </Button>
       </View>
     </View>
-  );
+  </ScrollView>
+  <ScrollIndicator isScrollable={isScrollable} />
+</>
+);
 }
