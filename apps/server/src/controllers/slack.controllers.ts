@@ -151,7 +151,7 @@ export async function updateSlackNode(req: Request, res: Response) {
   }
 
   try {
-    const updateData: any = { channel, webhookType };
+    const updateData: { channel: string; webhookType: string; message?: string } = { channel, webhookType };
     if (message !== undefined) {
       updateData.message = message;
     }

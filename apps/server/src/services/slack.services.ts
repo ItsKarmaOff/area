@@ -53,7 +53,17 @@ export async function deleteSubscription(service: IAreaService | null) {
   return;
 }
 
-export async function processSlackWebhook(event: any) {
+interface SlackWebhookEvent {
+  type: string;
+  channel: string;
+  text?: string;
+  user?: string;
+  bot_id?: string;
+  bot_profile?: unknown;
+  subtype?: string;
+}
+
+export async function processSlackWebhook(event: SlackWebhookEvent) {
   console.log("Processing Slack webhook event:", event.type);
 
   const channel = event.channel;
@@ -172,7 +182,7 @@ export async function sendSlackMessage(
     }
 
     const channelObj = channelsData.channels.find(
-      (ch: any) => ch.name === channel
+      (ch: { id: string; name: string }) => ch.name === channel
     );
 
     if (!channelObj) {
