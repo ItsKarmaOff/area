@@ -60,21 +60,30 @@ export async function unsubscribe(req: Request, res: Response) {
 }
 
 export async function handleWebhook(req: Request, res: Response) {
-  // const validationToken = req.query.validationToken;
-  // if (validationToken) {
-  //   console.log("Validation token received:", validationToken);
-  //   res.status(200).send(validationToken);
-  //   return;
-  // }
-  // const notifications = req.body.value;
-  // if (notifications && Array.isArray(notifications)) {
-  //   notifications.forEach((notification) => {
-  //     console.log("Notification received:", notification);
-  //   });
-  // } else {
-  //   console.log("No notifications received or invalid format.");
-  // }
-  return res.status(202).send("Webhook received");
+  const body = req.body;
+
+  // Validate URL
+  if (body.type === "url_verification") {
+    console.log("Slack challenge received:", body.challenge);
+    return res.status(200).send(body.challenge);
+  }
+
+  if (body.type === "event_callback") {
+    const event = body.event;
+    console.log("Slack event received:", {
+      type: event.type,
+      channel: event.channel,
+      user: event.user,
+    });
+
+    try {
+      await slack_srvc.processSlackWebhook(event);
+      console.log("Slack webhook processed successfully");
+    } catch (error) {
+      console.error("Error processing Slack webhook:", error);
+    }
+  }
+  return res.sendStatus(200);
 }
 
 export async function getSlackNode(req: Request, res: Response) {
@@ -120,9 +129,11 @@ export async function getRemoteChannels(req: Request, res: Response) {
     const data = await response.json();
     if (!data.ok) {
       console.error("Error fetching channels from Slack:", data.error);
-      return res.status(500).json(errorF("Error fetching channels from Slack."));
+      return res
+        .status(500)
+        .json(errorF("Error fetching channels from Slack."));
     }
-    console.log("Slack channels fetched:", data);
+    // console.log("Slack channels fetched:", data);
     return res.json(data.channels);
   } catch (err) {
     console.error("Error in getRemoteChannels:", err);
@@ -132,7 +143,7 @@ export async function getRemoteChannels(req: Request, res: Response) {
 
 export async function updateSlackNode(req: Request, res: Response) {
   const { id } = req.params;
-  const { channel, webhookType } = req.body;
+  const { channel, webhookType, message } = req.body;
 
   if (!id) return res.status(400).send("Missing node id.");
   if (!channel || !webhookType) {
@@ -140,16 +151,27 @@ export async function updateSlackNode(req: Request, res: Response) {
   }
 
   try {
-    const node = await Slack.findByIdAndUpdate(
+    const updateData: any = { channel, webhookType };
+    if (message !== undefined) {
+      updateData.message = message;
+    }
+
+    const updatedNode = await Slack.findByIdAndUpdate(
       id,
-      { channel, webhookType },
+      updateData,
       { new: true }
     );
-    if (!node) {
+
+    if (!updatedNode) {
       return res.status(404).send("Slack node not found.");
     }
-    return res.json(node);
+
+    console.log(
+      `Slack node updated: channel=${channel}, webhookType=${webhookType}, message=${message || 'N/A'}`
+    );
+    return res.json(updatedNode);
   } catch (err) {
+    console.error("Error in updateSlackNode:", err);
     return res.status(500).send("Could not update slack node.");
   }
 }
