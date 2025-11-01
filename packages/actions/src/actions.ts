@@ -71,7 +71,7 @@ export const slackActions: IAction[] = [
     method: HttpMethod.POST,
     icon: MessageCircleWarning,
     type: ActionType.action,
-    variables: ["triggered_at"],
+    variables: ["author"],
   },
   {
     service: ServiceType.slack,
