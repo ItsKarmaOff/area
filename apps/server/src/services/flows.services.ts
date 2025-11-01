@@ -21,6 +21,7 @@ import {
   GithubRunWorkflow,
   Gitlab,
   Google,
+  Slack,
   nodeModelMap,
 } from "../schemas/triggers.schema";
 import { User } from "../schemas/users.schema";
@@ -28,6 +29,7 @@ import { AreaService } from "../schemas/areaServices.schema";
 import { Types } from "mongoose";
 
 import { sendDiscordMessage } from "./discord.services";
+import { sendSlackMessage } from "./slack.services";
 import {
   executeForkCreation,
   executeGithubIssueCreation,
@@ -103,6 +105,9 @@ async function cleanupSpecializedData(
       await Google.findOneAndDelete({ _id: nodeId }),
     sendDiscordMessage: async () =>
       await Discord.findOneAndDelete({ _id: nodeId }),
+    newSlackMessage: async () => await Slack.findOneAndDelete({ _id: nodeId }),
+    eventSlackMessage: async () =>
+      await Slack.findOneAndDelete({ _id: nodeId }),
     newGithubPush: async () =>
       await GithubPush.findOneAndDelete({ _id: nodeId }),
     createGithubFork: async () =>
@@ -217,6 +222,7 @@ export async function deleteFlow(
   await Cron.deleteMany({ flowId: id });
   await Google.deleteMany({ flowId: id });
   await Discord.deleteMany({ flowId: id });
+  await Slack.deleteMany({ flowId: id });
   await GithubPush.deleteMany({ flowId: id });
   await GithubFork.deleteMany({ flowId: id });
   await GithubCreateIssue.deleteMany({ flowId: id });
@@ -432,6 +438,27 @@ async function executeNodeAction(
         } else {
           const error = new Error("Discord message send failed");
           console.error(`Discord message send failed`);
+          throw error;
+        }
+        break;
+      }
+
+      case FlowType.newSlackMessage: {
+        const slackNode = await Slack.findById(node.nodeId);
+        if (!slackNode || !slackNode.channel || !slackNode.message) {
+          console.log("Slack node not configured, skipping");
+          return;
+        }
+        const result = await sendSlackMessage(
+          slackNode.email,
+          slackNode.channel,
+          replaceVariable(slackNode.message, variables)
+        );
+        if (result.success) {
+          console.log(`Slack message sent to channel ${slackNode.channel}`);
+        } else {
+          const error = new Error("Slack message send failed");
+          console.error(`Slack message send failed`);
           throw error;
         }
         break;
