@@ -2,9 +2,21 @@ import { Request, Response } from "express";
 import { errorF } from "../utils/send";
 import * as userService from "../services/users.services";
 import * as flowService from "../services/flows.services";
-import { UserRole } from "@repo/types";
+import { UserRole, IUser, IFlow } from "@repo/types";
 import mongoose from "mongoose";
 import { AuthenticatedRequest } from "../types/express";
+
+function sanitizeUser(user: IUser): Omit<IUser, "password"> {
+  const { password, ...userWithoutPassword } = user;
+  return userWithoutPassword;
+}
+
+function toPlainObject<T>(doc: T): T {
+  if (doc && typeof doc === "object" && "toObject" in doc) {
+    return (doc as { toObject: () => T }).toObject();
+  }
+  return doc;
+}
 
 export async function adminListAllUsers(req: Request, res: Response) {
   try {
@@ -13,10 +25,9 @@ export async function adminListAllUsers(req: Request, res: Response) {
       return res.status(404).json(errorF("No users found"));
     }
 
-    const sanitizedUsers = users.map((user: any) => {
-      const userObj = user.toObject ? user.toObject() : user;
-      const { password, ...userWithoutPassword } = userObj;
-      return userWithoutPassword;
+    const sanitizedUsers = users.map((user: IUser) => {
+      const userObj = toPlainObject(user);
+      return sanitizeUser(userObj);
     });
 
     res.json({
@@ -42,10 +53,8 @@ export async function adminGetUserById(req: Request, res: Response) {
       return res.status(404).json(errorF("User not found"));
     }
 
-    const userObj: any = (user as any).toObject
-      ? (user as any).toObject()
-      : user;
-    const { password, ...userWithoutPassword } = userObj;
+    const userObj = toPlainObject(user);
+    const userWithoutPassword = sanitizeUser(userObj);
 
     res.json({
       status: "success",
@@ -87,10 +96,8 @@ export async function adminUpdateUser(req: Request, res: Response) {
       return res.status(404).json(errorF("Failed to update user"));
     }
 
-    const updatedUserObj: any = (updatedUser as any).toObject
-      ? (updatedUser as any).toObject()
-      : updatedUser;
-    const { password, ...userWithoutPassword } = updatedUserObj;
+    const updatedUserObj = toPlainObject(updatedUser);
+    const userWithoutPassword = sanitizeUser(updatedUserObj);
 
     res.json({
       status: "success",
@@ -162,10 +169,8 @@ export async function adminUpdateUserRole(req: Request, res: Response) {
       return res.status(404).json(errorF("Failed to update user role"));
     }
 
-    const updatedUserObj2: any = (updatedUser as any).toObject
-      ? (updatedUser as any).toObject()
-      : updatedUser;
-    const { password, ...userWithoutPassword } = updatedUserObj2;
+    const updatedUserObj = toPlainObject(updatedUser);
+    const userWithoutPassword = sanitizeUser(updatedUserObj);
 
     res.json({
       status: "success",
@@ -203,7 +208,7 @@ export async function adminGetWorkflowById(req: Request, res: Response) {
     }
 
     const flow = await flowService.findAllFlows();
-    const workflow = flow?.find((f) => f._id.toString() === id);
+    const workflow = flow?.find((f: IFlow) => f._id.toString() === id);
 
     if (!workflow) {
       return res.status(404).json(errorF("Workflow not found"));
@@ -248,7 +253,7 @@ export async function adminDeleteWorkflow(req: Request, res: Response) {
     }
 
     const flows = await flowService.findAllFlows();
-    const workflow = flows?.find((f) => f._id.toString() === id);
+    const workflow = flows?.find((f: IFlow) => f._id.toString() === id);
 
     if (!workflow) {
       return res.status(404).json(errorF("Workflow not found"));
@@ -279,7 +284,7 @@ export async function adminToggleWorkflow(req: Request, res: Response) {
     }
 
     const flows = await flowService.findAllFlows();
-    const workflow = flows?.find((f) => f._id.toString() === id);
+    const workflow = flows?.find((f: IFlow) => f._id.toString() === id);
 
     if (!workflow) {
       return res.status(404).json(errorF("Workflow not found"));
@@ -309,12 +314,16 @@ export async function adminGetStatistics(req: Request, res: Response) {
     const stats = {
       totalUsers: users?.length || 0,
       totalWorkflows: workflows?.length || 0,
-      activeWorkflows: workflows?.filter((w) => w.isActive).length || 0,
-      inactiveWorkflows: workflows?.filter((w) => !w.isActive).length || 0,
+      activeWorkflows: workflows?.filter((w: IFlow) => w.isActive).length || 0,
+      inactiveWorkflows:
+        workflows?.filter((w: IFlow) => !w.isActive).length || 0,
       usersByRole: {
-        admin: users?.filter((u) => u.role === UserRole.admin).length || 0,
-        premium: users?.filter((u) => u.role === UserRole.premium).length || 0,
-        basic: users?.filter((u) => u.role === UserRole.basic).length || 0,
+        admin:
+          users?.filter((u: IUser) => u.role === UserRole.admin).length || 0,
+        premium:
+          users?.filter((u: IUser) => u.role === UserRole.premium).length || 0,
+        basic:
+          users?.filter((u: IUser) => u.role === UserRole.basic).length || 0,
       },
     };
 
