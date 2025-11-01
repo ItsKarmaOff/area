@@ -7,7 +7,7 @@ export enum ServiceType {
   google = 'google',
   x = 'x',
   discord = 'discord',
-  microsoft = 'microsoft',
+  slack = 'slack',
   linkedin = 'linkedin',
   github = 'github',
   gitlab = 'gitlab',
@@ -49,5 +49,5 @@ export interface IAreaService {
 
   connectedAt: Date;
   expiresIn: Date;
-  subscriptionIds: { key: string; value: string }[];
+  meta: Record<string, string>;
 }

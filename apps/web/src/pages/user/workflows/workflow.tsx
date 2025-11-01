@@ -42,7 +42,6 @@ import { Plus } from "lucide-react";
 import { useState, useEffect, useCallback, MouseEvent } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
-import NewOutlookMail from "@/components/workflow/NewOutlookMail";
 import NewDiscordMessage from "@/components/workflow/NewDiscordMessage";
 import { SendDiscordMessage } from "@/components/workflow/SendDiscordMessage";
 import NewGithubPush from "@/components/workflow/NewGithubPush";
@@ -53,6 +52,7 @@ import GitlabAction from "@/components/workflow/GitlabAction";
 import CreateGitlabIssue from "@/components/workflow/CreateGitlabIssue";
 import { NewSpotifySavedTrack } from "@/components/workflow/NewSpotifySavedTrack";
 import { AddSpotifyTrackToPlaylist } from "@/components/workflow/AddSpotifyTrackToPlaylist";
+import SlackActions from "@/components/workflow/SlackActions";
 import TriggerSchedule from "@/components/workflow/TriggerSchedule";
 import * as mongoose from "mongoose";
 
@@ -73,7 +73,8 @@ const nodeTypes: NodeTypes = {
   triggerSchedule: TriggerSchedule,
   sendGoogleEmail: SendGoogleEmail,
   receiveGoogleEmail: ReceiveGoogleEmail,
-  newOutlookMail: NewOutlookMail,
+  eventSlackMessage: SlackActions,
+  newSlackMessage: SlackActions,
   newDiscordMessage: NewDiscordMessage,
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,

@@ -8,6 +8,7 @@ import {
   INodeGithubCreateIssue,
   INodeGithubRunWorkflow,
   INodeGitlab,
+  INodeSlack,
   INodeSpotify,
 } from "@repo/types";
 import {
@@ -19,6 +20,7 @@ import {
   GithubCreateIssue,
   GithubRunWorkflow,
   Gitlab,
+  Slack,
   Spotify,
 } from "../schemas/triggers.schema";
 import { reloadCronNode } from "./cron.services";
@@ -136,6 +138,18 @@ export async function createNodeGitlab(
     return result.toObject();
   } catch (error) {
     console.error("Error creating Gitlab node:", error);
+    return null;
+  }
+}
+
+export async function createNodeSlack(
+  body: Omit<INodeSlack, "_id">
+): Promise<INodeSlack | null> {
+  try {
+    const result = await Slack.create(body);
+    return result.toObject();
+  } catch (error) {
+    console.error("Error creating Slack node:", error);
     return null;
   }
 }

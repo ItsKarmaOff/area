@@ -30,10 +30,14 @@ export interface INodeGoogle extends Partial<TMail> {
   email: string;
 }
 
-export interface INodeMicrosoft {
+export interface INodeSlack {
   _id: Types.ObjectId;
   flowId: Types.ObjectId;
   email: string;
+
+  channel?: string;
+  webhookType?: string;
+  message?: string;
 }
 
 export interface INodeDiscord {

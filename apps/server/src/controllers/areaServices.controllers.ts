@@ -5,7 +5,13 @@ import * as u_srvc from "../services/users.services";
 import mongoose from "mongoose";
 import { errorF } from "../utils/send";
 import { AreaService } from "../schemas/areaServices.schema";
-import { IAreaService, IUser, ServiceType, ITokenResponse } from "@repo/types";
+import {
+  IAreaService,
+  IUser,
+  ServiceType,
+  ITokenResponse,
+  ISlackOAuthResponse,
+} from "@repo/types";
 import { User } from "../schemas/users.schema";
 import jwt from "jsonwebtoken";
 import { google } from "googleapis";
@@ -88,10 +94,10 @@ export async function deleteServiceById(req: Request, res: Response) {
 
 // EVERYTHING UNDER IS WHEN THE USER WANT TO CONNECT TO A THIRD SERVICE, WE SEND HIM THE ENDPOINT TO GO ON THE THIRD SERVICE
 
-async function consentToMicrosoft(req: AuthenticatedRequest, res: Response) {
+async function consentToSlack(req: AuthenticatedRequest, res: Response) {
   try {
     const user = req.user;
-    const redirect_uri = `${process.env.SERVER_PUBLIC_URL}/services/microsoft/callback`;
+    const redirect_uri = `${process.env.SERVER_PUBLIC_URL}/services/slack/callback`;
 
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is not defined in environment variables");
@@ -104,22 +110,29 @@ async function consentToMicrosoft(req: AuthenticatedRequest, res: Response) {
         expiresIn: "10m",
       }
     );
+    const scopes = [
+      "channels:history",
+      "channels:read",
+      "chat:write",
+      "chat:write.public",
+      "im:history",
+      "team:read",
+      "users:read",
+      "groups:read",
+      "mpim:read",
+    ].join(",");
+
     const params = new URLSearchParams({
-      client_id: process.env.VITE_MICROSOFT_CLIENT_ID!,
+      client_id: process.env.VITE_SLACK_CLIENT_ID!,
       redirect_uri: redirect_uri,
-      response_type: "code",
-      response_mode: "query",
-      scope:
-        "openid profile email offline_access User.Read Calendars.ReadWrite",
+      scope: scopes,
       state,
     });
-    const url = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?${params.toString()}`;
+    const url = `https://slack.com/oauth/v2/authorize?${params.toString()}`;
     return res.json({ url: url });
   } catch (error) {
-    console.error("Error in consentToMicrosoft:", error);
-    return res
-      .status(500)
-      .json(errorF("Failed to generate Microsoft consent URL"));
+    console.error("Error in consentToSlack:", error);
+    return res.status(500).json(errorF("Failed to generate Slack consent URL"));
   }
 }
 
@@ -417,8 +430,8 @@ export async function thirdServicesUrl(
   if (!provider) {
     return res.status(400).json(errorF("No provider provided."));
   }
-  if (provider == "microsoft") {
-    return consentToMicrosoft(req, res);
+  if (provider == "slack") {
+    return consentToSlack(req, res);
   } else if (provider == "linkedin") {
     return consentToLinkedIn(req, res);
   } else if (provider == "github") {
@@ -442,7 +455,7 @@ export async function thirdServicesUrl(
 
 // EVERYTHING UNDER IS WHEN THE THIRD SERVICE DOES THE CALLBACK ON THE ENDPOINT
 
-async function linkMicrosoftService(req: Request, res: Response) {
+async function linkSlackService(req: Request, res: Response) {
   const code = req.query.code as string;
   const state = req.query.state as string;
   if (!code || !state) {
@@ -461,45 +474,39 @@ async function linkMicrosoftService(req: Request, res: Response) {
   }
 
   const params = new URLSearchParams({
-    client_id: process.env.VITE_MICROSOFT_CLIENT_ID!,
-    client_secret: process.env.VITE_MICROSOFT_CLIENT_SECRET_VALUE!,
-    grant_type: "authorization_code",
+    client_id: process.env.VITE_SLACK_CLIENT_ID!,
+    client_secret: process.env.VITE_SLACK_CLIENT_SECRET!,
     code,
-    redirect_uri: `${process.env.SERVER_PUBLIC_URL}/services/microsoft/callback`,
-    scope: [
-      "openid",
-      "profile",
-      "email",
-      "offline_access",
-      "User.Read",
-      "Calendars.ReadWrite",
-    ].join(" "),
+    redirect_uri: `${process.env.SERVER_PUBLIC_URL}/services/slack/callback`,
   });
 
-  const response = await fetch(
-    `https://login.microsoftonline.com/common/oauth2/v2.0/token`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: params,
-    }
-  );
-  const tokens: ITokenResponse = await response.json();
-  if ("error" in tokens) {
-    console.error("Microsoft token error:", tokens);
-    return res.status(400).json(errorF(tokens.error_description));
+  const response = await fetch(`https://slack.com/api/oauth.v2.access`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: params,
+  });
+  const data: ISlackOAuthResponse = await response.json();
+  if (!data.ok) {
+    console.error("Slack token error:", data);
+    return res
+      .status(400)
+      .json(errorF(data.error || "Failed to get token from Slack."));
   }
 
-  await srvc.createService({
+  console.log("Slack OAuth data:", data);
+  const createdService = await srvc.createService({
     userId: user_id,
-    type: ServiceType.microsoft,
-    accessToken: tokens.access_token,
-    refreshToken: tokens.refresh_token || null,
-    expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
+    type: ServiceType.slack,
+    accessToken: data.access_token,
+    refreshToken: null,
+    expiresIn: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year
+    meta: {
+      bot_user_id: data.bot_user_id || "",
+    },
   });
-
+  console.log("document in db created:", createdService);
   if (type === "mobile") {
-    return res.redirect("area://dashboard?connected=microsoft");
+    return res.redirect("area://dashboard?connected=slack");
   } else {
     return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
   }
@@ -932,8 +939,8 @@ export async function thirdServicesCallback(req: Request, res: Response) {
     return res.status(400).json(errorF("No provider provided."));
   }
 
-  if (provider == "microsoft") {
-    return linkMicrosoftService(req, res);
+  if (provider == "slack") {
+    return linkSlackService(req, res);
   } else if (provider == "linkedin") {
     return linkLinkedInService(req, res);
   } else if (provider == "github") {
@@ -977,8 +984,8 @@ async function getUserInformation(
   }
 }
 
-const getMicrosoftUser = (accessToken: string) =>
-  getUserInformation("https://graph.microsoft.com/v1.0/me", accessToken);
+//const getMicrosoftUser = (accessToken: string) =>
+//  getUserInformation("https://graph.microsoft.com/v1.0/me", accessToken);
 const getDiscordUser = (accessToken: string) =>
   getUserInformation("https://discord.com/api/users/@me", accessToken);
 const getGoogleUser = (accessToken: string) =>
@@ -1000,6 +1007,8 @@ const getLinkedinUser = (accessToken: string) =>
   getUserInformation("https://api.linkedin.com/v2/me", accessToken, {
     Accept: "application/json",
   });
+const getSlackUser = (accessToken: string) =>
+  getUserInformation("https://slack.com/api/users.identity", accessToken);
 
 async function updateGoogleServiceToken(service: IAreaService) {
   if (service.type !== ServiceType.google) {
@@ -1024,6 +1033,7 @@ async function updateGoogleServiceToken(service: IAreaService) {
   return getGoogleUser(token!);
 }
 
+/*
 export async function updateMicrosoftServiceToken(service: IAreaService) {
   if (service.type !== ServiceType.microsoft) {
     throw new Error("Service is not Microsoft");
@@ -1038,15 +1048,15 @@ export async function updateMicrosoftServiceToken(service: IAreaService) {
 
   const body = new URLSearchParams({
     client_id: clientId,
-    /*scope: [
-      "openid",
-      "profile",
-      "email",
-      "offline_access",
-      "User.Read",
-      "Mail.Read",
-      "Mail.ReadWrite",
-    ].join(" "),*/
+    //scope: [
+    //  "openid",
+    //  "profile",
+    //  "email",
+    //  "offline_access",
+    //  "User.Read",
+    //  "Mail.Read",
+    //  "Mail.ReadWrite",
+    //].join(" "),
     refresh_token: service.refreshToken,
     grant_type: "refresh_token",
     client_secret: clientSecret,
@@ -1076,7 +1086,7 @@ export async function updateMicrosoftServiceToken(service: IAreaService) {
   });
 
   return getMicrosoftUser(access_token);
-}
+}*/
 
 export async function updateDiscordServiceToken(service: IAreaService) {
   if (service.type !== ServiceType.discord) {
@@ -1274,6 +1284,14 @@ export async function updateSpotifyServiceToken(service: IAreaService) {
   return getSpotifyUser(access_token);
 }
 
+export async function updateSlackServiceToken(service: IAreaService) {
+  if (service.type !== ServiceType.slack) {
+    throw new Error("Service is not Slack");
+  }
+  // There aren't refresh tokens for Slack
+  return getLinkedinUser(service.accessToken!);
+}
+
 async function updateUserNewServiceToken(service: IAreaService) {
   const updateFunctions: Record<
     ServiceType,
@@ -1282,12 +1300,13 @@ async function updateUserNewServiceToken(service: IAreaService) {
     [ServiceType.area]: async () => Promise.resolve(null),
     [ServiceType.google]: updateGoogleServiceToken,
     [ServiceType.spotify]: updateSpotifyServiceToken,
-    [ServiceType.microsoft]: updateMicrosoftServiceToken,
+    //[ServiceType.microsoft]: updateMicrosoftServiceToken,
     [ServiceType.discord]: updateDiscordServiceToken,
     [ServiceType.x]: updateXServiceToken,
     [ServiceType.gitlab]: updateGitLabServiceToken,
     [ServiceType.github]: updateGithubServiceToken,
     [ServiceType.linkedin]: updateLinkedinServiceToken,
+    [ServiceType.slack]: updateSlackServiceToken,
   };
 
   const updateFunction = updateFunctions[service.type];
@@ -1316,7 +1335,7 @@ export async function getServiceInformations(service: IAreaService) {
       getUser: (accessToken: string) => Promise<unknown>;
     }
   > = {
-    microsoft: { type: ServiceType.microsoft, getUser: getMicrosoftUser },
+    //microsoft: { type: ServiceType.microsoft, getUser: getMicrosoftUser },
     discord: { type: ServiceType.discord, getUser: getDiscordUser },
     google: { type: ServiceType.google, getUser: getGoogleUser },
     spotify: { type: ServiceType.spotify, getUser: getSpotifyUser },
@@ -1324,6 +1343,7 @@ export async function getServiceInformations(service: IAreaService) {
     gitlab: { type: ServiceType.gitlab, getUser: getGitLabUser },
     github: { type: ServiceType.github, getUser: getGithubUser },
     linkedin: { type: ServiceType.linkedin, getUser: getLinkedinUser },
+    slack: { type: ServiceType.slack, getUser: getSlackUser },
   };
 
   const mapping = providerMap[service.type];

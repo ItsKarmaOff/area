@@ -21,7 +21,13 @@
           }
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.543469889977-t9fvedtcbqic7rlhahe3pvcqen06ngsa"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
@@ -63,7 +69,9 @@
         "projectId": "05bb3674-14bc-4a18-9857-6e77e65b2378"
       },
       "googleAuth": {
-        "expoClientId": "543469889977-14nmgpbi09muv7kv76bp05cl99m5t3u7.apps.googleusercontent.com"
+        "expoClientId": "543469889977-9fkvk66ndfcs1ab8o6lt7893nga15cea.apps.googleusercontent.com",
+        "androidClientId": "543469889977-kvcescmm86fj6stnb2t8oit0plia1l1d.apps.googleusercontent.com",
+        "iosClientId": "543469889977-t9fvedtcbqic7rlhahe3pvcqen06ngsa.apps.googleusercontent.com"
       }
     }
   }

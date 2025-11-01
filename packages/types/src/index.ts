@@ -17,12 +17,13 @@ export type {
   INodeExecutionError,
   IFlowVariables,
 } from "./schemas/Flows";
+
 export { FlowType } from "./schemas/Flows";
 export type {
   INodeCron,
   ICronConfig,
   INodeGoogle,
-  INodeMicrosoft,
+  INodeSlack,
   INodeDiscord,
   INodeGithub,
   INodeNewGithubPush,
@@ -44,5 +45,6 @@ export type {
   IValidTokenResponse,
   IErrorTokenResponse,
   ITokenResponse,
+  ISlackOAuthResponse,
 } from "./auth/token";
 export type { TMail } from "./components/Mailing";

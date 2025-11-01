@@ -22,7 +22,6 @@ import {
   EdgeChange,
 } from '@xyflow/react';
 
-import { NewOutlookMailReceived } from '@/components/workflow/NewOutlookMailReceived';
 import NewDiscordMessage from '@/components/workflow/NewDiscordMessage';
 import { SendDiscordMessage } from '@/components/workflow/SendDiscordMessage';
 import { NewGithubPush } from '@/components/workflow/NewGithubPush';
@@ -51,6 +50,7 @@ import { GitlabAction } from '~/components/workflow/GitlabAction';
 import { CreateGithubFork } from '~/components/workflow/CreateGithubFork';
 import { RunGithubWorkflow } from '~/components/workflow/RunGithubWorkflow';
 import { ReceiveGoogleEmail } from '~/components/workflow/ReceiveGoogleEmail';
+import SlackActions from '~/components/workflow/SlackActions';
 import { NewSpotifySavedTrack } from '@/components/workflow/NewSpotifySavedTrack';
 import { AddSpotifyTrackToPlaylist } from '@/components/workflow/AddSpotifyTrackToPlaylist';
 
@@ -65,7 +65,8 @@ const nodeTypes: NodeTypes = {
   triggerSchedule: ScheduleNode,
   sendGoogleEmail: SendGoogleEmail,
   receiveGoogleEmail: ReceiveGoogleEmail,
-  newOutlookMail: NewOutlookMailReceived,
+  eventSlackMessage: SlackActions,
+  newSlackMessage: SlackActions,
   newDiscordMessage: NewDiscordMessage,
   sendDiscordMessage: SendDiscordMessage,
   newGithubPush: NewGithubPush,
