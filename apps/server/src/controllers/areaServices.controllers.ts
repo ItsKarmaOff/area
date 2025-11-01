@@ -989,7 +989,9 @@ export async function updateSpotifyServiceToken(service: IAreaService) {
   const clientId = process.env.VITE_SPOTIFY_CLIENT_ID!;
   const clientSecret = process.env.VITE_SPOTIFY_CLIENT_SECRET!;
 
-  const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
+  const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString(
+    "base64"
+  );
   const body = new URLSearchParams({
     grant_type: "refresh_token",
     refresh_token: service.refreshToken,
@@ -999,7 +1001,7 @@ export async function updateSpotifyServiceToken(service: IAreaService) {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
-      "Authorization": `Basic ${basicAuth}`,
+      Authorization: `Basic ${basicAuth}`,
     },
     body: body.toString(),
   });
@@ -1264,7 +1266,9 @@ export async function thirdServiceInformations(req: Request, res: Response) {
       return res.status(200).json(userInfo);
     } catch (error) {
       console.error("Error fetching GitLab user info:", error);
-      return res.status(500).json(errorF("Failed to fetch GitLab user information"));
+      return res
+        .status(500)
+        .json(errorF("Failed to fetch GitLab user information"));
     }
   }
 
@@ -1282,7 +1286,9 @@ export async function thirdServiceInformations(req: Request, res: Response) {
       return res.status(200).json(userInfo);
     } catch (error) {
       console.error("Error fetching GitHub user info:", error);
-      return res.status(500).json(errorF("Failed to fetch GitHub user information"));
+      return res
+        .status(500)
+        .json(errorF("Failed to fetch GitHub user information"));
     }
   }
 
