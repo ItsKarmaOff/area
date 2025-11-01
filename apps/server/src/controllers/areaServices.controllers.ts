@@ -10,6 +10,7 @@ import { User } from "../schemas/users.schema";
 import jwt from "jsonwebtoken";
 import { google } from "googleapis";
 import { Credentials, OAuth2Client } from "google-auth-library";
+import { token } from "morgan";
 
 interface ExtendedCredentials extends Credentials {
   refresh_token_expires_in?: number;
@@ -955,6 +956,41 @@ export async function thirdServicesCallback(req: Request, res: Response) {
   }
 }
 
+async function getUserInformation(
+  url: string,
+  accessToken: string,
+  headers: Record<string, string> = {}
+) {
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${accessToken}`, ...headers },
+  });
+  return response.json();
+}
+
+const getMicrosoftUser = (accessToken: string) =>
+  getUserInformation("https://graph.microsoft.com/v1.0/me", accessToken);
+const getDiscordUser = (accessToken: string) =>
+  getUserInformation("https://discord.com/api/users/@me", accessToken);
+const getGoogleUser = (accessToken: string) =>
+  getUserInformation(
+    "https://www.googleapis.com/oauth2/v1/userinfo?alt=json",
+    accessToken
+  );
+const getSpotifyUser = (accessToken: string) =>
+  getUserInformation("https://api.spotify.com/v1/me", accessToken);
+const getXUser = (accessToken: string) =>
+  getUserInformation("https://api.x.com/2/users/me", accessToken);
+const getGitLabUser = (accessToken: string) =>
+  getUserInformation("https://gitlab.com/api/v4/user", accessToken);
+const getGithubUser = (accessToken: string) =>
+  getUserInformation("https://api.github.com/user", accessToken, {
+    Accept: "application/vnd.github+json",
+  });
+const getLinkedinUser = (accessToken: string) =>
+  getUserInformation("https://api.linkedin.com/v2/me", accessToken, {
+    Accept: "application/json",
+  });
+
 async function updateGoogleServiceToken(service: IAreaService) {
   if (service.type !== ServiceType.google) {
     throw new Error("Service is not Google");
@@ -978,6 +1014,60 @@ async function updateGoogleServiceToken(service: IAreaService) {
   return getGoogleUser(token!);
 }
 
+export async function updateMicrosoftServiceToken(service: IAreaService) {
+  if (service.type !== ServiceType.microsoft) {
+    throw new Error("Service is not Microsoft");
+  }
+  if (!service.refreshToken) {
+    throw new Error("No refresh token available");
+  }
+}
+
+export async function updateDiscordServiceToken(service: IAreaService) {
+  if (service.type !== ServiceType.discord) {
+    throw new Error("Service is not Discord");
+  }
+  if (!service.refreshToken) {
+    throw new Error("No refresh token available");
+  }
+}
+
+export async function updateXServiceToken(service: IAreaService) {
+  if (service.type !== ServiceType.x) {
+    throw new Error("Service is not X");
+  }
+  if (!service.refreshToken) {
+    throw new Error("No refresh token available");
+  }
+}
+
+export async function updateGitLabServiceToken(service: IAreaService) {
+  if (service.type !== ServiceType.gitlab) {
+    throw new Error("Service is not GitLab");
+  }
+  if (!service.refreshToken) {
+    throw new Error("No refresh token available");
+  }
+}
+
+export async function updateGithubServiceToken(service: IAreaService) {
+  if (service.type !== ServiceType.github) {
+    throw new Error("Service is not GitHub");
+  }
+  if (!service.refreshToken) {
+    throw new Error("No refresh token available");
+  }
+}
+
+export async function updateLinkedinServiceToken(service: IAreaService) {
+  if (service.type !== ServiceType.linkedin) {
+    throw new Error("Service is not LinkedIn");
+  }
+  if (!service.refreshToken) {
+    throw new Error("No refresh token available");
+  }
+}
+
 export async function updateSpotifyServiceToken(service: IAreaService) {
   if (service.type !== ServiceType.spotify) {
     throw new Error("Service is not Spotify");
@@ -985,11 +1075,14 @@ export async function updateSpotifyServiceToken(service: IAreaService) {
   if (!service.refreshToken) {
     throw new Error("No refresh token available");
   }
+  console.log("ico");
 
   const clientId = process.env.VITE_SPOTIFY_CLIENT_ID!;
   const clientSecret = process.env.VITE_SPOTIFY_CLIENT_SECRET!;
 
-  const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
+  const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString(
+    "base64"
+  );
   const body = new URLSearchParams({
     grant_type: "refresh_token",
     refresh_token: service.refreshToken,
@@ -999,12 +1092,13 @@ export async function updateSpotifyServiceToken(service: IAreaService) {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
-      "Authorization": `Basic ${basicAuth}`,
+      Authorization: `Basic ${basicAuth}`,
     },
     body: body.toString(),
   });
 
   if (!response.ok) {
+    console.log(response);
     const errorData = await response.text();
     console.error("Spotify token refresh failed:", errorData);
     throw new Error(`Failed to refresh Spotify token: ${response.statusText}`);
@@ -1017,115 +1111,42 @@ export async function updateSpotifyServiceToken(service: IAreaService) {
     expiresIn: new Date(Date.now() + expires_in * 1000),
   });
 
-  return access_token;
+  return getSpotifyUser(access_token);
 }
 
 async function updateUserNewServiceToken(service: IAreaService) {
-  if (service.type === ServiceType.google) {
-    return updateGoogleServiceToken(service);
-  }
-  if (service.type === ServiceType.spotify) {
-    return updateSpotifyServiceToken(service);
+  const updateFunctions: Record<
+    ServiceType,
+    (service: IAreaService) => Promise<unknown>
+  > = {
+    [ServiceType.area]: async () => Promise.resolve(null),
+    [ServiceType.google]: updateGoogleServiceToken,
+    [ServiceType.spotify]: updateSpotifyServiceToken,
+    [ServiceType.microsoft]: updateMicrosoftServiceToken,
+    [ServiceType.discord]: updateDiscordServiceToken,
+    [ServiceType.x]: updateXServiceToken,
+    [ServiceType.gitlab]: updateGitLabServiceToken,
+    [ServiceType.github]: updateGithubServiceToken,
+    [ServiceType.linkedin]: updateLinkedinServiceToken,
+  };
+
+  const updateFunction = updateFunctions[service.type];
+  if (updateFunction) {
+    return updateFunction(service);
   }
   throw new Error("Service type not supported for token refresh");
 }
 
-async function getMicrosoftUser(accessToken: string) {
-  const response = await fetch("https://graph.microsoft.com/v1.0/me", {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
+type ApiErrorResponse = {
+  ok?: boolean;
+  error?: string | { [key: string]: unknown };
+  message?: string;
+  errors?: unknown;
+};
 
-  if (!response.ok) {
-    throw new Error("Invalid or expired token");
-  }
-  return response.json();
-}
+type ApiSuccessResponse = Record<string, unknown>; // données utilisateur génériques
 
-async function getDiscordUser(accessToken: string) {
-  const response = await fetch("https://discord.com/api/users/@me", {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error("Invalid or expired token");
-  }
-  return response.json();
-}
-
-async function getGoogleUser(accessToken: string) {
-  const response = await fetch(
-    "https://www.googleapis.com/oauth2/v1/userinfo?alt=json",
-    {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    }
-  );
-  return response.json();
-}
-
-async function getSpotifyUser(accessToken: string) {
-  const response = await fetch("https://api.spotify.com/v1/me", {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  return response.json();
-}
-
-async function getXUser(accessToken: string) {
-  const response = await fetch("https://api.x.com/2/users/me", {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  if (!response.ok) {
-    throw new Error("Invalid or expired token");
-  }
-  return response.json();
-}
-
-async function getGitLabUser(accessToken: string) {
-  const response = await fetch("https://gitlab.com/api/v4/user", {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  if (!response.ok) {
-    throw new Error("Invalid or expired token");
-  }
-  return response.json();
-}
-
-async function getGithubUser(accessToken: string) {
-  const response = await fetch("https://api.github.com/user", {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      Accept: "application/vnd.github+json",
-    },
-  });
-  if (!response.ok) {
-    throw new Error("Invalid or expired token");
-  }
-  return response.json();
-}
-
-async function getLinkedinUser(accessToken: string) {
-  const response = await fetch("https://api.linkedin.com/v2/me", {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      Accept: "application/json",
-    },
-  });
-  if (!response.ok) {
-    throw new Error("Invalid or expired token");
-  }
-  return response.json();
-}
+type ApiResponse = ApiSuccessResponse | ApiErrorResponse;
 
 export async function thirdServiceInformations(req: Request, res: Response) {
   const { provider } = req.params;
@@ -1142,169 +1163,53 @@ export async function thirdServiceInformations(req: Request, res: Response) {
     return res.status(401).json(errorF("No services linked to the user."));
   }
 
-  if (provider == "microsoft") {
-    const microsoft_service = services.filter(
-      (ser) => ser.type == ServiceType.microsoft
-    );
-    if (microsoft_service.length == 0) {
-      return res
-        .status(401)
-        .json(errorF("No microsoft services linked to the user."));
+  const providerMap: Record<
+    string,
+    {
+      type: ServiceType;
+      getUser: (accessToken: string) => Promise<unknown>;
     }
+  > = {
+    microsoft: { type: ServiceType.microsoft, getUser: getMicrosoftUser },
+    discord: { type: ServiceType.discord, getUser: getDiscordUser },
+    google: { type: ServiceType.google, getUser: getGoogleUser },
+    spotify: { type: ServiceType.spotify, getUser: getSpotifyUser },
+    x: { type: ServiceType.x, getUser: getXUser },
+    gitlab: { type: ServiceType.gitlab, getUser: getGitLabUser },
+    github: { type: ServiceType.github, getUser: getGithubUser },
+    linkedin: { type: ServiceType.linkedin, getUser: getLinkedinUser },
+  };
 
-    try {
-      const userInfo = await getMicrosoftUser(microsoft_service[0].accessToken);
-      return res.status(200).json(userInfo);
-    } catch (error) {
-      console.error("Error fetching Microsoft user info:", error);
-      return res
-        .status(500)
-        .json(errorF("Failed to fetch Microsoft user information"));
-    }
+  const mapping = providerMap[provider];
+  if (!mapping) {
+    return res.status(400).json(errorF(`Provider ${provider} not supported`));
   }
 
-  if (provider == "discord") {
-    const discord_service = services.filter(
-      (ser) => ser.type == ServiceType.discord
-    );
-    if (discord_service.length == 0) {
-      return res
-        .status(401)
-        .json(errorF("No discord services linked to the user."));
-    }
-
-    try {
-      const userInfo = await getDiscordUser(discord_service[0].accessToken);
-      return res.status(200).json(userInfo);
-    } catch (error) {
-      console.error("Error fetching Discord user info:", error);
-      return res
-        .status(500)
-        .json(errorF("Failed to fetch Discord user information"));
-    }
+  const found = services.filter((ser) => ser.type == mapping.type);
+  if (found.length === 0) {
+    return res
+      .status(401)
+      .json(errorF(`No ${provider} services linked to the user.`));
   }
 
-  if (provider == "google") {
-    const google_service = services.filter(
-      (ser) => ser.type == ServiceType.google
-    );
-    if (google_service.length == 0) {
-      return res
-        .status(401)
-        .json(errorF("No google services linked to the user."));
-    }
-    try {
-      const findUserInfo = await getGoogleUser(google_service[0].accessToken);
-      if (findUserInfo.error) {
-        const userInfo = await updateUserNewServiceToken(google_service[0]);
-        return res.status(200).json(userInfo);
-      }
-      return res.status(200).json(findUserInfo);
-    } catch (error) {
-      console.error("Error fetching Google user info:", error);
-      return res
-        .status(500)
-        .json(errorF("Failed to fetch Google user information"));
-    }
+  const service = found[0];
+  if (!service.accessToken) {
+    return res
+      .status(401)
+      .json(errorF("No access token available for this service."));
   }
 
-  if (provider == "spotify") {
-    const spotify_service = services.filter(
-      (ser) => ser.type == ServiceType.spotify
-    );
-    if (spotify_service.length == 0) {
-      return res
-        .status(401)
-        .json(errorF("No spotify services linked to the user."));
+  try {
+    let userInfo = (await mapping.getUser(service.accessToken)) as ApiResponse;
+    console.log("userInfo:", userInfo);
+    if (userInfo && (!userInfo.ok)) {
+      userInfo = (await updateUserNewServiceToken(service)) as ApiResponse;
     }
-
-    try {
-      const userInfo = await getSpotifyUser(spotify_service[0].accessToken);
-      if (userInfo.error) {
-        const newAccessToken = await updateSpotifyServiceToken(
-          spotify_service[0]
-        );
-        const updatedUserInfo = await getSpotifyUser(newAccessToken);
-        return res.status(200).json(updatedUserInfo);
-      }
-      return res.status(200).json(userInfo);
-    } catch (error) {
-      console.error("Error fetching Spotify user info:", error);
-      return res
-        .status(500)
-        .json(errorF("Failed to fetch Spotify user information"));
-    }
+    return res.status(200).json(userInfo);
+  } catch (err) {
+    console.error(`Error fetching ${provider} user info:`, err);
+    return res
+      .status(500)
+      .json(errorF(`Failed to fetch ${provider} user information`));
   }
-
-  if (provider == "x") {
-    const x_service = services.filter((ser) => ser.type == ServiceType.x);
-    if (x_service.length == 0) {
-      return res.status(401).json(errorF("No x services linked to the user."));
-    }
-    try {
-      const userInfo = await getXUser(x_service[0].accessToken);
-      return res.status(200).json(userInfo);
-    } catch (error) {
-      console.error("Error fetching X user info:", error);
-      return res.status(500).json(errorF("Failed to fetch X user information"));
-    }
-  }
-
-  if (provider == "gitlab") {
-    const gitlab_service = services.filter(
-      (ser) => ser.type == ServiceType.gitlab
-    );
-    if (gitlab_service.length == 0) {
-      return res
-        .status(401)
-        .json(errorF("No gitlab services linked to the user."));
-    }
-    try {
-      const userInfo = await getGitLabUser(gitlab_service[0].accessToken);
-      return res.status(200).json(userInfo);
-    } catch (error) {
-      console.error("Error fetching GitLab user info:", error);
-      return res.status(500).json(errorF("Failed to fetch GitLab user information"));
-    }
-  }
-
-  if (provider == "github") {
-    const github_service = services.filter(
-      (ser) => ser.type == ServiceType.github
-    );
-    if (github_service.length == 0) {
-      return res
-        .status(401)
-        .json(errorF("No github services linked to the user."));
-    }
-    try {
-      const userInfo = await getGithubUser(github_service[0].accessToken);
-      return res.status(200).json(userInfo);
-    } catch (error) {
-      console.error("Error fetching GitHub user info:", error);
-      return res.status(500).json(errorF("Failed to fetch GitHub user information"));
-    }
-  }
-
-  if (provider == "linkedin") {
-    const linkedin_service = services.filter(
-      (ser) => ser.type == ServiceType.linkedin
-    );
-    if (linkedin_service.length == 0) {
-      return res
-        .status(401)
-        .json(errorF("No linkedin services linked to the user."));
-    }
-    try {
-      const userInfo = await getLinkedinUser(linkedin_service[0].accessToken);
-      return res.status(200).json(userInfo);
-    } catch (error) {
-      console.error("Error fetching LinkedIn user info:", error);
-      return res
-        .status(500)
-        .json(errorF("Failed to fetch LinkedIn user information"));
-    }
-  }
-
-  return res.status(400).json(errorF(`Provider ${provider} not supported`));
 }
