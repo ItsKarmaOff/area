@@ -10,7 +10,6 @@ import { User } from "../schemas/users.schema";
 import jwt from "jsonwebtoken";
 import { google } from "googleapis";
 import { Credentials, OAuth2Client } from "google-auth-library";
-import { token } from "morgan";
 
 interface ExtendedCredentials extends Credentials {
   refresh_token_expires_in?: number;
@@ -819,7 +818,7 @@ async function linkGitLabService(req: Request, res: Response) {
   const user_id = (payload as jwt.JwtPayload).userId;
   const type = (payload as jwt.JwtPayload).type;
   if (!(await u_srvc.findUsersById(user_id))) {
-    return res.status(400).json("User in payload doesn't exist.");
+    return res.status(400).json(errorF("User in payload doesn't exist."));
   }
 
   const params = new URLSearchParams({
@@ -964,7 +963,18 @@ async function getUserInformation(
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${accessToken}`, ...headers },
   });
-  return response.json();
+  const text = await response.text();
+  console.log("la response text:", text);
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${text}`);
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`Invalid JSON returned by ${url}: ${text}`);
+  }
 }
 
 const getMicrosoftUser = (accessToken: string) =>
@@ -1048,6 +1058,43 @@ export async function updateGitLabServiceToken(service: IAreaService) {
   if (!service.refreshToken) {
     throw new Error("No refresh token available");
   }
+
+  const clientId = process.env.VITE_GITLAB_CLIENT_ID!;
+  const clientSecret = process.env.VITE_GITLAB_CLIENT_SECRET!;
+
+  const body = new URLSearchParams({
+    grant_type: "refresh_token",
+    refresh_token: service.refreshToken,
+    client_id: clientId,
+    client_secret: clientSecret,
+  });
+
+  const response = await fetch("https://gitlab.com/oauth/token", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: body.toString(),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.text();
+    console.error("GitLab token refresh failed:", errorData);
+    throw new Error(`Failed to refresh GitLab token: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  console.log("Nouveau token GitLab:", data);
+
+  const { access_token, refresh_token, expires_in } = data;
+
+  await srvc.updateServiceById(service._id.toString(), {
+    accessToken: access_token,
+    refreshToken: refresh_token ?? service.refreshToken,
+    expiresIn: new Date(Date.now() + expires_in * 1000),
+  });
+
+  return getGitLabUser(access_token);
 }
 
 export async function updateGithubServiceToken(service: IAreaService) {
@@ -1105,6 +1152,7 @@ export async function updateSpotifyServiceToken(service: IAreaService) {
   }
 
   const data = await response.json();
+  console.log("Nouveau token:", data);
   const { access_token, expires_in } = data;
   await srvc.updateServiceById(service._id.toString(), {
     accessToken: access_token,
@@ -1202,7 +1250,7 @@ export async function thirdServiceInformations(req: Request, res: Response) {
   try {
     let userInfo = (await mapping.getUser(service.accessToken)) as ApiResponse;
     console.log("userInfo:", userInfo);
-    if (userInfo && (!userInfo.ok)) {
+    if (userInfo && (userInfo.ok === false || userInfo.error || userInfo.message || userInfo.errors)) {
       userInfo = (await updateUserNewServiceToken(service)) as ApiResponse;
     }
     return res.status(200).json(userInfo);
