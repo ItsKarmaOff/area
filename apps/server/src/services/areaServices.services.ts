@@ -4,6 +4,7 @@ import {
   IAreaServiceDocument,
 } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
+import { getServiceInformations } from "../controllers/areaServices.controllers";
 
 export async function findAllServices(): Promise<IAreaService[] | null> {
   return AreaService.find();
@@ -51,4 +52,37 @@ export async function deleteServicesByUserId(
   id: string
 ): Promise<{ deletedCount?: number }> {
   return AreaService.deleteMany({ userId: id });
+}
+
+let refreshTokenLoopInterval: NodeJS.Timeout | undefined;
+
+export async function refreshAllServicesTokens() {
+  const services = await findAllServices();
+  if (!services) return;
+  for (const service of services) {
+    //console.log(`Refreshing token for service ID: ${service._id}`);
+    try {
+      await getServiceInformations(service);
+    } catch (err) {
+      console.error(
+        `Error refreshing token for service ${service.type} with ID ${service._id}:`,
+        err
+      );
+    }
+  }
+}
+
+export function refreshTokenLoop() {
+  console.log("Starting token refresh loop...");
+
+  refreshAllServicesTokens();
+
+  refreshTokenLoopInterval = setInterval(refreshAllServicesTokens, 3600000);
+}
+
+export function stopRefreshTokenLoop() {
+  if (refreshTokenLoopInterval) {
+    clearInterval(refreshTokenLoopInterval);
+    console.log("Stopped token refresh loop.");
+  }
 }

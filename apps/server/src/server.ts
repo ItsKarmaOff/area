@@ -5,6 +5,7 @@ import { startGithubPolling } from "./services/github.services";
 import { startCronPolling } from "./services/cron.services";
 import { startGooglePolling } from "./services/google.services";
 import { startSpotifyPolling } from "./services/spotify.services";
+import { refreshTokenLoop } from "./services/areaServices.services";
 
 export const initServer = async () => {
   await mongoose.connect(process.env.MONGO_URI ?? "");
@@ -42,6 +43,13 @@ export const initServer = async () => {
     console.log("Spotify polling service started");
   } catch (error) {
     console.error("Failed to start Spotify polling:", error);
+  }
+
+  try {
+    refreshTokenLoop();
+    console.log("Token refresh loop started");
+  } catch (error) {
+    console.error("Failed to start token refresh loop:", error);
   }
 };
 
