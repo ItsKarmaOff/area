@@ -4,7 +4,7 @@ import {
   HttpMethod,
   IAction,
   ServiceType,
-} from "@repo/types";
+} from "@/types";
 import {
   BookOpen,
   Clock,
