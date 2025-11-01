@@ -1031,6 +1031,42 @@ export async function updateMicrosoftServiceToken(service: IAreaService) {
   if (!service.refreshToken) {
     throw new Error("No refresh token available for Microsoft");
   }
+
+  const clientId = process.env.VITE_MICROSOFT_CLIENT_ID!;
+  const clientSecret = process.env.VITE_MICROSOFT_CLIENT_SECRET!;
+  const tenantId = process.env.VITE_MICROSOFT_TENANT_ID!;
+  const tokenUrl = `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token`;
+
+  const body = new URLSearchParams({
+    client_id: clientId,
+    scope: "https://graph.microsoft.com/.default",
+    refresh_token: service.refreshToken,
+    grant_type: "refresh_token",
+    client_secret: clientSecret,
+  });
+
+  const response = await fetch(tokenUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: body.toString(),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.text();
+    console.error("Microsoft token refresh failed:", errorData);
+    throw new Error(`Failed to refresh Microsoft token: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  const { access_token, refresh_token, expires_in } = data;
+
+  await srvc.updateServiceById(service._id.toString(), {
+    accessToken: access_token,
+    refreshToken: refresh_token ?? service.refreshToken,
+    expiresIn: new Date(Date.now() + expires_in * 1000),
+  });
+
+  return getMicrosoftUser(access_token);
 }
 
 export async function updateDiscordServiceToken(service: IAreaService) {
@@ -1040,6 +1076,40 @@ export async function updateDiscordServiceToken(service: IAreaService) {
   if (!service.refreshToken) {
     throw new Error("No refresh token available for Discord");
   }
+
+  const clientId = process.env.VITE_DISCORD_CLIENT_ID!;
+  const clientSecret = process.env.VITE_DISCORD_CLIENT_SECRET!;
+  const tokenUrl = "https://discord.com/api/oauth2/token";
+
+  const body = new URLSearchParams({
+    client_id: clientId,
+    client_secret: clientSecret,
+    grant_type: "refresh_token",
+    refresh_token: service.refreshToken,
+  });
+
+  const response = await fetch(tokenUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: body.toString(),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.text();
+    console.error("Discord token refresh failed:", errorData);
+    throw new Error(`Failed to refresh Discord token: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  const { access_token, refresh_token, expires_in } = data;
+
+  await srvc.updateServiceById(service._id.toString(), {
+    accessToken: access_token,
+    refreshToken: refresh_token ?? service.refreshToken,
+    expiresIn: new Date(Date.now() + expires_in * 1000),
+  });
+
+  return getDiscordUser(access_token);
 }
 
 export async function updateXServiceToken(service: IAreaService) {
@@ -1049,6 +1119,43 @@ export async function updateXServiceToken(service: IAreaService) {
   if (!service.refreshToken) {
     throw new Error("No refresh token available for X");
   }
+
+  const clientId = process.env.VITE_X_CLIENT_ID!;
+  const clientSecret = process.env.VITE_X_CLIENT_SECRET!;
+  const tokenUrl = "https://api.x.com/2/oauth2/token";
+
+  const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
+
+  const body = new URLSearchParams({
+    grant_type: "refresh_token",
+    refresh_token: service.refreshToken,
+  });
+
+  const response = await fetch(tokenUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Authorization: `Basic ${basicAuth}`,
+    },
+    body: body.toString(),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.text();
+    console.error("X token refresh failed:", errorData);
+    throw new Error(`Failed to refresh X token: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  const { access_token, refresh_token, expires_in } = data;
+
+  await srvc.updateServiceById(service._id.toString(), {
+    accessToken: access_token,
+    refreshToken: refresh_token ?? service.refreshToken,
+    expiresIn: new Date(Date.now() + expires_in * 1000),
+  });
+
+  return getXUser(access_token);
 }
 
 export async function updateGitLabServiceToken(service: IAreaService) {
@@ -1186,7 +1293,7 @@ type ApiErrorResponse = {
   errors?: unknown;
 };
 
-type ApiSuccessResponse = Record<string, unknown>; // données utilisateur génériques
+type ApiSuccessResponse = Record<string, unknown>;
 
 type ApiResponse = ApiSuccessResponse | ApiErrorResponse;
 
