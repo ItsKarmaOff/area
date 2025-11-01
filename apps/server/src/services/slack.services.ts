@@ -66,10 +66,10 @@ interface SlackWebhookEvent {
 export async function processSlackWebhook(event: SlackWebhookEvent) {
   console.log("Processing Slack webhook event:", event.type);
 
-  const channel = event.channel;
+  const channelId = event.channel;
   const eventType = event.type;
 
-  if (!channel || !eventType) {
+  if (!channelId || !eventType) {
     console.log("Missing channel or event type");
     return { success: false, message: "Missing channel or event type" };
   }
@@ -91,16 +91,17 @@ export async function processSlackWebhook(event: SlackWebhookEvent) {
   }
 
   console.log(
-    `Looking for Slack nodes: channel=${channel}, webhookType=${webhookType}`
+    `Looking for Slack nodes: channel=${channelId}, webhookType=${webhookType}`
   );
 
+  // Find nodes matching the channel ID and webhook type
   const matchingNodes = await Slack.find({
-    channel: channel,
+    channel: channelId,
     webhookType: webhookType,
   });
 
   if (matchingNodes.length === 0) {
-    console.log(`No matching Slack nodes found`);
+    console.log(`No matching Slack nodes found for channel ID: ${channelId}`);
     return { success: true, message: "No matching nodes" };
   }
 
@@ -111,10 +112,31 @@ export async function processSlackWebhook(event: SlackWebhookEvent) {
     try {
       console.log(`Executing flow for node ${node._id}`);
 
+      // Get user info to retrieve access token
+      const user = await User.findOne({ email: node.email });
+      if (!user) {
+        throw new Error("User not found");
+      }
+
+      const slackService = await AreaService.findOne({
+        userId: user._id,
+        type: "slack",
+      });
+
+      if (!slackService || !slackService.accessToken) {
+        throw new Error("Slack service not found or not authenticated");
+      }
+
+      const user_name = await fetch(`https://slack.com/api/users.info?user=${event.user}`, {
+        headers: {
+          Authorization: `Bearer ${slackService.accessToken}`
+        }
+      }).then(res => res.json()).then(data => data.user?.real_name || "unknown user");
+
       await executeFlowFromTrigger(FlowType.eventSlackMessage, node, {
-        channel: channel,
+        channel: channelId,
         content: event.text || "",
-        author: event.user || "",
+        author: user_name,
       });
 
       results.push({
@@ -146,7 +168,7 @@ export async function processSlackWebhook(event: SlackWebhookEvent) {
 
 export async function sendSlackMessage(
   email: string,
-  channel: string,
+  channelId: string,
   message: string
 ) {
   try {
@@ -166,30 +188,7 @@ export async function sendSlackMessage(
 
     const accessToken = slackService.accessToken;
 
-    // Find the channel ID from the channel name
-    const channelsResponse = await fetch(
-      "https://slack.com/api/conversations.list?types=public_channel,private_channel",
-      {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      }
-    );
-    const channelsData = await channelsResponse.json();
-
-    if (!channelsData.ok) {
-      throw new Error(`Failed to fetch channels: ${channelsData.error}`);
-    }
-
-    const channelObj = channelsData.channels.find(
-      (ch: { id: string; name: string }) => ch.name === channel
-    );
-
-    if (!channelObj) {
-      throw new Error(`Channel '${channel}' not found`);
-    }
-
-    // Send the message
+    // Send the message directly using the channel ID
     const response = await fetch("https://slack.com/api/chat.postMessage", {
       method: "POST",
       headers: {
@@ -197,7 +196,7 @@ export async function sendSlackMessage(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        channel: channelObj.id,
+        channel: channelId,
         text: message,
       }),
     });
@@ -208,7 +207,7 @@ export async function sendSlackMessage(
       throw new Error(`Failed to send message: ${data.error}`);
     }
 
-    console.log(`Slack message sent to channel ${channel}: ${message}`);
+    console.log(`Slack message sent to channel ${channelId}: ${message}`);
     return { success: true };
   } catch (error) {
     console.error("Error sending Slack message:", error);
