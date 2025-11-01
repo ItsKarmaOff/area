@@ -19,7 +19,7 @@ export const ServiceNames: Record<ServiceType, string> = {
   [ServiceType.google]: "Google",
   [ServiceType.x]: "X",
   [ServiceType.discord]: "Discord",
-  [ServiceType.microsoft]: "Microsoft",
+  [ServiceType.slack]: "Slack",
   [ServiceType.linkedin]: "LinkedIn",
   [ServiceType.github]: "GitHub",
   [ServiceType.gitlab]: "GitLab",
