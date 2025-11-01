@@ -7,6 +7,7 @@ export {
   ServiceNames,
 } from "./schemas/AreaServices";
 
+export type { IAdminStatistics, IAdminResponse } from "./schemas/AdminServices";
 export type { IAreaService, IAction } from "./schemas/AreaServices";
 export type {
   IFlow,

@@ -8,13 +8,22 @@ import { Route, Routes } from "react-router-dom";
 import ProtectedRoutes from "./ProtectedRoutes";
 import Workflow from "@/pages/user/workflows/workflow";
 import NotFound from "@/pages/notFound";
+import AdminDashboard from "@/pages/admin/dashboard";
+import AdminUsers from "@/pages/admin/users";
+import AdminWorkflows from "@/pages/admin/workflows";
 
 function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/user" element={<ProtectedRoutes roles={["basic"]} />}>
+      <Route path="/user" element={<ProtectedRoutes roles={["basic", "premium", "admin"]} />}>
         <Route path="dashboard" element={<Dashboard />} />
+      </Route>
+
+      <Route path="/admin/dashboard" element={<ProtectedRoutes roles={["admin"]} />}>
+        <Route index element={<AdminDashboard />} />
+        <Route path="users" element={<AdminUsers />} />
+        <Route path="workflows" element={<AdminWorkflows />} />
       </Route>
 
       <Route path="/login" element={<Login />} />
@@ -29,3 +38,4 @@ function AppRoutes() {
 }
 
 export default AppRoutes;
+
