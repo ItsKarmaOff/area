@@ -52,8 +52,8 @@ function AdminUsers() {
       toast.success("User deleted successfully");
       setDeleteUserId(null);
     },
-    onError: (error: any) => {
-      toast.error(error?.data?.message || "Failed to delete user");
+    onError: (error: Error) => {
+      toast.error(error?.message || "Failed to delete user");
     },
   });
 
@@ -67,8 +67,8 @@ function AdminUsers() {
       setEditingUserId(null);
       setEditingRole(null);
     },
-    onError: (error: any) => {
-      toast.error(error?.data?.message || "Failed to update user role");
+    onError: (error: Error) => {
+      toast.error(error?.message || "Failed to update user role");
     },
   });
 
