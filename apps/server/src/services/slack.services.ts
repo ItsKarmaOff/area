@@ -1,9 +1,10 @@
-import { FlowType, IAreaService } from "@repo/types";
+import { FlowType, IAreaService, INodeGitlab, INodeSlack } from "@repo/types";
 import qs from "querystring";
 import { Slack } from "../schemas/triggers.schema";
 import { executeFlowFromTrigger } from "./flows.services";
 import { AreaService } from "../schemas/areaServices.schema";
 import { User } from "../schemas/users.schema";
+import { Types } from "mongoose";
 
 export async function refreshAccessToken(refreshToken: string) {
   const url = `https://login.microsoftonline.com/common/oauth2/v2.0/token`;
@@ -94,6 +95,14 @@ export async function processSlackWebhook(event: SlackWebhookEvent) {
     `Looking for Slack nodes: channel=${channelId}, webhookType=${webhookType}`
   );
 
+  const node: INodeSlack = {
+    _id: new Types.ObjectId(),
+    flowId: new Types.ObjectId(),
+    email: "",
+    channel: channelId,
+    webhookType: webhookType,
+  };
+
   // Find nodes matching the channel ID and webhook type
   const matchingNodes = await Slack.find({
     channel: channelId,
@@ -105,69 +114,57 @@ export async function processSlackWebhook(event: SlackWebhookEvent) {
     return { success: true, message: "No matching nodes" };
   }
 
-  console.log(`Found ${matchingNodes.length} matching Slack node(s)`);
-
-  const results = [];
-  for (const node of matchingNodes) {
-    try {
-      console.log(`Executing flow for node ${node._id}`);
-
-      // Get user info to retrieve access token
-      const user = await User.findOne({ email: node.email });
-      if (!user) {
-        throw new Error("User not found");
-      }
-
-      const slackService = await AreaService.findOne({
-        userId: user._id,
-        type: "slack",
-      });
-
-      if (!slackService || !slackService.accessToken) {
-        throw new Error("Slack service not found or not authenticated");
-      }
-
-      const user_name = await fetch(
-        `https://slack.com/api/users.info?user=${event.user}`,
-        {
-          headers: {
-            Authorization: `Bearer ${slackService.accessToken}`,
-          },
-        }
-      )
-        .then((res) => res.json())
-        .then((data) => data.user?.real_name || "unknown user");
-
-      await executeFlowFromTrigger(FlowType.eventSlackMessage, node, {
-        channel: channelId,
-        content: event.text || "",
-        author: user_name,
-      });
-
-      results.push({
-        nodeId: node._id,
-        success: true,
-        message: "Flow executed",
-      });
-
-      console.log(`Successfully processed Slack event for node ${node._id}`);
-    } catch (error) {
-      console.error(
-        `Error processing Slack event for node ${node._id}:`,
-        error
-      );
-      results.push({
-        nodeId: node._id,
-        success: false,
-        error: error instanceof Error ? error.message : "Unknown error",
-      });
+  const matchingNode = matchingNodes[0];
+  try {
+    const user = await User.findOne({ email: matchingNode.email });
+    if (!user) {
+      throw new Error("User not found");
     }
+
+    const slackService = await AreaService.findOne({
+      userId: user._id,
+      type: "slack",
+    });
+
+    if (!slackService || !slackService.accessToken) {
+      throw new Error("Slack service not found or not authenticated");
+    }
+
+    const user_name = await fetch(
+      `https://slack.com/api/users.info?user=${event.user}`,
+      {
+        headers: {
+          Authorization: `Bearer ${slackService.accessToken}`,
+        },
+      }
+    )
+      .then((res) => res.json())
+      .then((data) => data.user?.real_name || "unknown user");
+
+    const channel_name = await fetch(
+      `https://slack.com/api/conversations.info?channel=${event.channel}`,
+      {
+        headers: {
+          Authorization: `Bearer ${slackService.accessToken}`,
+        },
+      }
+    )
+      .then((res) => res.json())
+      .then((data) => data.channel?.name || "unknown channel");
+
+    await executeFlowFromTrigger(FlowType.eventSlackMessage, node, {
+      channel: channel_name,
+      content: event.text || "",
+      author: user_name,
+    });
+
+    console.log(`Successfully processed Slack event for node ${node._id}`);
+  } catch (error) {
+    console.error(`Error processing Slack event for node ${node._id}:`, error);
   }
 
   return {
     success: true,
-    processedNodes: results.length,
-    results,
   };
 }
 
