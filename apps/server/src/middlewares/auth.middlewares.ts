@@ -50,3 +50,17 @@ export function getUserFromCookies(
     return res.status(401).json(errorF("Invalid token"));
   }
 }
+
+export function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  const user = req.user as IUser;
+
+  if (!user) {
+    return res.status(401).json(errorF("Not authenticated"));
+  }
+
+  if (user.role !== "admin") {
+    return res.status(403).json(errorF("Access denied. Admin role required."));
+  }
+
+  next();
+}

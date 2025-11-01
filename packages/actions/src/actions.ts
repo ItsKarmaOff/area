@@ -12,8 +12,10 @@ import {
   GitFork,
   GitPullRequest,
   Goal,
+  ListMusic,
   Mail,
   MessageSquare,
+  Music,
   Play,
   Rocket,
   Send,
@@ -374,6 +376,35 @@ export const gitlabActions: IAction[] = [
   },
 ];
 
+export const spotifyActions: IAction[] = [
+  {
+    service: ServiceType.spotify,
+    id: FlowType.newSpotifySavedTrack,
+    title: "SPOTIFY - New saved track",
+    description: "Triggered when a track is saved to your library",
+    method: HttpMethod.POST,
+    icon: Music,
+    type: ActionType.action,
+    variables: [
+      "triggered_at",
+      "track_name",
+      "track_artist",
+      "track_uri",
+      "track_id",
+    ],
+  },
+  {
+    service: ServiceType.spotify,
+    id: FlowType.addSpotifyTrackToPlaylist,
+    title: "SPOTIFY - Add track to playlist",
+    description: "Add a track to a Spotify playlist",
+    method: HttpMethod.POST,
+    icon: ListMusic,
+    type: ActionType.reaction,
+    variables: [],
+  },
+];
+
 export const actions: IAction[] = [
   ...triggerActions,
   ...sendGoogleActions,
@@ -382,4 +413,5 @@ export const actions: IAction[] = [
   ...discordActions,
   ...githubActions,
   ...gitlabActions,
+  ...spotifyActions,
 ];

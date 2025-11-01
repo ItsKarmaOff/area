@@ -29,7 +29,7 @@ function StackNavigation() {
     if (user) {
       // User is logged in, so logout
       await logout();
-      router.push('/');
+      router.replace('/');
     } else {
       // User is not logged in, so go to login
       router.push('/login');

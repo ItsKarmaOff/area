@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 
 export interface IEdge {
-  _id: Types.ObjectId;
+  _id?: Types.ObjectId;
   source: string;
   target: string;
 }
@@ -14,7 +14,7 @@ export interface INodePosition {
 export interface INodeExecutionError {
   message: string;
   timestamp: Date;
-  errorType: "network" | "validation" | "auth" | "api" | "unknown";
+  errorType: 'network' | 'validation' | 'auth' | 'api' | 'unknown' | 'skipped';
   httpStatus?: number;
   retryCount?: number;
 }
@@ -55,18 +55,21 @@ export enum FlowType {
   createGithubIssue = "createGithubIssue",
   runGithubWorkflow = "runGithubWorkflow",
   /* GitLab Nodes */
-  eventGitlabDeployment = "eventGitlabDeployment",
-  eventGitlabIssue = "eventGitlabIssue",
-  eventGitlabJob = "eventGitlabJob",
-  eventGitlabMergeRequest = "eventGitlabMergeRequest",
-  eventGitlabMilestone = "eventGitlabMilestone",
-  eventGitlabNote = "eventGitlabNote",
-  eventGitlabPipeline = "eventGitlabPipeline",
-  newGitlabPush = "newGitlabPush",
-  eventGitlabRelease = "eventGitlabRelease",
-  eventGitlabTag = "eventGitlabTag",
-  eventGitlabWikiPage = "eventGitlabWikiPage",
-  createGitlabIssue = "createGitlabIssue",
+  eventGitlabDeployment = 'eventGitlabDeployment',
+  eventGitlabIssue = 'eventGitlabIssue',
+  eventGitlabJob = 'eventGitlabJob',
+  eventGitlabMergeRequest = 'eventGitlabMergeRequest',
+  eventGitlabMilestone = 'eventGitlabMilestone',
+  eventGitlabNote = 'eventGitlabNote',
+  eventGitlabPipeline = 'eventGitlabPipeline',
+  newGitlabPush = 'newGitlabPush',
+  eventGitlabRelease = 'eventGitlabRelease',
+  eventGitlabTag = 'eventGitlabTag',
+  eventGitlabWikiPage = 'eventGitlabWikiPage',
+  createGitlabIssue = 'createGitlabIssue',
+  /* Spotify Nodes */
+  newSpotifySavedTrack = 'newSpotifySavedTrack',
+  addSpotifyTrackToPlaylist = 'addSpotifyTrackToPlaylist',
 }
 
 export interface IFlowVariables {

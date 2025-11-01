@@ -1,9 +1,9 @@
 import { ServiceType } from '~/types';
-import { useQuery } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
-import { Settings } from 'lucide-react-native';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Stack, useRouter, useFocusEffect } from 'expo-router';
+import { Settings, ArrowLeft } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { FlatList, View, ScrollView } from 'react-native';
+import { FlatList, View, ScrollView, TouchableOpacity, AppState } from 'react-native';
 import DashboardHeader from '~/components/dashboard/dashboardHeader';
 import ServiceCard from '~/components/dashboard/serviceCard';
 import { Text } from '~/components/ui/text';
@@ -11,15 +11,41 @@ import { useAuth } from '~/context/auth';
 import { areaServices } from '~/services/areaService';
 import { Container } from '~/components/Container';
 import FlowPanel from '~/components/dashboard/FlowPanel';
+import { useCallback, useEffect, useRef } from 'react';
 
 function Dashboard() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const appState = useRef(AppState.currentState);
 
   const { data } = useQuery({
     queryKey: ['services'],
     queryFn: () => areaServices.getServicesByUserId(user?._id.toString() || ''),
   });
+
+  // Refresh services when the screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      queryClient.invalidateQueries({ queryKey: ['services'] });
+    }, [queryClient])
+  );
+
+  // Refresh services when app comes back to foreground (after OAuth for example)
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
+        // App has come to the foreground
+        queryClient.invalidateQueries({ queryKey: ['services'] });
+      }
+      appState.current = nextAppState;
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [queryClient]);
 
   // Prepare data for FlatList
   const services = Object.keys(ServiceType).map((type) => {
@@ -48,7 +74,19 @@ function Dashboard() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Dashboard' }} />
+      <Stack.Screen
+        options={{
+          title: t('dashboard.header'),
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.replace('/')}
+              className="ml-4 p-2"
+              accessibilityLabel="Back to Home">
+              <ArrowLeft size={24} className="text-foreground" />
+            </TouchableOpacity>
+          ),
+        }}
+      />
       <Container>
         <ScrollView
           className="flex-1"

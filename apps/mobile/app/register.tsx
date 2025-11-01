@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { View, ScrollView } from 'react-native';
 import { Stack, useRouter, Link } from 'expo-router';
 import { registerUser, fetchSessionToken } from '~/services/auth';
@@ -22,7 +22,7 @@ interface RegisterData {
 
 export default function Register() {
   const router = useRouter();
-  const { refreshUser } = useAuth();
+  const { refreshUser, user } = useAuth();
   const [registerData, setRegisterData] = useState<RegisterData>({
     name: '',
     email: '',
@@ -30,6 +30,13 @@ export default function Register() {
     confirmPassword: '',
   });
   const [isLoading, setIsLoading] = useState(false);
+
+  // If user is already authenticated, redirect to dashboard
+  useEffect(() => {
+    if (user) {
+      router.replace('/dashboard');
+    }
+  }, [user, router]);
 
   const handleRegister = async () => {
     if (
@@ -75,7 +82,7 @@ export default function Register() {
       } catch {}
 
       try {
-        router.navigate('/');
+        router.replace('/dashboard');
       } catch {}
     } catch (err: any) {
       toast.error(err?.message || 'Registration failed');

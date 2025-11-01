@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 
 export interface IEdge {
-  _id: Types.ObjectId;
+  _id?: Types.ObjectId;
   source: string;
   target: string;
 }
@@ -14,7 +14,7 @@ export interface INodePosition {
 export interface INodeExecutionError {
   message: string;
   timestamp: Date;
-  errorType: "network" | "validation" | "auth" | "api" | "unknown";
+  errorType: "network" | "validation" | "auth" | "api" | "unknown" | "skipped";
   httpStatus?: number;
   retryCount?: number;
 }
@@ -67,6 +67,9 @@ export enum FlowType {
   eventGitlabTag = "eventGitlabTag",
   eventGitlabWikiPage = "eventGitlabWikiPage",
   createGitlabIssue = "createGitlabIssue",
+  /* Spotify Nodes */
+  newSpotifySavedTrack = "newSpotifySavedTrack",
+  addSpotifyTrackToPlaylist = "addSpotifyTrackToPlaylist",
 }
 
 export interface IFlowVariables {
@@ -84,6 +87,7 @@ export interface IFlowVariables {
   type?: string; // eventGitlabNote
   url?: string; // eventGitlabDeployment, eventGitlabIssue, eventGitlabMergeRequest, eventGitlabNote, eventGitlabPipeline, eventGitlabRelease, eventGitlabWikiPage
   retries?: number; // eventGitlabJob
+  track_uri?: string;
   source?: string; // eventGitlabMergeRequest, eventGitlabPipeline
   target?: string; // eventGitlabMergeRequest
   stages?: string[]; // eventGitlabPipeline

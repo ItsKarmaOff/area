@@ -22,6 +22,7 @@ import {
   Gitlab,
   Google,
   Slack,
+  Spotify,
   nodeModelMap,
 } from "../schemas/triggers.schema";
 import { User } from "../schemas/users.schema";
@@ -36,7 +37,9 @@ import {
   executeWorkflowDispatch,
 } from "../controllers/github.controllers";
 import { sendGoogleEmail } from "./google.services";
+import { addTrackToPlaylist } from "./spotify.services";
 import { replaceVariable } from "../utils/replaceVariable";
+import { findAllDescendants } from "../utils/graphUtils";
 
 export async function findAllFlows(): Promise<IFlow[] | null> {
   return Flow.find();
@@ -98,29 +101,9 @@ async function cleanupSpecializedData(
   nodeType: string,
   nodeId: string
 ): Promise<void> {
-  const cleanupMap = {
-    triggerSchedule: async () => await Cron.findOneAndDelete({ _id: nodeId }),
-    sendGoogleEmail: async () => await Google.findOneAndDelete({ _id: nodeId }),
-    receiveGoogleEmail: async () =>
-      await Google.findOneAndDelete({ _id: nodeId }),
-    sendDiscordMessage: async () =>
-      await Discord.findOneAndDelete({ _id: nodeId }),
-    newSlackMessage: async () => await Slack.findOneAndDelete({ _id: nodeId }),
-    eventSlackMessage: async () =>
-      await Slack.findOneAndDelete({ _id: nodeId }),
-    newGithubPush: async () =>
-      await GithubPush.findOneAndDelete({ _id: nodeId }),
-    createGithubFork: async () =>
-      await GithubFork.findOneAndDelete({ _id: nodeId }),
-    createGithubIssue: async () =>
-      await GithubCreateIssue.findOneAndDelete({ _id: nodeId }),
-    runGithubWorkflow: async () =>
-      await GithubRunWorkflow.findOneAndDelete({ _id: nodeId }),
-  };
-  const cleanupFn = cleanupMap[nodeType as keyof typeof cleanupMap];
-  if (cleanupFn) {
-    await cleanupFn();
-  }
+  const model = nodeModelMap[nodeType as FlowType];
+  if (!model) return;
+  await model.findOneAndDelete({ _id: nodeId });
 }
 
 export async function deleteNode(
@@ -130,12 +113,18 @@ export async function deleteNode(
 ): Promise<IFlowSchema | null> {
   try {
     const flow = await Flow.findOne({ _id: flowId, email });
-    if (!flow) return null;
+    if (!flow) {
+      console.error("Flow not found", flowId);
+      return null;
+    }
 
     const nodeToDelete = flow.nodes.find(
-      (node) => node._id?.toString() === nodeId
+      (node) => node.nodeId?.toString() === nodeId
     );
-    if (!nodeToDelete) return null;
+    if (!nodeToDelete) {
+      console.error("Node not found", nodeId);
+      return null;
+    }
     await cleanupSpecializedData(
       nodeToDelete.type,
       String(nodeToDelete.nodeId)
@@ -145,8 +134,10 @@ export async function deleteNode(
       { _id: flowId, email },
       {
         $pull: {
-          nodes: { _id: nodeId },
-          edges: { $or: [{ source: nodeId }, { target: nodeId }] },
+          nodes: { nodeId: nodeId },
+          edges: {
+            $or: [{ source: nodeToDelete._id }, { target: nodeToDelete._id }],
+          },
         },
       },
       { new: true }
@@ -174,18 +165,69 @@ export async function upsertFlowEdge(
   email: string,
   edge: IEdge
 ) {
-  const { _id, ...restEdge } = edge;
-  const r1 = await Flow.updateOne(
-    { _id: flowId, email, "edges.id": edge._id },
-    { $set: { "edges.$": restEdge } }
-  );
-  if (r1.modifiedCount > 0) return Flow.findById(flowId);
+  // Validation: Check if target node already has an incoming connection
+  // (Only applies to new edges, not updates)
+  const existingFlow = await Flow.findOne({ _id: flowId, email });
+  if (!existingFlow) return null;
+
+  // Check if this is an update by trying to find the edge by _id
+  let isUpdate = false;
+  let validObjectId: Types.ObjectId | null = null;
+
+  // Try to convert the _id to a valid ObjectId (only if provided)
+  if (edge._id) {
+    try {
+      if (Types.ObjectId.isValid(edge._id)) {
+        validObjectId = new Types.ObjectId(edge._id);
+        isUpdate = existingFlow.edges.some(
+          (e) => String(e._id) === String(validObjectId)
+        );
+      }
+    } catch (error) {
+      // Invalid ObjectId, treat as new edge
+      isUpdate = false;
+    }
+  }
+
+  if (!isUpdate) {
+    // This is a new edge, validate max 1 incoming connection
+    const targetHasIncomingConnection = existingFlow.edges.some(
+      (e) => e.target === edge.target
+    );
+    if (targetHasIncomingConnection) {
+      // Target already has an incoming connection, reject
+      console.log(
+        `Validation failed: Target node ${edge.target} already has an incoming connection`
+      );
+      return null;
+    }
+  }
+
+  // If it's an update and we have a valid ObjectId, try to update
+  if (isUpdate && validObjectId) {
+    const edgeToUpdate = {
+      _id: validObjectId,
+      source: edge.source,
+      target: edge.target,
+    };
+    const r1 = await Flow.updateOne(
+      { _id: flowId, email, "edges._id": validObjectId },
+      { $set: { "edges.$": edgeToUpdate } }
+    );
+    if (r1.modifiedCount > 0) return Flow.findById(flowId);
+  }
+
+  // If no update, push new edge (let MongoDB generate the _id)
+  const newEdge = {
+    source: edge.source,
+    target: edge.target,
+  };
   const r2 = await Flow.updateOne(
     { _id: flowId, email },
-    { $push: { edges: restEdge } }
+    { $push: { edges: newEdge } }
   );
   if (r2.modifiedCount > 0) return Flow.findById(flowId);
-  void _id;
+
   return null;
 }
 
@@ -241,7 +283,7 @@ async function recordNodeError(
   if (!flow) return;
 
   const node = flow.nodes.find(
-    (n) => n.nodeId.toString() === nodeId.toString()
+    (n) => n.nodeId && n.nodeId.toString() === nodeId.toString()
   );
   if (!node) return;
 
@@ -255,11 +297,12 @@ async function recordNodeError(
       | "validation"
       | "auth"
       | "api"
-      | "unknown",
+      | "unknown"
+      | "skipped",
     httpStatus: error.status,
     retryCount,
   };
-
+  flow.nodes = flow.nodes.filter((n) => n.nodeId);
   await flow.save();
   console.log(
     `Recorded error for node ${nodeId} in flow ${flowId}: ${error.type} - ${error.message}`
@@ -276,12 +319,38 @@ async function clearNodeError(
   );
 }
 
+async function recordSkippedNode(
+  flowId: Types.ObjectId,
+  nodeFlowId: Types.ObjectId,
+  reason: string
+): Promise<void> {
+  const flow = await Flow.findById(flowId);
+  if (!flow) return;
+
+  const node = flow.nodes.find(
+    (n) => n._id?.toString() === nodeFlowId.toString()
+  );
+  if (!node) return;
+
+  node.lastExecutionError = {
+    message: reason,
+    timestamp: new Date(),
+    errorType: "skipped",
+    retryCount: 0,
+  };
+
+  await flow.save();
+  console.log(
+    `Marked node ${nodeFlowId} as skipped in flow ${flowId}: ${reason}`
+  );
+}
+
 function categorizeError(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   error: any
 ): {
   message: string;
-  type: "network" | "validation" | "auth" | "api" | "unknown";
+  type: "network" | "validation" | "auth" | "api" | "unknown" | "skipped";
   status?: number;
 } {
   const message = error.message || error.error || "Unknown error occurred";
@@ -397,14 +466,50 @@ export async function executeFlowFromTrigger(
 
           console.log(`Executing node: ${node.type} (${node._id})`);
 
-          await executeNodeAction(flow, node, variables);
+          try {
+            await executeNodeAction(flow, node, variables);
 
-          const targets = nextBySource.get(currentId) ?? [];
-          queue.push(...targets);
+            // Add next nodes to queue
+            const targets = nextBySource.get(currentId) ?? [];
+            queue.push(...targets);
+          } catch (error) {
+            // Node execution failed
+            console.error(
+              `Node ${node.type} (${node._id}) failed, will skip its descendants`
+            );
+
+            // Find all descendants of this failed node and mark them as skipped immediately
+            const descendants = findAllDescendants(currentId, nextBySource);
+
+            console.log(
+              `Marking ${descendants.size} descendant nodes as skipped: ${Array.from(descendants).join(", ")}`
+            );
+
+            // Record each descendant as skipped in the database
+            for (const descendantId of Array.from(descendants)) {
+              const descendantNode = flow.nodes.find(
+                (n) => String(n._id) === descendantId
+              );
+              if (descendantNode) {
+                await recordSkippedNode(
+                  flow._id,
+                  descendantNode._id,
+                  `Previous node ${node.type} failed in the execution chain`
+                );
+                console.log(
+                  `Recorded skip for node ${descendantNode.type} (${descendantNode._id})`
+                );
+              }
+            }
+
+            // Continue with independent branches (don't add descendants to queue)
+            const targets = nextBySource.get(currentId) ?? [];
+            queue.push(...targets);
+          }
         }
 
         console.log(
-          `Flow ${flow.name} executed successfully for trigger ${node._id}`
+          `Flow ${flow.name} execution completed for trigger ${node._id}`
         );
       }
     }
@@ -689,6 +794,49 @@ async function executeNodeAction(
         break;
       }
 
+      case FlowType.addSpotifyTrackToPlaylist: {
+        const spotifyNode = await Spotify.findById(node.nodeId);
+        if (!spotifyNode || !spotifyNode.playlistId || !spotifyNode.email) {
+          console.log("Spotify node not configured, skipping");
+          return;
+        }
+
+        const user = await User.findOne({ email: spotifyNode.email });
+        if (!user) {
+          console.log("user not found");
+          return;
+        }
+
+        const spotifyService = await AreaService.findOne({
+          userId: user._id,
+          type: ServiceType.spotify,
+        });
+
+        if (!spotifyService || !spotifyService.accessToken) {
+          console.log("Spotify service not found");
+          return;
+        }
+
+        const trackUri = replaceVariable(
+          spotifyNode.trackUri || variables.track_uri || "",
+          variables
+        );
+
+        if (!trackUri) {
+          console.log("No track URI provided");
+          return;
+        }
+
+        await addTrackToPlaylist({
+          playlistId: spotifyNode.playlistId,
+          trackUri: trackUri,
+          accessToken: spotifyService.accessToken,
+        });
+
+        console.log(`Track added to playlist ${spotifyNode.playlistId}`);
+        break;
+      }
+
       /* Actions */
       default:
         console.log(`Action node triggered of type: ${node.type}`);
@@ -699,7 +847,10 @@ async function executeNodeAction(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     // Categorize and record the error
+    console.log("!!!!!!!!!!!!!!!!!!!!!!!!!");
+    console.log(node);
     const errorDetails = categorizeError(error);
+    console.log(errorDetails);
     await recordNodeError(flow._id, node.nodeId, errorDetails);
 
     console.error(
@@ -707,10 +858,7 @@ async function executeNodeAction(
       errorDetails
     );
 
-    // Rethrow if auth error (requires user intervention)
-    if (errorDetails.type === "auth") {
-      throw error;
-    }
-    // Otherwise log and continue (flow continues to next node)
+    // Rethrow all errors to stop the flow chain
+    throw error;
   }
 }

@@ -25,14 +25,20 @@ export function RegisterForm({
       setConfirmPasswordError("Passwords are not the same!");
       return;
     }
+    setConfirmPasswordError(undefined);
     mutation.mutate(registerData);
   }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleConfirmPassword();
+  };
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardContent>
-          <form>
+          <form onSubmit={handleSubmit}>
             <div className="grid gap-6">
               <div className="flex justify-center">
                 <span className="bg-card text-black text-xl relative z-10 px-2">
@@ -89,11 +95,6 @@ export function RegisterForm({
                     required
                     placeholder="password"
                   />
-                  {mutation.isError && (
-                    <p className="flex justify-center text-red-600">
-                      {mutation.error.message}
-                    </p>
-                  )}
                 </div>
 
                 <div className="grid gap-3">
@@ -117,20 +118,10 @@ export function RegisterForm({
                     <p className="flex justify-center text-red-600">
                       {confirmPasswordError}
                     </p>
-                  ) : mutation.isError ? (
-                    <p className="flex justify-center text-red-600">
-                      {mutation.error.message}
-                    </p>
                   ) : null}
                 </div>
 
-                <Button
-                  onClick={() => {
-                    handleConfirmPassword();
-                  }}
-                  type="button"
-                  className="w-full"
-                >
+                <Button type="submit" className="w-full">
                   Register
                 </Button>
               </div>

@@ -9,7 +9,11 @@ import { IAreaService, IUser, ServiceType, ITokenResponse, ISlackOAuthResponse }
 import { User } from "../schemas/users.schema";
 import jwt from "jsonwebtoken";
 import { google } from "googleapis";
-import { OAuth2Client } from "google-auth-library";
+import { Credentials, OAuth2Client } from "google-auth-library";
+
+interface ExtendedCredentials extends Credentials {
+  refresh_token_expires_in?: number;
+}
 
 export async function listServices(req: Request, res: Response) {
   const services = await srvc.findAllServices();
@@ -369,6 +373,48 @@ async function consentToGitLab(req: AuthenticatedRequest, res: Response) {
   }
 }
 
+async function consentToSpotify(req: AuthenticatedRequest, res: Response) {
+  try {
+    const user: IUser = req.user;
+    const redirect_uri = `${process.env.SERVER_PUBLIC_URL}/services/spotify/callback`;
+
+    if (!process.env.JWT_SECRET) {
+      console.error("JWT_SECRET is not defined in environment variables");
+      return res.status(500).json(errorF("Server configuration error"));
+    }
+
+    const state = jwt.sign(
+      { userId: user._id, type: req.body.type },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "10m",
+      }
+    );
+
+    const scopes = [
+      "user-library-read",
+      "playlist-modify-public",
+      "playlist-modify-private",
+    ].join(" ");
+
+    const params = new URLSearchParams({
+      client_id: process.env.VITE_SPOTIFY_CLIENT_ID!,
+      redirect_uri: redirect_uri,
+      response_type: "code",
+      scope: scopes,
+      state,
+    });
+
+    const url = `https://accounts.spotify.com/authorize?${params.toString()}`;
+    return res.json({ url: url });
+  } catch (error) {
+    console.error("Error in consentToSpotify:", error);
+    return res
+      .status(500)
+      .json(errorF("Failed to generate Spotify consent URL"));
+  }
+}
+
 export async function thirdServicesUrl(
   req: AuthenticatedRequest,
   res: Response
@@ -391,6 +437,8 @@ export async function thirdServicesUrl(
     return consentToDiscord(req, res);
   } else if (provider == "gitlab") {
     return consentToGitLab(req, res);
+  } else if (provider == "spotify") {
+    return consentToSpotify(req, res);
   } else {
     return res
       .status(500)
@@ -613,7 +661,8 @@ async function linkGoogleService(req: Request, res: Response) {
     process.env.VITE_GOOGLE_SERVER_SECRET!,
     redirect_uri
   );
-  const { tokens } = await oAuth2Client.getToken(code);
+  const { tokens }: { tokens: ExtendedCredentials } =
+    await oAuth2Client.getToken(code);
   if (!tokens.access_token) {
     return res.status(400).json("A token error occurred");
   }
@@ -623,7 +672,12 @@ async function linkGoogleService(req: Request, res: Response) {
       type: ServiceType.google,
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token || null,
-      expiresIn: new Date(Date.now() + tokens.expiry_date! * 1000),
+      expiresIn: new Date(
+        Date.now() +
+          (tokens?.refresh_token_expires_in
+            ? tokens.refresh_token_expires_in * 1000
+            : 3600 * 1000)
+      ),
     });
 
     if (type === "mobile") {
@@ -809,6 +863,69 @@ async function linkGitLabService(req: Request, res: Response) {
   }
 }
 
+async function linkSpotifyService(req: Request, res: Response) {
+  const code = req.query.code as string;
+  const state = req.query.state as string;
+  if (!code || !state) {
+    return res.status(400).json(errorF("code or state is missing."));
+  }
+  let payload;
+  try {
+    payload = jwt.verify(state, process.env.JWT_SECRET!);
+  } catch (err) {
+    return res.status(400).json(errorF("Invalid state"));
+  }
+  const user_id = (payload as jwt.JwtPayload).userId;
+  const type = (payload as jwt.JwtPayload).type;
+  if (!(await u_srvc.findUsersById(user_id))) {
+    return res.status(400).json(errorF("User in payload doesn't exist."));
+  }
+
+  const authHeader = Buffer.from(
+    `${process.env.VITE_SPOTIFY_CLIENT_ID}:${process.env.VITE_SPOTIFY_CLIENT_SECRET}`
+  ).toString("base64");
+
+  const params = new URLSearchParams({
+    grant_type: "authorization_code",
+    code,
+    redirect_uri: `${process.env.SERVER_PUBLIC_URL}/services/spotify/callback`,
+  });
+
+  const response = await fetch(`https://accounts.spotify.com/api/token`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Authorization: `Basic ${authHeader}`,
+    },
+    body: params,
+  });
+
+  const tokens: ITokenResponse = await response.json();
+
+  if ("error" in tokens) {
+    console.error("Spotify token error:", tokens);
+    return res.status(400).json(errorF(tokens.error_description));
+  }
+
+  try {
+    await srvc.createService({
+      userId: user_id,
+      type: ServiceType.spotify,
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token || null,
+      expiresIn: new Date(Date.now() + tokens.expires_in! * 1000),
+    });
+
+    if (type === "mobile") {
+      return res.redirect("area://dashboard?connected=spotify");
+    }
+    return res.redirect(`${process.env.WEB_URL}/user/dashboard`);
+  } catch (error) {
+    console.error("Spotify OAuth error:", error);
+    return res.status(500).json(errorF("Failed to exchange code for tokens"));
+  }
+}
+
 export async function thirdServicesCallback(req: Request, res: Response) {
   const { provider } = req.params;
   if (!provider) {
@@ -829,6 +946,8 @@ export async function thirdServicesCallback(req: Request, res: Response) {
     return linkDiscordService(req, res);
   } else if (provider == "gitlab") {
     return linkGitLabService(req, res);
+  } else if (provider == "spotify") {
+    return linkSpotifyService(req, res);
   } else {
     return res
       .status(500)
@@ -916,6 +1035,37 @@ export async function thirdServiceInformations(req: Request, res: Response) {
       return res
         .status(500)
         .json(errorF("Failed to fetch Google user information"));
+    }
+  }
+
+  if (provider == "spotify") {
+    const spotify_service = services.filter(
+      (ser) => ser.type == ServiceType.spotify
+    );
+    if (spotify_service.length == 0) {
+      return res
+        .status(401)
+        .json(errorF("No spotify services linked to the user."));
+    }
+
+    try {
+      const response = await fetch("https://api.spotify.com/v1/me", {
+        headers: {
+          Authorization: `Bearer ${spotify_service[0].accessToken}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Token invalide ou expiré");
+      }
+
+      const userInfo = await response.json();
+      return res.status(200).json(userInfo);
+    } catch (error) {
+      console.error("Error fetching Spotify user info:", error);
+      return res
+        .status(500)
+        .json(errorF("Failed to fetch Spotify user information"));
     }
   }
 

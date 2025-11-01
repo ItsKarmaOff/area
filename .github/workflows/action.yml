@@ -4,6 +4,10 @@ name: Area
 on: [push, pull_request]
 
 #env:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref_name }}
+  cancel-in-progress: true
 ###############################################################################
 
 
@@ -19,6 +23,8 @@ jobs:
         steps:
             - name: Checkout
               uses: actions/checkout@v4.1.1
+              with:
+                fetch-depth: 0
 
             - name: Launch commit name checker
               run: |
@@ -35,16 +41,27 @@ jobs:
         #################### STEPS ############################################
         steps:
             - name: Checkout repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@v4.1.1
+              with:
+                fetch-depth: 0
 
             - name: Set up pnpm
               uses: pnpm/action-setup@v4
-              with:
-                version: 8.15.6
             - name: Set up Node.js
               uses: actions/setup-node@v4
               with:
                 node-version: 22.19.0
+            - name: Configure PNPM store
+              run: |
+                pnpm config set store-dir ~/.pnpm-store
+                # mkdir -p ~/.pnpm-store
+            - name: Cache pnpm store
+              uses: actions/cache@v4
+              with:
+                path: ~/.pnpm-store
+                key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+                restore-keys: |
+                  ${{ runner.os }}-pnpm-
             - name: Install dependencies
               run: |
                 pnpm install
@@ -58,25 +75,7 @@ jobs:
                 cd apps/mobile
                 pnpm run lint
                 echo "::notice title=Compilation:: Compilation completed successfully."
-            
 
-            - name: Configure branch for push
-              run: |
-                # Ensure local branch is force-synced with remote to avoid push conflicts
-                echo "Syncing local branch with remote branch (force)"
-                # Determine branch robustly: prefer GITHUB_HEAD_REF (PR), otherwise strip refs/heads/ from GITHUB_REF (push).
-                # If still empty, fallback to the remote's default branch (origin/HEAD).
-                BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}"
-                if [ -z "$BRANCH" ]; then
-                    echo "Branch not found in environment; detecting remote default branch"
-                    git fetch origin --no-tags --prune || true
-                    BRANCH=$(git remote show origin | awk -F': ' '/HEAD branch/ {print $2; exit}')
-                fi
-                echo "Detected branch: ${BRANCH:-<none>}"
-                # Ensure we have a local branch to avoid detached HEAD: create/update local branch and align to origin/<branch>
-                git fetch origin "$BRANCH" || git fetch --all
-                git checkout -B "$BRANCH"
-                git reset --hard "origin/$BRANCH" || git reset --hard origin/HEAD
             - name: Configure Git
               run: |
                 git config --global user.email "action@github.com"
@@ -85,6 +84,7 @@ jobs:
                 git config --global push.autoSetupRemote true
             - name: Commit and push
               run: |
+                git status
                 git add -u
                 (git commit -m "STYLE: reformat the code" && git push && echo "::notice title=Reformatting:: Code reformatted and pushed successfully.") || echo "::notice title=Reformatting:: The code is already formatted."
               env:
@@ -100,19 +100,45 @@ jobs:
         #################### STEPS ############################################
         steps:
             - name: Checkout repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@v4.1.1
+              with:
+                fetch-depth: 0
+
+            - name: Get changed files
+              id: changed_files
+              run: |
+                {
+                  echo 'files<<EOF'
+                  git diff --name-only HEAD~1 HEAD | grep '^apps/mobile/' || true
+                  echo 'EOF'
+                } >> $GITHUB_OUTPUT
 
             - name: Set up Node.js
+              if: steps.changed_files.outputs.files != ''
               uses: actions/setup-node@v4
               with:
                 node-version: 22.19.0
+            - name: Cache npm (mobile)
+              if: steps.changed_files.outputs.files != ''
+              uses: actions/cache@v4
+              env:
+                cache-name: cache-node-modules
+              with:
+                path: ~/.npm
+                key: ${{ runner.os }}-npm-${{ env.cache-name }}-${{ hashFiles('apps/mobile/package-lock.json') }}
+                restore-keys: |
+                  ${{ runner.os }}-npm-${{ env.cache-name }}-
+                  ${{ runner.os }}-npm-
+                  ${{ runner.os }}-
 
             - name: Install dependencies
+              if: steps.changed_files.outputs.files != ''
               run: |
                 cd apps/mobile
                 npm install
 
             - name: Create .env from GitHub Secret
+              if: steps.changed_files.outputs.files != ''
               run: |
                 echo "Creating apps/mobile/.env from secret"
                 mkdir -p apps/mobile
@@ -123,15 +149,37 @@ jobs:
               env:
                 MOBILE_ENV: ${{ secrets.MOBILE_ENV }}
 
+            - name: Cache Gradle
+              if: steps.changed_files.outputs.files != ''
+              uses: actions/cache@v4
+              with:
+                path: |
+                  ~/.gradle/caches
+                  ~/.gradle/wrapper
+                key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+                restore-keys: |
+                  ${{ runner.os }}-gradle-
             - name: Pre build the mobile app
+              if: steps.changed_files.outputs.files != ''
               run: |
                 cd apps/mobile
                 npm run prebuild
-            - name: Build Docker image
+
+            - name: Set up Docker Buildx
+              if: steps.changed_files.outputs.files != ''
+              uses: docker/setup-buildx-action@v3
+              with:
+                driver: docker-container
+            - name: Build Docker image with cache
+              if: steps.changed_files.outputs.files != ''
               run: |
                 cd apps/mobile
-                docker build -t mobile-build .
+                docker build \
+                  --cache-from=type=gha \
+                  --cache-to=type=gha,mode=max \
+                  -t mobile-build .
             - name: Run mobile build container
+              if: steps.changed_files.outputs.files != ''
               run: |
                 set -euo pipefail
                 cd apps/mobile
@@ -140,11 +188,17 @@ jobs:
                 docker run --rm --env-file .env -v "$(pwd)/out:/out" -e NO_SERVE=1 mobile-build
 
             - name: Upload APK artifact
+              if: steps.changed_files.outputs.files != '' && success() && always()
               uses: actions/upload-artifact@v4
               with:
                 name: mobile-apk
                 path: apps/mobile/out/*.apk
                 overwrite: true
+
+            - name: Clean Docker cache
+              if: steps.changed_files.outputs.files != '' &&  always()
+              run: |
+                docker builder prune -af || true
     ###########################################################################
 
 ###############################################################################

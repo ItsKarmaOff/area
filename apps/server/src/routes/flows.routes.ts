@@ -19,8 +19,8 @@ r.put(
   mdw.getUserFromCookies,
   withAuth(ctrl.updateFlowEdgeUpsert)
 );
-r.put(
-  "/:id/edge/:edgeId/delete",
+r.delete(
+  "/:id/edge/:edgeId",
   mdw.getUserFromCookies,
   withAuth(ctrl.deleteFlowEdge)
 );
@@ -29,7 +29,11 @@ r.put(
   mdw.getUserFromCookies,
   withAuth(ctrl.updateFlowPosition)
 );
-r.put("/:id/node/:nodeId", mdw.getUserFromCookies, withAuth(ctrl.deleteNode));
+r.delete(
+  "/:id/node/:nodeId",
+  mdw.getUserFromCookies,
+  withAuth(ctrl.deleteNode)
+);
 
 r.delete("/:id", mdw.getUserFromCookies, withAuth(ctrl.deleteFlow));
 

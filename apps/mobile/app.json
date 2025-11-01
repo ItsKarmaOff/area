@@ -52,7 +52,16 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "softwareKeyboardLayoutMode": "pan"
+      "softwareKeyboardLayoutMode": "pan",
+      "androidStatusBar": {
+        "translucent": false,
+        "backgroundColor": "#ffffff"
+      },
+      "androidNavigationBar": {
+        "visible": "sticky-immersive",
+        "barStyle": "light-content",
+        "backgroundColor": "#ffffff"
+      }
     },
     "extra": {
       "router": {},

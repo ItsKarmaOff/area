@@ -1,7 +1,13 @@
 export { UserRole } from "./schemas/Users";
 export type { IUser, IOauthProvider } from "./schemas/Users";
-export { ServiceType, HttpMethod, ActionType } from "./schemas/AreaServices";
+export {
+  ServiceType,
+  HttpMethod,
+  ActionType,
+  ServiceNames,
+} from "./schemas/AreaServices";
 
+export type { IAdminStatistics, IAdminResponse } from "./schemas/AdminServices";
 export type { IAreaService, IAction } from "./schemas/AreaServices";
 export type {
   IFlow,
@@ -25,6 +31,7 @@ export type {
   INodeGithubCreateIssue,
   INodeGithubRunWorkflow,
   INodeGitlab,
+  INodeSpotify,
 } from "./schemas/Triggers";
 export { IntervalType, GitlabWebhookType } from "./schemas/Triggers";
 export type {

@@ -7,8 +7,8 @@ import {
   Dimensions,
   Platform,
   Text,
-  KeyboardAvoidingView,
   ScrollView,
+  Keyboard,
 } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -30,11 +30,33 @@ export const InputFocusModal = () => {
   const insets = useSafeAreaInsets();
   const inputRef = useRef<TextInput>(null);
   const { isScrollable, onContentSizeChange, onLayout } = useScrollIndicator();
+  const scrollViewRef = useRef<ScrollView>(null);
 
   const translateY = useSharedValue(SCREEN_HEIGHT);
   const backdropOpacity = useSharedValue(0);
 
   const [localValue, setLocalValue] = React.useState('');
+  const [keyboardHeight, setKeyboardHeight] = React.useState(0);
+
+  useEffect(() => {
+    const keyboardWillShowListener = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (e) => {
+        setKeyboardHeight(e.endCoordinates.height);
+      }
+    );
+    const keyboardWillHideListener = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        setKeyboardHeight(0);
+      }
+    );
+
+    return () => {
+      keyboardWillShowListener.remove();
+      keyboardWillHideListener.remove();
+    };
+  }, []);
 
   useEffect(() => {
     if (currentField) {
@@ -114,27 +136,28 @@ export const InputFocusModal = () => {
           style={[
             {
               position: 'absolute',
-              bottom: 0,
+              bottom: keyboardHeight, // Le modal monte avec le clavier
               left: 0,
               right: 0,
               maxHeight: MAX_MODAL_HEIGHT,
               backgroundColor: '#fff',
               borderTopLeftRadius: 20,
               borderTopRightRadius: 20,
+              // Ajouter un padding pour éviter que le contenu passe sous la barre de navigation Android
+              paddingBottom: Platform.OS === 'android' ? Math.max(insets.bottom, 20) : 0,
             },
             animatedModalStyle,
           ]}>
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={{ flex: 1 }}>
+          <View style={{ flex: 1 }}>
             <ScrollView
+              ref={scrollViewRef}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={true}
               onContentSizeChange={onContentSizeChange}
               onLayout={onLayout}
               contentContainerStyle={{
-                paddingTop: insets.top + 20,
-                paddingBottom: Platform.OS === 'ios' ? insets.bottom + 20 : 20,
+                paddingTop: 20,
+                paddingBottom: Platform.OS === 'android' ? 20 : insets.bottom + 20,
               }}>
               {/* Header */}
               <View className="mb-6 flex-row items-center justify-between px-6">
@@ -186,7 +209,7 @@ export const InputFocusModal = () => {
               </View>
             </ScrollView>
             <ScrollIndicator isScrollable={isScrollable} />
-          </KeyboardAvoidingView>
+          </View>
         </Animated.View>
       </View>
     </Modal>

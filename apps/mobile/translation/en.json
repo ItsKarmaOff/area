@@ -123,6 +123,7 @@
       }
     },
     "cta": {
+      "goToDashboard": "Go to Dashboard",
       "getStarted": "Get Started",
       "login": "Sign In",
       "learnMore": "Learn More"

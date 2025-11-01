@@ -107,3 +107,12 @@ export interface INodeGitlab {
   issueTitle?: string;
   issueDescription?: string;
 }
+
+export interface INodeSpotify {
+  _id: Types.ObjectId;
+  flowId: Types.ObjectId;
+  email: string;
+
+  playlistId?: string;
+  trackUri?: string;
+}

@@ -9,6 +9,7 @@ import {
   INodeGithubRunWorkflow,
   INodeGitlab,
   INodeSlack,
+  INodeSpotify,
   GitlabWebhookType,
   FlowType,
 } from "@repo/types";
@@ -146,8 +147,15 @@ export const GitlabSchema = new mongoose.Schema({
 export const Gitlab = model<INodeGitlab & Document>("Gitlab", GitlabSchema);
 export type IGitlabSchema = InferSchemaType<typeof GitlabSchema>;
 
+export const SpotifySchema = new mongoose.Schema({
+  email: { type: String, required: true },
+  flowId: { type: Types.ObjectId, required: true },
+  playlistId: { type: String, required: false },
+  trackUri: { type: String, required: false },
+});
 
-
+export const Spotify = model<INodeSpotify & Document>("Spotify", SpotifySchema);
+export type ISpotifySchema = InferSchemaType<typeof SpotifySchema>;
 
 export type AnyNodeDocument =
   | INodeCron
@@ -156,7 +164,10 @@ export type AnyNodeDocument =
   | INodeDiscord
   | INodeNewGithubPush
   | INodeGithubFork
-  | INodeGitlab;
+  | INodeGithubCreateIssue
+  | INodeGithubRunWorkflow
+  | INodeGitlab
+  | INodeSpotify;
 
 export const nodeModelMap: Record<
   FlowType,
@@ -229,6 +240,12 @@ export const nodeModelMap: Record<
     AnyNodeDocument & Document
   >,
   [FlowType.createGitlabIssue]: Gitlab as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.newSpotifySavedTrack]: Spotify as unknown as mongoose.Model<
+    AnyNodeDocument & Document
+  >,
+  [FlowType.addSpotifyTrackToPlaylist]: Spotify as unknown as mongoose.Model<
     AnyNodeDocument & Document
   >,
 };

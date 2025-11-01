@@ -11,6 +11,7 @@ export enum ServiceType {
   linkedin = "linkedin",
   github = "github",
   gitlab = "gitlab",
+  spotify = 'spotify',
 }
 
 export enum HttpMethod {

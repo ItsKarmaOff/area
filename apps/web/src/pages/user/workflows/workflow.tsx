@@ -1,7 +1,6 @@
 import { NoNodes } from "@/components/NoNodes";
 import { SideBar } from "@/components/workflow/SideBar";
 import { Switch } from "@/components/ui/switch";
-import { ScheduleNode } from "@/components/workflow/Schedule";
 import { ErrorPanel } from "@/components/workflow/ErrorPanel";
 import { SendGoogleEmail } from "@/components/workflow/SendGoogleEmail";
 import { ReceiveGoogleEmail } from "@/components/workflow/ReceiveGoogleEmail";
@@ -14,7 +13,13 @@ import {
   upsertFlowEdge,
   toggleFlowActive,
 } from "@/services/flows/flows";
-import { IEdge, IFlow, INodePosition, INodes } from "@repo/types";
+import {
+  IEdge,
+  IFlow,
+  INodeExecutionError,
+  INodePosition,
+  INodes,
+} from "@repo/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ReactFlow,
@@ -44,14 +49,18 @@ import CreateGithubFork from "@/components/workflow/CreateGithubFork";
 import CreateGithubIssue from "@/components/workflow/CreateGithubIssue";
 import RunGithubWorkflow from "@/components/workflow/RunGithubWorkflow";
 import GitlabAction from "@/components/workflow/GitlabAction";
-import createGitlabIssue from "@/components/workflow/CreateGitlabIssue";
-import { Types } from "mongoose";
+import CreateGitlabIssue from "@/components/workflow/CreateGitlabIssue";
+import { NewSpotifySavedTrack } from "@/components/workflow/NewSpotifySavedTrack";
+import { AddSpotifyTrackToPlaylist } from "@/components/workflow/AddSpotifyTrackToPlaylist";
 import SlackActions from "@/components/workflow/SlackActions";
+import TriggerSchedule from "@/components/workflow/TriggerSchedule";
+import * as mongoose from "mongoose";
 
 type FlowNodeData = {
-  label: string;
+  flowId?: string;
   nodeId?: string;
-  lastExecutionError?: import("@repo/types").INodeExecutionError | null;
+  type?: string;
+  lastExecutionError?: INodeExecutionError | null;
   onErrorClick?: (nodeId: string) => void;
 };
 type FlowNode = Node<FlowNodeData>;
@@ -61,7 +70,7 @@ const initialNodes: FlowNode[] = [];
 const initialEdges: FlowEdge[] = [];
 
 const nodeTypes: NodeTypes = {
-  triggerSchedule: ScheduleNode,
+  triggerSchedule: TriggerSchedule,
   sendGoogleEmail: SendGoogleEmail,
   receiveGoogleEmail: ReceiveGoogleEmail,
   eventSlackMessage: SlackActions,
@@ -83,7 +92,9 @@ const nodeTypes: NodeTypes = {
   eventGitlabRelease: GitlabAction,
   eventGitlabTag: GitlabAction,
   eventGitlabWikiPage: GitlabAction,
-  createGitlabIssue: createGitlabIssue,
+  createGitlabIssue: CreateGitlabIssue,
+  newSpotifySavedTrack: NewSpotifySavedTrack,
+  addSpotifyTrackToPlaylist: AddSpotifyTrackToPlaylist,
 };
 
 function Workflow() {
@@ -93,6 +104,7 @@ function Workflow() {
   const [highlightedErrorNodeId, setHighlightedErrorNodeId] = useState<
     string | null
   >(null);
+  const [canvasHeight, setCanvasHeight] = useState("100vh");
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const flowId = searchParams.get("id");
@@ -104,6 +116,25 @@ function Workflow() {
     setTimeout(() => {
       setHighlightedErrorNodeId(null);
     }, 3000);
+  }, []);
+
+  // Calculate canvas height dynamically based on navbar height
+  useEffect(() => {
+    const calculateCanvasHeight = () => {
+      const navbar = document.querySelector("nav");
+      if (navbar) {
+        const navbarHeight = navbar.getBoundingClientRect().height;
+        setCanvasHeight(`calc(100vh - ${navbarHeight}px)`);
+      }
+    };
+
+    // Calculate on mount
+    calculateCanvasHeight();
+
+    // Recalculate on resize in case navbar height changes
+    window.addEventListener("resize", calculateCanvasHeight);
+
+    return () => window.removeEventListener("resize", calculateCanvasHeight);
   }, []);
 
   useEffect(() => {
@@ -130,8 +161,9 @@ function Workflow() {
         id: String(node._id),
         type: node.type,
         data: {
-          label: node.label,
+          flowId: flowId ?? undefined,
           nodeId: String(node.nodeId),
+          type: node.label,
           lastExecutionError: node.lastExecutionError,
           onErrorClick: handleErrorClick,
         },
@@ -241,7 +273,7 @@ function Workflow() {
       if (first)
         mutationDeleteNode.mutate({
           flowId: flowId,
-          nodeId: first.id,
+          nodeId: first.data.nodeId || first.id,
         });
     },
     [mutationDeleteNode]
@@ -273,23 +305,38 @@ function Workflow() {
   const onConnect = useCallback(
     (params: Connection) => {
       if (!flowId) return;
-      const id =
-        typeof crypto !== "undefined" && "randomUUID" in crypto
-          ? crypto.randomUUID()
-          : `e-${Date.now()}`;
-      setEdges((eds) => addEdge({ id, ...params }, eds));
+
+      // Validation: Target node can only have 1 incoming connection
+      if (params.target) {
+        const targetHasIncomingConnection = edges.some(
+          (edge) => edge.target === params.target
+        );
+        if (targetHasIncomingConnection) {
+          const existingSourceNode = nodes.find(
+            (n) =>
+              n.id === edges.find((e) => e.target === params.target)?.source
+          );
+          toast.error(
+            `Target node already has an incoming connection from "${existingSourceNode?.data?.type || "another node"}". Maximum 1 incoming connection allowed.`
+          );
+          return;
+        }
+      }
+
+      const id = new mongoose.Types.ObjectId();
+      setEdges((eds) => addEdge({ id: id.toString(), ...params }, eds));
       if (params.source) {
         mutationUpsertEdge.mutate({
           sourceFlowId: flowId,
           edge: {
-            _id: id as unknown as Types.ObjectId,
+            _id: id,
             source: String(params.source),
             target: String(params.target),
           },
         });
       }
     },
-    [setEdges, mutationUpsertEdge]
+    [setEdges, mutationUpsertEdge, edges, nodes, flowId]
   );
 
   function handleNewNodes(id: string) {
@@ -303,7 +350,8 @@ function Workflow() {
   }
 
   return (
-    <div className="w-screen h-screen relative">
+    //<div className="h-[90vh] relative">
+    <div className="w-screen relative" style={{ height: canvasHeight }}>
       <div className="absolute inset-0">
         <ReactFlow
           nodes={nodes}
