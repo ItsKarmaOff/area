@@ -1048,6 +1048,13 @@ export async function thirdServiceInformations(req: Request, res: Response) {
 
     try {
       const userInfo = await getSpotifyUser(spotify_service[0].accessToken);
+      if (userInfo.error) {
+        const newAccessToken = await updateSpotifyServiceToken(
+          spotify_service[0]
+        );
+        const updatedUserInfo = await getSpotifyUser(newAccessToken);
+        return res.status(200).json(updatedUserInfo);
+      }
       return res.status(200).json(userInfo);
     } catch (error) {
       console.error("Error fetching Spotify user info:", error);
@@ -1105,29 +1112,78 @@ async function getSpotifyUser(accessToken: string) {
       Authorization: `Bearer ${accessToken}`,
     },
   });
-
-  if (!response.ok) {
-    throw new Error("Invalid or expired token");
-  }
   return response.json();
 }
 
 async function updateUserNewServiceToken(service: IAreaService) {
   if (service.type === ServiceType.google) {
-    const oAuth2Client = new OAuth2Client(
-      process.env.VITE_GOOGLE_CLIENT_ID!,
-      process.env.VITE_GOOGLE_SERVER_SECRET!
-    );
-    oAuth2Client.setCredentials({
-      refresh_token: service.refreshToken!,
-    });
-    const { token } = await oAuth2Client.getAccessToken();
-    if (token)
-      await srvc.updateServiceById(service._id.toString(), {
-        accessToken: token,
-      });
-    const userInfo = await getGoogleUser(token!);
-    return userInfo;
+    return updateGoogleServiceToken(service);
   }
   throw new Error("Service type not supported for token refresh");
+}
+
+async function updateGoogleServiceToken(service: IAreaService) {
+  if (service.type !== ServiceType.google) {
+    throw new Error("Service is not Google");
+  }
+  if (!service.refreshToken) {
+    throw new Error("No refresh token available");
+  }
+
+  const oAuth2Client = new OAuth2Client(
+    process.env.VITE_GOOGLE_CLIENT_ID!,
+    process.env.VITE_GOOGLE_SERVER_SECRET!
+  );
+  oAuth2Client.setCredentials({
+    refresh_token: service.refreshToken!,
+  });
+  const { token } = await oAuth2Client.getAccessToken();
+  if (token)
+    await srvc.updateServiceById(service._id.toString(), {
+      accessToken: token,
+    });
+  const userInfo = await getGoogleUser(token!);
+  return userInfo;
+}
+
+export async function updateSpotifyServiceToken(service: IAreaService) {
+  if (service.type !== ServiceType.spotify) {
+    throw new Error("Service is not Spotify");
+  }
+  if (!service.refreshToken) {
+    throw new Error("No refresh token available");
+  }
+
+  const clientId = process.env.VITE_SPOTIFY_CLIENT_ID!;
+  const clientSecret = process.env.VITE_SPOTIFY_CLIENT_SECRET!;
+
+  const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
+  const body = new URLSearchParams({
+    grant_type: "refresh_token",
+    refresh_token: service.refreshToken,
+  });
+
+  const response = await fetch("https://accounts.spotify.com/api/token", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Authorization": `Basic ${basicAuth}`,
+    },
+    body: body.toString(),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.text();
+    console.error("Spotify token refresh failed:", errorData);
+    throw new Error(`Failed to refresh Spotify token: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  const { access_token, expires_in } = data;
+  await srvc.updateServiceById(service._id.toString(), {
+    accessToken: access_token,
+    expiresIn: new Date(Date.now() + expires_in * 1000),
+  });
+
+  return access_token;
 }
