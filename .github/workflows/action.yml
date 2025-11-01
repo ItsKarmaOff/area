@@ -107,10 +107,9 @@ jobs:
             - name: Get changed files
               id: changed_files
               run: |
-                git fetch origin ${{ github.ref }}
                 {
                   echo 'files<<EOF'
-                  git diff --name-only ${{ github.sha }}^ ${{ github.sha }} | grep '^apps/mobile/' || true
+                  git diff --name-only HEAD~1 HEAD | grep '^apps/mobile/' || true
                   echo 'EOF'
                 } >> $GITHUB_OUTPUT
 
