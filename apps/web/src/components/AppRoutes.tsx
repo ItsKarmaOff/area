@@ -16,11 +16,17 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/user" element={<ProtectedRoutes roles={["basic", "premium", "admin"]} />}>
+      <Route
+        path="/user"
+        element={<ProtectedRoutes roles={["basic", "premium", "admin"]} />}
+      >
         <Route path="dashboard" element={<Dashboard />} />
       </Route>
 
-      <Route path="/admin/dashboard" element={<ProtectedRoutes roles={["admin"]} />}>
+      <Route
+        path="/admin/dashboard"
+        element={<ProtectedRoutes roles={["admin"]} />}
+      >
         <Route index element={<AdminDashboard />} />
         <Route path="users" element={<AdminUsers />} />
         <Route path="workflows" element={<AdminWorkflows />} />
@@ -38,4 +44,3 @@ function AppRoutes() {
 }
 
 export default AppRoutes;
-
