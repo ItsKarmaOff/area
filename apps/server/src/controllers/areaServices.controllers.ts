@@ -119,6 +119,7 @@ async function consentToSlack(req: AuthenticatedRequest, res: Response) {
       "team:read",
       "users:read",
       "groups:read",
+      "mpim:read",
     ].join(",");
 
     const params = new URLSearchParams({
