@@ -19,7 +19,6 @@ import { NodeErrorWrapper } from "./NodeErrorWrapper";
 import { actions } from "@repo/actions";
 import { Label } from "../ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { fetchJSON, Methods } from "@/services/fetch";
 
 
 export type SlackNodeType =
@@ -28,15 +27,18 @@ export type SlackNodeType =
 
 interface ISlackNodeConfiguratorProps {
   type: SlackNodeType;
-  nodeId?: string;
-  lastExecutionError?: INodeExecutionError | null;
-  onErrorClick?: (nodeId: string) => void;
+  data: {
+    nodeId?: string;
+    lastExecutionError?: INodeExecutionError | null;
+    onErrorClick?: (nodeId: string) => void;
+  };
 }
 
-function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
+function SlackActions({ type, data: nodeDataProp }: ISlackNodeConfiguratorProps) {
   const { user, isAuthenticated } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedChannel, setSelectedChannel] = useState<string>("");
+  const [message, setMessage] = useState<string>("");
   const [channels, setChannels] = useState<{ id: string, name: string }[]>([]);
   const [isLoadingChannels, setIsLoadingChannels] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -50,12 +52,14 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
     eventSlackMessage: {
       dialogTitle: actions.find((act) => act.id === FlowType.eventSlackMessage)?.title,
       dialogDescription: actions.find((act) => act.id === FlowType.eventSlackMessage)?.description,
+      subDescription: "Select the channel to trigger on new messages.",
       variables: actions.find((act) => act.id === FlowType.eventSlackMessage)?.variables,
       webhookType: "eventSlackMessage"
     },
     newSlackMessage: {
       dialogTitle: actions.find((act) => act.id === FlowType.newSlackMessage)?.title,
       dialogDescription: actions.find((act) => act.id === FlowType.newSlackMessage)?.description,
+      subDescription: "Select the channel to send new messages.",
       variables: actions.find((act) => act.id === FlowType.newSlackMessage)?.variables,
       webhookType: "newSlackMessage"
     }
@@ -64,7 +68,7 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
   const { data: nodeData } = useQuery({
     queryKey: ["slackNode", nodeDataProp.nodeId],
     queryFn: () => slackServices.getSlackNode(nodeDataProp.nodeId!),
-    enabled: !!nodeDataProp.nodeId && isOpen,
+    enabled: !!nodeDataProp.nodeId,
   });
 
   const slackService = servicesData?.find((service) => service.type === ServiceType.slack && !!service.accessToken);
@@ -73,6 +77,7 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
   useEffect(() => {
     if (nodeData) {
       setSelectedChannel(nodeData.channel || "");
+      setMessage(nodeData.message || "");
     }
     if (!isSlackConnected) return;
     setIsLoadingChannels(true);
@@ -87,21 +92,18 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
       toast.error("Please select a channel");
       return;
     }
+    if (type === "newSlackMessage" && !message) {
+      toast.error("Please enter a message");
+      return;
+    }
     setIsSaving(true);
     try {
-      await fetchJSON({
-        method: Methods.PUT,
-        path: `/services/slack_api/node/${nodeDataProp.nodeId}`,
-        token: "",
-        body: {
-          channel: selectedChannel,
-          webhookType: texts[nodeDataProp.type].webhookType,
-        },
+      console.log("Updating Slack node, with node id: ", nodeDataProp.nodeId);
+      await slackServices.updateSlackNode(nodeDataProp.nodeId!, {
+        channel: selectedChannel,
+        webhookType: texts[type].webhookType,
+        message: type === "newSlackMessage" ? message : undefined
       });
-      // await slackServices.updateSlackNode(nodeDataProp.nodeId!, {
-      //   channel: selectedChannel,
-      //   webhookType: texts[nodeDataProp.type].webhookType
-      // });
       toast.success("Slack node updated successfully");
       setIsOpen(false);
 
@@ -122,29 +124,24 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
         >
           <div className="border border-gray-300 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center gap-2 mb-2">
-              <DialogTrigger>{texts[nodeDataProp.type].dialogTitle}</DialogTrigger>
+              <DialogTrigger>{texts[type].dialogTitle}</DialogTrigger>
             </div>
 
             <div className="text-xs text-gray-500 font-mono bg-gray-50 px-2 py-1 rounded">
               Channel: {selectedChannel || "not set"}
-              {/* {texts[nodeDataProp.type].specialSetting !== "" && (
-                <>
-                  , {texts[nodeDataProp.type].specialSetting}: {specialSettingValue || "all"}
-                </>
-              )} */}
             </div>
             <Handle
-              type="source"
-              position={Position.Right}
+              type={type === "newSlackMessage" ? "target" : "source"}
+              position={type === "newSlackMessage" ? Position.Left : Position.Right}
               className="w-3 h-3 bg-gray-700"
             />
           </div>
         </NodeErrorWrapper>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{texts[nodeDataProp.type].dialogTitle}</DialogTitle>
+            <DialogTitle>{texts[type].dialogTitle}</DialogTitle>
             <DialogDescription>
-              {texts[nodeDataProp.type].dialogDescription}
+              {texts[type].dialogDescription}
             </DialogDescription>
           </DialogHeader>
 
@@ -194,41 +191,29 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
                       </SelectContent>
                     </Select>
                     <p className="text-xs text-gray-500">
-                      Select the channel to trigger on{" "}
-                      {texts[nodeDataProp.type].webhookType} events.
+                      {texts[type].subDescription}
                     </p>
                   </div>
-                  {/* {texts[nodeDataProp.type].specialSetting !== "" && (
+
+                  {/* Message input for newSlackMessage */}
+                  {type === "newSlackMessage" && (
                     <div className="grid gap-2">
-                      <Label
-                        htmlFor="specialSetting"
-                        className="text-sm font-medium"
-                      >
-                        {texts[type].specialSetting.charAt(0).toUpperCase() +
-                          texts[type].specialSetting.slice(1)}
+                      <Label htmlFor="message" className="text-sm font-medium">
+                        Message
                       </Label>
-                      <Select
-                        value={specialSettingValue}
-                        onValueChange={setSpecialSettingValue}
-                        disabled={isLoadingRepos || !isGitlabConnected}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="all" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {texts[type].specialSettingChoices.map((choice) => (
-                            <SelectItem key={choice} value={choice}>
-                              {choice}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <textarea
+                        id="message"
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        className="border rounded p-2 w-full min-h-[100px] text-sm"
+                        placeholder="Enter your message here. You can use variables like $channel, $content, $author..."
+                      />
                       <p className="text-xs text-gray-500">
-                        Select the {texts[type].specialSetting} to trigger on{" "}
-                        {texts[type].webhookType} events.
+                        Use variables from the trigger (e.g., $channel, $content, $author) in your message.
                       </p>
                     </div>
-                  )} */}
+                  )}
+
                   <div>
                     <Label className="text-sm font-medium">
                       Available Variables
@@ -237,7 +222,7 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
                       These variables will be available for use in subsequent
                       reactions.
                     </p>
-                    {texts[nodeDataProp.type].variables?.map((varName: string) => (
+                    {texts[type].variables?.map((varName: string) => (
                       <div
                         key={varName}
                         className="inline-block bg-gray-200 text-gray-800 text-xs font-mono px-2 py-1 rounded mr-2 mt-2"
@@ -258,7 +243,7 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
                   </Button>
                   <Button
                     onClick={handleSave}
-                    disabled={isSaving || !selectedChannel}
+                    disabled={isSaving || !selectedChannel || (type === "newSlackMessage" && !message)}
                     className="bg-gray-800 hover:bg-gray-900 text-white disabled:opacity-50"
                   >
                     {isSaving ? "Validating..." : "Save"}
