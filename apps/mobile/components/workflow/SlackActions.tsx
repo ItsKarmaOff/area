@@ -129,7 +129,10 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
           </View>
 
           <Text className="rounded bg-gray-50 px-2 py-1 font-mono text-xs text-gray-500">
-            Channel: {channels.find(ch => ch.id === selectedChannelId)?.name || selectedChannelId || 'not set'}
+            Channel:{' '}
+            {channels.find((ch) => ch.id === selectedChannelId)?.name ||
+              selectedChannelId ||
+              'not set'}
           </Text>
           <Handle
             type={nodeDataProp.type === 'newSlackMessage' ? 'target' : 'source'}
@@ -161,7 +164,9 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
                     <Select
                       value={{
                         value: selectedChannelId,
-                        label: channels.find(ch => ch.id === selectedChannelId)?.name || selectedChannelId,
+                        label:
+                          channels.find((ch) => ch.id === selectedChannelId)?.name ||
+                          selectedChannelId,
                       }}
                       onValueChange={(option) => option && setSelectedChannelId(option.value)}
                       disabled={!isSlackConnected || channels.length === 0}>

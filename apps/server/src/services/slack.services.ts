@@ -127,11 +127,16 @@ export async function processSlackWebhook(event: SlackWebhookEvent) {
         throw new Error("Slack service not found or not authenticated");
       }
 
-      const user_name = await fetch(`https://slack.com/api/users.info?user=${event.user}`, {
-        headers: {
-          Authorization: `Bearer ${slackService.accessToken}`
+      const user_name = await fetch(
+        `https://slack.com/api/users.info?user=${event.user}`,
+        {
+          headers: {
+            Authorization: `Bearer ${slackService.accessToken}`,
+          },
         }
-      }).then(res => res.json()).then(data => data.user?.real_name || "unknown user");
+      )
+        .then((res) => res.json())
+        .then((data) => data.user?.real_name || "unknown user");
 
       await executeFlowFromTrigger(FlowType.eventSlackMessage, node, {
         channel: channelId,

@@ -53,9 +53,7 @@ function SlackActions({
     setIsLoadingChannels(true);
     slackServices
       .getChannels()
-      .then((channels) =>
-        setChannels(Array.isArray(channels) ? channels : [])
-      )
+      .then((channels) => setChannels(Array.isArray(channels) ? channels : []))
       .catch(() => setChannels([]))
       .finally(() => setIsLoadingChannels(false));
     slackServices.getSlackNode(nodeDataProp.nodeId!).then((res) => {
