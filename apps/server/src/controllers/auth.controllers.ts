@@ -42,7 +42,11 @@ export async function login(req: Request, res: Response) {
     console.error("Error checking services tokens:", err);
     return res
       .status(500)
-      .json(errorF(`Error checking services tokens: ${err instanceof Error ? err.message : "Unknown error"}`));
+      .json(
+        errorF(
+          `Error checking services tokens: ${err instanceof Error ? err.message : "Unknown error"}`
+        )
+      );
   }
 
   res.cookie("auth", token, {
@@ -56,13 +60,11 @@ export async function login(req: Request, res: Response) {
 
 export async function checkAllServicesTokens(email: string) {
   const user = await u_srvc.findUsersByEmail(email);
-  if (!user)
-    throw new Error(`User with email ${email} not found`);
+  if (!user) throw new Error(`User with email ${email} not found`);
 
   const services = await srvc.findServicesByUserId(user._id.toString());
   if (services && services.length != 0) {
-    for (const service of services)
-      await getServiceInformations(services, service.type);
+    for (const service of services) await getServiceInformations(service);
   }
 }
 

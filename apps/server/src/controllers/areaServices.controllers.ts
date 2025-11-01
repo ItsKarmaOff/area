@@ -973,7 +973,7 @@ async function getUserInformation(
     }
     return json;
   } catch {
-    return { ok: false, error:`Invalid JSON returned by ${url}: ${text}` };
+    return { ok: false, error: `Invalid JSON returned by ${url}: ${text}` };
   }
 }
 
@@ -1033,13 +1033,20 @@ export async function updateMicrosoftServiceToken(service: IAreaService) {
   }
 
   const clientId = process.env.VITE_MICROSOFT_CLIENT_ID!;
-  const clientSecret = process.env.VITE_MICROSOFT_CLIENT_SECRET!;
-  const tenantId = process.env.VITE_MICROSOFT_TENANT_ID!;
-  const tokenUrl = `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token`;
+  const clientSecret = process.env.VITE_MICROSOFT_CLIENT_SECRET_VALUE!;
+  const tokenUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/token`;
 
   const body = new URLSearchParams({
     client_id: clientId,
-    scope: "https://graph.microsoft.com/.default",
+    /*scope: [
+      "openid",
+      "profile",
+      "email",
+      "offline_access",
+      "User.Read",
+      "Mail.Read",
+      "Mail.ReadWrite",
+    ].join(" "),*/
     refresh_token: service.refreshToken,
     grant_type: "refresh_token",
     client_secret: clientSecret,
@@ -1054,12 +1061,14 @@ export async function updateMicrosoftServiceToken(service: IAreaService) {
   if (!response.ok) {
     const errorData = await response.text();
     console.error("Microsoft token refresh failed:", errorData);
-    throw new Error(`Failed to refresh Microsoft token: ${response.statusText}`);
+    throw new Error(
+      `Failed to refresh Microsoft token: ${response.statusText}`
+    );
   }
 
   const data = await response.json();
+  console.log("New Microsoft token:", data);
   const { access_token, refresh_token, expires_in } = data;
-
   await srvc.updateServiceById(service._id.toString(), {
     accessToken: access_token,
     refreshToken: refresh_token ?? service.refreshToken,
@@ -1101,8 +1110,8 @@ export async function updateDiscordServiceToken(service: IAreaService) {
   }
 
   const data = await response.json();
+  console.log("New Discord token:", data);
   const { access_token, refresh_token, expires_in } = data;
-
   await srvc.updateServiceById(service._id.toString(), {
     accessToken: access_token,
     refreshToken: refresh_token ?? service.refreshToken,
@@ -1124,7 +1133,9 @@ export async function updateXServiceToken(service: IAreaService) {
   const clientSecret = process.env.VITE_X_CLIENT_SECRET!;
   const tokenUrl = "https://api.x.com/2/oauth2/token";
 
-  const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
+  const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString(
+    "base64"
+  );
 
   const body = new URLSearchParams({
     grant_type: "refresh_token",
@@ -1147,8 +1158,8 @@ export async function updateXServiceToken(service: IAreaService) {
   }
 
   const data = await response.json();
+  console.log("New X token:", data);
   const { access_token, refresh_token, expires_in } = data;
-
   await srvc.updateServiceById(service._id.toString(), {
     accessToken: access_token,
     refreshToken: refresh_token ?? service.refreshToken,
@@ -1297,8 +1308,7 @@ type ApiSuccessResponse = Record<string, unknown>;
 
 type ApiResponse = ApiSuccessResponse | ApiErrorResponse;
 
-export async function getServiceInformations(services: IAreaService[], provider: string)
-{
+export async function getServiceInformations(service: IAreaService) {
   const providerMap: Record<
     string,
     {
@@ -1316,24 +1326,24 @@ export async function getServiceInformations(services: IAreaService[], provider:
     linkedin: { type: ServiceType.linkedin, getUser: getLinkedinUser },
   };
 
-  const mapping = providerMap[provider];
+  const mapping = providerMap[service.type];
   if (!mapping) {
-    throw new Error(`Provider ${provider} not supported`);
+    throw new Error(`Provider ${service.type} not supported`);
   }
 
-  const found = services.filter((ser) => ser.type == mapping.type);
-  if (found.length === 0) {
-    throw new Error(`No ${provider} services linked to the user.`);
-  }
-
-  const service = found[0];
   if (!service.accessToken) {
     throw new Error("No access token available for this service.");
   }
 
   let userInfo = (await mapping.getUser(service.accessToken)) as ApiResponse;
   //console.log("userInfo:", userInfo);
-  if (userInfo && (userInfo.ok === false || userInfo.error || userInfo.message || userInfo.errors)) {
+  if (
+    userInfo &&
+    (userInfo.ok === false ||
+      userInfo.error ||
+      userInfo.message ||
+      userInfo.errors)
+  ) {
     userInfo = (await updateUserNewServiceToken(service)) as ApiResponse;
   }
   return userInfo;
@@ -1354,11 +1364,22 @@ export async function thirdServiceInformations(req: Request, res: Response) {
     return res.status(401).json(errorF("No services linked to the user."));
   }
 
+  const service = services.find((s) => s.type === provider);
+  if (!service) {
+    return res
+      .status(401)
+      .json(errorF(`No ${provider} service linked to the user.`));
+  }
+
   try {
-    const userInfo = await getServiceInformations(services, provider);
+    const userInfo = await getServiceInformations(service);
     return res.json({ userInfo });
   } catch (error) {
     console.error("Error fetching service information:", error);
-    return res.status(500).json(errorF(`Failed to fetch information for ${provider} service: ${error}`) );
+    return res
+      .status(500)
+      .json(
+        errorF(`Failed to fetch information for ${provider} service: ${error}`)
+      );
   }
 }
