@@ -1073,7 +1073,6 @@ async function getMicrosoftUser(accessToken: string) {
   return response.json();
 }
 
-
 async function getDiscordUser(accessToken: string) {
   const response = await fetch("https://discord.com/api/users/@me", {
     headers: {
