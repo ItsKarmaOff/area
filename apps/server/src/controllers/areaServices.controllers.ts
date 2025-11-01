@@ -973,7 +973,7 @@ async function getUserInformation(
     }
     return json;
   } catch {
-    return { ok: false, error:`Invalid JSON returned by ${url}: ${text}` };
+    return { ok: false, error: `Invalid JSON returned by ${url}: ${text}` };
   }
 }
 
@@ -1054,7 +1054,9 @@ export async function updateMicrosoftServiceToken(service: IAreaService) {
   if (!response.ok) {
     const errorData = await response.text();
     console.error("Microsoft token refresh failed:", errorData);
-    throw new Error(`Failed to refresh Microsoft token: ${response.statusText}`);
+    throw new Error(
+      `Failed to refresh Microsoft token: ${response.statusText}`
+    );
   }
 
   const data = await response.json();
@@ -1124,7 +1126,9 @@ export async function updateXServiceToken(service: IAreaService) {
   const clientSecret = process.env.VITE_X_CLIENT_SECRET!;
   const tokenUrl = "https://api.x.com/2/oauth2/token";
 
-  const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
+  const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString(
+    "base64"
+  );
 
   const body = new URLSearchParams({
     grant_type: "refresh_token",
@@ -1297,8 +1301,10 @@ type ApiSuccessResponse = Record<string, unknown>;
 
 type ApiResponse = ApiSuccessResponse | ApiErrorResponse;
 
-export async function getServiceInformations(services: IAreaService[], provider: string)
-{
+export async function getServiceInformations(
+  services: IAreaService[],
+  provider: string
+) {
   const providerMap: Record<
     string,
     {
@@ -1333,7 +1339,13 @@ export async function getServiceInformations(services: IAreaService[], provider:
 
   let userInfo = (await mapping.getUser(service.accessToken)) as ApiResponse;
   //console.log("userInfo:", userInfo);
-  if (userInfo && (userInfo.ok === false || userInfo.error || userInfo.message || userInfo.errors)) {
+  if (
+    userInfo &&
+    (userInfo.ok === false ||
+      userInfo.error ||
+      userInfo.message ||
+      userInfo.errors)
+  ) {
     userInfo = (await updateUserNewServiceToken(service)) as ApiResponse;
   }
   return userInfo;
@@ -1359,6 +1371,10 @@ export async function thirdServiceInformations(req: Request, res: Response) {
     return res.json({ userInfo });
   } catch (error) {
     console.error("Error fetching service information:", error);
-    return res.status(500).json(errorF(`Failed to fetch information for ${provider} service: ${error}`) );
+    return res
+      .status(500)
+      .json(
+        errorF(`Failed to fetch information for ${provider} service: ${error}`)
+      );
   }
 }
