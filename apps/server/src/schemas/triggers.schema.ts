@@ -47,7 +47,8 @@ export const SlackSchema = new mongoose.Schema({
   flowId: { type: Types.ObjectId, required: true },
   email: { type: String, required: true },
   channel: { type: String, required: false },
-  webhookType: { type: String, required: false }
+  webhookType: { type: String, required: false },
+  message: { type: String, required: false },
 });
 
 export const Slack = model<INodeSlack & Document>(

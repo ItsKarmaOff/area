@@ -34,6 +34,10 @@ export interface INodeSlack {
   _id: Types.ObjectId;
   flowId: Types.ObjectId;
   email: string;
+
+  channel?: string;
+  webhookType?: string;
+  message?: string;
 }
 
 export interface INodeDiscord {
