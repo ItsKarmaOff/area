@@ -52,10 +52,7 @@ export const SlackSchema = new mongoose.Schema({
   message: { type: String, required: false },
 });
 
-export const Slack = model<INodeSlack & Document>(
-  "Slack",
-  SlackSchema
-);
+export const Slack = model<INodeSlack & Document>("Slack", SlackSchema);
 export type ISlackSchema = InferSchemaType<typeof SlackSchema>;
 
 export const DiscordSchema = new mongoose.Schema({

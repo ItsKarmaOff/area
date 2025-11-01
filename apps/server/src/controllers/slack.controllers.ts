@@ -151,23 +151,25 @@ export async function updateSlackNode(req: Request, res: Response) {
   }
 
   try {
-    const updateData: { channel: string; webhookType: string; message?: string } = { channel, webhookType };
+    const updateData: {
+      channel: string;
+      webhookType: string;
+      message?: string;
+    } = { channel, webhookType };
     if (message !== undefined) {
       updateData.message = message;
     }
 
-    const updatedNode = await Slack.findByIdAndUpdate(
-      id,
-      updateData,
-      { new: true }
-    );
+    const updatedNode = await Slack.findByIdAndUpdate(id, updateData, {
+      new: true,
+    });
 
     if (!updatedNode) {
       return res.status(404).send("Slack node not found.");
     }
 
     console.log(
-      `Slack node updated: channel=${channel}, webhookType=${webhookType}, message=${message || 'N/A'}`
+      `Slack node updated: channel=${channel}, webhookType=${webhookType}, message=${message || "N/A"}`
     );
     return res.json(updatedNode);
   } catch (err) {

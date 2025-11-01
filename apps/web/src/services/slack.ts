@@ -29,7 +29,10 @@ export class slackServices {
     return res;
   }
 
-  static async updateSlackNode(nodeId: string, data: { channel: string; webhookType: string; message?: string }) {
+  static async updateSlackNode(
+    nodeId: string,
+    data: { channel: string; webhookType: string; message?: string }
+  ) {
     const res = await fetchJSON({
       path: `/services/slack_api/node/${nodeId}`,
       method: Methods.PUT,

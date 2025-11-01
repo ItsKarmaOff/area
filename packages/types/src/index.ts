@@ -45,6 +45,6 @@ export type {
   IValidTokenResponse,
   IErrorTokenResponse,
   ITokenResponse,
-  ISlackOAuthResponse
+  ISlackOAuthResponse,
 } from "./auth/token";
 export type { TMail } from "./components/Mailing";

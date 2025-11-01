@@ -5,7 +5,13 @@ import * as u_srvc from "../services/users.services";
 import mongoose from "mongoose";
 import { errorF } from "../utils/send";
 import { AreaService } from "../schemas/areaServices.schema";
-import { IAreaService, IUser, ServiceType, ITokenResponse, ISlackOAuthResponse } from "@repo/types";
+import {
+  IAreaService,
+  IUser,
+  ServiceType,
+  ITokenResponse,
+  ISlackOAuthResponse,
+} from "@repo/types";
 import { User } from "../schemas/users.schema";
 import jwt from "jsonwebtoken";
 import { google } from "googleapis";
@@ -494,8 +500,8 @@ async function linkSlackService(req: Request, res: Response) {
     refreshToken: null,
     expiresIn: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year
     meta: {
-      "bot_user_id": data.bot_user_id || "",
-    }
+      bot_user_id: data.bot_user_id || "",
+    },
   });
   console.log("document in db created:", createdService);
   if (type === "mobile") {

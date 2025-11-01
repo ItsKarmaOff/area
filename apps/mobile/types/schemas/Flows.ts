@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import { Types } from 'mongoose';
 
 export interface IEdge {
   _id?: Types.ObjectId;
@@ -39,21 +39,21 @@ export interface IFlow {
 
 export enum FlowType {
   /* Trigger Nodes */
-  triggerSchedule = "triggerSchedule",
+  triggerSchedule = 'triggerSchedule',
   /* Google Nodes */
-  sendGoogleEmail = "sendGoogleEmail",
-  receiveGoogleEmail = "receiveGoogleEmail",
+  sendGoogleEmail = 'sendGoogleEmail',
+  receiveGoogleEmail = 'receiveGoogleEmail',
   /* Slack Nodes */
-  eventSlackMessage = "eventSlackMessage",
-  newSlackMessage = "newSlackMessage",
+  eventSlackMessage = 'eventSlackMessage',
+  newSlackMessage = 'newSlackMessage',
   /* Discord Nodes */
-  newDiscordMessage = "newDiscordMessage",
-  sendDiscordMessage = "sendDiscordMessage",
+  newDiscordMessage = 'newDiscordMessage',
+  sendDiscordMessage = 'sendDiscordMessage',
   /* GitHub Nodes */
-  newGithubPush = "newGithubPush",
-  createGithubFork = "createGithubFork",
-  createGithubIssue = "createGithubIssue",
-  runGithubWorkflow = "runGithubWorkflow",
+  newGithubPush = 'newGithubPush',
+  createGithubFork = 'createGithubFork',
+  createGithubIssue = 'createGithubIssue',
+  runGithubWorkflow = 'runGithubWorkflow',
   /* GitLab Nodes */
   eventGitlabDeployment = 'eventGitlabDeployment',
   eventGitlabIssue = 'eventGitlabIssue',

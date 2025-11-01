@@ -1,8 +1,8 @@
-export { UserRole } from "./schemas/Users";
-export type { IUser, IOauthProvider } from "./schemas/Users";
-export { ServiceType, HttpMethod, ActionType } from "./schemas/AreaServices";
+export { UserRole } from './schemas/Users';
+export type { IUser, IOauthProvider } from './schemas/Users';
+export { ServiceType, HttpMethod, ActionType } from './schemas/AreaServices';
 
-export type { IAreaService, IAction } from "./schemas/AreaServices";
+export type { IAreaService, IAction } from './schemas/AreaServices';
 export type {
   IFlow,
   IEdge,
@@ -10,9 +10,9 @@ export type {
   INodes,
   INodeExecutionError,
   IFlowVariables,
-} from "./schemas/Flows";
+} from './schemas/Flows';
 
-export { FlowType } from "./schemas/Flows";
+export { FlowType } from './schemas/Flows';
 export type {
   INodeCron,
   ICronConfig,
@@ -25,19 +25,14 @@ export type {
   INodeGithubCreateIssue,
   INodeGithubRunWorkflow,
   INodeGitlab,
-} from "./schemas/Triggers";
-export { IntervalType, GitlabWebhookType } from "./schemas/Triggers";
-export type {
-  ILogin,
-  IRegister,
-  IRegisterFormData,
-  IProviders,
-} from "./auth/auth";
+} from './schemas/Triggers';
+export { IntervalType, GitlabWebhookType } from './schemas/Triggers';
+export type { ILogin, IRegister, IRegisterFormData, IProviders } from './auth/auth';
 export type {
   IToken,
   IValidTokenResponse,
   IErrorTokenResponse,
   ITokenResponse,
-  ISlackOAuthResponse
-} from "./auth/token";
-export type { TMail } from "./components/Mailing";
+  ISlackOAuthResponse,
+} from './auth/token';
+export type { TMail } from './components/Mailing';

@@ -84,7 +84,7 @@ export const slackActions: IAction[] = [
     icon: MessageSquare,
     type: ActionType.action,
     variables: [],
-  }
+  },
 ];
 
 export const discordActions: IAction[] = [

@@ -1,13 +1,13 @@
-import { Types } from "mongoose";
-import { TMail } from "../components/Mailing";
+import { Types } from 'mongoose';
+import { TMail } from '../components/Mailing';
 
 export enum IntervalType {
-  seconds = "seconds",
-  minutes = "minutes",
-  hours = "hours",
-  days = "days",
-  weeks = "weeks",
-  months = "months",
+  seconds = 'seconds',
+  minutes = 'minutes',
+  hours = 'hours',
+  days = 'days',
+  weeks = 'weeks',
+  months = 'months',
 }
 
 export interface ICronConfig {
@@ -80,17 +80,17 @@ export interface INodeGithubRunWorkflow extends INodeGithub {
 }
 
 export enum GitlabWebhookType {
-  "deployment",
-  "issue",
-  "job",
-  "merge_request",
-  "milestone",
-  "note",
-  "pipeline",
-  "push",
-  "release",
-  "tag",
-  "wiki_page",
+  'deployment',
+  'issue',
+  'job',
+  'merge_request',
+  'milestone',
+  'note',
+  'pipeline',
+  'push',
+  'release',
+  'tag',
+  'wiki_page',
 }
 // Not implemented yet : confidential_issues_events, confidential_note_events, feature_flag_events, emoji_events, resource_access_token_events, vulnerability_events, repository_update_events
 

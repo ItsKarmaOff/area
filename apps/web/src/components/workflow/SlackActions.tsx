@@ -18,12 +18,15 @@ import { slackServices } from "@/services/slack";
 import { NodeErrorWrapper } from "./NodeErrorWrapper";
 import { actions } from "@repo/actions";
 import { Label } from "../ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 
-
-export type SlackNodeType =
-  | "eventSlackMessage"
-  | "newSlackMessage";
+export type SlackNodeType = "eventSlackMessage" | "newSlackMessage";
 
 interface ISlackNodeConfiguratorProps {
   type: SlackNodeType;
@@ -34,12 +37,15 @@ interface ISlackNodeConfiguratorProps {
   };
 }
 
-function SlackActions({ type, data: nodeDataProp }: ISlackNodeConfiguratorProps) {
+function SlackActions({
+  type,
+  data: nodeDataProp,
+}: ISlackNodeConfiguratorProps) {
   const { user, isAuthenticated } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedChannel, setSelectedChannel] = useState<string>("");
   const [message, setMessage] = useState<string>("");
-  const [channels, setChannels] = useState<{ id: string, name: string }[]>([]);
+  const [channels, setChannels] = useState<{ id: string; name: string }[]>([]);
   const [isLoadingChannels, setIsLoadingChannels] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const { data: servicesData } = useQuery({
@@ -50,19 +56,27 @@ function SlackActions({ type, data: nodeDataProp }: ISlackNodeConfiguratorProps)
 
   const texts = {
     eventSlackMessage: {
-      dialogTitle: actions.find((act) => act.id === FlowType.eventSlackMessage)?.title,
-      dialogDescription: actions.find((act) => act.id === FlowType.eventSlackMessage)?.description,
+      dialogTitle: actions.find((act) => act.id === FlowType.eventSlackMessage)
+        ?.title,
+      dialogDescription: actions.find(
+        (act) => act.id === FlowType.eventSlackMessage
+      )?.description,
       subDescription: "Select the channel to trigger on new messages.",
-      variables: actions.find((act) => act.id === FlowType.eventSlackMessage)?.variables,
-      webhookType: "eventSlackMessage"
+      variables: actions.find((act) => act.id === FlowType.eventSlackMessage)
+        ?.variables,
+      webhookType: "eventSlackMessage",
     },
     newSlackMessage: {
-      dialogTitle: actions.find((act) => act.id === FlowType.newSlackMessage)?.title,
-      dialogDescription: actions.find((act) => act.id === FlowType.newSlackMessage)?.description,
+      dialogTitle: actions.find((act) => act.id === FlowType.newSlackMessage)
+        ?.title,
+      dialogDescription: actions.find(
+        (act) => act.id === FlowType.newSlackMessage
+      )?.description,
       subDescription: "Select the channel to send new messages.",
-      variables: actions.find((act) => act.id === FlowType.newSlackMessage)?.variables,
-      webhookType: "newSlackMessage"
-    }
+      variables: actions.find((act) => act.id === FlowType.newSlackMessage)
+        ?.variables,
+      webhookType: "newSlackMessage",
+    },
   };
 
   const { data: nodeData } = useQuery({
@@ -71,7 +85,9 @@ function SlackActions({ type, data: nodeDataProp }: ISlackNodeConfiguratorProps)
     enabled: !!nodeDataProp.nodeId,
   });
 
-  const slackService = servicesData?.find((service) => service.type === ServiceType.slack && !!service.accessToken);
+  const slackService = servicesData?.find(
+    (service) => service.type === ServiceType.slack && !!service.accessToken
+  );
   const isSlackConnected = !!slackService;
 
   useEffect(() => {
@@ -81,9 +97,13 @@ function SlackActions({ type, data: nodeDataProp }: ISlackNodeConfiguratorProps)
     }
     if (!isSlackConnected) return;
     setIsLoadingChannels(true);
-    slackServices.getChannels().then(setChannels).catch((err) => {
-      toast.error("Failed to fetch Slack channels: " + err.message);
-    }).finally(() => setIsLoadingChannels(false));
+    slackServices
+      .getChannels()
+      .then(setChannels)
+      .catch((err) => {
+        toast.error("Failed to fetch Slack channels: " + err.message);
+      })
+      .finally(() => setIsLoadingChannels(false));
   }, [nodeData, isSlackConnected, slackService]);
 
   async function handleSave() {
@@ -102,11 +122,10 @@ function SlackActions({ type, data: nodeDataProp }: ISlackNodeConfiguratorProps)
       await slackServices.updateSlackNode(nodeDataProp.nodeId!, {
         channel: selectedChannel,
         webhookType: texts[type].webhookType,
-        message: type === "newSlackMessage" ? message : undefined
+        message: type === "newSlackMessage" ? message : undefined,
       });
       toast.success("Slack node updated successfully");
       setIsOpen(false);
-
     } catch (err) {
       toast.error("Failed to update Slack node: " + (err as Error).message);
     } finally {
@@ -132,7 +151,9 @@ function SlackActions({ type, data: nodeDataProp }: ISlackNodeConfiguratorProps)
             </div>
             <Handle
               type={type === "newSlackMessage" ? "target" : "source"}
-              position={type === "newSlackMessage" ? Position.Left : Position.Right}
+              position={
+                type === "newSlackMessage" ? Position.Left : Position.Right
+              }
               className="w-3 h-3 bg-gray-700"
             />
           </div>
@@ -163,10 +184,7 @@ function SlackActions({ type, data: nodeDataProp }: ISlackNodeConfiguratorProps)
                     <Select
                       value={selectedChannel}
                       onValueChange={setSelectedChannel}
-                      disabled={
-                        !isSlackConnected ||
-                        channels.length === 0
-                      }
+                      disabled={!isSlackConnected || channels.length === 0}
                     >
                       <SelectTrigger className="w-full">
                         <SelectValue
@@ -181,10 +199,7 @@ function SlackActions({ type, data: nodeDataProp }: ISlackNodeConfiguratorProps)
                       </SelectTrigger>
                       <SelectContent>
                         {channels.map((channel) => (
-                          <SelectItem
-                            key={channel.id}
-                            value={channel.name}
-                          >
+                          <SelectItem key={channel.id} value={channel.name}>
                             {channel.name}
                           </SelectItem>
                         ))}
@@ -209,7 +224,8 @@ function SlackActions({ type, data: nodeDataProp }: ISlackNodeConfiguratorProps)
                         placeholder="Enter your message here. You can use variables like $channel, $content, $author..."
                       />
                       <p className="text-xs text-gray-500">
-                        Use variables from the trigger (e.g., $channel, $content, $author) in your message.
+                        Use variables from the trigger (e.g., $channel,
+                        $content, $author) in your message.
                       </p>
                     </div>
                   )}
@@ -243,15 +259,17 @@ function SlackActions({ type, data: nodeDataProp }: ISlackNodeConfiguratorProps)
                   </Button>
                   <Button
                     onClick={handleSave}
-                    disabled={isSaving || !selectedChannel || (type === "newSlackMessage" && !message)}
+                    disabled={
+                      isSaving ||
+                      !selectedChannel ||
+                      (type === "newSlackMessage" && !message)
+                    }
                     className="bg-gray-800 hover:bg-gray-900 text-white disabled:opacity-50"
                   >
                     {isSaving ? "Validating..." : "Save"}
                   </Button>
                 </div>
               </div>
-
-
             ) : (
               <div className="p-4 border rounded-lg bg-yellow-50 border-yellow-200">
                 <div className="flex items-center gap-2 mb-3">
@@ -282,4 +300,3 @@ function SlackActions({ type, data: nodeDataProp }: ISlackNodeConfiguratorProps)
 }
 
 export default SlackActions;
-
