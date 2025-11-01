@@ -7,7 +7,7 @@ import mongoose from "mongoose";
 import { AuthenticatedRequest } from "../types/express";
 
 function sanitizeUser(user: IUser): Omit<IUser, "password"> {
-  const { password, ...userWithoutPassword } = user;
+  const { ...userWithoutPassword } = user;
   return userWithoutPassword;
 }
 
