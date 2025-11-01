@@ -42,8 +42,8 @@ function AdminWorkflows() {
       toast.success("Workflow deleted successfully");
       setDeleteWorkflowId(null);
     },
-    onError: (error: any) => {
-      toast.error(error?.data?.message || "Failed to delete workflow");
+    onError: (error: Error) => {
+      toast.error(error?.message || "Failed to delete workflow");
     },
   });
 
@@ -60,8 +60,8 @@ function AdminWorkflows() {
       queryClient.invalidateQueries({ queryKey: ["admin-statistics"] });
       toast.success("Workflow status updated");
     },
-    onError: (error: any) => {
-      toast.error(error?.data?.message || "Failed to update workflow");
+    onError: (error: Error) => {
+      toast.error(error?.message || "Failed to update workflow");
     },
   });
 
