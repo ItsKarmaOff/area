@@ -82,7 +82,7 @@ export const slackActions: IAction[] = [
     description: "Send a message to a Slack channel",
     method: HttpMethod.POST,
     icon: MessageSquare,
-    type: ActionType.action,
+    type: ActionType.reaction,
     variables: [],
   },
 ];
