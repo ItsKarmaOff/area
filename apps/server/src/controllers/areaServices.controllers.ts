@@ -1250,7 +1250,13 @@ export async function thirdServiceInformations(req: Request, res: Response) {
   try {
     let userInfo = (await mapping.getUser(service.accessToken)) as ApiResponse;
     console.log("userInfo:", userInfo);
-    if (userInfo && (userInfo.ok === false || userInfo.error || userInfo.message || userInfo.errors)) {
+    if (
+      userInfo &&
+      (userInfo.ok === false ||
+        userInfo.error ||
+        userInfo.message ||
+        userInfo.errors)
+    ) {
       userInfo = (await updateUserNewServiceToken(service)) as ApiResponse;
     }
     return res.status(200).json(userInfo);
