@@ -1,5 +1,4 @@
 import { Router } from "express";
-import { getUserFromCookies } from "../middlewares/auth.middlewares";
 import * as auth_mdw from "../middlewares/auth.middlewares";
 import * as ctrl from "../controllers/admin.controllers";
 
