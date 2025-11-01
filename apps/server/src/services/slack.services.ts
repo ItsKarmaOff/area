@@ -1,4 +1,4 @@
-import { FlowType, IAreaService, INodeGitlab, INodeSlack } from "@repo/types";
+import { FlowType, IAreaService, INodeSlack } from "@repo/types";
 import qs from "querystring";
 import { Slack } from "../schemas/triggers.schema";
 import { executeFlowFromTrigger } from "./flows.services";
