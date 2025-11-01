@@ -29,4 +29,6 @@ r.put(
   slack_ctrl.updateSlackNode
 );
 
+r.post("/webhook", slack_ctrl.handleWebhook);
+
 export default r;
