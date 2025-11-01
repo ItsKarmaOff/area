@@ -1,25 +1,77 @@
 import { Router } from "express";
 import { getUserFromCookies } from "../middlewares/auth.middlewares";
-import { requireAdmin } from "../middlewares/admin.middleware";
+import * as auth_mdw from "../middlewares/auth.middlewares";
 import * as ctrl from "../controllers/admin.controllers";
 
 const router: Router = Router();
 
-router.use(getUserFromCookies);
-router.use(requireAdmin as any);
+router.get(
+  "/statistics",
+  auth_mdw.getUserFromCookies,
+  auth_mdw.requireAdmin,
+  ctrl.adminGetStatistics
+);
 
-router.get("/statistics", ctrl.adminGetStatistics);
+router.get(
+  "/users",
+  auth_mdw.getUserFromCookies,
+  auth_mdw.requireAdmin,
+  ctrl.adminListAllUsers
+);
+router.get(
+  "/users/:id",
+  auth_mdw.getUserFromCookies,
+  auth_mdw.requireAdmin,
+  ctrl.adminGetUserById
+);
+router.put(
+  "/users/:id",
+  auth_mdw.getUserFromCookies,
+  auth_mdw.requireAdmin,
+  ctrl.adminUpdateUser
+);
+router.delete(
+  "/users/:id",
+  auth_mdw.getUserFromCookies,
+  auth_mdw.requireAdmin,
+  ctrl.adminDeleteUser
+);
+router.put(
+  "/users/:id/role",
+  auth_mdw.getUserFromCookies,
+  auth_mdw.requireAdmin,
+  ctrl.adminUpdateUserRole
+);
 
-router.get("/users", ctrl.adminListAllUsers);
-router.get("/users/:id", ctrl.adminGetUserById);
-router.put("/users/:id", ctrl.adminUpdateUser);
-router.delete("/users/:id", ctrl.adminDeleteUser);
-router.put("/users/:id/role", ctrl.adminUpdateUserRole);
-
-router.get("/workflows", ctrl.adminListAllWorkflows);
-router.get("/workflows/:id", ctrl.adminGetWorkflowById);
-router.get("/workflows/user/:email", ctrl.adminGetWorkflowsByUser);
-router.delete("/workflows/:id", ctrl.adminDeleteWorkflow);
-router.put("/workflows/:id/toggle", ctrl.adminToggleWorkflow);
+router.get(
+  "/workflows",
+  auth_mdw.getUserFromCookies,
+  auth_mdw.requireAdmin,
+  ctrl.adminListAllWorkflows
+);
+router.get(
+  "/workflows/:id",
+  auth_mdw.getUserFromCookies,
+  auth_mdw.requireAdmin,
+  ctrl.adminGetWorkflowById
+);
+router.get(
+  "/workflows/user/:email",
+  auth_mdw.getUserFromCookies,
+  auth_mdw.requireAdmin,
+  ctrl.adminGetWorkflowsByUser
+);
+router.delete(
+  "/workflows/:id",
+  auth_mdw.getUserFromCookies,
+  auth_mdw.requireAdmin,
+  ctrl.adminDeleteWorkflow
+);
+router.put(
+  "/workflows/:id/toggle",
+  auth_mdw.getUserFromCookies,
+  auth_mdw.requireAdmin,
+  ctrl.adminToggleWorkflow
+);
 
 export default router;
