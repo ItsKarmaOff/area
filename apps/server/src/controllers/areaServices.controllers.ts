@@ -1156,7 +1156,9 @@ export async function updateSpotifyServiceToken(service: IAreaService) {
   const clientId = process.env.VITE_SPOTIFY_CLIENT_ID!;
   const clientSecret = process.env.VITE_SPOTIFY_CLIENT_SECRET!;
 
-  const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
+  const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString(
+    "base64"
+  );
   const body = new URLSearchParams({
     grant_type: "refresh_token",
     refresh_token: service.refreshToken,
@@ -1166,7 +1168,7 @@ export async function updateSpotifyServiceToken(service: IAreaService) {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
-      "Authorization": `Basic ${basicAuth}`,
+      Authorization: `Basic ${basicAuth}`,
     },
     body: body.toString(),
   });
