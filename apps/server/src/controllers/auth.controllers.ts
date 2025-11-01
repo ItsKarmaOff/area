@@ -9,6 +9,8 @@ import jwt from "jsonwebtoken";
 import { generateAccessToken } from "../utils/token";
 import process from "process";
 import { AuthenticatedRequest } from "../types/express";
+import { getServiceInformations } from "./areaServices.controllers";
+import * as srvc from "../services/areaServices.services";
 
 export async function login(req: Request, res: Response) {
   const body: ILogin = req.body;
@@ -34,6 +36,15 @@ export async function login(req: Request, res: Response) {
   });
   if (!token) return res.status(422).json(errorF("An error occurred"));
 
+  try {
+    await checkAllServicesTokens(user.email);
+  } catch (err) {
+    console.error("Error checking services tokens:", err);
+    return res
+      .status(500)
+      .json(errorF(`Error checking services tokens: ${err instanceof Error ? err.message : "Unknown error"}`));
+  }
+
   res.cookie("auth", token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production", // only https in prod
@@ -41,6 +52,18 @@ export async function login(req: Request, res: Response) {
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
   });
   res.json({ message: "User connected" });
+}
+
+export async function checkAllServicesTokens(email: string) {
+  const user = await u_srvc.findUsersByEmail(email);
+  if (!user)
+    throw new Error(`User with email ${email} not found`);
+
+  const services = await srvc.findServicesByUserId(user._id.toString());
+  if (services && services.length != 0) {
+    for (const service of services)
+      await getServiceInformations(services, service.type);
+  }
 }
 
 export async function register(req: Request, res: Response) {

@@ -964,16 +964,16 @@ async function getUserInformation(
     headers: { Authorization: `Bearer ${accessToken}`, ...headers },
   });
   const text = await response.text();
-  console.log("la response text:", text);
-
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}: ${text}`);
-  }
+  //console.log("la response text:", text);
 
   try {
-    return JSON.parse(text);
+    const json = JSON.parse(text);
+    if (!response.ok) {
+      return { ok: false, ...json };
+    }
+    return json;
   } catch {
-    throw new Error(`Invalid JSON returned by ${url}: ${text}`);
+    return { ok: false, error:`Invalid JSON returned by ${url}: ${text}` };
   }
 }
 
@@ -1029,7 +1029,7 @@ export async function updateMicrosoftServiceToken(service: IAreaService) {
     throw new Error("Service is not Microsoft");
   }
   if (!service.refreshToken) {
-    throw new Error("No refresh token available");
+    throw new Error("No refresh token available for Microsoft");
   }
 }
 
@@ -1038,7 +1038,7 @@ export async function updateDiscordServiceToken(service: IAreaService) {
     throw new Error("Service is not Discord");
   }
   if (!service.refreshToken) {
-    throw new Error("No refresh token available");
+    throw new Error("No refresh token available for Discord");
   }
 }
 
@@ -1047,7 +1047,7 @@ export async function updateXServiceToken(service: IAreaService) {
     throw new Error("Service is not X");
   }
   if (!service.refreshToken) {
-    throw new Error("No refresh token available");
+    throw new Error("No refresh token available for X");
   }
 }
 
@@ -1056,7 +1056,7 @@ export async function updateGitLabServiceToken(service: IAreaService) {
     throw new Error("Service is not GitLab");
   }
   if (!service.refreshToken) {
-    throw new Error("No refresh token available");
+    throw new Error("No refresh token available for GitLab");
   }
 
   const clientId = process.env.VITE_GITLAB_CLIENT_ID!;
@@ -1084,10 +1084,8 @@ export async function updateGitLabServiceToken(service: IAreaService) {
   }
 
   const data = await response.json();
-  console.log("Nouveau token GitLab:", data);
-
+  console.log("New GitLab token:", data);
   const { access_token, refresh_token, expires_in } = data;
-
   await srvc.updateServiceById(service._id.toString(), {
     accessToken: access_token,
     refreshToken: refresh_token ?? service.refreshToken,
@@ -1101,18 +1099,16 @@ export async function updateGithubServiceToken(service: IAreaService) {
   if (service.type !== ServiceType.github) {
     throw new Error("Service is not GitHub");
   }
-  if (!service.refreshToken) {
-    throw new Error("No refresh token available");
-  }
+  // There aren't refresh tokens for GitHub
+  return getGithubUser(service.accessToken!);
 }
 
 export async function updateLinkedinServiceToken(service: IAreaService) {
   if (service.type !== ServiceType.linkedin) {
     throw new Error("Service is not LinkedIn");
   }
-  if (!service.refreshToken) {
-    throw new Error("No refresh token available");
-  }
+  // There aren't refresh tokens for LinkedIn
+  return getLinkedinUser(service.accessToken!);
 }
 
 export async function updateSpotifyServiceToken(service: IAreaService) {
@@ -1120,9 +1116,8 @@ export async function updateSpotifyServiceToken(service: IAreaService) {
     throw new Error("Service is not Spotify");
   }
   if (!service.refreshToken) {
-    throw new Error("No refresh token available");
+    throw new Error("No refresh token available for Spotify");
   }
-  console.log("ico");
 
   const clientId = process.env.VITE_SPOTIFY_CLIENT_ID!;
   const clientSecret = process.env.VITE_SPOTIFY_CLIENT_SECRET!;
@@ -1145,14 +1140,13 @@ export async function updateSpotifyServiceToken(service: IAreaService) {
   });
 
   if (!response.ok) {
-    console.log(response);
     const errorData = await response.text();
     console.error("Spotify token refresh failed:", errorData);
     throw new Error(`Failed to refresh Spotify token: ${response.statusText}`);
   }
 
   const data = await response.json();
-  console.log("Nouveau token:", data);
+  console.log("New Spotify token:", data);
   const { access_token, expires_in } = data;
   await srvc.updateServiceById(service._id.toString(), {
     accessToken: access_token,
@@ -1196,21 +1190,8 @@ type ApiSuccessResponse = Record<string, unknown>; // données utilisateur gén�
 
 type ApiResponse = ApiSuccessResponse | ApiErrorResponse;
 
-export async function thirdServiceInformations(req: Request, res: Response) {
-  const { provider } = req.params;
-
-  if (!provider) {
-    return res.status(400).json(errorF("No provider provided."));
-  }
-  if (!req.user) {
-    return res.status(400).json(errorF("No user found."));
-  }
-
-  const services = await srvc.findServicesByUserId(req.user._id.toString());
-  if (!services || services.length == 0) {
-    return res.status(401).json(errorF("No services linked to the user."));
-  }
-
+export async function getServiceInformations(services: IAreaService[], provider: string)
+{
   const providerMap: Record<
     string,
     {
@@ -1230,34 +1211,47 @@ export async function thirdServiceInformations(req: Request, res: Response) {
 
   const mapping = providerMap[provider];
   if (!mapping) {
-    return res.status(400).json(errorF(`Provider ${provider} not supported`));
+    throw new Error(`Provider ${provider} not supported`);
   }
 
   const found = services.filter((ser) => ser.type == mapping.type);
   if (found.length === 0) {
-    return res
-      .status(401)
-      .json(errorF(`No ${provider} services linked to the user.`));
+    throw new Error(`No ${provider} services linked to the user.`);
   }
 
   const service = found[0];
   if (!service.accessToken) {
-    return res
-      .status(401)
-      .json(errorF("No access token available for this service."));
+    throw new Error("No access token available for this service.");
+  }
+
+  let userInfo = (await mapping.getUser(service.accessToken)) as ApiResponse;
+  //console.log("userInfo:", userInfo);
+  if (userInfo && (userInfo.ok === false || userInfo.error || userInfo.message || userInfo.errors)) {
+    userInfo = (await updateUserNewServiceToken(service)) as ApiResponse;
+  }
+  return userInfo;
+}
+
+export async function thirdServiceInformations(req: Request, res: Response) {
+  const { provider } = req.params;
+
+  if (!provider) {
+    return res.status(400).json(errorF("No provider provided."));
+  }
+  if (!req.user) {
+    return res.status(400).json(errorF("No user found."));
+  }
+
+  const services = await srvc.findServicesByUserId(req.user._id.toString());
+  if (!services || services.length == 0) {
+    return res.status(401).json(errorF("No services linked to the user."));
   }
 
   try {
-    let userInfo = (await mapping.getUser(service.accessToken)) as ApiResponse;
-    console.log("userInfo:", userInfo);
-    if (userInfo && (userInfo.ok === false || userInfo.error || userInfo.message || userInfo.errors)) {
-      userInfo = (await updateUserNewServiceToken(service)) as ApiResponse;
-    }
-    return res.status(200).json(userInfo);
-  } catch (err) {
-    console.error(`Error fetching ${provider} user info:`, err);
-    return res
-      .status(500)
-      .json(errorF(`Failed to fetch ${provider} user information`));
+    const userInfo = await getServiceInformations(services, provider);
+    return res.json({ userInfo });
+  } catch (error) {
+    console.error("Error fetching service information:", error);
+    return res.status(500).json(errorF(`Failed to fetch information for ${provider} service: ${error}`) );
   }
 }
