@@ -34,7 +34,7 @@ interface ISlackNodeConfiguratorProps {
 function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
   const { user, isAuthenticated } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedChannel, setSelectedChannel] = useState<string>('');
+  const [selectedChannelId, setSelectedChannelId] = useState<string>('');
   const [message, setMessage] = useState<string>('');
   const [channels, setChannels] = useState<{ id: string; name: string }[]>([]);
   const [isLoadingChannels, setIsLoadingChannels] = useState(false);
@@ -75,7 +75,7 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
 
   useEffect(() => {
     if (nodeData) {
-      setSelectedChannel((nodeData as any).channel || '');
+      setSelectedChannelId((nodeData as any).channel || '');
       setMessage((nodeData as any).message || '');
     }
     if (!isSlackConnected) return;
@@ -91,7 +91,7 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
 
   async function handleSave() {
     if (!isSlackConnected) return;
-    if (!selectedChannel) {
+    if (!selectedChannelId) {
       toast.error('Please select a channel');
       return;
     }
@@ -106,7 +106,7 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
         path: `/services/slack_api/node/${nodeDataProp.nodeId}`,
         token: '',
         body: {
-          channel: selectedChannel,
+          channel: selectedChannelId,
           webhookType: texts[nodeDataProp.type].webhookType,
           message: nodeDataProp.type === 'newSlackMessage' ? message : undefined,
         },
@@ -129,7 +129,7 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
           </View>
 
           <Text className="rounded bg-gray-50 px-2 py-1 font-mono text-xs text-gray-500">
-            Channel: {selectedChannel || 'not set'}
+            Channel: {channels.find(ch => ch.id === selectedChannelId)?.name || selectedChannelId || 'not set'}
           </Text>
           <Handle
             type={nodeDataProp.type === 'newSlackMessage' ? 'target' : 'source'}
@@ -160,10 +160,10 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
                     </Label>
                     <Select
                       value={{
-                        value: selectedChannel,
-                        label: selectedChannel,
+                        value: selectedChannelId,
+                        label: channels.find(ch => ch.id === selectedChannelId)?.name || selectedChannelId,
                       }}
-                      onValueChange={(option) => option && setSelectedChannel(option.value)}
+                      onValueChange={(option) => option && setSelectedChannelId(option.value)}
                       disabled={!isSlackConnected || channels.length === 0}>
                       <SelectTrigger className="w-full">
                         <SelectValue
@@ -178,7 +178,7 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
                       </SelectTrigger>
                       <SelectContent>
                         {channels.map((channel) => (
-                          <SelectItem key={channel.id} value={channel.name} label={channel.name}>
+                          <SelectItem key={channel.id} value={channel.id} label={channel.name}>
                             {channel.name}
                           </SelectItem>
                         ))}
@@ -235,7 +235,7 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
                     onPress={handleSave}
                     disabled={
                       isSaving ||
-                      !selectedChannel ||
+                      !selectedChannelId ||
                       (nodeDataProp.type === 'newSlackMessage' && !message)
                     }
                     className="bg-gray-800 text-white hover:bg-gray-900 disabled:opacity-50">
