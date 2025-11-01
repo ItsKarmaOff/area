@@ -104,6 +104,7 @@ async function consentToSlack(req: AuthenticatedRequest, res: Response) {
       "channels:history",
       "channels:read",
       "chat:write",
+      "chat:write.public",
       "im:history",
       "team:read",
       "users:read",
