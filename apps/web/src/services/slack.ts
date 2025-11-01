@@ -4,7 +4,7 @@ export class slackServices {
   static async subscribe(serviceId: string) {
     const res = await fetchJSON<unknown>({
       // @TEMP -> Type IsubscribeResponse
-      path: `/services/microsoft_api/${serviceId}/subscribe`,
+      path: `/services/slack_api/${serviceId}/subscribe`,
       method: Methods.GET,
       token: "",
     });
@@ -29,7 +29,7 @@ export class slackServices {
     return res;
   }
 
-  static async updateSlackNode(nodeId: string, data: { channel: string; webhookType: string }) {
+  static async updateSlackNode(nodeId: string, data: { channel: string; webhookType: string; message?: string }) {
     const res = await fetchJSON({
       path: `/services/slack_api/node/${nodeId}`,
       method: Methods.PUT,
