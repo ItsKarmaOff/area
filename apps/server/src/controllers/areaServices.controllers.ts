@@ -955,19 +955,6 @@ export async function thirdServicesCallback(req: Request, res: Response) {
   }
 }
 
-async function getMicrosoftUser(accessToken: string) {
-  const response = await fetch("https://graph.microsoft.com/v1.0/me", {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error("Token invalide ou expiré");
-  }
-  return response.json();
-}
-
 export async function thirdServiceInformations(req: Request, res: Response) {
   const { provider } = req.params;
 
@@ -1060,17 +1047,7 @@ export async function thirdServiceInformations(req: Request, res: Response) {
     }
 
     try {
-      const response = await fetch("https://api.spotify.com/v1/me", {
-        headers: {
-          Authorization: `Bearer ${spotify_service[0].accessToken}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error("Token invalide ou expiré");
-      }
-
-      const userInfo = await response.json();
+      const userInfo = await getSpotifyUser(spotify_service[0].accessToken);
       return res.status(200).json(userInfo);
     } catch (error) {
       console.error("Error fetching Spotify user info:", error);
@@ -1083,6 +1060,20 @@ export async function thirdServiceInformations(req: Request, res: Response) {
   return res.status(400).json(errorF(`Provider ${provider} not supported`));
 }
 
+async function getMicrosoftUser(accessToken: string) {
+  const response = await fetch("https://graph.microsoft.com/v1.0/me", {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Invalid or expired token");
+  }
+  return response.json();
+}
+
+
 async function getDiscordUser(accessToken: string) {
   const response = await fetch("https://discord.com/api/users/@me", {
     headers: {
@@ -1091,7 +1082,7 @@ async function getDiscordUser(accessToken: string) {
   });
 
   if (!response.ok) {
-    throw new Error("Token invalide ou expiré");
+    throw new Error("Invalid or expired token");
   }
   return response.json();
 }
@@ -1105,6 +1096,19 @@ async function getGoogleUser(accessToken: string) {
       },
     }
   );
+  return response.json();
+}
+
+async function getSpotifyUser(accessToken: string) {
+  const response = await fetch("https://api.spotify.com/v1/me", {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Invalid or expired token");
+  }
   return response.json();
 }
 
