@@ -21,6 +21,7 @@ import {
   GithubRunWorkflow,
   Gitlab,
   Google,
+  Slack,
   Spotify,
   nodeModelMap,
 } from "../schemas/triggers.schema";
@@ -29,6 +30,7 @@ import { AreaService } from "../schemas/areaServices.schema";
 import { Types } from "mongoose";
 
 import { sendDiscordMessage } from "./discord.services";
+import { sendSlackMessage } from "./slack.services";
 import {
   executeForkCreation,
   executeGithubIssueCreation,
@@ -262,6 +264,7 @@ export async function deleteFlow(
   await Cron.deleteMany({ flowId: id });
   await Google.deleteMany({ flowId: id });
   await Discord.deleteMany({ flowId: id });
+  await Slack.deleteMany({ flowId: id });
   await GithubPush.deleteMany({ flowId: id });
   await GithubFork.deleteMany({ flowId: id });
   await GithubCreateIssue.deleteMany({ flowId: id });
@@ -529,7 +532,6 @@ async function executeNodeAction(
           console.log("Discord node not configured, skipping");
           return;
         }
-
         const result = await sendDiscordMessage(
           discordNode.channelId,
           replaceVariable(discordNode.message, variables)
@@ -541,6 +543,27 @@ async function executeNodeAction(
         } else {
           const error = new Error("Discord message send failed");
           console.error(`Discord message send failed`);
+          throw error;
+        }
+        break;
+      }
+
+      case FlowType.newSlackMessage: {
+        const slackNode = await Slack.findById(node.nodeId);
+        if (!slackNode || !slackNode.channel || !slackNode.message) {
+          console.log("Slack node not configured, skipping");
+          return;
+        }
+        const result = await sendSlackMessage(
+          slackNode.email,
+          slackNode.channel,
+          replaceVariable(slackNode.message, variables)
+        );
+        if (result.success) {
+          console.log(`Slack message sent to channel ${slackNode.channel}`);
+        } else {
+          const error = new Error("Slack message send failed");
+          console.error(`Slack message send failed`);
           throw error;
         }
         break;

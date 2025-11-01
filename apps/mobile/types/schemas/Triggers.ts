@@ -1,13 +1,13 @@
-import { Types } from 'mongoose';
-import { TMail } from '../components/Mailing';
+import { Types } from "mongoose";
+import { TMail } from "../components/Mailing";
 
 export enum IntervalType {
-  seconds = 'seconds',
-  minutes = 'minutes',
-  hours = 'hours',
-  days = 'days',
-  weeks = 'weeks',
-  months = 'months',
+  seconds = "seconds",
+  minutes = "minutes",
+  hours = "hours",
+  days = "days",
+  weeks = "weeks",
+  months = "months",
 }
 
 export interface ICronConfig {
@@ -30,10 +30,14 @@ export interface INodeGoogle extends Partial<TMail> {
   email: string;
 }
 
-export interface INodeMicrosoft {
+export interface INodeSlack {
   _id: Types.ObjectId;
   flowId: Types.ObjectId;
   email: string;
+
+  channel?: string;
+  webhookType?: string;
+  message?: string;
 }
 
 export interface INodeDiscord {
@@ -56,37 +60,37 @@ export interface INodeNewGithubPush extends INodeGithub {
 }
 
 export interface INodeGithubFork extends INodeGithub {
-  repository?: string;
-  organization?: string;
-  name?: string;
+  repository?: string; // Format: "owner/repo" - source repository to fork
+  organization?: string; // Optional target organization
+  name?: string; // Optional fork repository name
   default_branch_only?: boolean;
 }
 
 export interface INodeGithubCreateIssue extends INodeGithub {
-  repository?: string;
+  repository?: string; // Format: "owner/repo"
   title?: string;
-  issueBody?: string;
+  body?: string;
 }
 
 export interface INodeGithubRunWorkflow extends INodeGithub {
-  repository?: string;
-  workflowId?: string;
-  ref?: string;
-  inputs?: Record<string, string | number | boolean>;
+  repository?: string; // Format: "owner/repo"
+  workflowId?: string; // Workflow file name or ID
+  ref?: string; // Branch or tag name to run the workflow on
+  inputs?: Record<string, string | number | boolean>; // Optional workflow inputs
 }
 
 export enum GitlabWebhookType {
-  'deployment',
-  'issue',
-  'job',
-  'merge_request',
-  'milestone',
-  'note',
-  'pipeline',
-  'push',
-  'release',
-  'tag',
-  'wiki_page',
+  "deployment",
+  "issue",
+  "job",
+  "merge_request",
+  "milestone",
+  "note",
+  "pipeline",
+  "push",
+  "release",
+  "tag",
+  "wiki_page",
 }
 // Not implemented yet : confidential_issues_events, confidential_note_events, feature_flag_events, emoji_events, resource_access_token_events, vulnerability_events, repository_update_events
 

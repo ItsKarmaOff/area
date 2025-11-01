@@ -126,6 +126,10 @@ interface UseScrollIndicatorReturn {
    * Handler for ScrollView's onLayout
    */
   onLayout: (event: LayoutChangeEvent) => void;
+  /**
+   * Setter for isScrollable (optional)
+   */
+  setScrollable: (scrollable: boolean) => void;
 }
 
 /**
@@ -163,11 +167,18 @@ export const useScrollIndicator = (): UseScrollIndicatorReturn => {
   };
 
   // Add threshold of 5px to avoid false positives from flexGrow or padding
-  const isScrollable = contentHeight > visibleHeight + 5 && visibleHeight > 0;
+  const [isScrollable, setScrollable] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (visibleHeight > 0) {
+      setScrollable(contentHeight > visibleHeight + 5);
+    }
+  }, [contentHeight, visibleHeight]);
 
   return {
     isScrollable,
     onContentSizeChange,
     onLayout,
+    setScrollable,
   };
 };

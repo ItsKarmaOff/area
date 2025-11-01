@@ -5,7 +5,7 @@ import authR from "./auth.routes";
 import flowR from "./flows.routes";
 import triggerR from "./triggers.routes";
 import statusR from "./status.routes";
-import microsoftServicesR from "./microsoft.routes";
+import slackServicesR from "./slack.routes";
 import discordServicesR from "./discord.routes";
 import githubServicesR from "./github.routes";
 import gitlabServicesR from "./gitlab.routes";
@@ -18,7 +18,7 @@ export function launchRoutes(app: express.Express) {
   app.use("/triggers", triggerR);
   app.use("/flows", flowR);
   app.use("/services", areaServicesR);
-  app.use("/services/microsoft_api", microsoftServicesR);
+  app.use("/services/slack_api", slackServicesR);
   app.use("/services/discord_api", discordServicesR);
   app.use("/services/github_api", githubServicesR);
   app.use("/services/gitlab_api", gitlabServicesR);
