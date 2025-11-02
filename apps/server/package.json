@@ -5,13 +5,14 @@
   "description": "",
   "main": "server.cjs",
   "scripts": {
-    "dev": "nodemon --watch src --exec node --loader ts-node/esm --experimental-specifier-resolution=node src/server.ts",
+    "format": "prettier --write \"**/*.{js,jsx,ts,tsx}\" --write",
+    "lint": "tsc --noEmit && eslint \"src/**/*.{js,jsx,ts,tsx}\" --fix",
     "build": "tsup && pnpm run postbuild",
     "postbuild": "node scripts/mv-doc.cjs",
+    "debug": "node --loader ts-node/esm --experimental-specifier-resolution=node run-debug.mjs",
+    "dev": "nodemon --watch src --exec node --loader ts-node/esm --experimental-specifier-resolution=node src/server.ts",
     "start": "node dist/server.js",
-    "test": "vitest run",
-    "lint": "tsc --noEmit && eslint \"src/**/*.{js,jsx,ts,tsx}\" --fix",
-    "debug": "node --loader ts-node/esm --experimental-specifier-resolution=node run-debug.mjs"
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
