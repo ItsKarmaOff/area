@@ -63,6 +63,7 @@ jobs:
                 path: wiki
             - name: Clear existing wiki content
               run: |
+                apt-get install -y tree
                 tree -I "node_modules/" 
                 cd wiki
                 find . -type f ! -name '.git' -delete
