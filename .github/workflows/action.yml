@@ -108,6 +108,7 @@ jobs:
               run: |
                 cd wiki
                 ls -la
+                git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.wiki.git"
                 git status
                 git add .
                 git commit -m "DOCS: update wiki from documentation" || echo "::notice title=Wiki:: No changes to commit."
