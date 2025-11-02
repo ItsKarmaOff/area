@@ -56,10 +56,11 @@ jobs:
                 } >> $GITHUB_OUTPUT
                 
             - name: Clone wiki repo
-              env:
-                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: |
-                git clone "https://${GITHUB_TOKEN}@github.com/${{ github.repository }}.wiki.git" wiki
+              uses: actions/checkout@v4.1.1
+              with:
+                repository: ${{ github.repository }}.wiki
+                token: ${{ secrets.GITHUB_TOKEN }}
+                path: wiki
             - name: Clear existing wiki content
               run: |
                 cd wiki
