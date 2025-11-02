@@ -180,19 +180,10 @@ pnpm run test
 
 
 ## Documentation 📚
-The protocols documentation is accessible [here](docs/PROTOCOLS_DOCUMENTATION.md).  
-The code documentation is accessible [here](docs/html/).
 
-You can generate the documentation with this command :
-- via CMake and Makefile:
-```sh
-cmake -B build -S . -DDOC_ONLY=OFF && make doc -s -C build -j
-```
-You need multiple packages to generate them :
-- doxygen
-- doxygen-latex
-- doxygen-doxywizard
-- graphviz
+The documentation of the project is available in the `docs/` folder or in [wiki pages](https://github.com/EpitechPGE3-2025/G-DEV-500-NCE-5-1-area-1/wiki).  
+The API documentation is available [here](apps/server/src/swagger/doc.yaml) and when you start the server, you can access it at [`http://localhost:8080/api-docs`](http://localhost:8080/api-docs).  
+For more information, please refer to the [HOWTOCONTRIBUTE.md](HOWTOCONTRIBUTE.md) file.
 
 
 
