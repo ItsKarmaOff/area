@@ -2,10 +2,10 @@
   "private": true,
   "scripts": {
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx}\" --write",
-    "lint": "turbo run lint && cd apps/mobile && pnpm run lint && cd ../..",
     "build": "turbo run build && cd apps/mobile && pnpm run prebuild && cd ../..",
+    "lint": "turbo run lint && cd apps/mobile && pnpm run lint && cd ../..",
     "debug": "turbo run debug --filter=server",
-    "full-build": "pnpm run format && pnpm run lint && pnpm run build && pnpm run debug",
+    "full-build": "pnpm run format && pnpm run build && pnpm run lint && pnpm run debug",
     "dev": "turbo run dev",
     "start": "turbo run start",
     "test": "turbo run test --filter=server"
