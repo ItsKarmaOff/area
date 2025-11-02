@@ -41,7 +41,7 @@ jobs:
 
         #################### STEPS ############################################
         steps:
-            - name: Checkout
+            - name: Checkout main repo
               uses: actions/checkout@v4.1.1
               with:
                 fetch-depth: 0
@@ -54,37 +54,33 @@ jobs:
                   git diff --name-only HEAD~1 HEAD | grep -E '(^docs/|^README\.md|^HOWTOCONTRIBUTE\.md)' || true
                   echo 'EOF'
                 } >> $GITHUB_OUTPUT
-                
-            - name: Clone wiki repo
-              uses: actions/checkout@v4.1.1
-              with:
-                repository: ${{ github.repository }}.wiki
-                token: ${{ secrets.GITHUB_TOKEN }}
-                path: wiki
+
+            - name: Clone wiki repo in temp folder
+              env:
+                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                git clone "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.wiki.git" wiki_temp
+
             - name: Clear existing wiki content
               run: |
-                ls
-                pwd
-                ls wiki -la
-                cd wiki
+                cd wiki_temp
                 find . -type f ! -name '.git' -delete
 
-            - name: Copy and rename documentation
+            - name: Copy documentation to wiki
               run: |
-                cp README.md "wiki/Home.md"
-                cp HOWTOCONTRIBUTE.md "wiki/HOW TO CONTRIBUTE.md"
-
+                cp README.md wiki_temp/Home.md
+                cp HOWTOCONTRIBUTE.md wiki_temp/HOW\ TO\ CONTRIBUTE.md
+                
                 for file in docs/*.md docs/**/*.md; do
                   [ -f "$file" ] || continue
-                
                   base=$(basename "$file")
                   clean_name=$(echo "$base" | sed 's/_/ /g')
-                  cp "$file" "wiki/$clean_name"
+                  cp "$file" "wiki_temp/$clean_name"
                 done
 
-            - name: Update internal links
+            - name: Update internal wiki links
               run: |
-                cd wiki
+                cd wiki_temp
                 for file in *.md; do
                   sed -i 's/README\.md/[[Home]]/g' "$file"
                   sed -i 's/HOWTOCONTRIBUTE\.md/[[HOW TO CONTRIBUTE]]/g' "$file"
@@ -100,23 +96,19 @@ jobs:
 
             - name: Configure Git
               run: |
-                git config --global user.email "action@github.com"
-                git config --global user.name "GitHub Actions"
+                cd wiki_temp
+                git config user.email "action@github.com"
+                git config user.name "GitHub Actions"
                 git config --global --add safe.directory $(pwd)
-                git config --global push.autoSetupRemote true
-            - name: Commit and push
-              run: |
-                cd wiki
-                ls -la
-                git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.wiki.git"
-                git checkout master || git checkout -b master
-                git branch -M master
-                git status
-                git add .
-                git commit -m "DOCS: update wiki from documentation" || echo "::notice title=Wiki:: No changes to commit."
-                git push origin master --force
+
+            - name: Commit and push to wiki
               env:
                 GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                cd wiki_temp
+                git add .
+                git commit -m "DOCS: update wiki from documentation" || echo "No changes to commit"
+                git push origin master --force
     ###########################################################################
 
 
