@@ -37,6 +37,7 @@ jobs:
     ######################## WIKI #############################################
     update_wiki:
         runs-on: self-hosted
+        needs: check_commit
 
         #################### STEPS ############################################
         steps:
@@ -55,8 +56,10 @@ jobs:
                 } >> $GITHUB_OUTPUT
                 
             - name: Clone wiki repo
+              env:
+                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: |
-                git clone "https://github.com/${{ github.repository }}.wiki.git" wiki
+                git clone "https://${GITHUB_TOKEN}@github.com/${{ github.repository }}.wiki.git" wiki
             - name: Clear existing wiki content
               run: |
                 cd wiki
@@ -111,7 +114,7 @@ jobs:
     ######################## COMPILATION / REFORMAT ###########################
     check_compilation_and_reformat_code:
         runs-on: self-hosted
-        needs: check_commit
+        needs: update_wiki
 
         #################### STEPS ############################################
         steps:
