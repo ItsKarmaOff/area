@@ -36,13 +36,18 @@ Vous pouvez lancer les serveurs de développement depuis la racine et depuis `ap
 
 1. Depuis la racine du projet :
 
-   pnpm run dev
+    ```
+    pnpm run build # A faire au moins une fois avant le dev
+    pnpm run dev
+    ```
 
-   - Cette commande démarre généralement les services définis pour le monorepo (ex : web, server). Vérifiez les scripts `package.json` à la racine pour le détail si nécessaire.
+   - Cette commande démarre généralement les services définis pour le monorepo (ex : web, server). Vérifiez les scripts `package.json` à la racine pour le détail si nécessaire. Il est important de lancer un build initial avant le dev la première fois afin de générer certains fichiers nécessaires.
 
 2. Dans un autre terminal, depuis `apps/mobile` :
 
-   npm run dev
+    ```
+    npm run dev
+    ```
 
    - Cette commande démarre l'application mobile (Expo). Suivez les logs pour scanner le QR code ou lancer un simulateur.
 
