@@ -17,11 +17,14 @@ COPY ./packages/typescript-config ./packages/typescript-config
 # Copy server package.json
 COPY ./apps/server/package.json ./apps/server/package.json
 
-# Install dependencies using workspace (this will properly link @repo/types)
-RUN pnpm install --filter @repo/types --filter server
+# Install dependencies using workspace (this will properly link @repo/types and @repo/actions)
+RUN pnpm install --filter @repo/types --filter @repo/actions --filter server
 
 # Build @repo/types
 RUN pnpm --filter @repo/types build
+
+# Build @repo/actions
+RUN pnpm --filter @repo/actions build
 
 # Now copy the dist package.json and source
 COPY ./apps/server/dist/ ./apps/server/dist/
