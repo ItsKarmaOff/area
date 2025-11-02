@@ -65,7 +65,7 @@ jobs:
               run: |
                 ls
                 pwd
-                ls wiki
+                ls wiki -la
                 cd wiki
                 find . -type f ! -name '.git' -delete
 
@@ -107,6 +107,8 @@ jobs:
             - name: Commit and push
               run: |
                 cd wiki
+                ls -la
+                git status
                 git add .
                 git commit -m "DOCS: update wiki from documentation" || echo "::notice title=Wiki:: No changes to commit."
                 git push
