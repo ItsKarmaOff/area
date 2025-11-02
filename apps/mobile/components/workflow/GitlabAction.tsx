@@ -145,7 +145,7 @@ export function GitlabAction({ data }: { data: { label: string; nodeId: string }
         description: 'Triggered when a wiki page event occurs in a GitLab repository.',
         webhookType: 'wiki_page',
         specialSetting: 'action',
-        specialSettingChoices: ['all', 'create', 'update', 'delete'],
+        specialSettingChoices: ['all', 'create', 'update'],
         variables: actions.find((a: IAction) => a.id === FlowType.eventGitlabWikiPage)?.variables,
       },
       newGitlabIssue: {

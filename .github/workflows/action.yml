@@ -194,6 +194,18 @@ jobs:
                 name: mobile-apk
                 path: apps/mobile/out/*.apk
                 overwrite: true
+            - name: Upload APK to GitHub Release
+              if: steps.changed_files.outputs.files != '' && success()
+              uses: softprops/action-gh-release@v2
+              with:
+                tag_name: latest-mobile-build
+                name: "Latest Mobile APK"
+                body: "Automatically generated mobile build from commit ${{ github.sha }}"
+                files: apps/mobile/out/*.apk
+                draft: false
+                prerelease: false
+              env:
+                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
             - name: Clean Docker cache
               if: steps.changed_files.outputs.files != '' &&  always()
