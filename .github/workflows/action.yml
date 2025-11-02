@@ -33,6 +33,81 @@ jobs:
     ###########################################################################
 
 
+
+    ######################## WIKI #############################################
+    update_wiki:
+        runs-on: self-hosted
+
+        #################### STEPS ############################################
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4.1.1
+              with:
+                fetch-depth: 0
+
+            - name: Get changed files
+              id: changed_files
+              run: |
+                {
+                  echo 'files<<EOF'
+                  git diff --name-only HEAD~1 HEAD | grep -E '(^docs/|^README\.md|^HOWTOCONTRIBUTE\.md)' || true
+                  echo 'EOF'
+                } >> $GITHUB_OUTPUT
+                
+            - name: Clone wiki repo
+              run: |
+                git clone "https://github.com/${{ github.repository }}.wiki.git" wiki
+            - name: Clear existing wiki content
+              run: |
+                cd wiki
+                find . -type f ! -name '.git' -delete
+
+            - name: Copy and rename documentation
+              run: |
+                cp README.md "wiki/Home.md"
+                cp HOWTOCONTRIBUTE.md "wiki/HOW TO CONTRIBUTE.md"
+
+                for file in docs/*.md docs/**/*.md; do
+                  [ -f "$file" ] || continue
+                
+                  base=$(basename "$file")
+                  clean_name=$(echo "$base" | sed 's/_/ /g')
+                  cp "$file" "wiki/$clean_name"
+                done
+
+            - name: Update internal links
+              run: |
+                cd wiki
+                for file in *.md; do
+                  sed -i 's/README\.md/[[Home]]/g' "$file"
+                  sed -i 's/HOWTOCONTRIBUTE\.md/[[HOW TO CONTRIBUTE]]/g' "$file"
+      
+                  for doc in ../docs/*.md ../docs/**/*.md; do
+                    [ -f "$doc" ] || continue
+                    base=$(basename "$doc")
+                    clean_name=$(echo "$base" | sed 's/_/ /g' | sed 's/\.md$//')
+                    escaped=$(echo "$base" | sed 's/\./\\./g')
+                    sed -i "s/$escaped/[[${clean_name}]]/g" "$file"
+                  done
+                done
+
+            - name: Configure Git
+              run: |
+                git config --global user.email "action@github.com"
+                git config --global user.name "GitHub Actions"
+                git config --global --add safe.directory $(pwd)
+                git config --global push.autoSetupRemote true
+            - name: Commit and push
+              run: |
+                cd wiki
+                git add .
+                git commit -m "DOCS: update wiki from documentation" || echo "::notice title=Wiki:: No changes to commit."
+                git push
+              env:
+                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    ###########################################################################
+
+
     ######################## COMPILATION / REFORMAT ###########################
     check_compilation_and_reformat_code:
         runs-on: self-hosted
