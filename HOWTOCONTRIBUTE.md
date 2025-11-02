@@ -21,4 +21,4 @@ Please read the [MOBILE_DEVELOPMENT.md](docs/MOBILE_DEVELOPMENT.md) file for ins
 
 
 ## Other
-Don't forget to read the [COMMIT_POLICIES.md](docs/COMMIT_POLICIES.md) file for commit message guidelines and the [BRANCH_POLICIES.md](docs/BRANCH_POLICIES.md) file for branch management guidelines.
+Don't forget to read the [COMMIT_POLICIES.md](docs/git/COMMIT_POLICIES.md) file for commit message guidelines and the [BRANCH_POLICIES.md](docs/git/BRANCH_POLICIES.md) file for branch management guidelines.

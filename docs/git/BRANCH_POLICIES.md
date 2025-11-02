@@ -21,6 +21,7 @@ Good branch conventions improve collaboration, prevent conflicts, and ensure a c
 - **Format**: camelCase
 - **Meaning**: The name must clearly describe the feature, fix, or task, but **not be a full sentence**.
 
+
 ### Examples
 
 ✅ `userAuth`  
