@@ -1870,3 +1870,21 @@ paths:
           description: User not found
         "403":
           description: Not authorized (admin only)
+
+  /admin/workflows/{id}/toggle:
+    put:
+      summary: Toggle workflow active status (admin)
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Workflow toggled
+        "404":
+          description: Workflow not found
+        "403":
+          description: Not authorized (admin only)
