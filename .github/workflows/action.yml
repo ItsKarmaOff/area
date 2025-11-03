@@ -63,7 +63,7 @@ jobs:
                 git clone "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.wiki.git" wiki
 
             - name: Clear existing wiki content
-              working-directory: ../wiki
+              working-directory: ${{ github.workspace }}/../wiki
               run: |
                 find . -type f ! -name '.git' -delete
 
@@ -80,7 +80,7 @@ jobs:
                 done
 
             - name: Update internal wiki links
-              working-directory: ../wiki
+              working-directory: ${{ github.workspace }}/../wiki
               run: |
                 for file in *.md; do
                   sed -i 's/README\.md/[[Home]]/g' "$file"
@@ -96,13 +96,13 @@ jobs:
                 done
 
             - name: Configure Git
-              working-directory: ../wiki
+              working-directory: ${{ github.workspace }}/../wiki
               run: |
                 git config --global user.email "action@github.com"
                 git config --global user.name "GitHub Actions"
                 git config --global --add safe.directory $(pwd)
             - name: Commit and push to wiki
-              working-directory: ../wiki
+              working-directory: ${{ github.workspace }}/../wiki
               env:
                 GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: |
