@@ -1293,3 +1293,41 @@ paths:
           description: Node created
         "400":
           description: Invalid input
+
+  /services/google_api/node/{nodeId}:
+    get:
+      summary: Get Google node
+      tags: [Google]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Node found
+        "404":
+          description: Node not found
+    put:
+      summary: Update Google node
+      tags: [Google]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data: { type: object }
+      responses:
+        "200":
+          description: Node updated
+        "404":
+          description: Node not found
