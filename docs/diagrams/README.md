@@ -3,12 +3,12 @@
 This folder contains diagrams (PlantUML and Mermaid) describing the core components of the `server` API and their interactions.
 
 **Provided files:**
-- `class_core.puml` — PlantUML class diagram
-- `class_core.md` — Mermaid class diagram (for GitHub/GitLab integration)
-- `sequence_flow_execution.puml` — PlantUML sequence diagram showing execution of a flow triggered by a trigger (e.g., GitHub webhook)
-- `sequence_flow_execution.md` — equivalent Mermaid sequence diagram
-- `sequence_service_connect.puml` — PlantUML sequence diagram showing a service OAuth connection (e.g., GitHub/Google) and saving of `AreaService`
-- `sequence_service_connect.md` — equivalent Mermaid sequence diagram
+- `DIAGRAM_CLASS_CORE.puml` — PlantUML class diagram
+- `DIAGRAM_CLASS_CORE.md` — Mermaid class diagram (for GitHub/GitLab integration)
+- `DIAGRAM_SEQUENCE_FLOW_EXECUTION.puml` — PlantUML sequence diagram showing execution of a flow triggered by a trigger (e.g., GitLab webhook)
+- `DIAGRAM_SEQUENCE_FLOW_EXECUTION.md` — equivalent Mermaid sequence diagram
+- `DIAGRAM_SEQUENCE_SERVICE_CONNECT.puml` — PlantUML sequence diagram showing a service OAuth connection (e.g., GitHub/Google) and saving of `AreaService`
+- `DIAGRAM_SEQUENCE_SERVICE_CONNECT.md` — equivalent Mermaid sequence diagram
 
 **How to render them:**
 - PlantUML: install PlantUML + Graphviz then run `plantuml <file>.puml`

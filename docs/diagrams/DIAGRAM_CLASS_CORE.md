@@ -51,8 +51,12 @@ classDiagram
       +string email
     }
 
-    class GithubPush
-    class CronTrigger
+    class GithubPush {
+        +string repository?
+    }
+    class CronTrigger {
+        +Object cronConfig
+    }
 
     User "1" -- "*" AreaService : owns
     User "1" -- "*" Flow : creates

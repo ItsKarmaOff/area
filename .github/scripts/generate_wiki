@@ -2,7 +2,8 @@
 import os
 import shutil
 
-# --- Config ---
+
+
 DOCS_DIR = "docs"
 WIKI_DIR = "wiki"
 SPECIAL_FILES = {
@@ -19,6 +20,8 @@ for src, dst in SPECIAL_FILES.items():
 docs_files = []
 for root, _, files in os.walk(DOCS_DIR):
     for file in files:
+        if file in SPECIAL_FILES:
+            continue
         src_path = os.path.join(root, file)
         docs_files.append(src_path)
         if file.endswith(".md"):
