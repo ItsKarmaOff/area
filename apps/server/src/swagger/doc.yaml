@@ -1776,3 +1776,32 @@ paths:
           description: User not found
         "403":
           description: Not authorized (admin only)
+
+  /admin/users/{id}/role:
+    put:
+      summary: Update user role (admin)
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  type: string
+                  enum: [basic, premium, admin]
+      responses:
+        "200":
+          description: Role updated
+        "404":
+          description: User not found
+        "403":
+          description: Not authorized (admin only)
