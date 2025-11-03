@@ -60,7 +60,9 @@ export default function Home() {
                 {user.role === 'admin' && (
                   <Link href="/admin" asChild>
                     <Button variant="outline" className="h-12 w-full">
-                      <Text className="text-base font-semibold">{t('home.cta.admin') || 'Admin'}</Text>
+                      <Text className="text-base font-semibold">
+                        {t('home.cta.admin') || 'Admin'}
+                      </Text>
                     </Button>
                   </Link>
                 )}
