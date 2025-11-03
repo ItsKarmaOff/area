@@ -69,7 +69,7 @@ jobs:
 
             - name: Copy documentation to wiki
               run: |
-                cp README.md .../wiki/Home.md
+                cp README.md ../wiki/Home.md
                 cp HOWTOCONTRIBUTE.md ../wiki/HOW\ TO\ CONTRIBUTE.md
                 
                 for file in docs/*.md docs/**/*.md; do
