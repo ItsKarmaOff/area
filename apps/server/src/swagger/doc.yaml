@@ -1805,3 +1805,14 @@ paths:
           description: User not found
         "403":
           description: Not authorized (admin only)
+
+  /admin/workflows:
+    get:
+      summary: List all workflows (admin)
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of all workflows
+        "403":
+          description: Not authorized (admin only)
