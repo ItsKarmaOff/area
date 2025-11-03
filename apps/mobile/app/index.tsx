@@ -47,13 +47,24 @@ export default function Home() {
           <View className="mb-8 gap-3">
             {user ? (
               // If user is logged in, show "Go to Dashboard" button
-              <Link href="/dashboard" asChild>
-                <Button className="h-12 w-full">
-                  <Text className="text-base font-semibold text-primary-foreground">
-                    {t('home.cta.goToDashboard') || 'Go to Dashboard'}
-                  </Text>
-                </Button>
-              </Link>
+              <>
+                <Link href="/dashboard" asChild>
+                  <Button className="h-12 w-full">
+                    <Text className="text-base font-semibold text-primary-foreground">
+                      {t('home.cta.goToDashboard') || 'Go to Dashboard'}
+                    </Text>
+                  </Button>
+                </Link>
+
+                {/* Admin button - only visible to users with the admin role */}
+                {user.role === 'admin' && (
+                  <Link href="/admin" asChild>
+                    <Button variant="outline" className="h-12 w-full">
+                      <Text className="text-base font-semibold">{t('home.cta.admin') || 'Admin'}</Text>
+                    </Button>
+                  </Link>
+                )}
+              </>
             ) : (
               // If user is not logged in, show Get Started and Login buttons
               <>
