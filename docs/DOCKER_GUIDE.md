@@ -193,3 +193,9 @@ docker compose up -d --build
 - [Documentation Docker Compose](https://docs.docker.com/compose/)
 - [Guide Docker](https://docs.docker.com/get-started/)
 - [Turbo (Build System)](https://turbo.build/repo/docs)
+
+
+
+---
+
+# TODO: translate this file to english

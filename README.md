@@ -97,7 +97,8 @@ Then, you can start the project with this command:
 ```sh
 docker-compose up
 ```
-It can take some time to build the Docker images the first time you run this command.
+It can take some time to build the Docker images the first time you run this command.  
+For more information, please refer to the [DOCKER_GUIDE.md](docs/DOCKER_GUIDE.md) file.
 
 
 ### 4. Ngrok (optional)

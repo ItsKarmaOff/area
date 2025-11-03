@@ -139,3 +139,9 @@ export function Counter() {
 
 Linting et qualité
 - Exécuter `pnpm run format && pnpm run lint` depuis le dossier root pour lancer ESLint et Prettier (le projet utilise la config partagée `@repo/eslint-config` et `.prettierrc`).
+
+
+
+---
+
+# TODO: translate this file to english

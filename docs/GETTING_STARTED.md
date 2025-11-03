@@ -66,3 +66,7 @@ Dépannage rapide
 
 - Conflits de dépendances : supprimez `node_modules` et réinstallez depuis la racine puis dans `apps/mobile`.
 - Expo ne démarre pas : vérifiez que `npm install` a réussi dans `apps/mobile`, puis relancez `npm run dev`.
+
+---
+
+# TODO: translate this file to English
