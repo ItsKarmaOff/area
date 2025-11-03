@@ -8,6 +8,7 @@ import { Trash2, Edit, Check, X } from 'lucide-react-native';
 import { Container } from '~/components/Container';
 import { useState } from 'react';
 import { UserRole } from '~/types';
+import { Stack } from "expo-router";
 
 export default function AdminUsers() {
   const queryClient = useQueryClient();
@@ -81,100 +82,106 @@ export default function AdminUsers() {
 
   if (isLoading) {
     return (
-      <Container>
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" />
-          <Text className="mt-4 text-muted-foreground">Loading users...</Text>
-        </View>
-      </Container>
+      <>
+        <Stack.Screen options={{ title: 'Manage Users' }} />
+        <Container>
+          <View className="flex-1 items-center justify-center">
+            <ActivityIndicator size="large" />
+            <Text className="mt-4 text-muted-foreground">Loading users...</Text>
+          </View>
+        </Container>
+      </>
     );
   }
 
   return (
-    <Container>
-      <ScrollView className="flex-1">
-        <View className="p-6">
-          <Text className="mb-2 text-4xl font-bold">User Management</Text>
-          <Text className="mb-8 text-muted-foreground">Total Users: {users?.length || 0}</Text>
+    <>
+      <Stack.Screen options={{ title: 'Manage Users' }} />
+      <Container>
+        <ScrollView className="flex-1">
+          <View className="p-6">
+            <Text className="mb-2 text-4xl font-bold">User Management</Text>
+            <Text className="mb-8 text-muted-foreground">Total Users: {users?.length || 0}</Text>
 
-          <View className="gap-4">
-            {users?.map((user) => (
-              <Card key={user._id.toString()}>
-                <CardHeader>
-                  <CardTitle>{user.name}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <View className="gap-2">
-                    <Text className="text-sm text-muted-foreground">Email: {user.email}</Text>
+            <View className="gap-4">
+              {users?.map((user) => (
+                <Card key={user._id.toString()}>
+                  <CardHeader>
+                    <CardTitle>{user.name}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <View className="gap-2">
+                      <Text className="text-sm text-muted-foreground">Email: {user.email}</Text>
 
-                    {editingUserId === user._id.toString() ? (
-                      <View className="gap-2">
-                        <Text className="text-sm font-semibold">Change Role:</Text>
-                        <View className="flex-row flex-wrap gap-2">
-                          {roles.map((role) => (
-                            <TouchableOpacity
-                              key={role}
-                              onPress={() => setSelectedRole(role)}
-                              className={`rounded-md border px-3 py-2 ${
-                                selectedRole === role
-                                  ? 'border-primary bg-primary/10'
-                                  : 'border-gray-300'
-                              }`}>
-                              <Text
-                                className={`text-sm capitalize ${
-                                  selectedRole === role ? 'font-bold text-primary' : ''
+                      {editingUserId === user._id.toString() ? (
+                        <View className="gap-2">
+                          <Text className="text-sm font-semibold">Change Role:</Text>
+                          <View className="flex-row flex-wrap gap-2">
+                            {roles.map((role) => (
+                              <TouchableOpacity
+                                key={role}
+                                onPress={() => setSelectedRole(role)}
+                                className={`rounded-md border px-3 py-2 ${
+                                  selectedRole === role
+                                    ? 'border-primary bg-primary/10'
+                                    : 'border-gray-300'
                                 }`}>
-                                {role}
-                              </Text>
-                            </TouchableOpacity>
-                          ))}
+                                <Text
+                                  className={`text-sm capitalize ${
+                                    selectedRole === role ? 'font-bold text-primary' : ''
+                                  }`}>
+                                  {role}
+                                </Text>
+                              </TouchableOpacity>
+                            ))}
+                          </View>
+                          <View className="mt-2 flex-row gap-2">
+                            <Button
+                              variant="default"
+                              size="sm"
+                              onPress={() => handleSaveRole(user._id.toString())}
+                              disabled={!selectedRole || selectedRole === user.role}>
+                              <Check size={16} className="text-white" />
+                              <Text className="ml-1 text-white">Save</Text>
+                            </Button>
+                            <Button variant="outline" size="sm" onPress={handleCancelEdit}>
+                              <X size={16} />
+                              <Text className="ml-1">Cancel</Text>
+                            </Button>
+                          </View>
                         </View>
-                        <View className="mt-2 flex-row gap-2">
-                          <Button
-                            variant="default"
-                            size="sm"
-                            onPress={() => handleSaveRole(user._id.toString())}
-                            disabled={!selectedRole || selectedRole === user.role}>
-                            <Check size={16} className="text-white" />
-                            <Text className="ml-1 text-white">Save</Text>
-                          </Button>
-                          <Button variant="outline" size="sm" onPress={handleCancelEdit}>
-                            <X size={16} />
-                            <Text className="ml-1">Cancel</Text>
-                          </Button>
-                        </View>
-                      </View>
-                    ) : (
-                      <Text className="text-sm">
-                        Role: <Text className="font-semibold capitalize">{user.role}</Text>
-                      </Text>
-                    )}
+                      ) : (
+                        <Text className="text-sm">
+                          Role: <Text className="font-semibold capitalize">{user.role}</Text>
+                        </Text>
+                      )}
 
-                    {editingUserId !== user._id.toString() && (
-                      <View className="mt-4 flex-row gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onPress={() => handleEditRole(user._id.toString(), user.role)}>
-                          <Edit size={16} />
-                          <Text className="ml-1">Edit Role</Text>
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onPress={() => handleDeleteUser(user._id.toString(), user.name)}>
-                          <Trash2 size={16} className="text-white" />
-                          <Text className="ml-1 text-white">Delete</Text>
-                        </Button>
-                      </View>
-                    )}
-                  </View>
-                </CardContent>
-              </Card>
-            ))}
+                      {editingUserId !== user._id.toString() && (
+                        <View className="mt-4 flex-row gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onPress={() => handleEditRole(user._id.toString(), user.role)}>
+                            <Edit size={16} />
+                            <Text className="ml-1">Edit Role</Text>
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onPress={() => handleDeleteUser(user._id.toString(), user.name)}>
+                            <Trash2 size={16} className="text-white" />
+                            <Text className="ml-1 text-white">Delete</Text>
+                          </Button>
+                        </View>
+                      )}
+                    </View>
+                  </CardContent>
+                </Card>
+              ))}
+            </View>
           </View>
-        </View>
-      </ScrollView>
-    </Container>
+        </ScrollView>
+      </Container>
+    </>
   );
 }

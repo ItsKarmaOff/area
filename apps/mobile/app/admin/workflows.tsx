@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Trash2, Power, PowerOff } from 'lucide-react-native';
 import { Container } from '~/components/Container';
+import { Stack } from 'expo-router';
 
 export default function AdminWorkflows() {
   const queryClient = useQueryClient();
@@ -61,73 +62,79 @@ export default function AdminWorkflows() {
 
   if (isLoading) {
     return (
-      <Container>
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" />
-          <Text className="mt-4 text-muted-foreground">Loading workflows...</Text>
-        </View>
-      </Container>
+      <>
+        <Stack.Screen options={{ title: 'Manage Workflows' }} />
+        <Container>
+          <View className="flex-1 items-center justify-center">
+            <ActivityIndicator size="large" />
+            <Text className="mt-4 text-muted-foreground">Loading workflows...</Text>
+          </View>
+        </Container>
+      </>
     );
   }
 
   return (
-    <Container>
-      <ScrollView className="flex-1">
-        <View className="p-6">
-          <Text className="mb-2 text-4xl font-bold">Workflow Management</Text>
-          <Text className="mb-8 text-muted-foreground">
-            Total Workflows: {workflows?.length || 0}
-          </Text>
+    <>
+      <Stack.Screen options={{ title: 'Manage Workflows' }} />
+      <Container>
+        <ScrollView className="flex-1">
+          <View className="p-6">
+            <Text className="mb-2 text-4xl font-bold">Workflow Management</Text>
+            <Text className="mb-8 text-muted-foreground">
+              Total Workflows: {workflows?.length || 0}
+            </Text>
 
-          <View className="gap-4">
-            {workflows?.map((workflow) => (
-              <Card key={workflow._id.toString()}>
-                <CardHeader>
-                  <CardTitle>{workflow.name || 'Untitled Workflow'}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <View className="gap-2">
-                    <Text className="text-sm text-muted-foreground">Owner: {workflow.email}</Text>
-                    <Text className="text-sm">
-                      Status:{' '}
-                      <Text
-                        className={`font-semibold ${workflow.isActive ? 'text-green-600' : 'text-gray-600'}`}>
-                        {workflow.isActive ? 'Active' : 'Inactive'}
+            <View className="gap-4">
+              {workflows?.map((workflow) => (
+                <Card key={workflow._id.toString()}>
+                  <CardHeader>
+                    <CardTitle>{workflow.name || 'Untitled Workflow'}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <View className="gap-2">
+                      <Text className="text-sm text-muted-foreground">Owner: {workflow.email}</Text>
+                      <Text className="text-sm">
+                        Status:{' '}
+                        <Text
+                          className={`font-semibold ${workflow.isActive ? 'text-green-600' : 'text-gray-600'}`}>
+                          {workflow.isActive ? 'Active' : 'Inactive'}
+                        </Text>
                       </Text>
-                    </Text>
-                    <Text className="text-sm text-muted-foreground">
-                      Nodes: {workflow.nodes?.length || 0}
-                    </Text>
-                    <View className="mt-4 flex-row gap-2">
-                      <Button
-                        variant={workflow.isActive ? 'outline' : 'default'}
-                        size="sm"
-                        onPress={() =>
-                          handleToggleWorkflow(workflow._id.toString(), workflow.isActive)
-                        }>
-                        {workflow.isActive ? (
-                          <PowerOff size={16} className="mr-2" />
-                        ) : (
-                          <Power size={16} className="mr-2" />
-                        )}
-                        <Text>{workflow.isActive ? 'Disable' : 'Enable'}</Text>
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onPress={() =>
-                          handleDeleteWorkflow(workflow._id.toString(), workflow.name || 'Untitled')
-                        }>
-                        <Trash2 size={16} className="text-white" />
-                      </Button>
+                      <Text className="text-sm text-muted-foreground">
+                        Nodes: {workflow.nodes?.length || 0}
+                      </Text>
+                      <View className="mt-4 flex-row gap-2">
+                        <Button
+                          variant={workflow.isActive ? 'outline' : 'default'}
+                          size="sm"
+                          onPress={() =>
+                            handleToggleWorkflow(workflow._id.toString(), workflow.isActive)
+                          }>
+                          {workflow.isActive ? (
+                            <PowerOff size={16} className="mr-2" />
+                          ) : (
+                            <Power size={16} className="mr-2" />
+                          )}
+                          <Text>{workflow.isActive ? 'Disable' : 'Enable'}</Text>
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onPress={() =>
+                            handleDeleteWorkflow(workflow._id.toString(), workflow.name || 'Untitled')
+                          }>
+                          <Trash2 size={16} className="text-white" />
+                        </Button>
+                      </View>
                     </View>
-                  </View>
-                </CardContent>
-              </Card>
-            ))}
+                  </CardContent>
+                </Card>
+              ))}
+            </View>
           </View>
-        </View>
-      </ScrollView>
-    </Container>
+        </ScrollView>
+      </Container>
+    </>
   );
 }
