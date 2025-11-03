@@ -3,11 +3,6 @@ import { Button } from '@/components/ui/button';
 import { useColorScheme } from 'nativewind';
 import { Image, Platform, View } from 'react-native';
 
-import { updateGoogleToken } from '~/services/auth';
-import { toast } from '@backpackapp-io/react-native-toast';
-import { useAuth } from '~/context/auth';
-import Constants from 'expo-constants';
-
 // import { GoogleSignin, GoogleSigninButton } from '@react-native-google-signin/google-signin';
 
 const SOCIAL_CONNECTION_STRATEGIES = [
@@ -28,7 +23,7 @@ const SOCIAL_CONNECTION_STRATEGIES = [
 
 export function SocialConnections() {
   const { colorScheme } = useColorScheme();
-  const { refreshUser } = useAuth();
+  //const { refreshUser } = useAuth();
 
   /* const GoogleLogin = async () => {
     // check if users' device has google play services

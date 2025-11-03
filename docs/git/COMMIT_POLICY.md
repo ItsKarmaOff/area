@@ -20,6 +20,7 @@ We use the **Conventional Commits** convention with the following structure:
 <type>: <description>
 ```
 
+
 ### Basic rules
 
 - **Language**: English
@@ -28,6 +29,7 @@ We use the **Conventional Commits** convention with the following structure:
 
 
 ## Commit types
+
 
 ### Main types (Conventional Commits)
 

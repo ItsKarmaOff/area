@@ -9,6 +9,7 @@ Before explaining how to use and understand it, let’s go through the different
 
 ## Fields
 
+
 ### Status
 
 The most important field: it shows the progress of a task.
@@ -17,12 +18,14 @@ The most important field: it shows the progress of a task.
 - **Done**: The task is completed (issues only).
 - **Merged branch**: The pull request has been merged into `main` (PRs only).
 
+
 ### Milestone
 
 Indicates which defense a task belongs to.
 - **Defense 1 - Plan**: Tasks to be done for the first defense.
 - **Defense 2 - Minimum Viable Product**: Tasks for the second defense.
 - **Defense 3 - Final Product**: Tasks for the final defense.
+
 
 ### Type (issues only)
 
@@ -31,11 +34,13 @@ Defines the nature of an issue.
 - **Feature**: New feature.
 - **Task**: Any task that is not a bug or a feature.
 
+
 ### Labels
 
 Clarify the scope of the task (issues **and** PRs).  
 Examples: Add/Feature, Bug, Build, CI/CD, Client, Documentation, Fix/Update, Mobile, Optimization, Question, Remove, Server/Back-end, Setup, Web.  
 👉 Full list available here: https://github.com/EpitechPGE3-2025/G-DEV-500-NCE-5-1-area-1/issues/labels
+
 
 ### Category
 
@@ -48,6 +53,7 @@ Shows which part of the project a task belongs to.
 - **Setup**
 - **Documentation**
 
+
 ### Priority
 
 Defines the importance of a task:
@@ -55,21 +61,26 @@ Defines the importance of a task:
 - **Todo**: Needs to be done, but not urgent.
 - **Bonus**: Optional, only if there is extra time.
 
+
 ### Size
 
 Estimates the complexity of the task: **XS, S, M, L, XL**.
+
 
 ### Start date / End date
 
 Planned start and end dates. Important for the roadmap.
 
+
 ### Estimate (days)
 
 Estimated duration (in days). Helps build the roadmap.
 
+
 ### Real start date / Real end date
 
 Actual start and end dates. Fill these only once the task or PR is finished.
+
 
 ### Iteration
 
@@ -81,6 +92,7 @@ Fill this only once the task/PR is completed.
 ## Views
 
 There are **6 main views/tabs**. Many only use the backlog, but the others are very useful.
+
 
 ### Boards
 
@@ -95,6 +107,7 @@ Main view, a “visual” version of the GitHub Project.
 Simplified version of the backlog.  
 Shows only the tasks required for the next defense, sorted by **priority** and **status**.
 
+
 ### Tables
 
 #### Team capacity
@@ -104,6 +117,7 @@ Useful for editing multiple items quickly.
 #### My items
 Simplified view showing **only your** tasks.  
 Status filter available on the left.
+
 
 ### Roadmaps
 
@@ -141,7 +155,7 @@ If you want to make a modification, no problem—just let me know (otherwise I�
 
 ## Pull Requests
 
-- Follow the rules in [**BRANCH_POLICIES.md**](BRANCH_POLICIES.md) and [**COMMIT_POLICIES.md**](COMMIT_POLICIES.md).
+- Follow the rules in [**BRANCH_POLICY.md**](BRANCH_POLICY.md) and [**COMMIT_POLICY.md**](COMMIT_POLICY.md).
 - Link your branches to your issues to keep the project clean and organized.
 
 

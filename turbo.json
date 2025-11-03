@@ -7,8 +7,8 @@
       "outputs": ["dist/**"]
     },
     "lint": {},
-    "test": {
-      "inputs": ["src/**", "package.json", "vitest.config.ts"]
+    "debug": {
+      "cache": false
     },
     "dev": {
       "cache": false,
@@ -19,8 +19,8 @@
       "cache": false,
       "persistent": true
     },
-    "debug": {
-      "cache": false
+    "test": {
+      "inputs": ["src/**", "package.json", "vitest.config.ts"]
     }
   }
 }

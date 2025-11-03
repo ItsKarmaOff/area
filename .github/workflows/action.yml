@@ -33,10 +33,47 @@ jobs:
     ###########################################################################
 
 
+
+    ######################## WIKI #############################################
+    update_wiki:
+        runs-on: self-hosted
+        needs: check_commit
+
+        #################### STEPS ############################################
+        steps:
+            - name: Checkout main repo
+              uses: actions/checkout@v4.1.1
+              with:
+                fetch-depth: 0
+
+            - name: Get changed files
+              id: changed_files
+              run: |
+                {
+                  echo 'files<<EOF'
+                  git diff --name-only HEAD~1 HEAD | grep -E '(^docs/|^README\.md|^HOWTOCONTRIBUTE\.md)' || true
+                  echo 'EOF'
+                } >> $GITHUB_OUTPUT
+
+            - name: Generate wiki files
+              if: steps.changed_files.outputs.files != ''
+              run: .github/scripts/generate_wiki
+
+            - name: Install GitHub CLI
+              if: steps.changed_files.outputs.files != ''
+              run: |
+                sudo apt update
+                sudo apt install -y gh
+            - name: Set up Wiki
+              if: steps.changed_files.outputs.files != ''
+              uses: Andrew-Chen-Wang/github-wiki-action@v5.0.3
+    ###########################################################################
+
+
     ######################## COMPILATION / REFORMAT ###########################
     check_compilation_and_reformat_code:
         runs-on: self-hosted
-        needs: check_commit
+        needs: update_wiki
 
         #################### STEPS ############################################
         steps:
@@ -66,14 +103,11 @@ jobs:
               run: |
                 pnpm install
                 cd apps/mobile
-                pnpm install
                 npm install
 
             - name: Format code and check compilation (build, lint and debug)
               run: | 
                 pnpm run full-build
-                cd apps/mobile
-                pnpm run lint
                 echo "::notice title=Compilation:: Compilation completed successfully."
 
             - name: Configure Git

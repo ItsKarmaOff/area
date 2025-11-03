@@ -1,14 +1,14 @@
 {
   "private": true,
   "scripts": {
-    "build": "turbo run build",
-    "dev": "turbo run dev",
-    "lint": "turbo run build && turbo run lint",
-    "test": "turbo run test --filter=server",
-    "start": "turbo run start",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx}\" --write",
+    "build": "turbo run build && cd apps/mobile && pnpm run prebuild && cd ../..",
+    "lint": "turbo run lint && cd apps/mobile && pnpm run lint && cd ../..",
     "debug": "turbo run debug --filter=server",
-    "full-build": "pnpm run format && pnpm run build && pnpm run lint && pnpm run debug"
+    "full-build": "pnpm run format && pnpm run build && pnpm run lint && pnpm run debug",
+    "dev": "turbo run dev",
+    "start": "turbo run start",
+    "test": "turbo run test --filter=server"
   },
   "devDependencies": {
     "eslint": "^8.57.0",
