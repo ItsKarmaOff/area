@@ -1350,3 +1350,19 @@ paths:
           description: Subscribed successfully
         "401":
           description: Not authenticated
+
+  /services/slack_api/{id}/unsubscribe:
+    delete:
+      summary: Unsubscribe from Slack events
+      tags: [Slack]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "204":
+          description: Unsubscribed successfully
+        "401":
+          description: Not authenticated
