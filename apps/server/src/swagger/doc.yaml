@@ -1418,3 +1418,14 @@ paths:
           description: Node updated
         "404":
           description: Node not found
+
+  /services/slack_api/channels:
+    get:
+      summary: Get Slack channels
+      tags: [Slack]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of channels
+        "401":
+          description: Not authenticated
