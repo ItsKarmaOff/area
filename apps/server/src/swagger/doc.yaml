@@ -1629,3 +1629,26 @@ paths:
           description: Reset email sent
         "404":
           description: User not found
+
+  /auth/reset-password:
+    post:
+      summary: Reset password with token
+      tags: [Password Reset]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token:
+                  type: string
+                password:
+                  type: string
+                  example: "newPassword123"
+      responses:
+        "200":
+          description: Password reset successfully
+        "400":
+          description: Invalid or expired token
