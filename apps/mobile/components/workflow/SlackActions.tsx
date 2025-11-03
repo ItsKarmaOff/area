@@ -13,7 +13,7 @@ import { Handle, Position } from '@xyflow/react';
 import { Button } from '../ui/button';
 import { ServiceType, INodeExecutionError, FlowType, IAction } from '@/types';
 import { useEffect, useState } from 'react';
-import toast from '@backpackapp-io/react-native-toast';
+import { toast } from '@backpackapp-io/react-native-toast';
 import { slackServices } from '@/services/slack';
 // import { NodeErrorWrapper } from "./NodeErrorWrapper";
 import { actions } from '@/actions/actions';
