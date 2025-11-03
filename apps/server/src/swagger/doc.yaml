@@ -1568,3 +1568,14 @@ paths:
           description: Node updated
         "404":
           description: Node not found
+
+  # =========================
+  # Status
+  # =========================
+  /:
+    get:
+      summary: Server alive check
+      tags: [Status]
+      responses:
+        "200":
+          description: Server is alive
