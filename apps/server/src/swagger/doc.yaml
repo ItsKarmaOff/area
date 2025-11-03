@@ -625,33 +625,64 @@ paths:
         "404":
           description: Service not found
 
-  /services/{user_id}/user:
+  /services/{provider}/callback:
     get:
-      summary: Retrieve services by user ID
+      summary: OAuth callback for third-party services
       tags: [Services]
       parameters:
         - in: path
-          name: user_id
+          name: provider
           required: true
-          schema: { $ref: "#/components/schemas/ObjectId" }
+          schema:
+            type: string
+            example: "google"
       responses:
         "200":
-          description: A list of services for the specified user
+          description: Callback processed successfully
+        "400":
+          description: Invalid callback
+
+  /services/{provider}/url:
+    post:
+      summary: Get OAuth URL for third-party service
+      tags: [Services]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: provider
+          required: true
+          schema:
+            type: string
+            example: "google"
+      responses:
+        "200":
+          description: OAuth URL
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    _id: { $ref: "#/components/schemas/ObjectId" }
-                    userId: { $ref: "#/components/schemas/ObjectId" }
-                    type: { type: string }
-                    accessToken: { type: string }
-                    refreshToken: { type: string }
-                    connectedAt: { type: string, format: date-time }
-        "400":
-          description: Invalid user ID format
+                type: object
+                properties:
+                  url: { type: string }
+        "401":
+          description: Not authenticated
+
+  /services/{provider}/info:
+    get:
+      summary: Get third-party service information
+      tags: [Services]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: provider
+          required: true
+          schema:
+            type: string
+            example: "google"
+      responses:
+        "200":
+          description: Service information
+        "401":
+          description: Not authenticated
 
   # =========================
   # Flows (protected par BearerAuth sauf création)
