@@ -1604,3 +1604,28 @@ paths:
                         type: array
                         items:
                           type: object
+
+  # =========================
+  # Password Reset
+  # =========================
+  /auth/forgot-password:
+    post:
+      summary: Request password reset
+      tags: [Password Reset]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: "user@example.com"
+      responses:
+        "200":
+          description: Reset email sent
+        "404":
+          description: User not found
