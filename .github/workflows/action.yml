@@ -64,7 +64,7 @@ jobs:
 
             - name: Clear existing wiki content
               run: |
-                cd .../wiki
+                cd ../wiki
                 find . -type f ! -name '.git' -delete
 
             - name: Copy documentation to wiki
