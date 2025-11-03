@@ -1269,3 +1269,27 @@ paths:
           description: List of workflows
         "401":
           description: Not authenticated
+
+  # =========================
+  # Google
+  # =========================
+  /services/google_api/node:
+    post:
+      summary: Create a Google node
+      tags: [Google]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                _id: { $ref: "#/components/schemas/ObjectId" }
+                flowId: { $ref: "#/components/schemas/ObjectId" }
+                email: { type: string, format: email }
+                data: { type: object }
+      responses:
+        "201":
+          description: Node created
+        "400":
+          description: Invalid input
