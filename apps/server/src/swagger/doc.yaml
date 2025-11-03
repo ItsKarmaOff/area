@@ -1331,3 +1331,22 @@ paths:
           description: Node updated
         "404":
           description: Node not found
+
+  # =========================
+  # Slack
+  # =========================
+  /services/slack_api/{id}/subscribe:
+    get:
+      summary: Subscribe to Slack events
+      tags: [Slack]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Subscribed successfully
+        "401":
+          description: Not authenticated
