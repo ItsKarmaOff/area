@@ -122,7 +122,8 @@
       }
     },
     "cta": {
-      "goToDashboard": "Aller au Tableau de Bord",
+      "goToDashboard": "Aller sur le tableau de Bord",
+      "admin": "Aller sur le panneau admin",
       "getStarted": "Commencer",
       "login": "Se Connecter",
       "learnMore": "En Savoir Plus"
