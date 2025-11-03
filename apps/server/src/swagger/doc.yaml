@@ -1579,3 +1579,28 @@ paths:
       responses:
         "200":
           description: Server is alive
+
+  /about.json:
+    get:
+      summary: Get server information
+      tags: [Status]
+      responses:
+        "200":
+          description: Server information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  client:
+                    type: object
+                    properties:
+                      host: { type: string }
+                  server:
+                    type: object
+                    properties:
+                      current_time: { type: number }
+                      services:
+                        type: array
+                        items:
+                          type: object
