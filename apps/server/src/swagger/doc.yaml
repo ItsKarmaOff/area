@@ -1258,3 +1258,14 @@ paths:
           description: Node updated
         "404":
           description: Node not found
+
+  /services/github_api/workflows:
+    get:
+      summary: List GitHub workflows for authenticated user
+      tags: [GitHub]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of workflows
+        "401":
+          description: Not authenticated
