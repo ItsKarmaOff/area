@@ -1484,3 +1484,14 @@ paths:
           description: Message sent
         "401":
           description: Not authenticated
+
+  /services/discord_api/channels:
+    get:
+      summary: Get Discord channels
+      tags: [Discord]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of channels
+        "401":
+          description: Not authenticated
