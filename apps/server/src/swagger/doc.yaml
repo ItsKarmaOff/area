@@ -1850,3 +1850,23 @@ paths:
           description: Workflow not found
         "403":
           description: Not authorized (admin only)
+
+  /admin/workflows/user/{email}:
+    get:
+      summary: Get workflows by user email (admin)
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: email
+          required: true
+          schema:
+            type: string
+            format: email
+      responses:
+        "200":
+          description: User workflows found
+        "404":
+          description: User not found
+        "403":
+          description: Not authorized (admin only)
