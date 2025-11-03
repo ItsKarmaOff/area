@@ -155,7 +155,7 @@ If you want to make a modification, no problemâ€”just let me know (otherwise Iâ€
 
 ## Pull Requests
 
-- Follow the rules in [**BRANCH_POLICIES.md**](BRANCH_POLICIES.md) and [**COMMIT_POLICIES.md**](COMMIT_POLICIES.md).
+- Follow the rules in [**BRANCH_POLICY.md**](BRANCH_POLICY.md) and [**COMMIT_POLICY.md**](COMMIT_POLICY.md).
 - Link your branches to your issues to keep the project clean and organized.
 
 

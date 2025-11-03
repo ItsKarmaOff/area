@@ -196,8 +196,8 @@ All tasks, issues and pull requests must be managed using **GitHub Projects**.
 The project board is accessible [here](https://github.com/orgs/EpitechPGE3-2025/projects/89).  
 When you use the project board, you must follow this [**guide**](docs/git/GITHUB_PROJECT_GUIDE.md).  
 
-The branches must follow this [**policy**](docs/git/BRANCH_POLICIES.md).  
-The commits must follow this [**policy**](docs/git/COMMIT_POLICIES.md).  
+The branches must follow this [**policy**](docs/git/BRANCH_POLICY.md).  
+The commits must follow this [**policy**](docs/git/COMMIT_POLICY.md).  
 Before pushing a commit, the code format, compilation and unit tests must be verified.  
 If the conditions are not met, we'll be notified by GitHub actions!
 

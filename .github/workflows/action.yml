@@ -58,20 +58,6 @@ jobs:
             - name: Generate wiki files
               run: .github/scripts/generate_wiki
 
-            - name: Configure Git
-              run: |
-                git config --global user.email "action@github.com"
-                git config --global user.name "GitHub Actions"
-                git config --global --add safe.directory $(pwd)
-                git config --global push.autoSetupRemote true
-            - name: Commit and push
-              run: |
-                git status
-                git add wiki
-                (git commit -m "DOCS: generate wiki pages" && git push && echo "::notice title=Reformatting:: Wiki pages generated successfully.") || echo "::notice title=Reformatting:: The wiki pages are already up to date."
-              env:
-                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
             - name: Install GitHub CLI
               run: |
                 sudo apt update
