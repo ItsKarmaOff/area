@@ -8,7 +8,7 @@ import { Trash2, Edit, Check, X } from 'lucide-react-native';
 import { Container } from '~/components/Container';
 import { useState } from 'react';
 import { UserRole } from '~/types';
-import { Stack } from "expo-router";
+import { Stack } from 'expo-router';
 
 export default function AdminUsers() {
   const queryClient = useQueryClient();

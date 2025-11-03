@@ -81,7 +81,9 @@ export default function AdminDashboard() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm text-muted-foreground">Inactive Workflows</CardTitle>
+                  <CardTitle className="text-sm text-muted-foreground">
+                    Inactive Workflows
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <View className="flex-row items-center gap-2">

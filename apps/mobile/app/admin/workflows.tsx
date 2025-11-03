@@ -122,7 +122,10 @@ export default function AdminWorkflows() {
                           variant="destructive"
                           size="sm"
                           onPress={() =>
-                            handleDeleteWorkflow(workflow._id.toString(), workflow.name || 'Untitled')
+                            handleDeleteWorkflow(
+                              workflow._id.toString(),
+                              workflow.name || 'Untitled'
+                            )
                           }>
                           <Trash2 size={16} className="text-white" />
                         </Button>
