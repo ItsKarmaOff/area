@@ -46,17 +46,25 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
 
   const texts = {
     eventSlackMessage: {
-      dialogTitle: actions.find((act: IAction) => act.id === FlowType.eventSlackMessage)?.title || 'SLACK - Event message received',
-      dialogDescription: actions.find((act: IAction) => act.id === FlowType.eventSlackMessage)
-        ?.description || 'Triggered when a new message is posted in a channel',
-      variables: actions.find((act: IAction) => act.id === FlowType.eventSlackMessage)?.variables || [],
+      dialogTitle:
+        actions.find((act: IAction) => act.id === FlowType.eventSlackMessage)?.title ||
+        'SLACK - Event message received',
+      dialogDescription:
+        actions.find((act: IAction) => act.id === FlowType.eventSlackMessage)?.description ||
+        'Triggered when a new message is posted in a channel',
+      variables:
+        actions.find((act: IAction) => act.id === FlowType.eventSlackMessage)?.variables || [],
       webhookType: 'eventSlackMessage' as const,
     },
     newSlackMessage: {
-      dialogTitle: actions.find((act: IAction) => act.id === FlowType.newSlackMessage)?.title || 'SLACK - New message',
-      dialogDescription: actions.find((act: IAction) => act.id === FlowType.newSlackMessage)
-        ?.description || 'Send a message to a Slack channel',
-      variables: actions.find((act: IAction) => act.id === FlowType.newSlackMessage)?.variables || [],
+      dialogTitle:
+        actions.find((act: IAction) => act.id === FlowType.newSlackMessage)?.title ||
+        'SLACK - New message',
+      dialogDescription:
+        actions.find((act: IAction) => act.id === FlowType.newSlackMessage)?.description ||
+        'Send a message to a Slack channel',
+      variables:
+        actions.find((act: IAction) => act.id === FlowType.newSlackMessage)?.variables || [],
       webhookType: 'newSlackMessage' as const,
     },
   };
@@ -193,8 +201,7 @@ function SlackActions(nodeDataProp: ISlackNodeConfiguratorProps) {
                       </SelectContent>
                     </Select>
                     <Text className="text-xs text-gray-500">
-                      Select the channel to trigger on {currentText.webhookType}{' '}
-                      events.
+                      Select the channel to trigger on {currentText.webhookType} events.
                     </Text>
                   </View>
 
