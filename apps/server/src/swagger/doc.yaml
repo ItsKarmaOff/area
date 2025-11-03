@@ -1531,3 +1531,40 @@ paths:
           description: Node updated
         "404":
           description: Node not found
+
+  # =========================
+  # Spotify
+  # =========================
+  /services/spotify_api/node/{nodeId}:
+    get:
+      summary: Get Spotify node
+      tags: [Spotify]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Node found
+        "404":
+          description: Node not found
+    put:
+      summary: Update Spotify node
+      tags: [Spotify]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Node updated
+        "404":
+          description: Node not found
