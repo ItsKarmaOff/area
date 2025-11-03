@@ -1,0 +1,30 @@
+@startuml
+' Sequence diagram: user connects an external service (OAuth) and service tokens are saved as AreaService
+actor User
+participant "Web/Mobile client" as Client
+participant "Server - Auth Controller" as AuthCtrl
+participant "OAuth Provider (GitHub/Google)" as OAuth
+participant "AreaService Model" as AreaServiceDB
+participant "User Model" as UserDB
+
+User -> Client : Click "Connect service"
+Client -> AuthCtrl : Redirect to provider / start OAuth
+AuthCtrl -> OAuth : Redirect user to OAuth consent
+OAuth -> User : Authorize (login + consent)
+OAuth -> AuthCtrl : Callback with code
+AuthCtrl -> OAuth : Exchange code -> accessToken (+ refreshToken)
+OAuth --> AuthCtrl : accessToken, refreshToken, profile
+AuthCtrl -> UserDB : find user by email (or session)
+UserDB --> AuthCtrl : user
+AuthCtrl -> AreaServiceDB : upsert AreaService { userId, type, accessToken, refreshToken }
+AreaServiceDB --> AuthCtrl : saved AreaService
+AuthCtrl -> Client : return success and updated services list
+Client -> User : show connected service
+
+note over AreaServiceDB,UserDB
+AreaService stores accessToken/refreshToken used by flow execution
+(see `apps/server/src/schemas/areaServices.schema.ts`).
+end note
+
+@enduml
+

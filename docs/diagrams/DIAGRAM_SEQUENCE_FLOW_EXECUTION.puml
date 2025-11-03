@@ -1,0 +1,40 @@
+@startuml
+' Sequence diagram: flow execution triggered by an external event (ex: GitLab webhook)
+actor GitLab
+participant "Server (Express)" as Server
+participant "Trigger Controller" as TriggerCtrl
+participant "Trigger Service (schemas)" as TriggerModel
+participant "Flow Engine (flows.services)" as FlowEngine
+participant "Flow (MongoDB)" as FlowDB
+participant "Node Specialized Model" as NodeModel
+participant "External API (e.g., GitLab)" as ExternalAPI
+
+GitLab -> Server : POST /services/gitlab_api/webhook
+Server -> TriggerCtrl : handle webhook
+TriggerCtrl -> TriggerModel : create/save GitlabPush document
+TriggerModel -> Server : saved (id)
+Server -> FlowEngine : executeFlowFromTrigger('newGitlabPush', nodeInfo, vars)
+FlowEngine -> FlowDB : find flows where nodes.type == 'newGitlabPush' and isActive
+FlowDB --> FlowEngine : flows[]
+FlowEngine -> FlowEngine : filter nodes that match nodeInfo (nodesMatch)
+FlowEngine -> NodeModel : findById(node.nodeId)
+NodeModel --> FlowEngine : node config
+FlowEngine -> FlowEngine : BFS over edges, executeNodeAction for each node
+FlowEngine -> ExternalAPI : (reaction) call API (e.g., create issue) using AreaService tokens
+ExternalAPI --> FlowEngine : success / error
+alt success
+  FlowEngine -> FlowDB : clearNodeError
+else failure
+  FlowEngine -> FlowDB : recordNodeError
+  FlowEngine -> FlowDB : mark descendants as skipped
+end
+FlowEngine -> Server : execution completed
+Server --> GitLab : 200/ack
+
+note over FlowEngine,FlowDB
+The flow engine uses Flow, nodes and specialized trigger/reaction models
+(see `apps/server/src/schemas/*`) to fetch configuration and service tokens (AreaService).
+end note
+
+@enduml
+

@@ -1,0 +1,77 @@
+@startuml
+' Class diagram for core domain models (server)
+skinparam classAttributeIconSize 0
+
+class User {
+  + _id: ObjectId
+  + name: string
+  + email: string
+  + password?: string
+  + role: UserRole
+  + services: AreaService[]
+}
+
+class AreaService {
+  + _id: ObjectId
+  + userId: ObjectId
+  + type: ServiceType
+  + accessToken?: string
+  + refreshToken?: string
+  + extra: Map
+}
+
+class Flow {
+  + _id: ObjectId
+  + name: string
+  + email: string
+  + isActive: boolean
+  + nodes: FlowNode[]
+  + edges: Edge[]
+}
+
+class FlowNode {
+  + _id: ObjectId
+  + type: FlowType
+  + label: string
+  + nodeId: ObjectId
+  + position: {x:number, y:number}
+  + lastExecutionError?
+}
+
+class Edge {
+  + _id: ObjectId
+  + source: string
+  + target: string
+}
+
+class TriggerModel <<abstract>> {
+  + _id: ObjectId
+  + flowId: ObjectId
+  + email: string
+}
+
+class GithubPush {
+  + repository?: string
+}
+
+class CronTrigger {
+  + cronConfig: object
+}
+
+' Relationships
+User "1" -- "*" AreaService : owns >
+User "1" -- "*" Flow : creats >
+Flow "1" -- "*" FlowNode : contains >
+Flow "1" -- "*" Edge : contains >
+FlowNode "1" --> "1" TriggerModel : points to nodeId (specialized data)
+TriggerModel <|-- GithubPush
+TriggerModel <|-- CronTrigger
+
+note right of FlowNode
+A FlowNode stores a reference (nodeId) to a specialized
+trigger/reaction document (ex: GithubPush, Cron, Slack...) in MongoDB.
+These specialized docs live in `triggers.schema.ts`.
+end note
+
+@enduml
+
