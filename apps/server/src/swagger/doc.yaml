@@ -1652,3 +1652,19 @@ paths:
           description: Password reset successfully
         "400":
           description: Invalid or expired token
+
+  /auth/verify-reset-token:
+    get:
+      summary: Verify password reset token
+      tags: [Password Reset]
+      parameters:
+        - in: query
+          name: token
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Token is valid
+        "400":
+          description: Invalid or expired token
