@@ -1448,3 +1448,19 @@ paths:
           description: Subscribed successfully
         "401":
           description: Not authenticated
+
+  /services/discord_api/webhook:
+    post:
+      summary: Handle Discord webhook
+      tags: [Discord]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Webhook processed
+        "400":
+          description: Invalid webhook
