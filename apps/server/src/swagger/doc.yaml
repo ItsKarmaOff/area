@@ -1464,3 +1464,23 @@ paths:
           description: Webhook processed
         "400":
           description: Invalid webhook
+
+  /services/discord_api/send-message:
+    post:
+      summary: Send message to Discord
+      tags: [Discord]
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                channelId: { type: string }
+                message: { type: string }
+      responses:
+        "200":
+          description: Message sent
+        "401":
+          description: Not authenticated
