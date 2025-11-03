@@ -228,12 +228,20 @@ jobs:
                 name: mobile-apk
                 path: apps/mobile/out/*.apk
                 overwrite: true
+
+            - name: Update tag to latest commit
+              if: steps.changed_files.outputs.files != ''
+              run: |
+                git tag -f latest-mobile-build
+                git push origin -f latest-mobile-build
+              env:
+                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
             - name: Upload APK to GitHub Release
               if: steps.changed_files.outputs.files != '' && success()
               uses: softprops/action-gh-release@v2
               with:
                 tag_name: latest-mobile-build
-                name: "Latest Mobile APK"
+                name: "Mobile APK"
                 body: "Automatically generated mobile build from commit ${{ github.sha }}"
                 files: apps/mobile/out/*.apk
                 draft: false
