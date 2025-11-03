@@ -21,6 +21,7 @@ public/dist
 tsconfig.tsbuildinfo
 venv
 vite.config.ts.timestamp*
+wiki
 
 # --- Dependencies ---
 node_modules
