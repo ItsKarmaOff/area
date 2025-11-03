@@ -1188,3 +1188,38 @@ paths:
           description: Node updated
         "404":
           description: Node not found
+
+  /services/github_api/createIssue/node/{nodeId}:
+    get:
+      summary: Get GitHub create issue node configuration
+      tags: [GitHub]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Node configuration
+        "404":
+          description: Node not found
+    put:
+      summary: Update GitHub create issue node configuration
+      tags: [GitHub]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Node updated
+        "404":
+          description: Node not found
