@@ -14,6 +14,14 @@ tags:
   - name: Triggers
   - name: Node
   - name: GitLab
+  - name: GitHub
+  - name: Google
+  - name: Slack
+  - name: Discord
+  - name: Spotify
+  - name: Status
+  - name: Admin
+  - name: Password Reset
 
 components:
   securitySchemes:
@@ -288,6 +296,96 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
 
+  /login/google:
+    post:
+      summary: Login with Google
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [credential]
+              properties:
+                credential:
+                  type: string
+                  description: Google credential token
+                  example: "eyJhbGciOiJSUzI1NiIsImtpZCI6..."
+      responses:
+        "200":
+          description: User successfully logged in with Google
+        "400":
+          description: Invalid credential
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /logout:
+    post:
+      summary: Logout user
+      tags: [Auth]
+      responses:
+        "200":
+          description: User successfully logged out
+
+  /auth/me:
+    get:
+      summary: Get current user information
+      tags: [Auth]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Current user information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  _id: { $ref: "#/components/schemas/ObjectId" }
+                  name: { type: string }
+                  email: { type: string }
+                  role: { type: string }
+        "401":
+          description: Not authenticated
+
+  /auth/session-token:
+    get:
+      summary: Get session token
+      tags: [Auth]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Session token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+        "401":
+          description: Not authenticated
+
+  /auth/token-session:
+    post:
+      summary: Convert token to session
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+      responses:
+        "200":
+          description: Session created
+        "400":
+          description: Invalid token
+
   # =========================
   # Users
   # =========================
@@ -527,33 +625,64 @@ paths:
         "404":
           description: Service not found
 
-  /services/{user_id}/user:
+  /services/{provider}/callback:
     get:
-      summary: Retrieve services by user ID
+      summary: OAuth callback for third-party services
       tags: [Services]
       parameters:
         - in: path
-          name: user_id
+          name: provider
           required: true
-          schema: { $ref: "#/components/schemas/ObjectId" }
+          schema:
+            type: string
+            example: "google"
       responses:
         "200":
-          description: A list of services for the specified user
+          description: Callback processed successfully
+        "400":
+          description: Invalid callback
+
+  /services/{provider}/url:
+    post:
+      summary: Get OAuth URL for third-party service
+      tags: [Services]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: provider
+          required: true
+          schema:
+            type: string
+            example: "google"
+      responses:
+        "200":
+          description: OAuth URL
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    _id: { $ref: "#/components/schemas/ObjectId" }
-                    userId: { $ref: "#/components/schemas/ObjectId" }
-                    type: { type: string }
-                    accessToken: { type: string }
-                    refreshToken: { type: string }
-                    connectedAt: { type: string, format: date-time }
-        "400":
-          description: Invalid user ID format
+                type: object
+                properties:
+                  url: { type: string }
+        "401":
+          description: Not authenticated
+
+  /services/{provider}/info:
+    get:
+      summary: Get third-party service information
+      tags: [Services]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: provider
+          required: true
+          schema:
+            type: string
+            example: "google"
+      responses:
+        "200":
+          description: Service information
+        "401":
+          description: Not authenticated
 
   # =========================
   # Flows (protected par BearerAuth sauf création)
@@ -986,3 +1115,776 @@ paths:
           description: Node or repository not found
         "400":
           description: Invalid input
+
+  # =========================
+  # GitHub
+  # =========================
+  /services/github_api/newPush/node/{nodeId}:
+    get:
+      summary: Get GitHub push node configuration
+      tags: [GitHub]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Node configuration
+        "404":
+          description: Node not found
+    put:
+      summary: Update GitHub push node configuration
+      tags: [GitHub]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Node updated
+        "404":
+          description: Node not found
+
+  /services/github_api/fork/node/{nodeId}:
+    get:
+      summary: Get GitHub fork node configuration
+      tags: [GitHub]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Node configuration
+        "404":
+          description: Node not found
+    put:
+      summary: Update GitHub fork node configuration
+      tags: [GitHub]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Node updated
+        "404":
+          description: Node not found
+
+  /services/github_api/createIssue/node/{nodeId}:
+    get:
+      summary: Get GitHub create issue node configuration
+      tags: [GitHub]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Node configuration
+        "404":
+          description: Node not found
+    put:
+      summary: Update GitHub create issue node configuration
+      tags: [GitHub]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Node updated
+        "404":
+          description: Node not found
+
+  /services/github_api/runWorkflow/node/{nodeId}:
+    get:
+      summary: Get GitHub run workflow node configuration
+      tags: [GitHub]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Node configuration
+        "404":
+          description: Node not found
+    put:
+      summary: Update GitHub run workflow node configuration
+      tags: [GitHub]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Node updated
+        "404":
+          description: Node not found
+
+  /services/github_api/workflows:
+    get:
+      summary: List GitHub workflows for authenticated user
+      tags: [GitHub]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of workflows
+        "401":
+          description: Not authenticated
+
+  # =========================
+  # Google
+  # =========================
+  /services/google_api/node:
+    post:
+      summary: Create a Google node
+      tags: [Google]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                _id: { $ref: "#/components/schemas/ObjectId" }
+                flowId: { $ref: "#/components/schemas/ObjectId" }
+                email: { type: string, format: email }
+                data: { type: object }
+      responses:
+        "201":
+          description: Node created
+        "400":
+          description: Invalid input
+
+  /services/google_api/node/{nodeId}:
+    get:
+      summary: Get Google node
+      tags: [Google]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Node found
+        "404":
+          description: Node not found
+    put:
+      summary: Update Google node
+      tags: [Google]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data: { type: object }
+      responses:
+        "200":
+          description: Node updated
+        "404":
+          description: Node not found
+
+  # =========================
+  # Slack
+  # =========================
+  /services/slack_api/{id}/subscribe:
+    get:
+      summary: Subscribe to Slack events
+      tags: [Slack]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Subscribed successfully
+        "401":
+          description: Not authenticated
+
+  /services/slack_api/{id}/unsubscribe:
+    delete:
+      summary: Unsubscribe from Slack events
+      tags: [Slack]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "204":
+          description: Unsubscribed successfully
+        "401":
+          description: Not authenticated
+
+  /services/slack_api/webhook:
+    post:
+      summary: Handle Slack webhook
+      tags: [Slack]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Webhook processed
+        "400":
+          description: Invalid webhook
+
+  /services/slack_api/node/{id}:
+    get:
+      summary: Get Slack node
+      tags: [Slack]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Node found
+        "404":
+          description: Node not found
+    put:
+      summary: Update Slack node
+      tags: [Slack]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Node updated
+        "404":
+          description: Node not found
+
+  /services/slack_api/channels:
+    get:
+      summary: Get Slack channels
+      tags: [Slack]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of channels
+        "401":
+          description: Not authenticated
+
+  # =========================
+  # Discord
+  # =========================
+  /services/discord_api/{id}/subscribe:
+    get:
+      summary: Subscribe to Discord events
+      tags: [Discord]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Subscribed successfully
+        "401":
+          description: Not authenticated
+
+  /services/discord_api/webhook:
+    post:
+      summary: Handle Discord webhook
+      tags: [Discord]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Webhook processed
+        "400":
+          description: Invalid webhook
+
+  /services/discord_api/send-message:
+    post:
+      summary: Send message to Discord
+      tags: [Discord]
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                channelId: { type: string }
+                message: { type: string }
+      responses:
+        "200":
+          description: Message sent
+        "401":
+          description: Not authenticated
+
+  /services/discord_api/channels:
+    get:
+      summary: Get Discord channels
+      tags: [Discord]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of channels
+        "401":
+          description: Not authenticated
+
+  /services/discord_api/node/{id}:
+    get:
+      summary: Get Discord node
+      tags: [Discord]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Node found
+        "404":
+          description: Node not found
+    put:
+      summary: Update Discord node
+      tags: [Discord]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Node updated
+        "404":
+          description: Node not found
+
+  # =========================
+  # Spotify
+  # =========================
+  /services/spotify_api/node/{nodeId}:
+    get:
+      summary: Get Spotify node
+      tags: [Spotify]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Node found
+        "404":
+          description: Node not found
+    put:
+      summary: Update Spotify node
+      tags: [Spotify]
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Node updated
+        "404":
+          description: Node not found
+
+  # =========================
+  # Status
+  # =========================
+  /:
+    get:
+      summary: Server alive check
+      tags: [Status]
+      responses:
+        "200":
+          description: Server is alive
+
+  /about.json:
+    get:
+      summary: Get server information
+      tags: [Status]
+      responses:
+        "200":
+          description: Server information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  client:
+                    type: object
+                    properties:
+                      host: { type: string }
+                  server:
+                    type: object
+                    properties:
+                      current_time: { type: number }
+                      services:
+                        type: array
+                        items:
+                          type: object
+
+  # =========================
+  # Password Reset
+  # =========================
+  /auth/forgot-password:
+    post:
+      summary: Request password reset
+      tags: [Password Reset]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: "user@example.com"
+      responses:
+        "200":
+          description: Reset email sent
+        "404":
+          description: User not found
+
+  /auth/reset-password:
+    post:
+      summary: Reset password with token
+      tags: [Password Reset]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token:
+                  type: string
+                password:
+                  type: string
+                  example: "newPassword123"
+      responses:
+        "200":
+          description: Password reset successfully
+        "400":
+          description: Invalid or expired token
+
+  /auth/verify-reset-token:
+    get:
+      summary: Verify password reset token
+      tags: [Password Reset]
+      parameters:
+        - in: query
+          name: token
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Token is valid
+        "400":
+          description: Invalid or expired token
+
+  # =========================
+  # Admin
+  # =========================
+  /admin/statistics:
+    get:
+      summary: Get platform statistics
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Platform statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  totalUsers: { type: number }
+                  totalWorkflows: { type: number }
+                  activeWorkflows: { type: number }
+        "401":
+          description: Not authenticated
+        "403":
+          description: Not authorized (admin only)
+
+  /admin/users:
+    get:
+      summary: List all users (admin)
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of all users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    _id: { $ref: "#/components/schemas/ObjectId" }
+                    name: { type: string }
+                    email: { type: string }
+                    role: { type: string }
+        "401":
+          description: Not authenticated
+        "403":
+          description: Not authorized (admin only)
+
+  /admin/users/{id}:
+    get:
+      summary: Get user by ID (admin)
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: User found
+        "404":
+          description: User not found
+        "403":
+          description: Not authorized (admin only)
+    put:
+      summary: Update user (admin)
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                email: { type: string }
+                role: { type: string }
+      responses:
+        "200":
+          description: User updated
+        "404":
+          description: User not found
+        "403":
+          description: Not authorized (admin only)
+    delete:
+      summary: Delete user (admin)
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "204":
+          description: User deleted
+        "404":
+          description: User not found
+        "403":
+          description: Not authorized (admin only)
+
+  /admin/users/{id}/role:
+    put:
+      summary: Update user role (admin)
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  type: string
+                  enum: [basic, premium, admin]
+      responses:
+        "200":
+          description: Role updated
+        "404":
+          description: User not found
+        "403":
+          description: Not authorized (admin only)
+
+  /admin/workflows:
+    get:
+      summary: List all workflows (admin)
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of all workflows
+        "403":
+          description: Not authorized (admin only)
+
+  /admin/workflows/{id}:
+    get:
+      summary: Get workflow by ID (admin)
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Workflow found
+        "404":
+          description: Workflow not found
+        "403":
+          description: Not authorized (admin only)
+    delete:
+      summary: Delete workflow (admin)
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "204":
+          description: Workflow deleted
+        "404":
+          description: Workflow not found
+        "403":
+          description: Not authorized (admin only)
+
+  /admin/workflows/user/{email}:
+    get:
+      summary: Get workflows by user email (admin)
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: email
+          required: true
+          schema:
+            type: string
+            format: email
+      responses:
+        "200":
+          description: User workflows found
+        "404":
+          description: User not found
+        "403":
+          description: Not authorized (admin only)
+
+  /admin/workflows/{id}/toggle:
+    put:
+      summary: Toggle workflow active status (admin)
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Workflow toggled
+        "404":
+          description: Workflow not found
+        "403":
+          description: Not authorized (admin only)
