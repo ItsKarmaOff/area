@@ -14,6 +14,14 @@ tags:
   - name: Triggers
   - name: Node
   - name: GitLab
+  - name: GitHub
+  - name: Google
+  - name: Slack
+  - name: Discord
+  - name: Spotify
+  - name: Status
+  - name: Admin
+  - name: Password Reset
 
 components:
   securitySchemes:
