@@ -296,6 +296,96 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
 
+  /login/google:
+    post:
+      summary: Login with Google
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [credential]
+              properties:
+                credential:
+                  type: string
+                  description: Google credential token
+                  example: "eyJhbGciOiJSUzI1NiIsImtpZCI6..."
+      responses:
+        "200":
+          description: User successfully logged in with Google
+        "400":
+          description: Invalid credential
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /logout:
+    post:
+      summary: Logout user
+      tags: [Auth]
+      responses:
+        "200":
+          description: User successfully logged out
+
+  /auth/me:
+    get:
+      summary: Get current user information
+      tags: [Auth]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Current user information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  _id: { $ref: "#/components/schemas/ObjectId" }
+                  name: { type: string }
+                  email: { type: string }
+                  role: { type: string }
+        "401":
+          description: Not authenticated
+
+  /auth/session-token:
+    get:
+      summary: Get session token
+      tags: [Auth]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Session token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+        "401":
+          description: Not authenticated
+
+  /auth/token-session:
+    post:
+      summary: Convert token to session
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+      responses:
+        "200":
+          description: Session created
+        "400":
+          description: Invalid token
+
   # =========================
   # Users
   # =========================
