@@ -1668,3 +1668,27 @@ paths:
           description: Token is valid
         "400":
           description: Invalid or expired token
+
+  # =========================
+  # Admin
+  # =========================
+  /admin/statistics:
+    get:
+      summary: Get platform statistics
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Platform statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  totalUsers: { type: number }
+                  totalWorkflows: { type: number }
+                  activeWorkflows: { type: number }
+        "401":
+          description: Not authenticated
+        "403":
+          description: Not authorized (admin only)
