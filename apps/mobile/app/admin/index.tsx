@@ -1,10 +1,10 @@
-import { View, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { View, ScrollView, ActivityIndicator } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { adminService } from '~/services/admin';
 import { Text } from '~/components/ui/text';
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
-import { Users, Workflow, Activity, ArrowRight } from 'lucide-react-native';
+import { Users, Workflow, Activity } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Container } from '~/components/Container';
 
@@ -36,43 +36,29 @@ export default function AdminDashboard() {
 
           {/* Statistics Cards */}
           <View className="mb-8 gap-4">
-            <TouchableOpacity onPress={() => router.push('/admin/users' as any)}>
-              <Card>
-                <CardHeader>
-                  <View className="flex-row items-center justify-between">
-                    <CardTitle className="text-sm text-muted-foreground">Total Users</CardTitle>
-                    <ArrowRight size={16} className="text-muted-foreground" />
-                  </View>
-                </CardHeader>
-                <CardContent>
-                  <View className="flex-row items-center gap-2">
-                    <Users size={20} className="text-muted-foreground" />
-                    <Text className="text-3xl font-bold">{stats?.totalUsers || 0}</Text>
-                  </View>
-                  <Text className="mt-2 text-xs text-muted-foreground">Tap to manage users</Text>
-                </CardContent>
-              </Card>
-            </TouchableOpacity>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm text-muted-foreground">Total Users</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <View className="flex-row items-center gap-2">
+                  <Users size={20} className="text-muted-foreground" />
+                  <Text className="text-3xl font-bold">{stats?.totalUsers || 0}</Text>
+                </View>
+              </CardContent>
+            </Card>
 
-            <TouchableOpacity onPress={() => router.push('/admin/workflows' as any)}>
-              <Card>
-                <CardHeader>
-                  <View className="flex-row items-center justify-between">
-                    <CardTitle className="text-sm text-muted-foreground">Total Workflows</CardTitle>
-                    <ArrowRight size={16} className="text-muted-foreground" />
-                  </View>
-                </CardHeader>
-                <CardContent>
-                  <View className="flex-row items-center gap-2">
-                    <Workflow size={20} className="text-muted-foreground" />
-                    <Text className="text-3xl font-bold">{stats?.totalWorkflows || 0}</Text>
-                  </View>
-                  <Text className="mt-2 text-xs text-muted-foreground">
-                    Tap to manage workflows
-                  </Text>
-                </CardContent>
-              </Card>
-            </TouchableOpacity>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm text-muted-foreground">Total Workflows</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <View className="flex-row items-center gap-2">
+                  <Workflow size={20} className="text-muted-foreground" />
+                  <Text className="text-3xl font-bold">{stats?.totalWorkflows || 0}</Text>
+                </View>
+              </CardContent>
+            </Card>
 
             <Card>
               <CardHeader>
