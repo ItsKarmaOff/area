@@ -1692,3 +1692,27 @@ paths:
           description: Not authenticated
         "403":
           description: Not authorized (admin only)
+
+  /admin/users:
+    get:
+      summary: List all users (admin)
+      tags: [Admin]
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of all users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    _id: { $ref: "#/components/schemas/ObjectId" }
+                    name: { type: string }
+                    email: { type: string }
+                    role: { type: string }
+        "401":
+          description: Not authenticated
+        "403":
+          description: Not authorized (admin only)
