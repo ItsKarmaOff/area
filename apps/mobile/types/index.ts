@@ -2,6 +2,7 @@ export { UserRole } from './schemas/Users';
 export type { IUser, IOauthProvider } from './schemas/Users';
 export { ServiceType, HttpMethod, ActionType } from './schemas/AreaServices';
 
+export type { IAdminStatistics } from './schemas/AdminServices';
 export type { IAreaService, IAction } from './schemas/AreaServices';
 export type {
   IFlow,
