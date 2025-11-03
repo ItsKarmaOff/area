@@ -63,8 +63,8 @@ jobs:
                 git clone "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.wiki.git" wiki
 
             - name: Clear existing wiki content
+              working-directory: ../wiki
               run: |
-                cd ../wiki
                 find . -type f ! -name '.git' -delete
 
             - name: Copy documentation to wiki
@@ -80,8 +80,8 @@ jobs:
                 done
 
             - name: Update internal wiki links
+              working-directory: ../wiki
               run: |
-                cd ../wiki
                 for file in *.md; do
                   sed -i 's/README\.md/[[Home]]/g' "$file"
                   sed -i 's/HOWTOCONTRIBUTE\.md/[[HOW TO CONTRIBUTE]]/g' "$file"
@@ -96,16 +96,16 @@ jobs:
                 done
 
             - name: Configure Git
+              working-directory: ../wiki
               run: |
-                cd ../wiki
                 git config --global user.email "action@github.com"
                 git config --global user.name "GitHub Actions"
                 git config --global --add safe.directory $(pwd)
             - name: Commit and push to wiki
+              working-directory: ../wiki
               env:
                 GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: |
-                cd ../wiki
                 git add .
                 git commit -m "DOCS: update wiki from documentation" || echo "No changes to commit"
                 git push origin master --force
