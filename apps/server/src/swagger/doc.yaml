@@ -1366,3 +1366,19 @@ paths:
           description: Unsubscribed successfully
         "401":
           description: Not authenticated
+
+  /services/slack_api/webhook:
+    post:
+      summary: Handle Slack webhook
+      tags: [Slack]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Webhook processed
+        "400":
+          description: Invalid webhook
