@@ -55,60 +55,25 @@ jobs:
                   echo 'EOF'
                 } >> $GITHUB_OUTPUT
 
-            - name: Clone wiki repo in temp folder
-              env:
-                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: |
-                cd ..
-                git clone "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.wiki.git" wiki
-
-            - name: Clear existing wiki content
-              working-directory: ${{ github.workspace }}/../wiki
-              run: |
-                find . -type f ! -name '.git' -delete
-
-            - name: Copy documentation to wiki
-              run: |
-                cp README.md ../wiki/Home.md
-                cp HOWTOCONTRIBUTE.md ../wiki/HOW\ TO\ CONTRIBUTE.md
-                
-                for file in docs/*.md docs/**/*.md; do
-                  [ -f "$file" ] || continue
-                  base=$(basename "$file")
-                  clean_name=$(echo "$base" | sed 's/_/ /g')
-                  cp "$file" "../wiki/$clean_name"
-                done
-
-            - name: Update internal wiki links
-              working-directory: ${{ github.workspace }}/../wiki
-              run: |
-                for file in *.md; do
-                  sed -i 's/README\.md/[[Home]]/g' "$file"
-                  sed -i 's/HOWTOCONTRIBUTE\.md/[[HOW TO CONTRIBUTE]]/g' "$file"
-      
-                  for doc in ../docs/*.md ../docs/**/*.md; do
-                    [ -f "$doc" ] || continue
-                    base=$(basename "$doc")
-                    clean_name=$(echo "$base" | sed 's/_/ /g' | sed 's/\.md$//')
-                    escaped=$(echo "$base" | sed 's/\./\\./g')
-                    sed -i "s/$escaped/[[${clean_name}]]/g" "$file"
-                  done
-                done
+            - name: Generate wiki files
+              run: .github/scripts/generate_wiki
 
             - name: Configure Git
-              working-directory: ${{ github.workspace }}/../wiki
               run: |
                 git config --global user.email "action@github.com"
                 git config --global user.name "GitHub Actions"
                 git config --global --add safe.directory $(pwd)
-            - name: Commit and push to wiki
-              working-directory: ${{ github.workspace }}/../wiki
+                git config --global push.autoSetupRemote true
+            - name: Commit and push
+              run: |
+                git status
+                git add wiki
+                (git commit -m "DOCS: generate wiki pages" && git push && echo "::notice title=Reformatting:: Wiki pages generated successfully.") || echo "::notice title=Reformatting:: The wiki pages are already up to date."
               env:
                 GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: |
-                git add .
-                git commit -m "DOCS: update wiki from documentation" || echo "No changes to commit"
-                git push origin master --force
+
+            - name: Set up Wiki
+              uses: Andrew-Chen-Wang/github-wiki-action@v4
     ###########################################################################
 
 

@@ -1,0 +1,12 @@
+#!/bin/bash
+
+mkdir -p wiki
+cp README.md wiki/Home.md
+cp HOWTOCONTRIBUTE.md wiki/HOW\ TO\ CONTRIBUTE.md
+
+for file in docs/*.md docs/**/*.md; do
+  [ -f "$file" ] || continue
+  base=$(basename "$file")
+  clean_name=$(echo "$base" | sed 's/_/ /g')
+  cp "$file" "wiki/$clean_name"
+done
